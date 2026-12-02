@@ -30,7 +30,7 @@ jobs:
       cancel-in-progress: false
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment-retry.outputs.page_url || steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout main
         uses: actions/checkout@v4
@@ -108,6 +108,19 @@ jobs:
         with:
           path: _site
 
+      # deploy-pages sometimes can't find the artifact uploaded a second earlier ("No artifacts named
+      # github-pages", a GitHub race: 3 deploys on 2026-12-02). Then the site kept old data until the
+      # next run with activity, hours later. Wait and try once more before failing.
       - name: Deploy
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Wait before retrying the deploy
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - name: Deploy (retry)
+        id: deployment-retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
