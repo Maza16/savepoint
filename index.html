@@ -38,11 +38,11 @@
     .hub-plats { display: inline-flex; align-items: center; }
     .hub-plats img { width: 16px; height: 16px; padding: 2px; object-fit: contain; border-radius: 50%; background: #15202b; border: 1px solid #253a4e; }
     .hub-plats img + img { margin-left: -4px; }
-    #completions-strip, #analytics-strip, #activity-section, #activity-toggle-btn, #playing-more {
+    #completions-strip, #analytics-strip, #activity-section, #playing-more {
       animation: motion-fade 200ms ease-out backwards;
     }
     @media (prefers-reduced-motion: reduce) {
-      #completions-strip, #analytics-strip, #activity-section, #activity-toggle-btn, #playing-more { animation: none; }
+      #completions-strip, #analytics-strip, #activity-section, #playing-more { animation: none; }
       #ra-stats > *, #steam-stats > *, #xbox-stats > *, #hub-totals > *,
       #ra-recent > *, #steam-recent > *, #xbox-recent > *,
       #activity-feed > *, #playing-list > *, #completions-strip-latest > *, #completions-strip-stats > *, #analytics-strip-stats > *, #header-tags > * { animation: none; }
@@ -122,8 +122,8 @@
       #completions-strip, #analytics-strip { display: none !important; }
       .activity-view-all { display: none !important; }
 
-      /* Activity feed collapse */
-      .activity-row-hidden { display: none !important; }
+      /* Recent activity: 4 rows on a phone (the bar under it leads to the rest) */
+      [data-activity-extra] { display: none !important; }
     }
 
     /* Recent activity: one row per game per day, under a day label */
@@ -168,23 +168,6 @@
       .hub-slist .hub-desk { display: none; }
     }
 
-    #activity-toggle-btn {
-      display: none; /* shown by JS only on mobile after feed loads */
-      width: 100%;
-      padding: 7px 14px;
-      background: #1b2838;
-      border: none;
-      border-top: 1px solid #2a475e;
-      color: #8f98a0;
-      font-family: 'Segoe UI', Arial, sans-serif;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: center;
-      transition: color 0.15s, background 0.15s;
-      -webkit-tap-highlight-color: transparent;
-    }
-    #activity-toggle-btn:active { background: #202d39; }
     /* The link label at the end of the section bars (Playing, Series, Activity): blue, so the bar reads as a link */
     /* Under the totals: the Memory Card link (memory-card/, the year in its card colour) and the platforms.
        The platform chips are icons only (names in the tooltip), so both fit one line under the three numbers */
@@ -198,16 +181,18 @@
     @media (prefers-reduced-motion: reduce) { #memcard-link { animation: none; } }
     .hub-go { margin-left: auto; flex-shrink: 0; display: flex; align-items: center; gap: 3px; color: #66c0f4; font-weight: 600; white-space: nowrap; transition: color 0.15s; }
     a:hover > .hub-go { color: #c6d4df; }
-    /* Desktop: a bar under the feed to the Activity page, with the last 7 days (the header chevron was too easy to miss) */
+    /* A bar under the feed to the Activity page, like Playing's and Series': the last 7 days as cells, their
+       hours and unlocks, "All activity ›". Phone and desktop alike; on a phone the words get shorter to fit */
     #activity-more { display: none; }
-    @media (min-width: 768px) {
-      #activity-more.ready { display: flex; align-items: center; gap: 12px; padding: 9px 14px; background: #172333; border: 1px solid #2a475e; border-top: none; border-radius: 0 0 2px 2px; font-size: 11px; color: #546270; text-decoration: none; transition: background-color 0.15s; animation: motion-fade 220ms ease-out backwards; }
-      #activity-more:hover { background: #1b2838; }
-      #activity-more b { color: #c6d4df; font-weight: 600; font-variant-numeric: tabular-nums; }
-      .am-days { display: flex; gap: 3px; }
-      .am-days i { width: 10px; height: 10px; border-radius: 2px; background: #22344a; }
-      .am-days i.on { background: #66c0f4; }
-    }
+    #activity-more.ready { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 8px 12px; background: #172333; border: 1px solid #2a475e; border-radius: 2px; font-size: 11px; color: #546270; text-decoration: none; transition: background-color 0.15s; animation: motion-fade 220ms ease-out backwards; }
+    #activity-more:hover { background: #1b2838; }
+    #activity-more b { color: #c6d4df; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .am-txt { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .am-days { display: flex; gap: 3px; flex-shrink: 0; }
+    .am-days i { width: 10px; height: 10px; border-radius: 2px; background: #22344a; }
+    .am-days i.on { background: #66c0f4; }
+    .am-wide { display: none; }
+    @media (min-width: 768px) { .am-wide { display: inline; } }
 
     /* Wide screens: main column + rail */
     @media (min-width: 1024px) {
@@ -444,7 +429,6 @@
       </span>
     </div>
     <a id="activity-more" href="./activity/" aria-label="All activity"></a>
-    <button id="activity-toggle-btn" onclick="toggleActivityFeed()">Show more</button>
     </div><!-- /activity-section -->
     </div><!-- /hub-grid -->
 
@@ -575,14 +559,15 @@
 
         // Completions strip
         // Both strips show at once with skeletons (so nothing below jumps when they fill) and
-        // hide again if they have nothing to show
+        // hide again if they have nothing to show. Phones never see them (CSS), so they load only
+        // once the screen is 768px or wider: their per-game files are a megabyte on a phone
         if (p.completions?.visible !== false) {
           document.getElementById('completions-strip').style.display = '';
-          loadCompletionsStrip();
+          whenWide(loadCompletionsStrip);
         }
         if (p.analytics?.visible !== false) {
           document.getElementById('analytics-strip').style.display = '';
-          loadAnalyticsStrip();
+          whenWide(loadAnalyticsStrip);
         }
         // Playing and Series start loading before the config arrives (their skeletons show at once);
         // switched off in the admin, they're hidden again here
@@ -712,15 +697,6 @@
         document.getElementById('xbox-stats').innerHTML = statError;
         document.getElementById('xbox-recent').innerHTML = '';
       }
-    }
-
-    let _activityExpanded = false;
-    function toggleActivityFeed() {
-      _activityExpanded = !_activityExpanded;
-      const extras = document.querySelectorAll('[data-activity-extra]');
-      const btn = document.getElementById('activity-toggle-btn');
-      extras.forEach(el => el.classList.toggle('activity-row-hidden', !_activityExpanded));
-      btn.textContent = _activityExpanded ? 'Show less' : 'Show more';
     }
 
     // RA's placeholder icon for games with none yet: the square picked in the admin (data/ra/art.json `icon`)
@@ -878,29 +854,31 @@
         document.getElementById('activity-feed').innerHTML = html ||
           '<div style="padding:16px;text-align:center;font-size:11px;color:#546270;">No recent activity</div>';
 
-        // Desktop bar to Activity: the last 7 local days (lit when you played or unlocked something), hours and unlocks
+        // Bar to Activity: the last 7 local days (lit when you played or unlocked something), hours and unlocks
         const week = Array.from({ length: 7 }, (_, i) => localKey(Date.now() - (6 - i) * 86400000));
         const inWeek = [...groups.values()].filter(g => week.includes(g.day));
         const active = new Set(inWeek.filter(g => g.minutes > 0 || g.unlocks.length).map(g => g.day));
         const weekMin = inWeek.reduce((n, g) => n + g.minutes, 0), weekUnl = inWeek.reduce((n, g) => n + g.unlocks.length, 0);
         const more = document.getElementById('activity-more');
         more.innerHTML = `<span class="am-days" title="Last 7 days: ${active.size} active">${week.map(k => `<i class="${active.has(k) ? 'on' : ''}" title="${dayLabel(k)}"></i>`).join('')}</span>`
-          + `<span>Last 7 days · <b>${fmtMin(weekMin)}</b> played · <b>${weekUnl.toLocaleString()}</b> unlock${weekUnl === 1 ? '' : 's'}</span>`
+          + `<span class="am-txt"><span class="am-wide">Last </span>7 days · <b>${fmtMin(weekMin)}</b><span class="am-wide"> played</span> · <b>${weekUnl.toLocaleString()}</b> unlock${weekUnl === 1 ? '' : 's'}</span>`
           + `<span class="hub-go">All activity<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>`;
         more.classList.add('ready');
 
-        // Mobile collapse: hide rows 5+ and show toggle button
-        if (window.innerWidth < 768 && rows.length > PHONE_ROWS) {
-          document.querySelectorAll('[data-activity-extra]').forEach(el => el.classList.add('activity-row-hidden'));
-          const btn = document.getElementById('activity-toggle-btn');
-          btn.style.display = 'block';
-          btn.textContent = 'Show more';
-        }
 
       } catch (e) {
         document.getElementById('activity-feed').innerHTML =
           '<div style="padding:16px;text-align:center;font-size:11px;color:#546270;">Could not load activity</div>';
       }
+    }
+
+    // Runs fn now on a screen 768px or wider (where the desktop-only strips show), else the first
+    // time the screen becomes that wide (a tablet turned sideways)
+    function whenWide(fn) {
+      const wide = window.matchMedia('(min-width: 768px)');
+      if (wide.matches) { fn(); return; }
+      const once = e => { if (e.matches) { wide.removeEventListener('change', once); fn(); } };
+      wide.addEventListener('change', once);
     }
 
     async function loadCompletionsStrip() {
@@ -912,54 +890,12 @@
         const raBeaten = awards.filter(a => a.awardType === 'Game Beaten' && a.awardDataExtra === 1).length;
         const perfect  = (steam.perfectGames ?? []).length + (xbox.perfectGames ?? []).length;
 
-        // Count beaten Steam games from win conditions (exclude already-perfect games)
-        let steamBeatenCount = 0;
-        try {
-          const wcRes = await fetch('./data/steam/win-conditions.json');
-          if (wcRes.ok) {
-            const winConds = await wcRes.json();
-            const perfectAppIds = new Set((steam.perfectGames ?? []).map(g => String(g.appId)));
-            const wcEntries = Object.entries(winConds).filter(([id]) => !perfectAppIds.has(id));
-            if (wcEntries.length) {
-              const checks = await Promise.all(wcEntries.map(async ([appId, wc]) => {
-                try {
-                  const isArr = Array.isArray(wc);
-                  const mode  = isArr ? 'or' : (wc.mode || 'or');
-                  const names = isArr ? wc : (wc.achievements || []);
-                  const game = await fetch(`./data/steam/games/${appId}.json`).then(r => r.json());
-                  const achs = game.achievements || [];
-                  if (mode === 'and') return names.every(n => achs.some(a => a.apiName === n && a.unlocked));
-                  return achs.some(a => names.includes(a.apiName) && a.unlocked);
-                } catch { return false; }
-              }));
-              steamBeatenCount = checks.filter(Boolean).length;
-            }
-          }
-        } catch { /* ignore, steamBeatenCount stays 0 */ }
-
-        let xboxBeatenCount = 0;
-        try {
-          const wcRes = await fetch('./data/xbox/win-conditions.json');
-          if (wcRes.ok) {
-            const winConds = await wcRes.json();
-            const perfectIds = new Set((xbox.perfectGames ?? []).map(g => String(g.titleId)));
-            const wcEntries = Object.entries(winConds).filter(([id]) => !perfectIds.has(id));
-            if (wcEntries.length) {
-              const checks = await Promise.all(wcEntries.map(async ([titleId, wc]) => {
-                try {
-                  const isArr = Array.isArray(wc);
-                  const mode  = isArr ? 'or' : (wc.mode || 'or');
-                  const names = isArr ? wc : (wc.achievements || []);
-                  const game = await fetch(`./data/xbox/games/${titleId}.json`).then(r => r.json());
-                  const achs = game.achievements || [];
-                  if (mode === 'and') return names.every(n => achs.some(a => a.apiName === n && a.unlocked));
-                  return achs.some(a => names.includes(a.apiName) && a.unlocked);
-                } catch { return false; }
-              }));
-              xboxBeatenCount = checks.filter(Boolean).length;
-            }
-          }
-        } catch { /* ignore, xboxBeatenCount stays 0 */ }
+        // Beaten Steam / Xbox games (win conditions, built at deploy by scripts/build-beaten.js), perfect ones left out
+        const [steamBeaten, xboxBeaten] = await Promise.all(['steam', 'xbox'].map(p => fetchJsonOnce(`./data/${p}/beaten.json`)));
+        const perfectAppIds = new Set((steam.perfectGames ?? []).map(g => String(g.appId)));
+        const perfectIds    = new Set((xbox.perfectGames ?? []).map(g => String(g.titleId)));
+        const steamBeatenCount = (steamBeaten?.games ?? []).filter(g => !perfectAppIds.has(String(g.appId))).length;
+        const xboxBeatenCount  = (xboxBeaten?.games ?? []).filter(g => !perfectIds.has(String(g.titleId))).length;
 
         const beaten = raBeaten + steamBeatenCount + xboxBeatenCount;
         const completed = mastered + perfect;

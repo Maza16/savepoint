@@ -13,6 +13,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { beatenBy } = require('./lib/win-conditions');
 
 const ROOT = path.resolve(process.argv.slice(2).find(a => !a.startsWith('--')) || path.join(__dirname, '..'));
 const read = (rel, fallback = null) => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8')); } catch { return fallback; } };
@@ -165,11 +166,8 @@ for (const g of xboxProfile.perfectGames ?? []) {
 // Steam / Xbox beaten: the win condition marked in the admin, dated by the unlock that met it
 for (const platform of ['steam', 'xbox']) {
     for (const [id, rule] of Object.entries(read(`data/${platform}/win-conditions.json`, {}))) {
-        const file = read(`data/${platform}/games/${id}.json`);
-        if (!file || !rule?.achievements?.length) continue;
-        const at = rule.achievements.map(n => (file.achievements ?? []).find(a => a.apiName === n)).map(a => a?.unlocked ? ms(a.unlockedAt) : 0);
-        const hit = at.filter(Boolean);
-        const t = rule.mode === 'or' ? (hit.length ? Math.min(...hit) : 0) : (hit.length === at.length ? Math.max(...hit) : 0);
+        const pick = beatenBy(rule, read(`data/${platform}/games/${id}.json`)?.achievements);
+        const t = pick ? ms(pick.unlockedAt) : 0;
         if (t) completions.push({ key: `${platform}:${id}`, tier: 'beaten', t, label: 'Beaten' });
     }
 }

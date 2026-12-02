@@ -86,6 +86,8 @@ jobs:
           for f in $(node -p "require('./scripts/data-paths.json').private.join(' ')"); do rm -f "_site/$f"; done
           # Shared series progress, from the hand-made data/hub/series.json and the platform data
           node scripts/build-series.js _site
+          # Beaten Steam / Xbox games, from the win conditions and the per-game files
+          node scripts/build-beaten.js _site
           # Memory Card: one page per year from memory-card/page.html, then each year's share pictures
           node scripts/build-recap.js _site
           rm -f _site/memory-card/page.html

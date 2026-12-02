@@ -1094,46 +1094,11 @@ const App = () => {
     const [swipeDir, setSwipeDir] = useSwipeTabs(tabContentRef, tabIds, activeTab, setTab, !loading, tabPeeks);
     const pickTab = id => { setSwipeDir(null); setTab(id); };
 
-    // Load win conditions + beaten game data
+    // Beaten games: the win conditions picked in the admin, worked out at deploy (scripts/build-beaten.js)
     useEffect(() => {
-        fetch('../../data/steam/win-conditions.json')
-            .then(r => r.json())
-            .then(async wc => {
-                const entries = Object.entries(wc);
-                if (!entries.length) return;
-                const results = await Promise.all(
-                    entries.map(async ([appId, wc]) => {
-                        try {
-                            const isArr = Array.isArray(wc);
-                            const mode  = isArr ? 'or' : (wc.mode || 'or');
-                            const names = isArr ? wc : (wc.achievements || []);
-                            const game = await fetch(`../../data/steam/games/${appId}.json`).then(r => r.json());
-                            const matched = (game.achievements || [])
-                                .filter(a => names.includes(a.apiName) && a.unlocked && a.unlockedAt);
-                            if (mode === 'and') {
-                                if (matched.length < names.length) return null;
-                                matched.sort((a, b) => new Date(b.unlockedAt) - new Date(a.unlockedAt));
-                            } else {
-                                if (!matched.length) return null;
-                                matched.sort((a, b) => new Date(a.unlockedAt) - new Date(b.unlockedAt));
-                            }
-                            const pick = matched[0];
-                            return {
-                                appId: game.appId,
-                                gameName: game.gameName,
-                                iconUrl: game.iconUrl,
-                                total: game.total,
-                                playtimeForever: game.playtimeForever,
-                                beatenAt: pick.unlockedAt,
-                                winConditionName: pick.displayName,
-                                winCondIconHash: pick.iconUrl,
-                                winCondGlobalPct: pick.globalPct,
-                            };
-                        } catch { return null; }
-                    })
-                );
-                setBeatenGames(results.filter(Boolean));
-            })
+        fetch('../../data/steam/beaten.json')
+            .then(r => r.ok ? r.json() : null)
+            .then(d => setBeatenGames(d?.games ?? []))
             .catch(() => {})
             .finally(() => setBeatenLoaded(true));
     }, []);

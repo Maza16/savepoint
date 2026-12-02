@@ -5,6 +5,7 @@
 // Runs in deploy.yml after the site is assembled, and in the admin server after the series file is saved.
 const fs   = require('fs');
 const path = require('path');
+const { beatenBy } = require('./lib/win-conditions');
 
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..'));
 const read = (rel, fallback = null) => {
@@ -86,11 +87,7 @@ function indexGames(platform) {
     const wc = read(`data/${platform}/win-conditions.json`, {}) ?? {};
     const beaten = new Set();
     for (const [id, w] of Object.entries(wc)) {
-        const names = Array.isArray(w) ? w : (w.achievements ?? []);
-        const mode = Array.isArray(w) ? 'or' : (w.mode || 'or');
-        const g = read(`data/${platform}/games/${id}.json`);
-        const hit = (g?.achievements ?? []).filter(a => names.includes(a.apiName) && a.unlocked);
-        if (mode === 'and' ? hit.length === names.length && names.length : hit.length) beaten.add(id);
+        if (beatenBy(w, read(`data/${platform}/games/${id}.json`)?.achievements)) beaten.add(id);
     }
     const out = {};
     for (const [id, d] of Object.entries(idx)) {

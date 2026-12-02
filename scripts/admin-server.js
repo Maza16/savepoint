@@ -317,6 +317,11 @@ const server = http.createServer(async (req, res) => {
                 fs.writeFileSync(filePath, JSON.stringify(data, null, 2) + '\n', 'utf8');
                 // Shared series: rebuild the site's progress file (deploy.yml does the same)
                 if (query.file === 'data/hub/series.json') require('child_process').execFile('node', [path.join(ROOT, 'scripts/build-series.js')], () => {});
+                // Win conditions: rebuild the beaten lists, then the series (they show beaten too)
+                if (/^data\/(steam|xbox)\/win-conditions\.json$/.test(query.file)) {
+                    require('child_process').execFile('node', [path.join(ROOT, 'scripts/build-beaten.js')], () =>
+                        require('child_process').execFile('node', [path.join(ROOT, 'scripts/build-series.js')], () => {}));
+                }
                 send(res, 200, { ok: true });
             } catch (e) {
                 send(res, 400, { error: e.message });

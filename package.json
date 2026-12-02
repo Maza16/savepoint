@@ -22,6 +22,7 @@
     "admin": "node scripts/admin-server.js",
     "data:pull": "node scripts/data-pull.js",
     "build:series": "node scripts/build-series.js",
+    "build:beaten": "node scripts/build-beaten.js",
     "build:fallback-art": "node scripts/build-fallback-art.js",
     "posters": "node scripts/posters.js"
   },

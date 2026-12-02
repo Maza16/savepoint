@@ -43,18 +43,6 @@ const RA_MEDIA = 'https://media.retroachievements.org';
 // Days between a timestamp's local day and today's
 const daysAgo = (ms, today) => Math.round((keyToDate(today) - keyToDate(dayKey(ms))) / 86400000);
 
-// Win condition met? `cond` is an array of apiNames (any) or { mode: 'and' | 'or', achievements }.
-// Returns the unlock time that beat the game, or 0
-const beatenAt = (cond, achs) => {
-    if (!cond) return 0;
-    const isArr = Array.isArray(cond);
-    const mode  = isArr ? 'or' : (cond.mode || 'or');
-    const names = isArr ? cond : (cond.achievements || []);
-    const hits  = achs.filter(a => a.unlocked && names.includes(a.apiName));
-    if (!hits.length || (mode === 'and' && hits.length < names.length)) return 0;
-    const times = hits.map(a => toMs(a.unlockedAt)).filter(Boolean);
-    return times.length ? (mode === 'and' ? Math.max(...times) : Math.min(...times)) : 1;
-};
 
 // `fetchJson(url)` resolves to parsed JSON or null; `base` is the site root ('./' or '../').
 // Resolves to { games, groups } — games sorted most recent first, each with
@@ -68,14 +56,15 @@ export async function loadPlaying(fetchJson, base = './', now = Date.now()) {
     const startMs = keyToDate(addDays(today, -(PLAYING_WINDOW_DAYS - 1))).getTime();
     const years   = [...new Set([new Date(startMs).getUTCFullYear(), new Date(now).getUTCFullYear()])];
 
-    const [playFiles, chunks, raProfile, steamWc] = await Promise.all([
+    const [playFiles, chunks, raProfile, steamBeaten] = await Promise.all([
         Promise.all(['ra', 'steam'].flatMap(p => years.map(y =>
             fetchJson(`${base}data/${p}/playtime/${y}.json`).then(f => ({ p, f }))))),
         Promise.all(['ra', 'steam'].map(p =>
             fetchJson(`${base}data/${p}/achievements/1.json`).then(c => ({ p, list: c?.recentAchievements ?? [] })))),
         fetchJson(`${base}data/ra/profile.json`),
-        fetchJson(`${base}data/steam/win-conditions.json`),
+        fetchJson(`${base}data/steam/beaten.json`),   // win conditions met (scripts/build-beaten.js)
     ]);
+    const steamBeatenAt = Object.fromEntries((steamBeaten?.games ?? []).map(b => [String(b.appId), b.beatenAt]));
 
     const games = {};
     const game = (platform, gameId) => (games[`${platform}:${gameId}`] ??= {
@@ -163,7 +152,7 @@ export async function loadPlaying(fetchJson, base = './', now = Date.now()) {
                 g.icon ??= file.iconUrl ?? null;
                 if (total > 0) progress = { unlocked, total };
                 totalMinutes = file.playtimeForever ?? null;
-                beatenMs = beatenAt(steamWc?.[g.gameId], file.achievements ?? []);
+                beatenMs = toMs(steamBeatenAt[g.gameId]);
             }
             cover = file?.headerUrl ?? `https://cdn.akamai.steamstatic.com/steam/apps/${g.gameId}/header.jpg`;   // headerUrl: banner Steam moved
         }

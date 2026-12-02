@@ -3,7 +3,7 @@
 // only in the sheet. openGame({ p, id, title?, icon?, … }) mounts it on top of the page; whatever the caller
 // passes shows at once, the rest comes from the game's own file (data/{ra,steam,xbox}/games/{id}.json),
 // and for an RA want-to-play game with no file, from data/ra/watchlist.json.
-// Beaten: RA's Game Beaten award (data/ra/profile.json), Steam / Xbox win conditions ({p}/win-conditions.json).
+// Beaten: RA's Game Beaten award (data/ra/profile.json), Steam / Xbox win conditions ({p}/beaten.json, built at deploy).
 // The profile pages keep their own, fuller sheets; "Full details" opens the game there (?game=).
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -46,13 +46,6 @@ const once = {};
 const getJson = path => once[path] ??= fetch(ROOT + path).then(r => r.ok ? r.json() : null).catch(() => null);
 
 // Win condition met? (the admin's hand-picked ending achievements; OR: any, AND: all)
-const winMet = (cond, achs) => {
-    if (!cond) return false;
-    const names = Array.isArray(cond) ? cond : cond.achievements || [];
-    const hit = n => achs.some(a => a.apiName === n && a.unlocked);
-    return (Array.isArray(cond) || cond.mode !== 'and') ? names.some(hit) : names.length > 0 && names.every(hit);
-};
-
 // The game's achievements in one shape for all three platforms
 const normalize = (p, id, d) => {
     if (p === 'ra') {
@@ -104,7 +97,7 @@ async function loadGame(p, id) {
         };
     }
     if (!d) return { missing: true };
-    const wc = await getJson(`data/${p}/win-conditions.json`);
+    const beatenList = (await getJson(`data/${p}/beaten.json`))?.games ?? [];
     const raw = d.achievements ?? [];
     const achs = normalize(p, id, d);
     const steam = p === 'steam';
@@ -118,7 +111,7 @@ async function loadGame(p, id) {
         minutes: d.playtimeForever ?? 0,
         lastMs: toMs(d.lastPlayedTs) || toMs(d.lastUnlockedAt),
         done: total > 0 && (unlocked >= total || (!steam && d.totalGamerscore > 0 && d.gamerscore >= d.totalGamerscore)),
-        beaten: winMet(wc?.[id], raw),
+        beaten: beatenList.some(g => String(g.appId ?? g.titleId) === String(id)),
     };
 }
 

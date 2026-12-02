@@ -150,43 +150,10 @@ const normalizeXboxBeaten = beatenGames =>
         lastAchGlobalPct: g.winCondGlobalPct,
     }));
 
-// Games beaten via win conditions (hand-picked "ending" achievements in the admin).
-// OR mode: first matching unlock counts; AND mode: all must be unlocked, latest wins.
-const loadWinConditionBeaten = async (platform, idKey) => {
-    const wc = await fetch(`../data/${platform}/win-conditions.json`).then(r => r.json());
-    const entries = Object.entries(wc);
-    if (!entries.length) return [];
-    const results = await Promise.all(entries.map(async ([id, cond]) => {
-        try {
-            const isArr = Array.isArray(cond);
-            const mode  = isArr ? 'or' : (cond.mode || 'or');
-            const names = isArr ? cond : (cond.achievements || []);
-            const game = await fetch(`../data/${platform}/games/${id}.json`).then(r => r.json());
-            const matched = (game.achievements || [])
-                .filter(a => names.includes(a.apiName) && a.unlocked && a.unlockedAt);
-            if (mode === 'and') {
-                if (matched.length < names.length) return null;
-                matched.sort((a, b) => new Date(b.unlockedAt) - new Date(a.unlockedAt));
-            } else {
-                if (!matched.length) return null;
-                matched.sort((a, b) => new Date(a.unlockedAt) - new Date(b.unlockedAt));
-            }
-            const pick = matched[0];
-            return {
-                [idKey]: game[idKey],
-                gameName: game.gameName,
-                iconUrl: game.iconUrl,
-                heroUrl: game.heroUrl,
-                winCondIconUrl: pick.iconUrl,
-                winCondGlobalPct: pick.globalPct,
-                total: game.total,
-                beatenAt: pick.unlockedAt,
-                winConditionName: pick.displayName,
-            };
-        } catch { return null; }
-    }));
-    return results.filter(Boolean);
-};
+// Games beaten via win conditions (hand-picked "ending" achievements in the admin), worked out at
+// deploy by scripts/build-beaten.js: every beaten game, newest first, perfect / completed ones too
+const loadBeaten = platform =>
+    fetch(`../data/${platform}/beaten.json`).then(r => r.ok ? r.json() : null).then(d => d?.games ?? []).catch(() => []);
 
 // ── Dedupe ────────────────────────────────────────────────────────────────────
 
@@ -557,48 +524,8 @@ const App = () => {
             .then(r => r.json()).then(setSteamProfile).catch(() => setSteamProfile({}));
         fetch('../data/xbox/profile.json')
             .then(r => r.json()).then(setXboxProfile).catch(() => setXboxProfile({}));
-        loadWinConditionBeaten('xbox', 'titleId')
-            .then(setBeatenXboxGames).catch(() => setBeatenXboxGames([]));
-        fetch('../data/steam/win-conditions.json')
-            .then(r => r.json())
-            .then(async wc => {
-                const entries = Object.entries(wc);
-                if (!entries.length) { setBeatenSteamGames([]); return; }
-                const results = await Promise.all(
-                    entries.map(async ([appId, wc]) => {
-                        try {
-                            const isArr = Array.isArray(wc);
-                            const mode  = isArr ? 'or' : (wc.mode || 'or');
-                            const names = isArr ? wc : (wc.achievements || []);
-                            const game = await fetch(`../data/steam/games/${appId}.json`).then(r => r.json());
-                            const matched = (game.achievements || [])
-                                .filter(a => names.includes(a.apiName) && a.unlocked && a.unlockedAt);
-                            if (mode === 'and') {
-                                if (matched.length < names.length) return null;
-                                matched.sort((a, b) => new Date(b.unlockedAt) - new Date(a.unlockedAt));
-                            } else {
-                                if (!matched.length) return null;
-                                matched.sort((a, b) => new Date(a.unlockedAt) - new Date(b.unlockedAt));
-                            }
-                            const pick = matched[0];
-                            return {
-                                appId: game.appId,
-                                gameName: game.gameName,
-                                iconUrl: game.iconUrl,
-                                headerUrl: game.headerUrl ?? null,
-                                winCondIconHash: pick.iconUrl,
-                                winCondGlobalPct: pick.globalPct,
-                                total: game.total,
-                                playtimeForever: game.playtimeForever,
-                                beatenAt: pick.unlockedAt,
-                                winConditionName: pick.displayName,
-                            };
-                        } catch { return null; }
-                    })
-                );
-                setBeatenSteamGames(results.filter(Boolean));
-            })
-            .catch(() => setBeatenSteamGames([]));
+        loadBeaten('xbox').then(setBeatenXboxGames);
+        loadBeaten('steam').then(setBeatenSteamGames);
     }, []);
 
     const pool = useMemo(() => {
