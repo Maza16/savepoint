@@ -6,7 +6,7 @@ A failed upload no longer leaves the site showing old data
 ### Pipelines
 
 - fix: **Deploys** try again when GitHub loses the upload
-  A hiccup on GitHub's side kept new play sessions off the site for hours; the deploy now waits and retries once.
+  A hiccup on GitHub's side kept new play sessions off the site for hours; the deploy now waits and tries again, up to three times.
 
 ## v26.12.02
 Swipe between the Activity views on your phone, and much lighter pages for beaten games
