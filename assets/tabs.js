@@ -1,4 +1,4 @@
-// Profile page tabs, shared by the three profile pages (ES module; styles in ui.css).
+// Profile page tabs, shared by the three profile pages; Activity uses the swipe for its views (ES module; styles in ui.css).
 // TabBar: one sticky row (icon + label), scrolls sideways when the tabs don't fit, keeps the
 // active tab in view, and slides its underline to the active tab.
 // useSwipeTabs: on phones, the tab content follows a sideways drag like a carousel, with the
@@ -77,6 +77,7 @@ const PEEK_PARTS = {
   wlist:   () => `<div class="wlist">${rows(6, i => `<div class="wrow">${sh('wrow-icon')}<div class="wrow-main">${sh('pk-line', `width:${55 + (i % 3) * 12}%`)}${sh('pk-line', 'width:35%;height:9px')}</div></div>`)}</div>`,
   cards:   () => `<div class="slist">${rows(4, () => `<div class="scard"><div class="scard-top">${sh('scard-cover')}<div class="scard-main">${sh('pk-line', 'width:55%')}${sh('pk-line', 'width:40%;height:9px')}</div></div>${sh('pk-line', 'width:100%;height:5px')}<div class="sicons">${rows(5, () => sh('pk-icon'))}</div></div>`)}</div>`,
   heatmap: () => sh('pk-heat'),
+  summary: () => sh('pk-sum'),   // Activity's folded summary card
   timeline:() => rows(5, () => `<div class="pk-tl">${sh('pk-dot')}<div class="grow" style="flex:1">${sh('grow-icon')}<div class="grow-main">${sh('pk-line', 'width:60%')}${sh('pk-line', 'width:40%;height:9px')}</div></div></div>`),
 };
 const peekHtml = parts => `<div class="tab-peek-in">${(parts?.length ? parts : ['row', 'list']).map(p => (PEEK_PARTS[p] ?? PEEK_PARTS.row)()).join('')}</div>`;

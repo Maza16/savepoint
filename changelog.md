@@ -1,5 +1,13 @@
 # Changelog
 
+## v26.12.02
+Swipe between the Activity views on your phone
+
+### Activity
+
+- new: **Swipe** sideways to move between Unlocks, Playtime and Playing
+  Works like the profile tabs: the next view slides in beside your finger. Swiping while deep in the timeline brings the new view in at its top.
+
 ## v26.11.22
 Memory Card sections share as story videos
 

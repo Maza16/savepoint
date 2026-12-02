@@ -9,6 +9,15 @@ import { loadPlaying, PLAYING_GROUPS } from '../assets/playing.js';
 import { SummarySkeleton, TimelineSkeleton } from '../assets/activity-ui.js';
 import { raIcon } from '../assets/ra-icon.js';
 import { gameProps } from '../assets/game-sheet.js';
+import { useSwipeTabs } from '../assets/tabs.js';
+
+// The three views in swipe order, and the skeleton each shows while it slides in (PEEK_PARTS in assets/tabs.js)
+const VIEWS = ['achievements', 'playtime', 'playing'];
+const VIEW_PEEKS = {
+    achievements: ['chips', 'summary', 'h2', 'timeline'],
+    playtime:     ['chips', 'summary', 'h2', 'timeline'],
+    playing:      ['h2', 'chips', 'tiles'],
+};
 
 // A day counts toward the playtime streak with at least this much play
 const PLAYTIME_STREAK_MIN = 15;
@@ -771,6 +780,19 @@ const App = () => {
         history.replaceState(null, '', url);
     };
 
+    // Phones: swipe sideways on the content to move between the views, like the profile tabs.
+    // A swiped view starts at its top with the switch in sight when the page was scrolled past it.
+    const switchRef = useRef(null);
+    const viewWrapRef = useRef(null);
+    const [swipeDir, setSwipeDir] = useSwipeTabs(viewWrapRef, VIEWS, view, next => {
+        const sw = switchRef.current;
+        if (sw && sw.getBoundingClientRect().top < 0) {
+            window.scrollTo({ top: sw.getBoundingClientRect().top + window.scrollY - 12, behavior: 'instant' });
+        }
+        switchView(next);
+    }, true, VIEW_PEEKS);
+    const pickView = next => { setSwipeDir(null); switchView(next); };
+
     useEffect(() => {
         if (view !== 'playing' || playing) return;
         loadPlaying(fetchJsonOnce, '../').then(setPlaying).catch(() => setPlaying({ error: true, games: [], groups: {} }));
@@ -1082,9 +1104,9 @@ const App = () => {
                         </h1>
                         {/* View switch */}
                         {/* Its own full-width row on mobile (three segments don't fit beside the title) */}
-                        <div className="grid grid-cols-3 basis-full md:flex md:basis-auto p-[2px] rounded-[3px] border border-[#2a475e] bg-[#101214] md:ml-auto" role="tablist">
+                        <div ref={switchRef} className="grid grid-cols-3 basis-full md:flex md:basis-auto p-[2px] rounded-[3px] border border-[#2a475e] bg-[#101214] md:ml-auto" role="tablist">
                             {[['achievements', 'Unlocks', Trophy], ['playtime', 'Playtime', Clock], ['playing', 'Playing', Gamepad2]].map(([id, label, Icon]) => (
-                                <button key={id} role="tab" aria-selected={view === id} onClick={() => switchView(id)}
+                                <button key={id} role="tab" aria-selected={view === id} onClick={() => pickView(id)}
                                     className={`flex items-center justify-center gap-1.5 text-[12.5px] font-medium px-3 py-2 md:py-1.5 rounded-[2px] transition-colors ${
                                         view === id ? 'bg-[#2a475e] text-white' : 'text-[#546270] hover:text-[#c6d4df]'
                                     }`}>
@@ -1113,9 +1135,11 @@ const App = () => {
 
             <main className="max-w-5xl mx-auto px-4 md:px-8 py-6 flex-1 w-full flex flex-col gap-6">
 
+                {/* Stable wrapper the swipe moves (the keyed view inside is replaced on every switch) */}
+                <div ref={viewWrapRef}>
                 {view === 'playing' ? (
                     // Games in rotation: no heatmap, it's about games, not days
-                    <div key="playing" className="anim-in flex flex-col gap-4">
+                    <div key="playing" className={`${swipeDir === 'swipe' ? '' : 'anim-in'} flex flex-col gap-4`}>
                         <div className="flex items-center gap-2 flex-wrap border-b border-[#2a475e] pb-1.5">
                             <span className="w-[3px] h-[14px] bg-[#66c0f4] rounded-[1px] shrink-0" />
                             <span className="text-[13px] text-white tracking-wide uppercase font-medium">In Rotation</span>
@@ -1165,7 +1189,7 @@ const App = () => {
                     </div>
                 ) : (
                     // Fades in on each Unlocks/Playtime switch
-                    <div key={view} className="anim-in flex flex-col gap-4">
+                    <div key={view} className={`${swipeDir === 'swipe' ? '' : 'anim-in'} flex flex-col gap-4`}>
                         {/* The platform filter drives everything below it */}
                         <div className="frow" role="group" aria-label="Platform">
                             {filters.map(f => (
@@ -1247,6 +1271,7 @@ const App = () => {
                         )}
                     </div>
                 )}
+                </div>
             </main>
 
             {/* Footer */}
