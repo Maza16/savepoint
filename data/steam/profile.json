@@ -1,14 +1,14 @@
 {
     "metadata": {
-        "extractionTimestamp": "2026-12-05T07:25:00.034Z"
+        "extractionTimestamp": "2026-12-05T12:06:52.429Z"
     },
     "profile": {
         "steamId": "76561199053767945",
         "displayName": "Maza",
         "avatar": "https://avatars.steamstatic.com/4ba4f41d017e7d21e7e59c76b97bdd952dbbf27a_full.jpg",
         "profileUrl": "https://steamcommunity.com/profiles/76561199053767945/",
-        "status": 1,
-        "lastOnline": "2026-12-04T12:15:21.000Z",
+        "status": 0,
+        "lastOnline": "2026-12-05T09:09:08.000Z",
         "countryCode": "ID"
     },
     "stats": {
@@ -27,11 +27,11 @@
         {
             "appId": 413150,
             "name": "Stardew Valley",
-            "playtime2Weeks": 256,
-            "playtimeForever": 4114,
+            "playtime2Weeks": 363,
+            "playtimeForever": 4221,
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/35d1377200084a4034238c05b0c8930451e2fb40.jpg",
             "storeUrl": "https://store.steampowered.com/app/413150",
-            "lastPlayedTs": "2026-12-05T07:26:02.000Z",
+            "lastPlayedTs": "2026-12-05T12:07:19.000Z",
             "achUnlocked": 22,
             "achTotal": 49
         },
@@ -182,11 +182,11 @@
     "mostRecentGame": {
         "appId": 413150,
         "name": "Stardew Valley",
-        "playtime2Weeks": 256,
-        "playtimeForever": 4114,
+        "playtime2Weeks": 363,
+        "playtimeForever": 4221,
         "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/35d1377200084a4034238c05b0c8930451e2fb40.jpg",
         "storeUrl": "https://store.steampowered.com/app/413150",
-        "lastPlayedTs": "2026-12-05T07:26:02.000Z"
+        "lastPlayedTs": "2026-12-05T12:07:19.000Z"
     },
     "mostRecentUnlock": {
         "appId": 413150,

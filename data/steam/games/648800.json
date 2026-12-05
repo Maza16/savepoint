@@ -553,7 +553,7 @@
             "iconUrl": "6c5704b6e56234e7f7a294a537ce02eb76c640d2.jpg",
             "iconGrayUrl": "81c494c16346a25a3f55e56cb7505df1f5c94336.jpg",
             "hidden": false,
-            "globalPct": 25.4
+            "globalPct": 25.5
         },
         {
             "apiName": "ach_brunosToolboard",
@@ -850,7 +850,7 @@
             "iconUrl": "082d687c18362e445bdd4d509a8e9d1262d5d9cd.jpg",
             "iconGrayUrl": "cf41d3b89cd34ec6dfe8214f14bbe94e57f2318b.jpg",
             "hidden": false,
-            "globalPct": 15.9
+            "globalPct": 16
         },
         {
             "apiName": "ach_beeCaptures_25",

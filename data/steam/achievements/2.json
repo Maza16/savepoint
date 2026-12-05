@@ -338,7 +338,7 @@
             "description": "Reach the first major story objective",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/1169040/314fd84428cad2eb4b179f3f0cdbbe1de1baa1e9.jpg",
             "unlockedAt": "2026-07-20T10:42:23.000Z",
-            "globalPct": 52.2
+            "globalPct": 52.3
         },
         {
             "appId": 1169040,
@@ -358,7 +358,7 @@
             "description": "Equip your first trinket ability",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/1169040/e4f1896a828e4333fb6bb14265651b56416502b7.jpg",
             "unlockedAt": "2026-07-20T10:37:21.000Z",
-            "globalPct": 70.5
+            "globalPct": 70.6
         },
         {
             "appId": 1169040,
@@ -748,7 +748,7 @@
             "description": "There you go, Errol.",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/6c5704b6e56234e7f7a294a537ce02eb76c640d2.jpg",
             "unlockedAt": "2026-07-01T14:00:41.000Z",
-            "globalPct": 25.4
+            "globalPct": 25.5
         },
         {
             "appId": 648800,
@@ -1238,7 +1238,7 @@
             "description": "Complete 100 missions.",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/548430/17848de404d275a933178c572a38296c35f9d3d9.jpg",
             "unlockedAt": "2026-06-13T00:11:42.000Z",
-            "globalPct": 17
+            "globalPct": 16.9
         },
         {
             "appId": 286690,

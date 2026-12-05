@@ -355,7 +355,7 @@
             "iconUrl": "17848de404d275a933178c572a38296c35f9d3d9.jpg",
             "iconGrayUrl": "faf096df4e64bb1b785f97dbdd0987b95ed24c41.jpg",
             "hidden": false,
-            "globalPct": 17
+            "globalPct": 16.9
         },
         {
             "apiName": "LEGENDARYMINER",
@@ -487,7 +487,7 @@
             "iconUrl": "d6f66923fb67f3688eeebabb4e6ffde93bfd6e0e.jpg",
             "iconGrayUrl": "faf096df4e64bb1b785f97dbdd0987b95ed24c41.jpg",
             "hidden": true,
-            "globalPct": 10
+            "globalPct": 9.9
         },
         {
             "apiName": "GOODSHEPHERD",
@@ -597,7 +597,7 @@
             "iconUrl": "9261fcdb4e9d0c51b4eb298188a63d7989468a71.jpg",
             "iconGrayUrl": "faf096df4e64bb1b785f97dbdd0987b95ed24c41.jpg",
             "hidden": false,
-            "globalPct": 7.9
+            "globalPct": 7.8
         },
         {
             "apiName": "SILVEREMPLOYEE",
@@ -787,7 +787,7 @@
             "unlockedAt": "2026-10-25T03:37:01.000Z",
             "iconUrl": "d6f66923fb67f3688eeebabb4e6ffde93bfd6e0e.jpg",
             "iconGrayUrl": "faf096df4e64bb1b785f97dbdd0987b95ed24c41.jpg",
-            "globalPct": 10
+            "globalPct": 9.9
         },
         {
             "apiName": "CORPORATECLIMBER",
@@ -823,7 +823,7 @@
             "unlockedAt": "2026-06-13T00:11:42.000Z",
             "iconUrl": "17848de404d275a933178c572a38296c35f9d3d9.jpg",
             "iconGrayUrl": "faf096df4e64bb1b785f97dbdd0987b95ed24c41.jpg",
-            "globalPct": 17
+            "globalPct": 16.9
         }
     ]
 }

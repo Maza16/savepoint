@@ -69,7 +69,7 @@
             "iconUrl": "63534b06771e32d358b7f7aa40cadbfcce7e6a6d.jpg",
             "iconGrayUrl": "7bca03728b35215c129a5781533982a7b5aca81e.jpg",
             "hidden": true,
-            "globalPct": 20.9
+            "globalPct": 20.7
         },
         {
             "apiName": "FirstDeath",
@@ -80,7 +80,7 @@
             "iconUrl": "35b3d161c17d9b09ed002c5d0c5ab243ecc9b8d1.jpg",
             "iconGrayUrl": "7bca03728b35215c129a5781533982a7b5aca81e.jpg",
             "hidden": true,
-            "globalPct": 16.6
+            "globalPct": 16.4
         },
         {
             "apiName": "Boss1Eikthyr",
@@ -91,7 +91,7 @@
             "iconUrl": "7e1cf56c4043d2b2aad0274942709f29acba6f62.jpg",
             "iconGrayUrl": "7bca03728b35215c129a5781533982a7b5aca81e.jpg",
             "hidden": true,
-            "globalPct": 12.4
+            "globalPct": 12.2
         },
         {
             "apiName": "Boss2Elder",
@@ -102,7 +102,7 @@
             "iconUrl": "4310afd3ed9fffa67496b56bbe994ac8743ca51c.jpg",
             "iconGrayUrl": "8ac8b88dcd286595b72aa0c28546d74fcbb79516.jpg",
             "hidden": true,
-            "globalPct": 8.6
+            "globalPct": 8.5
         },
         {
             "apiName": "Boss3Bonemass",
@@ -113,7 +113,7 @@
             "iconUrl": "31b3b3e61e213de6416b931544da4f14f3293323.jpg",
             "iconGrayUrl": "8e46b6e1784e128370410d2bb920acba490bbeb5.jpg",
             "hidden": true,
-            "globalPct": 6.2
+            "globalPct": 6.1
         },
         {
             "apiName": "Boss4Moder",
@@ -135,7 +135,7 @@
             "iconUrl": "d201109e8ef7c602d5dc936450ea4d44f86f8c07.jpg",
             "iconGrayUrl": "8f746951410b3a2cfeec5e7b2f119dffb59715e9.jpg",
             "hidden": true,
-            "globalPct": 4.2
+            "globalPct": 4.1
         },
         {
             "apiName": "Boss6Queen",
@@ -146,7 +146,7 @@
             "iconUrl": "0b336642eccde21d742ead58b6eb247d2d68e62e.jpg",
             "iconGrayUrl": "1cf07ea6c7fbf6b20b178a2ee5b6332c14a4c2b4.jpg",
             "hidden": true,
-            "globalPct": 3.1
+            "globalPct": 3
         },
         {
             "apiName": "Boss7Fader",
@@ -168,7 +168,7 @@
             "iconUrl": "859c585b71eee0129b048b7353af58bb52860332.jpg",
             "iconGrayUrl": "60371fbb4fd8e0b0f7938d6a63717a87c9ecac95.jpg",
             "hidden": true,
-            "globalPct": 1.6
+            "globalPct": 1.5
         },
         {
             "apiName": "DeathByObliterator",
@@ -190,7 +190,7 @@
             "iconUrl": "b1e4855f64c66a40975becd8a7fe20aeca102cc8.jpg",
             "iconGrayUrl": "7bca03728b35215c129a5781533982a7b5aca81e.jpg",
             "hidden": true,
-            "globalPct": 4.5
+            "globalPct": 4.4
         },
         {
             "apiName": "DeathByTreeAll",
@@ -223,7 +223,7 @@
             "iconUrl": "9cbb176d3a0e5fbf1f6d411f5245ba848a921e73.jpg",
             "iconGrayUrl": "8ac8b88dcd286595b72aa0c28546d74fcbb79516.jpg",
             "hidden": false,
-            "globalPct": 4.8
+            "globalPct": 4.7
         },
         {
             "apiName": "GrindHarvest",
@@ -234,7 +234,7 @@
             "iconUrl": "90fa8302a69223ba7361c0872ba2a2f80e1c2e1c.jpg",
             "iconGrayUrl": "8ac8b88dcd286595b72aa0c28546d74fcbb79516.jpg",
             "hidden": false,
-            "globalPct": 3.7
+            "globalPct": 3.6
         },
         {
             "apiName": "GrindForager",
@@ -245,7 +245,7 @@
             "iconUrl": "26fb83790d3a2a95bffc0d300f604cd48a2720a3.jpg",
             "iconGrayUrl": "7bca03728b35215c129a5781533982a7b5aca81e.jpg",
             "hidden": false,
-            "globalPct": 3
+            "globalPct": 2.9
         },
         {
             "apiName": "KillAllCreatures",
@@ -278,7 +278,7 @@
             "iconUrl": "d2b64655d5dd898ef38841cee094a9885ac65a87.jpg",
             "iconGrayUrl": "60371fbb4fd8e0b0f7938d6a63717a87c9ecac95.jpg",
             "hidden": false,
-            "globalPct": 0.1
+            "globalPct": 0
         },
         {
             "apiName": "BuildHouse",
@@ -289,7 +289,7 @@
             "iconUrl": "8123144c57291c8528150704740f38932abd4afb.jpg",
             "iconGrayUrl": "7bca03728b35215c129a5781533982a7b5aca81e.jpg",
             "hidden": false,
-            "globalPct": 13.6
+            "globalPct": 13.5
         },
         {
             "apiName": "BuildVillage",
@@ -300,7 +300,7 @@
             "iconUrl": "671fedd891f5f64dbf4e1da9a8a0bf18131249de.jpg",
             "iconGrayUrl": "7bca03728b35215c129a5781533982a7b5aca81e.jpg",
             "hidden": false,
-            "globalPct": 10.1
+            "globalPct": 10
         },
         {
             "apiName": "GrindHoney",
@@ -443,7 +443,7 @@
             "iconUrl": "2a1286c658aa8bb8f34c0c2f1f4e30a4688ad496.jpg",
             "iconGrayUrl": "f7e675a9150b884ac85687f6d83eb70fce4ac415.jpg",
             "hidden": true,
-            "globalPct": 0.8
+            "globalPct": 0.7
         },
         {
             "apiName": "AllWeaponCraft",
@@ -531,7 +531,7 @@
             "iconUrl": "adcfc8d86d8b4acaf53a83047ffb776cdff1ad44.jpg",
             "iconGrayUrl": "7bca03728b35215c129a5781533982a7b5aca81e.jpg",
             "hidden": false,
-            "globalPct": 10.8
+            "globalPct": 10.7
         },
         {
             "apiName": "SoloBoss",
@@ -542,7 +542,7 @@
             "iconUrl": "abbca6d6f472cc3e47af7769d077b69ef6a74eea.jpg",
             "iconGrayUrl": "7bca03728b35215c129a5781533982a7b5aca81e.jpg",
             "hidden": false,
-            "globalPct": 6.1
+            "globalPct": 6
         },
         {
             "apiName": "BigFish",
@@ -564,7 +564,7 @@
             "iconUrl": "282cdb73be83710285b2614ec42f74eb78ab9e7b.jpg",
             "iconGrayUrl": "7bca03728b35215c129a5781533982a7b5aca81e.jpg",
             "hidden": false,
-            "globalPct": 7.8
+            "globalPct": 7.7
         },
         {
             "apiName": "GrindSail",
@@ -586,7 +586,7 @@
             "iconUrl": "1456505d3f097ed5b7c7f863d5f683133af51304.jpg",
             "iconGrayUrl": "7bca03728b35215c129a5781533982a7b5aca81e.jpg",
             "hidden": false,
-            "globalPct": 2
+            "globalPct": 1.9
         }
     ],
     "playtimeForever": 17,
@@ -602,7 +602,7 @@
             "unlockedAt": "2026-11-22T07:49:00.000Z",
             "iconUrl": "63534b06771e32d358b7f7aa40cadbfcce7e6a6d.jpg",
             "iconGrayUrl": "7bca03728b35215c129a5781533982a7b5aca81e.jpg",
-            "globalPct": 20.9
+            "globalPct": 20.7
         },
         {
             "apiName": "BuildHigh",

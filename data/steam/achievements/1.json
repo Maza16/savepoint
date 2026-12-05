@@ -108,7 +108,7 @@
             "description": "Complete a combo of 10 moves (any play mode)",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/35140/86215e3d11650e6aac6a8f78d9f4b4a476438c7c.jpg",
             "unlockedAt": "2026-11-23T12:16:45.000Z",
-            "globalPct": 55.7
+            "globalPct": 55.6
         },
         {
             "appId": 35140,
@@ -128,7 +128,7 @@
             "description": "",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/892970/63534b06771e32d358b7f7aa40cadbfcce7e6a6d.jpg",
             "unlockedAt": "2026-11-22T07:49:00.000Z",
-            "globalPct": 20.9
+            "globalPct": 20.7
         },
         {
             "appId": 648800,
@@ -668,7 +668,7 @@
             "description": "Capture 10 bees.",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/082d687c18362e445bdd4d509a8e9d1262d5d9cd.jpg",
             "unlockedAt": "2026-11-08T06:28:55.000Z",
-            "globalPct": 15.9
+            "globalPct": 16
         },
         {
             "appId": 648800,
@@ -818,7 +818,7 @@
             "description": "",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/548430/d6f66923fb67f3688eeebabb4e6ffde93bfd6e0e.jpg",
             "unlockedAt": "2026-10-25T03:37:01.000Z",
-            "globalPct": 10
+            "globalPct": 9.9
         },
         {
             "appId": 413150,
@@ -868,7 +868,7 @@
             "description": "A trinket given to new hunters who have proved themselves capable.",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/1446780/01c4593add4173fdfdfcf8e50b6e99438c7895e8.jpg",
             "unlockedAt": "2026-10-13T13:00:02.000Z",
-            "globalPct": 86.8
+            "globalPct": 86.7
         },
         {
             "appId": 582010,

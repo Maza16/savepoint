@@ -250,7 +250,7 @@
                     "unlockedAt": "2026-11-23T12:16:45.000Z",
                     "iconUrl": "86215e3d11650e6aac6a8f78d9f4b4a476438c7c.jpg",
                     "iconGrayUrl": "9be759fadf6fc234d8d5a6411873e5aecf6b6b02.jpg",
-                    "globalPct": 55.7
+                    "globalPct": 55.6
                 },
                 {
                     "apiName": "NEW_ACHIEVEMENT_1_25",
@@ -819,8 +819,8 @@
             "total": 49,
             "unlocked": 22,
             "gameName": "Stardew Valley",
-            "playtimeForever": 4114,
-            "lastPlayedTs": "2026-12-05T07:26:02.000Z",
+            "playtimeForever": 4221,
+            "lastPlayedTs": "2026-12-05T12:07:19.000Z",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/35d1377200084a4034238c05b0c8930451e2fb40.jpg",
             "lastUnlockedAt": "2026-12-04T06:05:00.000Z",
             "lastUnlockName": "Networking",
@@ -1317,7 +1317,7 @@
                     "unlockedAt": "2026-10-25T03:37:01.000Z",
                     "iconUrl": "d6f66923fb67f3688eeebabb4e6ffde93bfd6e0e.jpg",
                     "iconGrayUrl": "faf096df4e64bb1b785f97dbdd0987b95ed24c41.jpg",
-                    "globalPct": 10
+                    "globalPct": 9.9
                 },
                 {
                     "apiName": "CORPORATECLIMBER",
@@ -1353,7 +1353,7 @@
                     "unlockedAt": "2026-06-13T00:11:42.000Z",
                     "iconUrl": "17848de404d275a933178c572a38296c35f9d3d9.jpg",
                     "iconGrayUrl": "faf096df4e64bb1b785f97dbdd0987b95ed24c41.jpg",
-                    "globalPct": 17
+                    "globalPct": 16.9
                 }
             ]
         },
@@ -1781,7 +1781,7 @@
                     "unlockedAt": "2026-11-22T07:49:00.000Z",
                     "iconUrl": "63534b06771e32d358b7f7aa40cadbfcce7e6a6d.jpg",
                     "iconGrayUrl": "7bca03728b35215c129a5781533982a7b5aca81e.jpg",
-                    "globalPct": 20.9
+                    "globalPct": 20.7
                 },
                 {
                     "apiName": "BuildHigh",
@@ -1858,7 +1858,7 @@
                     "unlockedAt": "2026-07-20T10:42:23.000Z",
                     "iconUrl": "314fd84428cad2eb4b179f3f0cdbbe1de1baa1e9.jpg",
                     "iconGrayUrl": "c9e894a56f2d159cf2cee28c857cc654d43a2fc9.jpg",
-                    "globalPct": 52.2
+                    "globalPct": 52.3
                 },
                 {
                     "apiName": "start_settlement",
@@ -1876,7 +1876,7 @@
                     "unlockedAt": "2026-07-20T10:37:21.000Z",
                     "iconUrl": "e4f1896a828e4333fb6bb14265651b56416502b7.jpg",
                     "iconGrayUrl": "6ecb950d84bb20f8de8f8a11d5962679e3cbceac.jpg",
-                    "globalPct": 70.5
+                    "globalPct": 70.6
                 },
                 {
                     "apiName": "spelunker",
@@ -1926,7 +1926,7 @@
                     "unlockedAt": "2026-10-13T13:00:02.000Z",
                     "iconUrl": "01c4593add4173fdfdfcf8e50b6e99438c7895e8.jpg",
                     "iconGrayUrl": "961a1210bdcade769e4539b478b1127675be706b.jpg",
-                    "globalPct": 86.8
+                    "globalPct": 86.7
                 },
                 {
                     "apiName": "GC_Award_N_04",

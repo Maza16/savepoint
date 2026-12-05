@@ -58,7 +58,7 @@
             "iconUrl": "01c4593add4173fdfdfcf8e50b6e99438c7895e8.jpg",
             "iconGrayUrl": "961a1210bdcade769e4539b478b1127675be706b.jpg",
             "hidden": false,
-            "globalPct": 86.8
+            "globalPct": 86.7
         },
         {
             "apiName": "GC_Award_N_03",
@@ -168,7 +168,7 @@
             "iconUrl": "2c7283692778bee7a248c281a9dc164a4a9fb574.jpg",
             "iconGrayUrl": "37a2be7334d8dc06b86d5840771f91ebc89bbee5.jpg",
             "hidden": false,
-            "globalPct": 26.7
+            "globalPct": 26.6
         },
         {
             "apiName": "GC_Award_N_15",
@@ -531,7 +531,7 @@
             "iconUrl": "f953e22f25037033c74858ae269b26a6c94132ac.jpg",
             "iconGrayUrl": "276d58a0fca800c6beaf5ac1e33fae5dbceb40b5.jpg",
             "hidden": false,
-            "globalPct": 38.6
+            "globalPct": 38.5
         },
         {
             "apiName": "GC_Award_N_49",
@@ -641,7 +641,7 @@
             "iconUrl": "afc84aaad4c3e83a28168d88f4a8292b6413492f.jpg",
             "iconGrayUrl": "bd638d79e1dd720bc81f3cbb3c471528edba7b82.jpg",
             "hidden": false,
-            "globalPct": 4.2
+            "globalPct": 4.1
         },
         {
             "apiName": "GC_Award_N_MR_09",
@@ -795,7 +795,7 @@
             "iconUrl": "8611b25eb83a04f7b71c57d0018b4a11b7564faf.jpg",
             "iconGrayUrl": "9ba96b81ec0aca21244018712b2b672a23f27699.jpg",
             "hidden": false,
-            "globalPct": 24
+            "globalPct": 23.9
         },
         {
             "apiName": "GC_Award_N_MR_26",
@@ -905,7 +905,7 @@
             "iconUrl": "ffcbf9b3dfa184df2255ca1e501f41ba5f037dd9.jpg",
             "iconGrayUrl": "937dc1403a3ad9108e55d7bc5b2ef8e7816c2241.jpg",
             "hidden": false,
-            "globalPct": 22.5
+            "globalPct": 22.4
         },
         {
             "apiName": "GC_Award_N_MR_38",
@@ -916,7 +916,7 @@
             "iconUrl": "d12903d152fbcb9406099248e0490ed10c64194d.jpg",
             "iconGrayUrl": "3b2f6ef3fa3890bfd0301e1adf9d59c349c7be7a.jpg",
             "hidden": false,
-            "globalPct": 31.4
+            "globalPct": 31.3
         },
         {
             "apiName": "GC_Award_N_MR_39",
@@ -1004,7 +1004,7 @@
             "iconUrl": "1b7b04d0535d7bbca1841bbc0acba74c4c01ce0c.jpg",
             "iconGrayUrl": "b3f4e53b1526690fbb194b2cc3316b6351dec194.jpg",
             "hidden": false,
-            "globalPct": 27.7
+            "globalPct": 27.6
         },
         {
             "apiName": "GC_Award_N_MR_47",
@@ -1128,7 +1128,7 @@
             "unlockedAt": "2026-10-13T13:00:02.000Z",
             "iconUrl": "01c4593add4173fdfdfcf8e50b6e99438c7895e8.jpg",
             "iconGrayUrl": "961a1210bdcade769e4539b478b1127675be706b.jpg",
-            "globalPct": 86.8
+            "globalPct": 86.7
         },
         {
             "apiName": "GC_Award_N_04",
