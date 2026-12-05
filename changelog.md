@@ -1,5 +1,13 @@
 # Changelog
 
+## v26.12.05
+Activity opens on Playtime
+
+### Activity
+
+- improved: **Playtime** is the first view and opens by default
+  The switch now reads Playtime, Unlocks, Playing, and swiping follows that order. Old links to a view still work.
+
 ## v26.12.03
 A failed upload no longer leaves the site showing old data
 

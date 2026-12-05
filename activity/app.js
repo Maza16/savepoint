@@ -12,7 +12,7 @@ import { gameProps } from '../assets/game-sheet.js';
 import { useSwipeTabs } from '../assets/tabs.js';
 
 // The three views in swipe order, and the skeleton each shows while it slides in (PEEK_PARTS in assets/tabs.js)
-const VIEWS = ['achievements', 'playtime', 'playing'];
+const VIEWS = ['playtime', 'achievements', 'playing'];
 const VIEW_PEEKS = {
     achievements: ['chips', 'summary', 'h2', 'timeline'],
     playtime:     ['chips', 'summary', 'h2', 'timeline'],
@@ -745,10 +745,10 @@ const App = () => {
     const [loading,       setLoading]       = useState(true);
     const loadingMore = false;
     const [nextChunk,   setNextChunk]   = useState(2);
-    // View from the URL: ?view=playtime | playing (absent = achievements)
+    // View from the URL: ?view=unlocks | playing (absent = playtime; old ?view=playtime links still work)
     const [view,        setView]        = useState(() => {
         const v = new URLSearchParams(location.search).get('view');
-        return v === 'playtime' || v === 'playing' ? v : 'achievements';
+        return v === 'unlocks' || v === 'achievements' ? 'achievements' : v === 'playing' ? 'playing' : 'playtime';
     });
     // Playing view: games in rotation (assets/playing.js), loaded the first time the view opens
     const [playing,     setPlaying]     = useState(null);   // { games, groups } | { error: true }
@@ -775,8 +775,8 @@ const App = () => {
         setSelectedDay(null);
         if (next !== 'achievements' && filter === 'xbox') setFilter('all');
         const url = new URL(location.href);
-        if (next !== 'achievements') url.searchParams.set('view', next);
-        else url.searchParams.delete('view');
+        if (next === 'playtime') url.searchParams.delete('view');
+        else url.searchParams.set('view', next === 'achievements' ? 'unlocks' : next);
         history.replaceState(null, '', url);
     };
 
@@ -1105,7 +1105,7 @@ const App = () => {
                         {/* View switch */}
                         {/* Its own full-width row on mobile (three segments don't fit beside the title) */}
                         <div ref={switchRef} className="grid grid-cols-3 basis-full md:flex md:basis-auto p-[2px] rounded-[3px] border border-[#2a475e] bg-[#101214] md:ml-auto" role="tablist">
-                            {[['achievements', 'Unlocks', Trophy], ['playtime', 'Playtime', Clock], ['playing', 'Playing', Gamepad2]].map(([id, label, Icon]) => (
+                            {[['playtime', 'Playtime', Clock], ['achievements', 'Unlocks', Trophy], ['playing', 'Playing', Gamepad2]].map(([id, label, Icon]) => (
                                 <button key={id} role="tab" aria-selected={view === id} onClick={() => pickView(id)}
                                     className={`flex items-center justify-center gap-1.5 text-[12.5px] font-medium px-3 py-2 md:py-1.5 rounded-[2px] transition-colors ${
                                         view === id ? 'bg-[#2a475e] text-white' : 'text-[#546270] hover:text-[#c6d4df]'
