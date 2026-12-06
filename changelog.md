@@ -1,5 +1,13 @@
 # Changelog
 
+## v26.12.06
+Late-night sessions count on the right day in Recent activity
+
+### Hub
+
+- fix: **Recent activity** splits sessions that run past midnight
+  A session from 22:40 to 00:19 now counts 80 minutes on the first day and 19 on the next, the same as on the Activity page. The first day shows 24:00 as its last time.
+
 ## v26.12.05
 Activity opens on Playtime
 

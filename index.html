@@ -749,7 +749,8 @@
         return date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', ...(y !== now.getFullYear() ? { year: 'numeric' } : {}) });
       };
       const clock = (ms) => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
-      const fmtMin = (m) => m < 60 ? `${m}m` : `${Math.floor(m / 60)}h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}m` : ''}`;
+      // Minutes can be a share of a session split at midnight: rounded here, like Activity's fmtMinutes
+      const fmtMin = (x) => { const m = Math.round(x); return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}m` : ''}`; };
       const ROWS = 6, PHONE_ROWS = 4;
       const PLATFORM = {
         ra:    { color: '#e5b143', icon: './assets/icon-ra.png',    url: id => `https://retroachievements.org/game/${id}` },
@@ -772,14 +773,26 @@
 
         const raArtGames = (await fetchJsonOnce('./data/ra/art.json'))?.games ?? {};
         const groups = new Map();
-        const group = (platform, gameId, ms) => {
+        // atMidnight: the day's last activity is a session that went on past midnight (shown as 24:00)
+        const group = (platform, gameId, ms, atMidnight = false) => {
           const key = `${platform}:${gameId}:${localKey(ms)}`;
           if (!groups.has(key)) groups.set(key, { platform, gameId, day: localKey(ms), lastMs: 0, minutes: 0, unlocks: [], done: null });
-          const g = groups.get(key); g.lastMs = Math.max(g.lastMs, ms); return g;
+          const g = groups.get(key);
+          if (ms >= g.lastMs) { g.lastMs = ms; g.atMidnight = atMidnight; }
+          return g;
         };
+        // A session past local midnight counts on each day by the share played on it, like Activity
+        // (splitByDay in assets/time.js): before, all of it went to the day it ended
         for (const { p, f } of playFiles) for (const s of f?.sessions ?? []) {
-          const ms = Date.parse(s.end);
-          if (now - ms < 91 * 86400000) group(p, String(s.gameId), ms).minutes += s.minutes;
+          const endMs = Date.parse(s.end);
+          if (!(now - endMs < 91 * 86400000)) continue;
+          const st = Date.parse(s.start), startMs = st < endMs ? st : endMs, span = endMs - startMs;
+          for (let t = startMs; ;) {
+            const d = new Date(t), next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime();
+            if (next >= endMs) { group(p, String(s.gameId), endMs).minutes += span ? s.minutes * (endMs - t) / span : s.minutes; break; }
+            group(p, String(s.gameId), next - 1, true).minutes += s.minutes * (next - t) / span;
+            t = next;
+          }
         }
 
         // Unlocks: chunk 1 (91 days), older chunks only when that leaves fewer rows than shown
@@ -836,7 +849,7 @@
           }
           if (r.done) tags += `<span class="atag" style="border-color:${r.done.color}55;background:${r.done.color}14;color:${r.done.color};">${r.done.label}</span>`;
           const facts = [
-            r.minutes ? `<span>${fmtMin(r.minutes)} played</span>` : '',
+            Math.round(r.minutes) ? `<span>${fmtMin(r.minutes)} played</span>` : '',
             unlocks.length ? `<span class="n">${unlocks.length} unlock${unlocks.length > 1 ? 's' : ''}</span>` : '',
           ].filter(Boolean).join('<i>·</i>');
           const strip = unlocks.length ? `<div class="astrip">${unlocks.slice(0, 10).map(u => `<img src="${esc(u.icon)}" alt="" title="${esc(u.name)}" loading="lazy" onerror="this.style.visibility='hidden'">`).join('')}${unlocks.length > 10 ? `<span class="more">+${unlocks.length - 10}</span>` : ''}<span class="last">${esc(unlocks[0].name)}</span></div>` : '';
@@ -844,7 +857,7 @@
             <a${extra} class="arow${r.done ? ' done' : ''}" style="border-left-color:${P.color};" href="./profile/${r.platform}/?game=${encodeURIComponent(r.gameId)}" data-game="${r.platform}:${esc(r.gameId)}" data-game-title="${esc(info.name)}" data-game-icon="${esc(icon)}">
               <img class="aicon" src="${esc(icon)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
               <div class="amain">
-                <div class="atitle"><span class="t">${title}</span>${tags}<span class="when">${r.day === todayKey ? timeAgo(new Date(r.lastMs).toISOString()) : clock(r.lastMs)}</span></div>
+                <div class="atitle"><span class="t">${title}</span>${tags}<span class="when">${r.day === todayKey ? timeAgo(new Date(r.lastMs).toISOString()) : r.atMidnight ? '24:00' : clock(r.lastMs)}</span></div>
                 <div class="asub"><img src="${P.icon}" alt="">${facts}</div>
                 ${strip}
               </div>
