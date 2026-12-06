@@ -5,7 +5,7 @@ import { MEDIA_URL, SITE_URL, TILDE_TAG_COLORS } from './utils/constants.js';
 import { getMediaUrl, parseTitle, formatTimeAgo, raShot } from './utils/helpers.js';
 import { raIcon } from '../../assets/ra-icon.js';
 import { transformData } from './utils/transform.js';
-import { useSheet, useArtSrc, useAnimatedHeight, SheetHead, seriesTags, statusPills } from '../../assets/sheet.js';
+import { useSheet, useArtSrc, useAnimatedHeight, SheetHead, seriesTags, statusPills, ShareButton } from '../../assets/sheet.js';
 import { useGameView, shortAgo } from '../../assets/game-view.js';
 import { CompletionsPanel } from '../../assets/completions.js';
 import { SubFold, SubStrip, SubChips, subsMatch } from '../../assets/subseries.js';
@@ -331,6 +331,7 @@ const RAchievementModal = ({ game, onClose, onBack = null, backLabel = '', loadi
 
       <div ref={panelRef} className="sheet-panel" onClick={e => e.stopPropagation()}>
         <button onClick={close} className="sheet-close" aria-label="Close"><X size={15} /></button>
+        <ShareButton p="ra" id={game.id} />
         {onBack && <button onClick={onBack} className="sheet-back" aria-label={`Back to ${backLabel}`}><ChevronDown size={14} className="rotate-90" />{backLabel}</button>}
 
         {/* Header (shared SheetHead): blurred screenshot or wide art behind it; drag it down to close on phone */}

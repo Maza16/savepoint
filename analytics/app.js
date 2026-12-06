@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useContext, createContext, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BarChart3, ChevronDown, ChevronRight, Table, Check, Plus, EyeOff, CalendarDays, ListChecks, Star, Trophy, Users, Gamepad2, LayoutDashboard, Clock, Sparkles, Gem, CalendarCheck, RotateCcw, Timer, Moon } from 'lucide-react';
+import { BarChart3, ChevronDown, ChevronRight, Table, Check, Plus, EyeOff, CalendarDays, ListChecks, Star, Trophy, Users, Gamepad2, LayoutDashboard, Clock, Sparkles, Gem, CalendarCheck, RotateCcw, Timer, Moon, Share2 } from 'lucide-react';
 import { TabBar, useSwipeTabs, scrollToTabs } from '../assets/tabs.js';
 import { TZ, dayKey, todayKey, addDays, keyToDate, splitByDay, fmtDayKey } from '../assets/time.js';
 import { raIcon } from '../assets/ra-icon.js';
@@ -1146,7 +1146,47 @@ const App = () => {
         const newIcons = [...newGames].sort((a, b) => b.minutes - a.minutes || b.last - a.last).slice(0, 5)
             .map(x => ({ key: x.key, icon: data.meta[x.platform][x.id]?.icon ?? null }));
 
+        // ── Share card (assets/share.js): the period by the same rules as the page, for 30 days,
+        // 3 months, 12 months and this year (All time has no card)
+        const shareRecap = (() => {
+            if (period === 'all') return null;
+            const dayMin = {}, dayUn = {}, dayGame = {};
+            for (const x of days) if (inRange(x.key, startKey, endKey)) {
+                dayMin[x.key] = (dayMin[x.key] || 0) + x.minutes;
+                const gk = `${x.s.platform}-${x.s.gameId}`;
+                (dayGame[x.key] ??= {})[gk] = (dayGame[x.key][gk] || 0) + x.minutes;
+            }
+            for (const u of periodUnlocks) dayUn[u.key] = (dayUn[u.key] || 0) + 1;
+            const keys = [];
+            for (let k = startKey; k <= endKey; k = addDays(k, 1)) keys.push(k);
+            const gameOf = (gk, m) => { const [p, ...rest] = gk.split('-'); const id = rest.join('-');
+                return { p, id, name: parseTitle(nameOf(p, id)).baseTitle, icon: data.meta[p][id]?.icon ?? null, m: Math.round(m) }; };
+            const span = ks => { const per = {}; let m = 0, u = 0, act = 0;
+                for (const k of ks) { m += dayMin[k] || 0; u += dayUn[k] || 0; if ((dayMin[k] || 0) >= 1 || dayUn[k]) act++;
+                    for (const [gk, v] of Object.entries(dayGame[k] || {})) per[gk] = (per[gk] || 0) + v; }
+                const top = Object.entries(per).filter(([, v]) => v >= 1).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([gk, v]) => gameOf(gk, v));
+                return { minutes: Math.round(m), unlocks: u, active: act, games: Object.keys(per).length, top }; };
+            const all = span(keys);
+            const dMin = prev && prevPlayTracked ? pct(cur.minutes, prev.minutes) : null;
+            const label = PERIODS.find(p => p.id === period).label;
+            const base = { kind: period, label: period === '30d' ? 'Last 30 days' : label, from: startKey, to: endKey, ...all, sessions: cur.sessions, dMin };
+            if (period === '30d') return { ...base, bars: keys.map(k => ({ k, m: Math.round(dayMin[k] || 0), u: dayUn[k] || 0 })) };
+            if (period === '3m') {
+                const months = [0, 1, 2].map(i => { const a = monthStartKey(startKey, -i), ks = keys.filter(k => k.slice(0, 7) === a.slice(0, 7));
+                    return { name: keyToDate(a).toLocaleDateString('en-GB', { month: 'long' }), partial: i === 2, ...span(ks) }; });
+                const weeks = [];
+                for (let i = 0; i < keys.length; i += 7) weeks.push({ m: keys.slice(i, i + 7).reduce((n, k) => n + (dayMin[k] || 0), 0) });
+                return { ...base, months, weeks, year: keyToDate(endKey).getFullYear() };
+            }
+            // 12 months / this year: unlocks per month; this year shows the months still to come as empty
+            const first = keyToDate(startKey), y = keyToDate(endKey).getFullYear();
+            const months = Array.from({ length: 12 }, (_, i) => { const d = new Date(first.getFullYear(), first.getMonth() + i, 1), mk = dayKey(d).slice(0, 7);
+                return { l: d.toLocaleDateString('en-GB', { month: 'narrow' }), u: keys.filter(k => k.startsWith(mk)).reduce((n, k) => n + (dayUn[k] || 0), 0), future: mk > endKey.slice(0, 7) }; });
+            return { ...base, months, finished: cur.completions, title: period === 'year' ? `${y}${endKey.endsWith('-12-31') ? '' : ' so far'}` : 'Last 12 months' };
+        })();
+
         return {
+            shareRecap,
             artOf, topGameFull, hourAll, newIcons, weekdayMinutes, peakAt: peakMinutes ? peakAt : null,
             cur, prev, prevPlayTracked, playNote,
             playBuckets, unlockBuckets, playUnit, unit,
@@ -1522,6 +1562,12 @@ const App = () => {
                         <span className="ml-auto an-range" title={`Days and hours are shown in your timezone (${TZ})`}>
                             <CalendarDays size={12} /> {fmtDayKey(range.startKey)} – {fmtDayKey(range.endKey)}
                         </span>
+                        {view?.shareRecap && (
+                            <button className="share-btn anim-fade" aria-label="Share this period" title="Share this period"
+                                onClick={() => import('../assets/share.js').then(m => m.openShare({ kind: 'recap', recap: view.shareRecap }))}>
+                                <Share2 size={14} />
+                            </button>
+                        )}
                     </div>
                     <div className="flex flex-col gap-2">
                         <div className="frow" role="group" aria-label="Period">

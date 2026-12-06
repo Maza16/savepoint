@@ -30,6 +30,7 @@ Savepoint is a self-hosted gaming dashboard and achievement tracker for RetroAch
 - **Completions**: mastered, perfect and beaten games across all platforms on one timeline.
 - **Series**: group games into series across platforms, with sub-series and progress for each.
 - **Memory Card**: a public page for each year in games (top five, finished games, rarest unlocks, when you play, a title for the year), with a picture to share and a link that previews that year.
+- **Share cards**: any game, one unlock, an Analytics period, your finished games or your week as a picture for a story, a post or a link preview, plus stickers; shared from the phone or saved.
 - **Admin panel** on your computer to edit series, pick art for games, set win conditions, start data runs and publish.
 
 <img src="docs/images/activity.jpg" alt="Activity page on desktop and phone" width="100%">
@@ -232,7 +233,8 @@ You need [Node.js](https://nodejs.org) 20 or newer. `.env` holds the same keys a
 | **Data Diff** | What you changed, then **Commit**, **Push** or **Publish** both |
 | **Shared Series** | Series that mix platforms, shown on the Series page |
 | **Idle Games** | Games left running: their playtime is left out of Playing, Analytics and Memory Card, their unlocks still count |
-| **Hidden Games / Farm Games** | Games to leave out of Playing, Analytics and Memory Card entirely: any game you pick, or achievement farms (found on Steam automatically, or marked by hand) |
+| **Hidden Games** | Games gone from every page: lists, activity, completions, series and every total (Analytics can still show them) |
+| **Farm Games** | Achievement farms (found on Steam automatically, or marked by hand), left out of Playing, Analytics and Memory Card |
 | **RetroAchievements → Series / Art** | Series for the RA profile; pick wide art and stand-in icons from SteamGridDB (needs `SGDB_API_KEY`) |
 | **Steam / Xbox → Win Conditions** | The achievement that means "beaten" for a game, so it counts as beaten |
 | **Steam / Xbox → Series** | Series for those profiles |

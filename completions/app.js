@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Star, Gem, ChevronDown, Flame, Feather, Check, Plus, Medal, Clock } from 'lucide-react';
+import { Star, Gem, ChevronDown, Flame, Feather, Check, Plus, Medal, Clock, Share2 } from 'lucide-react';
 import { TZ, fmtDate, monthKey, yearOf, keyToDate } from '../assets/time.js';
 import { raIcon } from '../assets/ra-icon.js';
 import { gameProps } from '../assets/game-sheet.js';
@@ -551,6 +551,11 @@ const App = () => {
     const groups  = useMemo(() => groupByMonth(completions), [completions]);
     const loading = raProfile === null || steamProfile === null || beatenSteamGames === null
         || xboxProfile === null || beatenXboxGames === null;
+    // Share card (assets/share.js): the shelf of what the filters show, newest first
+    const shareShelf = useMemo(() => loading || !completions.length ? null : {
+        kind: 'shelf', label: 'Finished games', plat: platform, platName: { ra: 'RetroAchievements', steam: 'Steam', xbox: 'Xbox' }[platform],
+        items: completions.map(c => ({ p: c.platform, id: String(c.gameId), top: isComplete(c), icon: c.iconUrl })),
+    }, [completions, loading, platform]);
 
     // Group months under years for rendering
     const byYear = useMemo(() => {
@@ -602,6 +607,12 @@ const App = () => {
                             <span className="ml-1 text-[12px] text-[#8f98a0] anim-fade"><span className="text-[#c6d4df] font-semibold">{completions.length}</span> total</span>
                         )}
                         <span className="ml-auto text-[10px] text-[#546270]" title="Dates are shown in your timezone">{TZ}</span>
+                        {shareShelf && (
+                            <button className="share-btn anim-fade" aria-label="Share these games" title="Share these games"
+                                onClick={() => import('../assets/share.js').then(m => m.openShare({ kind: 'recap', recap: shareShelf }))}>
+                                <Share2 size={14} />
+                            </button>
+                        )}
                     </div>
                 </div>
             </header>

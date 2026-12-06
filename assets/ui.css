@@ -39,6 +39,20 @@
 }
 .sheet-close:hover { background: rgba(16, 18, 20, 0.9); }
 .sheet-close:focus-visible { outline: 2px solid #66c0f4; outline-offset: 2px; }
+.sheet-share {
+  position: absolute; z-index: 3; top: 12px; right: 50px; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; color: #fff;
+  background: rgba(16, 18, 20, 0.72); border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: background-color 150ms, transform 120ms;
+}
+.sheet-share:hover { background: rgba(16, 18, 20, 0.9); }
+.sheet-share:active { transform: scale(.92); }
+.sheet-share:focus-visible { outline: 2px solid #66c0f4; outline-offset: 2px; }
+.share-btn { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; color: #c6d4df; background: #131a22; border: 1px solid #2a475e; transition: color 150ms, border-color 150ms, transform 120ms; }
+.share-btn:hover { color: #fff; border-color: #66c0f4; } .share-btn:active { transform: scale(.92); }
+.share-btn:focus-visible { outline: 2px solid #66c0f4; outline-offset: 2px; }
+/* the title clears both round buttons when there's a share button */
+.sheet-share ~ .shd .shd-title, .sheet-share ~ * .shd-title { padding-right: 68px; }
 .sheet-title { text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7); }
 @media (min-width: 768px) { .sheet-grab { display: none; } }
 

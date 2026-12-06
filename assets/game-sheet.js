@@ -8,7 +8,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { X, ChevronLeft, Trophy, Medal, ExternalLink } from 'lucide-react';
-import { useSheet, useArtSrc, useAnimatedHeight, SheetHead } from './sheet.js';
+import { useSheet, useArtSrc, useAnimatedHeight, SheetHead, ShareButton } from './sheet.js';
 import { shortAgo } from './game-view.js';
 import { raIcon } from './ra-icon.js';
 
@@ -162,6 +162,7 @@ export function GameSheet({ g: hint, backLabel, onBack, onClose, profileLink = t
         h('div', { className: 'sheet-backdrop anim-backdrop' }),
         h('div', { ref: panelRef, className: 'sheet-panel', role: 'dialog', 'aria-label': baseTitle(g.title) || 'Game', onClick: e => e.stopPropagation() },
             h('button', { onClick: close, className: 'sheet-close', 'aria-label': 'Close' }, h(X, { size: 15 })),
+            !g.want && !g.missing && info && h(ShareButton, { p: g.p, id: g.id }),
             onBack && h('button', { onClick: onBack, className: 'sheet-back', 'aria-label': `Back to ${backLabel}` }, h(ChevronLeft, { size: 14 }), backLabel),
             h(SheetHead, {
                 dragRef, back: !!onBack,

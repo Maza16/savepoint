@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Activity, ChevronDown, Clock, Flame, Gamepad2, Hourglass, Trophy } from 'lucide-react';
+import { Activity, ChevronDown, Clock, Flame, Gamepad2, Hourglass, Trophy, Share2 } from 'lucide-react';
 import { PLATFORM_COLOR, TILDE_TAG_COLORS } from './utils/constants.js';
 import { fmtDay, fmtTime, fmtMinutes, fmtMinutesShort, parseTitle, xboxImg } from './utils/helpers.js';
 import { normalizeRA, normalizeSteam, normalizeXbox, normalizeSession } from './utils/normalizers.js';
@@ -1046,6 +1046,34 @@ const App = () => {
             .map(([day, list]) => ({ day, minutes: heatmapData[day]?.count ?? 0, sessions: [...list].sort((a, b) => b.endMs - a.endMs) }));
     }, [sessions, filter, selectedDay, heatmapData]);
 
+    // Share card (assets/share.js): the last 7 local days for the platform filter on screen, hours split at
+    // midnight like the timeline, unlocks from achievement chunk 1, the most played games
+    const shareWeek = useMemo(() => {
+        if (!playtime || !chunks) return null;
+        const on = p => filter === 'all' || filter === p;
+        const keys = Array.from({ length: 7 }, (_, i) => addDays(todayKey(), i - 6));
+        const idx = Object.fromEntries(keys.map((k, i) => [k, i]));
+        const days = keys.map(k => ({ k, m: 0, u: 0 }));
+        const per = {}, games = new Set();
+        for (const p of ['ra', 'steam']) if (on(p)) for (const s of sessions[p]) {
+            const parts = splitByDay(s.startMs, s.endMs), span = parts.reduce((a, x) => a + x.ms, 0);
+            for (const x of parts) {
+                const i = idx[x.key]; if (i == null) continue;
+                const m = span ? s.minutes * x.ms / span : s.minutes;
+                days[i].m += m;
+                (per[`${p}-${s.gameId}`] ??= { p, id: String(s.gameId), name: s.gameName, icon: s.gameIcon, m: 0 }).m += m;
+                if (m >= 1) games.add(`${p}-${s.gameId}`);
+            }
+        }
+        for (const p of ['ra', 'steam', 'xbox']) if (on(p)) for (const a of chunks[p]?.[0] ?? []) {
+            const i = idx[dayKey(a.unlockedAt)]; if (i != null) { days[i].u++; games.add(`${p}-${a.gameId}`); }
+        }
+        days.forEach(d => { d.m = Math.round(d.m); });
+        const top = Object.values(per).filter(g => g.m >= 1).sort((a, b) => b.m - a.m).slice(0, 3).map(g => ({ ...g, m: Math.round(g.m) }));
+        const minutes = days.reduce((a, d) => a + d.m, 0), unlocks = days.reduce((a, d) => a + d.u, 0);
+        return minutes || unlocks ? { kind: 'week', label: 'Last 7 days', from: keys[0], to: keys[6], days, minutes, unlocks, games: games.size, top } : null;
+    }, [playtime, chunks, sessions, filter]);
+
     // Scroll sentinel — reveal the next chunk (achievements) or 30 more days (playtime)
     const hasMore = view === 'playtime' ? visibleDays < playGroups.length : nextChunk <= 4;
     useEffect(() => {
@@ -1196,6 +1224,12 @@ const App = () => {
                                 <button key={f.id} onClick={() => { setFilter(f.id); setSelectedDay(null); }} aria-pressed={filter === f.id}
                                     className={`fchip ${filter === f.id ? 'on' : ''}`}>{f.label}</button>
                             ))}
+                            {shareWeek && (
+                                <button className="share-btn ml-auto anim-fade" aria-label="Share the last 7 days" title="Share the last 7 days"
+                                    onClick={() => import('../assets/share.js').then(m => m.openShare({ kind: 'recap', recap: shareWeek }))}>
+                                    <Share2 size={14} />
+                                </button>
+                            )}
                         </div>
 
                         {loading || (view === 'playtime' && !playtime) ? <SummarySkeleton /> : (
