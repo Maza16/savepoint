@@ -465,6 +465,44 @@ async function resolveHeaders(progress, cached, ids) {
     };
     await Promise.all(Array.from({ length: 12 }, worker));
     if (check.length) log.ok(`Store banners: checked ${check.length}, ${found} moved to a new address`);
+    await resolveCovers(progress, cached, check);
+}
+
+// Portrait covers (library_600x900) moved the same way, and some games name theirs differently
+// (portrait.png): 19 of 175 played games on 2026-12-07. The store's GetItems lists the real file;
+// saved as `coverUrl` (index + game file) when the fixed address is a 404.
+async function resolveCovers(progress, cached, check) {
+    for (const [appId, g] of Object.entries(progress)) {
+        if (!('coverUrl' in g) && cached[appId]?.coverUrl) g.coverUrl = cached[appId].coverUrl;
+    }
+    const missing = [];
+    let i = 0;
+    const worker = async () => {
+        while (i < check.length) {
+            const appId = check[i++], g = progress[appId];
+            try {
+                const r = await fetch(`https://cdn.akamai.steamstatic.com/steam/apps/${appId}/library_600x900.jpg`, { method: 'HEAD' });
+                if (r.ok) delete g.coverUrl;
+                else if (r.status === 404) missing.push(appId);   // other errors: CDN trouble, keep what we had
+            } catch { /* network: keep what we had */ }
+        }
+    };
+    await Promise.all(Array.from({ length: 12 }, worker));
+    let found = 0;
+    for (let k = 0; k < missing.length; k += 50) {
+        const ids = missing.slice(k, k + 50);
+        const q = { ids: ids.map(appid => ({ appid: Number(appid) })), context: { language: 'english', country_code: 'US' }, data_request: { include_assets: true } };
+        try {
+            const d = await fetch(`https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(JSON.stringify(q))}`).then(x => x.json());
+            for (const it of d?.response?.store_items ?? []) {
+                const a = it.assets, file = a?.library_capsule_2x || a?.library_capsule, g = progress[String(it.appid)];
+                if (!g || !file || !a.asset_url_format) continue;
+                g.coverUrl = 'https://shared.akamai.steamstatic.com/store_item_assets/' + a.asset_url_format.replace('${FILENAME}', file).replace(/\?.*$/, '');
+                found++;
+            }
+        } catch { /* store API trouble: keep what we had */ }
+    }
+    if (check.length) log.ok(`Portrait covers: checked ${check.length}, ${missing.length} not at the usual address, ${found} found`);
 }
 
 // =========================================================

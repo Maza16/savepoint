@@ -1,5 +1,17 @@
 # Changelog
 
+## v26.12.07
+Share cards show the cover art of Steam games that keep it under another name
+
+### Steam
+
+- fix: **Share cards** show the cover of games whose cover Steam keeps under another name
+  A game with no cover at all skips the cover designs instead of showing an empty card.
+
+### Pipelines
+
+- fix: **Steam** finds portrait covers that moved or were renamed
+
 ## v26.12.06
 Share cards for any game, unlock, Analytics period, your finished games and your week; hidden games are gone from every page; late-night sessions count on the right day in Recent activity; new code is never replaced by an older deploy
 

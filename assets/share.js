@@ -24,6 +24,13 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 // ── The game, in one shape for the three platforms ──────────────────────────
 // Art: hero = wide picture behind things (RA: the in-game screenshot, drawn pixelated: SteamGridDB picks
 // can't be exported, the host sends no CORS header), cover = portrait (Steam library, Xbox poster), icon.
+// The first address in the list that loads (with CORS, as the export needs it), else null
+const firstLoad = srcs => new Promise(ok => {
+    const l = [].concat(srcs).filter(Boolean);
+    const next = () => { const u = l.shift(); if (!u) return ok(null);
+        const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(u); i.onerror = next; i.src = u; };
+    next();
+});
 export async function loadGame(p, id) {
     const d = await getJson(`data/${p}/games/${id}.json`);
     if (!d) return null;
@@ -55,11 +62,14 @@ export async function loadGame(p, id) {
         const done = total > 0 && (unlocked >= total || (!steam && d.totalGamerscore > 0 && d.gamerscore >= d.totalGamerscore));
         g = { p, id, title: d.gameName, plat: steam ? 'Steam' : 'Xbox', achs, total, unlocked,
             minutes: d.playtimeForever ?? 0, gs: d.gamerscore ?? 0, gsTotal: steam ? 0 : d.totalGamerscore ?? 0,
-            art: steam ? { hero: [`${SA}${id}/library_hero.jpg`, header], cover: [`${SA}${id}/library_600x900_2x.jpg`, `${SA}${id}/library_600x900.jpg`], header, icon: header }
+            art: steam ? { hero: [`${SA}${id}/library_hero.jpg`, header], cover: d.coverUrl ? [d.coverUrl] : [`${SA}${id}/library_600x900_2x.jpg`, `${SA}${id}/library_600x900.jpg`], header, icon: header }
                 : { hero: [xboxImg(d.heroUrl, 1920), xboxImg(d.posterUrl, 1080)].filter(Boolean), cover: d.posterUrl ? xboxImg(d.posterUrl, 720) : null, header: xboxImg(d.iconUrl, 300), icon: xboxImg(d.iconUrl, 300) },
             state: done ? (steam ? 'perfect' : 'completed') : beat ? 'beaten' : 'progress', t: beat ? toMs(beat.beatenAt) : 0 };
         if (beat && !done) g.endName = beat.winConditionName;
     }
+    // The cover designs (Poster, Plate, Cover story, Split) only where a cover loads: some Steam games
+    // have none at all, and a missing picture left an empty card
+    if (g.art.cover) g.art.cover = await firstLoad(g.art.cover);
     g.total ??= g.achs.length; g.unlocked ??= g.achs.filter(a => a.on).length;
     g.pointsTotal = g.achs.reduce((n, a) => n + a.v, 0);
     // RA hardcore before any award: every earned achievement earned in hardcore
