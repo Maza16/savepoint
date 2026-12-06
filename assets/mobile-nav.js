@@ -51,6 +51,14 @@
     },
   };
 
+  // The profile tab's icon on a profile page: the platform's logo as a one-colour silhouette in the tab colour,
+  // so it sits with the line icons (the full-colour logos read as a photo beside them). RA and Xbox mask their
+  // own icon (transparent around the shape); Steam's icon is a solid disc, so its mark is a path (Simple Icons, CC0)
+  const STEAM_PATH = 'M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z';
+  const platformMark = (p) => p.short === 'Steam'
+    ? `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="${STEAM_PATH}"/></svg>`
+    : `<span class="mnav-plat${p.short === 'RA' ? ' wide' : ''}" style="--mark: url('${p.icon}')"></span>`;
+
   const isProfilePage = path.includes('/profile/');
   const currentPlatform = Object.values(PLATFORM_META).find(p => p.active);
   const profileActiveColor = currentPlatform ? currentPlatform.color : '#66c0f4';
@@ -74,13 +82,12 @@
       href: null, // opens popup instead
       active: isProfilePage,
       color: profileActiveColor,
-      icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="2" y="3" width="20" height="14" rx="2"/>
-        <path d="M8 21h8"/>
-        <path d="M12 17v4"/>
-        <circle cx="9" cy="10" r="2"/>
-        <path d="M15 10h2"/>
-        <path d="M15 13h2"/>
+      // On a profile page the tab shows that platform's logo; elsewhere a person (it's your profile on each platform)
+      icon: currentPlatform
+        ? platformMark(currentPlatform)
+        : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8" r="5"/>
+        <path d="M20 21a8 8 0 0 0-16 0"/>
       </svg>`,
     },
     {
@@ -219,6 +226,24 @@
       border-radius: 0 0 2px 2px;
     }
 
+    /* Profile tab on a profile page: the platform logo as a silhouette in the tab colour (platformMark) */
+    .mnav-plat {
+      display: block; width: 20px; height: 20px; background: currentColor;
+      -webkit-mask: var(--mark) center / contain no-repeat; mask: var(--mark) center / contain no-repeat;
+    }
+    .mnav-plat.wide { width: 22px; }
+    /* The caret marks a tab that opens a menu (shown once there are 2+ platforms to pick); turns over while open */
+    .mnav-lbl { position: relative; display: inline-flex; }
+    .mnav-caret {
+      position: absolute; left: 100%; top: 50%; margin-left: 2px;
+      width: 8px; height: 8px; margin-top: -4px;
+      opacity: 0; transition: opacity 0.2s, transform 0.2s;
+    }
+    .mnav-item.mnav-menu .mnav-caret { opacity: 1; }
+    .mnav-item.mnav-open .mnav-caret { transform: rotate(180deg); }
+    .mnav-item.mnav-open { color: var(--mnav-color, #66c0f4); }
+    .mnav-item.mnav-open .mnav-icon svg { stroke: var(--mnav-color, #66c0f4); }
+
     /* ── Profile popup ── */
     /* The backdrop fades with the popup (opacity, not display, so it animates both ways) */
     .mnav-popup-backdrop {
@@ -340,7 +365,9 @@
           aria-label="${t.label}"
         >
           <span class="mnav-icon">${t.icon}</span>
-          <span class="mnav-label">${t.label}</span>
+          ${t.href === null
+            ? `<span class="mnav-lbl"><span class="mnav-label">${t.label}</span><svg class="mnav-caret" viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 5.5 4 3l2.5 2.5"/></svg></span>`
+            : `<span class="mnav-label">${t.label}</span>`}
         </${tag}>`;
     })
     .join('');
@@ -361,24 +388,38 @@
 
   // ── Popup open / close ────────────────────────────────────────────────────
   let popupOpen = false;
+  const profileBtn = nav.querySelector('[data-id="profile"]');
+
+  // The menu rises from the Profile tab (not the middle of the bar), kept 8px inside the screen
+  function placePopup() {
+    const b = profileBtn.getBoundingClientRect(), w = popup.offsetWidth, vw = document.documentElement.clientWidth;
+    const x = Math.min(Math.max(b.left + b.width / 2, 8 + w / 2), vw - 8 - w / 2);
+    popup.style.left = x + 'px';
+  }
 
   function openPopup() {
     popupOpen = true;
+    placePopup();
     popup.classList.add('open');
     backdrop.classList.add('open');
+    profileBtn.classList.add('mnav-open');
+    profileBtn.setAttribute('aria-expanded', 'true');
   }
 
   function closePopup() {
     popupOpen = false;
     popup.classList.remove('open');
     backdrop.classList.remove('open');
+    profileBtn?.classList.remove('mnav-open');
+    profileBtn?.setAttribute('aria-expanded', 'false');
   }
 
   backdrop.addEventListener('click', closePopup);
 
   // Profile tab click
-  const profileBtn = nav.querySelector('[data-id="profile"]');
   if (profileBtn) {
+    profileBtn.setAttribute('aria-haspopup', 'dialog');
+    profileBtn.setAttribute('aria-expanded', 'false');
     profileBtn.addEventListener('click', (e) => {
       e.preventDefault();
       if (popupOpen) { closePopup(); return; }
@@ -436,6 +477,8 @@
         a.addEventListener('click', closePopup);
         popup.appendChild(a);
       });
+      // One platform: the tab goes straight to it, so no menu caret
+      if (visible.length > 1) profileBtn?.classList.add('mnav-menu');
     })
     .catch(() => {
       const loadingEl = popup.querySelector('.mnav-popup-loading');

@@ -1,12 +1,17 @@
 # Changelog
 
 ## v26.12.06
-Late-night sessions count on the right day in Recent activity
+Late-night sessions count on the right day in Recent activity; the Profile tab shows which platform you're on
 
 ### Hub
 
 - fix: **Recent activity** splits sessions that run past midnight
   A session from 22:40 to 00:19 now counts 80 minutes on the first day and 19 on the next, the same as on the Activity page. The first day shows 24:00 as its last time.
+
+### Structure
+
+- improved: **Profile tab** shows the platform's logo and opens its menu in place
+  On a profile page the bottom-nav tab shows the RetroAchievements, Steam or Xbox logo in the platform's colour, and a person icon elsewhere. A small caret marks it as a menu, turning over while it's open, and the platform list now rises from the tab itself instead of the middle of the bar.
 
 ## v26.12.05
 Activity opens on Playtime
