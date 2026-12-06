@@ -32,8 +32,12 @@ jobs:
       name: github-pages
       url: ${{ steps.retry3.outputs.page_url || steps.retry2.outputs.page_url || steps.retry1.outputs.page_url || steps.deployment.outputs.page_url }}
     steps:
+      # ref: main, not the triggering commit: a data run calls this with the main it started on, so a push that
+      # landed while it ran was deployed and then overwritten with the older code (2026-12-06, the new nav)
       - name: Checkout main
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       # Before the first data run there is no data branch: the site deploys without data
       - name: Look for the data branch

@@ -1,12 +1,17 @@
 # Changelog
 
 ## v26.12.06
-Late-night sessions count on the right day in Recent activity; the Profile tab shows which platform you're on
+Late-night sessions count on the right day in Recent activity; the Profile tab shows which platform you're on; new code is never replaced by an older deploy
 
 ### Hub
 
 - fix: **Recent activity** splits sessions that run past midnight
   A session from 22:40 to 00:19 now counts 80 minutes on the first day and 19 on the next, the same as on the Activity page. The first day shows 24:00 as its last time.
+
+### Pipelines
+
+- fix: **Deploys** always publish the latest code
+  A change pushed while a data update was running could be replaced minutes later by the older version of the site.
 
 ### Structure
 
