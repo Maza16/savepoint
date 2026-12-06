@@ -13,6 +13,8 @@
 //   --game <ra id>          the RetroAchievements game whose sheet is shown; default the last played
 //   --url <address>         shown in the browser frames; default you.github.io/savepoint
 //   --only memory,hero      only these posters (and only the screenshots they use)
+//   --share <p:id:design,…> the share cards on the share poster, e.g. steam:1903340:s1,ra:3952:w3; default picked from
+//                           your finished and recent games (story, post, wide, two stickers)
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -26,14 +28,17 @@ const HEADER_ART = arg('header-art');
 const HEADER_PAGES = arg('header-pages', 'hub,ra').split(',');
 const URL_LABEL = arg('url', 'you.github.io/savepoint');
 const ONLY = arg('only')?.split(',');
+const SHARE = arg('share')?.split(',').map(x => x.split(':'));
 // The screenshots each poster uses, so --only shoots no more than it needs
 const USES = { hero: ['d-hub', 'hub'], profiles: ['d-ra', 'steam', 'xbox'], activity: ['d-activity', 'playing', 'activity'],
-    analytics: ['analytics', 'd-analytics'], collection: ['d-completions', 'series', 'sheet'], how: [], memory: ['memory', 'd-memory'] };
+    analytics: ['analytics', 'd-analytics'], collection: ['d-completions', 'series', 'sheet'], how: [], memory: ['memory', 'd-memory'], share: ['cards'] };
 const wanted = n => !ONLY || ONLY.some(p => USES[p]?.includes(n));
 
 let chromium;
 try { ({ chromium } = require('playwright')); }
 catch { console.error('Needs Playwright: npm install, then npx playwright install chromium'); process.exit(1); }
+// Playwright's own Chromium, else the Chrome installed on this computer
+const launch = () => chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
 
 // ── A static server for this checkout ────────────────────────────────────────
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.md': 'text/markdown', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.jpg': 'image/jpeg' };
@@ -66,7 +71,7 @@ async function capture() {
     const server = await serve();
     const base = `http://127.0.0.1:${server.address().port}/`;
     fs.mkdirSync(SHOTS, { recursive: true });
-    const browser = await chromium.launch();
+    const browser = await launch();
     for (const [list, w, h] of [[phone, 420, 900], [desktop, 1440, 900]]) {
         const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2 });
         if (HEADER_ART) await ctx.addInitScript(([art, pages, keys]) => {
@@ -86,8 +91,73 @@ async function capture() {
         }
         await ctx.close();
     }
+    if (wanted('cards')) await shootCards(browser, base);
     await browser.close();
     server.close();
+}
+
+// ── Share cards ──────────────────────────────────────────────────────────────
+// Drawn by the site's own assets/share-cards.js at their real size (1080 × 1920 …), one per slot of the poster.
+// Each slot takes the first of its designs that a game not used yet has (story, post, wide, two stickers).
+const CARD_SLOTS = [['s1', 's14', 's6', 's10'], ['p13', 'p1', 'p14', 'p2'], ['w3', 'w16', 'w5', 'w1', 'w2'], ['o4', 'o1'], ['o1', 'o6', 'o3']];
+async function shootCards(browser, base) {
+    const ctx = await browser.newContext({ viewport: { width: 1400, height: 2000 }, deviceScaleFactor: 2 });   // 2×: the stickers are 200 px
+    const page = await ctx.newPage();
+    await page.goto(base + 'changelog/', { waitUntil: 'load' });
+    const picked = await page.evaluate(async ([slots, share]) => {
+        const { designsFor, fit } = await import('/assets/share-cards.js');
+        const { loadGame } = await import('/assets/share.js');
+        const get = p => fetch('/' + p).then(r => r.ok ? r.json() : null).catch(() => null);
+        const cfg = await get('data/hub/config.json');
+        const ctx = { user: cfg?.username ?? 'Player', avatar: '/assets/avatar.png', mark: '/assets/favicon.svg', mosaic: '/assets/art-fallback.webp' };
+        const [ra, st, xb, beaten] = await Promise.all(['data/ra/profile.json', 'data/steam/profile.json', 'data/xbox/profile.json', 'data/steam/beaten.json'].map(get));
+        // Candidates, mixed so the cards show every tier: perfect / mastered (gold), beaten (silver), in progress
+        const raAwards = (ra?.pageAwards?.visibleUserAwards ?? []).sort((a, b) => Date.parse(b.awardedAt) - Date.parse(a.awardedAt));
+        const raOf = re => raAwards.filter(a => re.test(a.awardType)).slice(0, 2).map(a => ['ra', a.awardData]);
+        const cands = share ?? [...(st?.perfectGames ?? []).slice(0, 2).map(g => ['steam', g.appId]), ...(beaten?.games ?? []).slice(0, 2).map(g => ['steam', g.appId]),
+            ...raOf(/Mastery/), ...raOf(/Beaten/), ...(ra?.recentlyPlayedGames ?? []).slice(0, 2).map(g => ['ra', g.gameId]),
+            ...(xb?.perfectGames ?? []).slice(0, 2).map(g => ['xbox', g.titleId])];
+        const games = [];
+        for (const [p, id, design] of cands) { const g = await loadGame(p, id); if (g) games.push({ p, id, design, list: designsFor({ type: 'game', g }, ctx) }); }
+        // --share: one card per entry, in order. Otherwise each slot takes its first design from a game no other slot used yet
+        const used = new Set(), out = [];
+        if (share) games.forEach(g => { const d = g.list.find(x => x.id === g.design); if (d) out.push(d); });
+        else for (const ids of slots) {
+            const pick = ids.flatMap(id => games.map(g => [g, g.list.find(x => x.id === id)])).filter(([, d]) => d);
+            const [g, d] = pick.find(([g]) => !used.has(g)) ?? pick[0] ?? [];
+            if (d) { used.add(g); out.push(d); }
+        }
+        // The cards' font, at the document level so the shadow roots can use it
+        document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&display=swap">');
+        const sheet = new CSSStyleSheet(); sheet.replaceSync(await fetch('/assets/share-cards.css').then(r => r.text()));
+        document.body.innerHTML = '';
+        for (const el of [document.documentElement, document.body]) el.style.setProperty('background', 'transparent', 'important');
+        for (const [i, d] of out.entries()) {
+            const host = document.createElement('div');
+            host.id = `card-${i}`; host.style.cssText = `width:${d.w}px;height:${d.h}px;margin-bottom:40px`;
+            const sh = host.attachShadow({ mode: 'open' });
+            sh.adoptedStyleSheets = [sheet]; sh.innerHTML = d.html;
+            sh.querySelectorAll('img[data-alt]').forEach(img => img.addEventListener('error', function next() {
+                const alts = (img.dataset.alt || '').split('|').filter(Boolean);
+                if (!alts.length) { img.removeEventListener('error', next); img.style.visibility = 'hidden'; return; }
+                img.dataset.alt = alts.slice(1).join('|'); img.src = alts[0];
+            }));
+            document.body.appendChild(host);
+        }
+        await document.fonts.ready;
+        await new Promise(r => setTimeout(r, 400));
+        document.querySelectorAll('body > div').forEach(h => fit(h.shadowRoot));
+        await Promise.all([...document.querySelectorAll('body > div')].flatMap(h => [...h.shadowRoot.querySelectorAll('img')])
+            .map(i => i.complete ? null : new Promise(ok => { i.onload = i.onerror = ok; })));
+        return out.map((d, i) => ({ slot: `card-${i}`, id: d.id, name: d.name, kind: d.kind, w: d.w, h: d.h }));
+    }, [CARD_SLOTS, SHARE]);
+    await page.waitForTimeout(1500);
+    for (const c of picked) {
+        await page.locator('#' + c.slot).screenshot({ path: path.join(SHOTS, `${c.slot}.png`), omitBackground: true });
+        console.log(`  card ${c.slot}: ${c.name} (${c.id})`);
+    }
+    fs.writeFileSync(path.join(SHOTS, 'cards.json'), JSON.stringify(picked));
+    await ctx.close();
 }
 
 // ── Posters ──────────────────────────────────────────────────────────────────
@@ -123,7 +193,11 @@ p.lede{font-size:23px;line-height:1.5;color:#9fb0bf;max-width:32ch}
 .browser .bar i{width:11px;height:11px;border-radius:50%;background:#2a3a4c}
 .browser .bar span{margin-left:14px;font:500 13px 'IBM Plex Sans';color:#6b7a88;background:#0b0f15;padding:5px 16px;border-radius:999px}
 .browser img{display:block;width:100%;object-fit:cover;object-position:top}
-.crystal{width:120px;height:120px;margin:-18px}`;
+.crystal{width:120px;height:120px;margin:-18px}
+.card{position:absolute;display:block;border-radius:12px;box-shadow:0 40px 80px -24px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.06)}
+.stk{position:absolute;display:block;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
+.clab{position:absolute;display:flex;gap:10px;align-items:baseline;font-size:15px;color:#6b7a88}
+.clab b{font:700 15px 'Oxanium';letter-spacing:.14em;text-transform:uppercase;color:#c6d4df}`;
     const chips = `<div class="chips"><span class="chip"><img src="${A('icon-ra.png')}">RetroAchievements</span><span class="chip"><img src="${A('icon-steam.png')}">Steam</span><span class="chip"><img src="${A('icon-xbox.png')}">Xbox</span></div>`;
     const G = (x, y, w, h, c) => `<div class="glow" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${c}"></div>`;
     const phone = (n, x, y, w, z = 2) => has(n) ? `<div class="phone dev" style="left:${x}px;top:${y}px;width:${w}px;z-index:${z}"><img src="${S(n)}"></div>` : '';
@@ -140,6 +214,20 @@ p.lede{font-size:23px;line-height:1.5;color:#9fb0bf;max-width:32ch}
         return `<div class="poster" style="height:980px">${G(200, 360, 900, 520, 'rgba(87,203,222,.22)')}${G(1050, 380, 560, 520, 'rgba(229,177,67,.2)')}
     ${head('Memory Card', 'Your year in games, <span class="grad">ready to share</span>', 'A page for every year: your top five, finished games, rarest unlocks and a title picked from what made it different. Share it as a picture, or as a link that previews that year.')}
     ${stage(640, browser('d-memory', '/memory-card', 0, 20, 960, 560) + phone('memory', 900, -20, 255, 2) + card)}</div>`;
+    };
+    // Share cards: the cards shootCards drew, one per format, at their real proportions
+    const sharePoster = () => {
+        let cards = [];
+        try { cards = JSON.parse(fs.readFileSync(path.join(SHOTS, 'cards.json'), 'utf8')).filter(c => has(c.slot)); } catch {}
+        const first = k => cards.find(c => c.kind === k);
+        const [story, post, wide] = ['story', 'post', 'wide'].map(first), stickers = cards.filter(c => c.kind === 'sticker').slice(0, 2);
+        const lab = (x, y, w, t, sub) => `<div class="clab" style="left:${x}px;top:${y}px;width:${w}px"><b>${t}</b>${sub}</div>`;
+        const card = (c, x, y, w, label, sub) => c ? `<img class="card" src="${S(c.slot)}" style="left:${x}px;top:${y}px;width:${w}px">${lab(x, y + Math.round(w * c.h / c.w) + 16, w, label, sub)}` : '';
+        const stk = stickers.map((c, i) => `<img class="stk" src="${S(c.slot)}" style="left:${952 + i * 250}px;top:394px;width:210px">`).join('')
+            + (stickers.length ? lab(952, 620, 460, 'Stickers', 'transparent PNG') : '');
+        return `<div class="poster" style="height:1060px">${G(120, 420, 760, 560, 'rgba(229,177,67,.2)')}${G(900, 340, 640, 520, 'rgba(102,192,244,.24)')}
+    ${head('Share cards', 'Any game, <span class="grad">as a picture</span>', 'A game, one unlock, a month of Analytics, your finished games or your week, drawn from your own data for a story, a post or a link. Share it straight from the phone, or save it.')}
+    ${stage(700, card(story, 0, 0, 340, 'Story', '1080 × 1920') + card(post, 380, 0, 484, 'Post', '1080 × 1350') + card(wide, 904, 0, 536, 'Wide', 'link preview, 1200 × 630') + stk)}</div>`;
     };
     const posters = {
         hero: `<div class="poster" style="height:900px;display:grid;grid-template-columns:580px 1fr;align-items:center;gap:20px">
@@ -161,6 +249,7 @@ p.lede{font-size:23px;line-height:1.5;color:#9fb0bf;max-width:32ch}
     ${head('Analytics', 'Months of play, <span class="grad">in charts</span>', 'Hours, unlocks and sessions for any period, compared with the one before. Your daily rhythm, peak hours and top game.')}
     ${stage(620, phone('analytics', 0, -30, 260, 2) + browser('d-analytics', '/analytics', 300, 20, 1140, 560))}</div>`,
         memory: memoryPoster(),
+        share: sharePoster(),
         collection: `<div class="poster" style="height:980px">${G(260, 320, 820, 520, 'rgba(229,177,67,.24)')}${G(1000, 420, 600, 500, 'rgba(102,192,244,.22)')}
     ${head('Completions and series', 'Your collection, <span class="grad">organised</span>', 'Mastered, perfect and beaten games on one timeline. Series across platforms, with sub-series and progress for each.')}
     ${stage(640, browser('d-completions', '/completions', 0, 20, 920, 560) + phone('series', 940, -20, 255, 1) + phone('sheet', 1185, 40, 255, 2))}</div>`,
@@ -180,7 +269,7 @@ p.lede{font-size:23px;line-height:1.5;color:#9fb0bf;max-width:32ch}
     let sharp;
     try { sharp = require('sharp'); } catch { console.error('Needs sharp: npm install'); process.exit(1); }
     fs.mkdirSync(OUT, { recursive: true });
-    const chrome = await chromium.launch();
+    const chrome = await launch();
     const page = await chrome.newPage({ viewport: { width: 1600, height: 800 } });
     for (const [name, body] of Object.entries(posters).filter(([n]) => !ONLY || ONLY.includes(n))) {
         const file = path.join(SHOTS, `poster-${name}.html`);

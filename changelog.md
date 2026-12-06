@@ -42,6 +42,8 @@ Share cards for any game, unlock, Analytics period, your finished games and your
 - improved: **Beaten** share cards carry the medal, and Plate's frame takes the status colour
   The medal replaces the check mark on the Stamp, the Road and beaten labels. Plate's frame is gold for completed games, silver for beaten and the platform's colour while playing.
 - fix: **Completed** games' Plate, Cover story, Banner and Road show their gold again
+- fix: **Ending** cards no longer leave one word alone on the last line
+- new: **Share card poster** in the README, made by `npm run posters` from your own games
 - improved: **Profile tab** shows the platform's logo and opens its menu in place
   On a profile page the bottom-nav tab shows the RetroAchievements, Steam or Xbox logo in the platform's colour, and a person icon elsewhere. A small caret marks it as a menu, turning over while it's open, and the platform list now rises from the tab itself instead of the middle of the bar.
 

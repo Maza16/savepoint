@@ -405,6 +405,7 @@ h1 { font-weight: 800; letter-spacing: -.02em; line-height: 1.02; text-wrap: bal
 .s14 .of { margin-top: 60px; padding-top: 44px; width: 100%; } .s14 .of b { font-size: 46px; } .s14 .of span { font-size: 34px; margin-top: 14px; }
 .p13 .ic { width: 320px; height: 320px; margin: 0 0 40px; } .p13 .kick { font-size: 30px; } .p13 h1 { font-size: 88px; margin: 12px 0 20px; } .p13 .desc { font-size: 34px; max-width: 820px; }
 .p13 .of { margin-top: 40px; padding-top: 32px; width: 100%; } .p13 .of b { font-size: 42px; } .p13 .of span { font-size: 31px; margin-top: 12px; }
+.s14 .of span, .p13 .of span { text-wrap: balance; }
 .w13 .ic { position: absolute; left: 56px; top: 50%; width: 256px; height: 256px; margin-top: -156px; } .w13 .safe { left: 372px; } .w13 .kick { font-size: 24px; margin-top: 46px; }
 .w13 h1 { font-size: 68px; margin: 8px 0 14px; } .w13 .desc { font-size: 25px; max-width: 700px; } .w13 .of { margin-top: 26px; padding-top: 20px; } .w13 .of b { font-size: 29px; } .w13 .of span { font-size: 23px; margin-top: 8px; }
 .w13 .id { position: absolute; left: 56px; bottom: 48px; }

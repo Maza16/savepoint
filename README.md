@@ -36,6 +36,7 @@ Savepoint is a self-hosted gaming dashboard and achievement tracker for RetroAch
 <img src="docs/images/activity.jpg" alt="Activity page on desktop and phone" width="100%">
 <img src="docs/images/analytics.jpg" alt="Analytics page on desktop and phone" width="100%">
 <img src="docs/images/collection.jpg" alt="Completions timeline and series on desktop and phone" width="100%">
+<img src="docs/images/share.jpg" alt="Share cards: a story, a post, a wide link preview and two stickers drawn from real games" width="100%">
 
 ## How it works
 
@@ -268,7 +269,7 @@ The pages and pictures are built on every deploy (`scripts/build-recap.js`, then
 - **Custom domain**: **Settings → Pages → Custom domain**. Everything works under any address.
 - **Colours and layout**: the site is plain files: pages in their folders (`profile/ra/`, `activity/`, …), shared styles in `assets/ui.css`. Edit and push; there is no build step.
 - **Changelog**: `changelog.md` is shown at `/changelog/`. Keep your own notes there, or ignore it.
-- **Posters**: the images in this README are made by `npm run posters` from screenshots of your own site (after `npm run data:pull`, and `npx playwright install chromium` once). Run it again after changing the look. `--header-art <image url>` puts one picture behind the hub and RA headers instead of your latest game. The other options are listed at the top of `scripts/posters.js`.
+- **Posters**: the images in this README are made by `npm run posters` from screenshots of your own site (after `npm run data:pull`; it uses Playwright's Chromium, `npx playwright install chromium`, or the Chrome installed on your computer). Run it again after changing the look. `--header-art <image url>` puts one picture behind the hub and RA headers instead of your latest game; `--share steam:<id>:s1,…` picks the games and designs on the share card poster. The other options are listed at the top of `scripts/posters.js`.
 
 ## Getting updates
 
