@@ -62,7 +62,7 @@ export async function loadGame(p, id) {
         const done = total > 0 && (unlocked >= total || (!steam && d.totalGamerscore > 0 && d.gamerscore >= d.totalGamerscore));
         g = { p, id, title: d.gameName, plat: steam ? 'Steam' : 'Xbox', achs, total, unlocked,
             minutes: d.playtimeForever ?? 0, gs: d.gamerscore ?? 0, gsTotal: steam ? 0 : d.totalGamerscore ?? 0,
-            art: steam ? { hero: [`${SA}${id}/library_hero.jpg`, header], cover: d.coverUrl && !/\/portrait\.png$/.test(d.coverUrl) ? [d.coverUrl] : [`${SA}${id}/library_600x900_2x.jpg`, `${SA}${id}/library_600x900.jpg`], header, icon: header }
+            art: steam ? { hero: [`${SA}${id}/library_hero.jpg`, header], banner: [`${SA}${id}/capsule_616x353.jpg`, header], cover: d.coverUrl && !/\/portrait\.png$/.test(d.coverUrl) ? [d.coverUrl] : [`${SA}${id}/library_600x900_2x.jpg`, `${SA}${id}/library_600x900.jpg`], header, icon: header }
                 : { hero: [xboxImg(d.heroUrl, 1920), xboxImg(d.posterUrl, 1080)].filter(Boolean), cover: d.posterUrl ? xboxImg(d.posterUrl, 720) : null, header: xboxImg(d.iconUrl, 300), icon: xboxImg(d.iconUrl, 300) },
             state: done ? (steam ? 'perfect' : 'completed') : beat ? 'beaten' : 'progress', t: beat ? toMs(beat.beatenAt) : 0 };
         if (beat && !done) g.endName = beat.winConditionName;

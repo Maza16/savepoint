@@ -1,12 +1,14 @@
 # Changelog
 
 ## v26.12.07
-Share cards find Steam covers that moved, and skip the cover designs for games without one
+Share cards find Steam covers that moved, and games without a cover get Poster and Plate built around their banner
 
 ### Steam
 
 - fix: **Share cards** no longer show an empty cover
-  A cover Steam moved is found again. A game with no cover skips Poster, Plate, Cover story and Split instead of showing an empty card or Steam's blurred stand-in.
+  A cover Steam moved is found again. A game with no cover skips Cover story and Split instead of showing an empty card or Steam's blurred stand-in.
+- new: **Poster** and **Plate** for games without a cover
+  The game's store capsule across the card or in a wide frame, so these games keep three story designs.
 
 ### Pipelines
 

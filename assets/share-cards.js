@@ -172,8 +172,10 @@ const game = (g, ctx) => {
     const sty = tint(g);
     return [
         fin && { id: 's14', name: 'Ending', kind: 'story', html: ending(g, 'story', 's14', ctx) },
-        g.art.cover && { id: 's1', name: 'Poster', kind: 'story', html: `
-        <div class="card story s1" style="--c:${c}">${im(g.art.cover, 'bg', 'left:0;top:0;width:100%;height:100%')}<div class="scrim"></div>
+        // Poster and Plate without a portrait cover (Steam games that have none): built around the banner
+        (g.art.cover || g.art.banner) && { id: 's1', name: 'Poster', kind: 'story', html: `
+        ${g.art.cover ? `<div class="card story s1" style="--c:${c}">${im(g.art.cover, 'bg', 'left:0;top:0;width:100%;height:100%')}<div class="scrim"></div>`
+            : `<div class="card story s1 bn" style="--c:${c}">${im(g.art.banner, 'bg blur')}<div class="bnr">${im(g.art.banner)}</div>`}
           <div class="safe end"><div class="lab c">${lab(g)}</div><h1 data-fit="112,64,3">${esc(tidy(g.title))}</h1>
             <div class="row"><div class="num">${P}<small>%</small></div><p><b>${g.unlocked} of ${g.total}</b> achievements<br>${done}</p></div>
             <div class="bar"><b style="width:${W}%"></b></div>${ident(ctx)}</div></div>` },
@@ -183,9 +185,9 @@ const game = (g, ctx) => {
             <div class="num chip">${P}%</div><h1 data-fit="86,52,2">${esc(tidy(g.title))}</h1><p>${g.unlocked} of ${g.total} achievements${g.minutes ? ` · ${hm(g.minutes)} played` : ''}</p>
             ${U ? `<div class="unl">${badge(U)}<div><span>${Uk} · ${dm(U.t)}</span><b>${esc(U.n)}</b></div></div>` : ''}<div class="sp"></div>${ident(ctx)}</div></div>` },
         fin && { id: 's15', name: 'Results', kind: 'story', html: results(g, 'story', 's15', 6, ctx) },
-        g.art.cover && { id: 's3', name: 'Plate', kind: 'story', html: `
-        <div class="card story s3 ${top ? '' : g.state === 'beaten' ? 'fr-beaten' : `fr-${g.p}`}" style="${sty}">${im(g.art.cover, 'bg blur')}
-          <div class="safe ctr mid"><div class="lab c">${lab(g)}</div><div class="frame">${im(g.art.cover)}</div>
+        (g.art.cover || g.art.banner) && { id: 's3', name: 'Plate', kind: 'story', html: `
+        <div class="card story s3${g.art.cover ? '' : ' bn'} ${top ? '' : g.state === 'beaten' ? 'fr-beaten' : `fr-${g.p}`}" style="${sty}">${im(g.art.cover ?? g.art.banner, 'bg blur')}
+          <div class="safe ctr mid"><div class="lab c">${lab(g)}</div><div class="frame">${im(g.art.cover ?? g.art.banner)}</div>
             <h1 data-fit="64,44,2">${esc(tidy(g.title))}</h1>
             <div class="tri"><div><b class="num c">${g.unlocked}/${g.total}</b><span>achievements</span></div>${g.minutes ? `<div><b class="num">${hm(g.minutes)}</b><span>played</span></div>` : ''}${fin
                 ? `<div><b class="num">${dm(g.t)}</b><span>${new Date(g.t).getFullYear()}</span></div>` : `<div><b class="num">${P}%</b><span>complete</span></div>`}</div>
