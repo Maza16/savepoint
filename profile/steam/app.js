@@ -4,7 +4,7 @@ import { Trophy, BarChart2, Activity, ChevronDown, Lock, Unlock, Star, Gem, Cloc
 import { STEAM_STATUS, PROGRESS_SORTS } from './utils/constants.js';
 import { formatPlaytime, formatDate, formatTimeAgo, fmtDay, fmtTime, achIconUrl, capsuleUrl, headerUrl, heroUrl, setMovedHeaders, bannerError, libraryPortraitUrl, rarityLabel, rarityBorderColor } from './utils/helpers.js';
 import { TZ, toMs, dayKey, todayKey, addDays, keyToDate, buildHeatmap } from '../../assets/time.js';
-import { useSheet, useArtSrc, useAnimatedHeight, SheetHead, seriesTags, statusPills, ShareButton } from '../../assets/sheet.js';
+import { useSheet, useArtSrc, useAnimatedHeight, SheetHead, seriesTags, statusPills, ShareButton, seriesShare } from '../../assets/sheet.js';
 import { SubFold, SubStrip, SubChips, subsMatch } from '../../assets/subseries.js';
 import { useGameView, shortAgo } from '../../assets/game-view.js';
 import { CompletionsPanel } from '../../assets/completions.js';
@@ -964,6 +964,8 @@ const SeriesSheet = ({ card: series, onOpenGame, onClose, onScope }) => {
     useAnimatedHeight(panelRef);
     const close = useSheet({ panelRef, dragRef, rootRef, onClose });
     const art = useArtSrc([heroUrl(c.coverId), headerUrl(c.coverId)]);
+    // Share cards (assets/share-series.js): the store banner as the icon, as in series-games.json
+    const share = c.started + c.beatenCount + c.perfect > 0 && seriesShare(series, c, sub, 'steam', x => ({ title: x.title, icon: headerUrl(x.id), unlocked: x.awarded, total: x.numAchs, minutes: x.data.playtimeForever ?? 0, beaten: !!x.beaten, lastMs: x.lastMs }));
     const groups = [
         { key: 'started', label: 'In progress',     games: c.games.filter(x => x.isStarted && !x.beaten).sort((a, b) => b.lastMs - a.lastMs) },
         { key: 'perfect', label: 'Perfect',         games: c.games.filter(x => x.isPerfect).sort((a, b) => b.lastMs - a.lastMs) },
@@ -977,6 +979,7 @@ const SeriesSheet = ({ card: series, onOpenGame, onClose, onScope }) => {
             <div className="sheet-backdrop anim-backdrop" />
             <div ref={panelRef} className="sheet-panel" onClick={e => e.stopPropagation()}>
                 <button onClick={close} className="sheet-close" aria-label="Close"><X size={15} /></button>
+                {share && <ShareButton spec={share} />}
                 <SheetHead dragRef={dragRef}
                     art={art.src && <div className="art-bg art-sheet"><img src={art.src} alt="" ref={art.ref} onLoad={art.onLoad} onError={art.onError} className={art.loaded ? 'loaded' : ''} /></div>}
                     cover={<img src={headerUrl(c.coverId)} alt="" className="relative shrink-0 w-32 h-16 rounded-[2px] border border-[#101214] bg-[#2a475e] shadow-[0_6px_18px_rgba(0,0,0,0.55)] object-cover" onError={bannerError(c.coverId)} />}

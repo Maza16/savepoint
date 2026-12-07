@@ -553,7 +553,7 @@ svg.md { width: .95em; height: .95em; vertical-align: -.12em; flex-shrink: 0; }
 .srb .foot { font-size: 26px; color: var(--ink2); margin-top: 14px; } .srb .foot b { color: #fff; }
 .srb.wide .grid { margin: 0; gap: 20px; } .srb.wide .grow { gap: 16px; } .srb.wide .tcp { margin: 7px 0 6px; gap: 10px; } .srb.wide .tcp b, .srb.wide .tcp span { font-size: 22px; } .srb.wide .mb { height: 5px; }
 /* C · Years */
-.src .span { display: flex; align-items: baseline; gap: 26px; font-size: 136px; color: var(--c); margin-top: 34px; letter-spacing: -.02em; } .src .span i { font-style: normal; font-size: .5em; color: var(--ink2); }
+.src .span { display: flex; align-items: center; gap: .16em; font-size: 136px; color: var(--c); margin-top: 34px; letter-spacing: -.02em; } .src .span .ar { width: .56em; height: .4em; flex-shrink: 0; color: var(--ink2); margin-top: -.04em; }
 .src .ysub { font-size: 30px; color: var(--ink2); margin-top: 14px; } .src .ysub b { color: #fff; }
 .src .rail { margin-top: 40px; display: flex; flex-direction: column; gap: 22px; }
 .src .yg { display: flex; } .src .y { width: 152px; flex-shrink: 0; font-size: 50px; padding-top: 22px; color: #fff; }
@@ -572,7 +572,7 @@ svg.md { width: .95em; height: .95em; vertical-align: -.12em; flex-shrink: 0; }
 .src .cc b { font-size: 22px; font-weight: 700; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .src.wide .pad { position: absolute; left: 40px; right: 40px; top: 40px; bottom: 40px; display: flex; flex-direction: column; }
 .src.wide .top { display: flex; align-items: flex-end; gap: 30px; } .src.wide .top > div:first-child { flex: 1; min-width: 0; }
-.src.wide .span { font-size: 76px; margin: 0; gap: 14px; white-space: nowrap; } .src.wide .ysub { font-size: 22px; margin-top: 6px; text-align: right; white-space: nowrap; }
+.src.wide .span { font-size: 76px; margin: 0; white-space: nowrap; } .src.wide .ysub { font-size: 22px; margin-top: 6px; text-align: right; white-space: nowrap; }
 .src.wide .axis { display: flex; flex-wrap: wrap; gap: 14px 22px; margin-top: 26px; } .src.wide .cnt { margin-top: 0; } .src.wide .gc { margin-top: 12px; }
 .src.wide .yg { flex-direction: column; } .src.wide .y { width: auto; font-size: 30px; padding: 0 0 7px; border-bottom: 3px solid rgba(255,255,255,.2); position: relative; margin-bottom: 12px; }
 .src.wide .y::after { content: ''; position: absolute; left: 0; bottom: -8px; width: 13px; height: 13px; background: var(--c); }

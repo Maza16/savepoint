@@ -4,7 +4,7 @@ import { Trophy, BarChart2, Activity, ChevronDown, Lock, Unlock, Star, Gem, Cloc
 import { PROGRESS_SORTS } from './utils/constants.js';
 import { formatDate, formatTimeAgo, fmtDay, fmtTime, xboxSearchUrl, xboxProfileUrl, xboxImg, rarityLabel, rarityBorderColor } from './utils/helpers.js';
 import { TZ, toMs, dayKey, todayKey, addDays, keyToDate, buildHeatmap } from '../../assets/time.js';
-import { useSheet, useArtSrc, useAnimatedHeight, SheetHead, seriesTags, statusPills, ShareButton } from '../../assets/sheet.js';
+import { useSheet, useArtSrc, useAnimatedHeight, SheetHead, seriesTags, statusPills, ShareButton, seriesShare } from '../../assets/sheet.js';
 import { useGameView, shortAgo } from '../../assets/game-view.js';
 import { CompletionsPanel } from '../../assets/completions.js';
 import { TabBar, useSwipeTabs, scrollToTabs } from '../../assets/tabs.js';
@@ -931,6 +931,8 @@ const SeriesSheet = ({ card: c, onOpenGame, onClose }) => {
     useAnimatedHeight(panelRef);
     const close = useSheet({ panelRef, dragRef, rootRef, onClose });
     const art = useArtSrc([c.coverHero || c.coverIcon]);
+    // Share cards (assets/share-series.js): the original image addresses (the cards size them), no play time on Xbox
+    const share = c.started + c.beatenCount + c.perfect > 0 && seriesShare(c, c, null, 'xbox', x => ({ title: x.title, icon: x.data.iconUrl, art: x.data.heroUrl, unlocked: x.awarded, total: x.numAchs, beaten: !!x.beaten, lastMs: x.lastMs }));
     const groups = [
         { key: 'started', label: 'In progress',     games: c.games.filter(x => x.isStarted && !x.beaten).sort((a, b) => b.lastMs - a.lastMs) },
         { key: 'perfect', label: 'Completed',         games: c.games.filter(x => x.isPerfect).sort((a, b) => b.lastMs - a.lastMs) },
@@ -944,6 +946,7 @@ const SeriesSheet = ({ card: c, onOpenGame, onClose }) => {
             <div className="sheet-backdrop anim-backdrop" />
             <div ref={panelRef} className="sheet-panel" onClick={e => e.stopPropagation()}>
                 <button onClick={close} className="sheet-close" aria-label="Close"><X size={15} /></button>
+                {share && <ShareButton spec={share} />}
                 <SheetHead dragRef={dragRef}
                     art={art.src && <div className="art-bg art-sheet"><img src={art.src} alt="" ref={art.ref} onLoad={art.onLoad} onError={art.onError} className={art.loaded ? 'loaded' : ''} /></div>}
                     cover={c.coverIcon && <img src={c.coverIcon} alt="" className="relative shrink-0 w-16 h-16 rounded-[2px] border border-[#101214] bg-[#2a475e] shadow-[0_6px_18px_rgba(0,0,0,0.55)] object-cover" />}

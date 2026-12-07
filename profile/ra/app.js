@@ -5,7 +5,7 @@ import { MEDIA_URL, SITE_URL, TILDE_TAG_COLORS } from './utils/constants.js';
 import { getMediaUrl, parseTitle, formatTimeAgo, raShot } from './utils/helpers.js';
 import { raIcon } from '../../assets/ra-icon.js';
 import { transformData } from './utils/transform.js';
-import { useSheet, useArtSrc, useAnimatedHeight, SheetHead, seriesTags, statusPills, ShareButton } from '../../assets/sheet.js';
+import { useSheet, useArtSrc, useAnimatedHeight, SheetHead, seriesTags, statusPills, ShareButton, seriesShare } from '../../assets/sheet.js';
 import { useGameView, shortAgo } from '../../assets/game-view.js';
 import { CompletionsPanel } from '../../assets/completions.js';
 import { SubFold, SubStrip, SubChips, subsMatch } from '../../assets/subseries.js';
@@ -937,6 +937,8 @@ const buildSeriesCards = (seriesList, gamesData, watchlistData, allGames, beaten
         id, g, hasAch: numAchs > 0, numAchs, awarded, isMastered, isStarted, beaten, lastMs, inWatchlist: !!wl,
         title: info?.title ?? String(id), icon: raIcon(info?.imageIcon ? getMediaUrl(info.imageIcon) : null, id, artData),
         console: info?.consoleName ?? g?.console ?? '', points: wl?.pointsTotal ?? 0,
+        // For the share cards (assets/share-series.js): RA's own icon (the pick above may be SteamGridDB, which sends no CORS), play time
+        rawIcon: info?.imageIcon ? getMediaUrl(info.imageIcon) : null, minutes: Math.round((d?.userTotalPlaytime ?? 0) / 60),
       };
     });
     // Cover: your ★ pick (admin), else the game with the most achievements you've unlocked, else the first
@@ -1109,6 +1111,7 @@ const SeriesSheet = ({ card: series, awards, onOpenGame, onClose, onScope }) => 
       <div className="sheet-backdrop anim-backdrop" />
       <div ref={panelRef} className="sheet-panel" onClick={e => e.stopPropagation()}>
         <button onClick={close} className="sheet-close" aria-label="Close"><X size={15} /></button>
+        {c.started + c.beatenCount + c.mastered > 0 && <ShareButton spec={seriesShare(series, c, sub, 'ra', x => ({ id: x.id, title: x.title, console: x.console, icon: x.rawIcon, unlocked: x.awarded, total: x.numAchs, minutes: x.minutes, beaten: !!x.beaten, lastMs: x.lastMs }))} />}
         <SheetHead dragRef={dragRef}
           art={art.src && <div className="art-bg art-sheet"><img src={art.src} alt="" ref={art.ref} onLoad={art.onLoad} onError={art.onError} className={`${artIsWide ? '' : `px ${c.coverArtIsIcon ? 'art-icon' : ''}`} ${art.loaded ? 'loaded' : ''}`} /></div>}
           cover={c.coverIcon && <img src={c.coverIcon} alt="" className="relative shrink-0 w-16 h-16 rounded-[3px] border-2 border-white/20 bg-[#101214] shadow-[0_6px_18px_rgba(0,0,0,0.55)] object-cover px" />}

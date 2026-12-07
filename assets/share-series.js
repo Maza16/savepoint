@@ -13,9 +13,11 @@ const DONE = { ra: 'Mastered', steam: 'Perfect', xbox: 'Completed' };
 const CON = { 'SNES/Super Famicom': 'SNES', 'NES/Famicom': 'NES', 'PlayStation Portable': 'PSP', 'PlayStation': 'PS1', 'PlayStation 2': 'PS2', 'Game Boy Advance': 'GBA', 'Game Boy Color': 'GBC', 'Nintendo DS': 'DS', 'Genesis/Mega Drive': 'Genesis' };
 const plat = (g, short) => g.p === 'steam' ? 'Steam' : g.p === 'xbox' ? 'Xbox' : (short ? CON[g.console] : 0) || g.console || 'RetroAchievements';
 const title = g => String(g.title ?? '').replace(/~[^~]+~\s*/g, '').replace(/[™®]/g, '').replace(/\s+/g, ' ').trim();
-// In a tile or a line the series name is already on the card: "The Legend of Heroes: Trails in the Sky" → "Trails in the Sky"
-// (only when enough is left to be a name: "Borderlands 2" stays)
-const shortT = (g, m) => { const t = title(g), n = m.series.toLowerCase(); if (!t.toLowerCase().startsWith(n)) return t; const r = t.slice(n.length).replace(/^[\s:\-–]+/, ''); return r.length >= 8 ? r : t; };
+// In a tile or a line the series name is already on the card: "The Legend of Heroes: Trails in the Sky" → "Trails in the Sky",
+// ".hack//Infection" → "Infection". Only at a separator (":", "-", "//"; "Devil May Cry 4 Special Edition" stays) and when
+// enough is left to be a name
+const shortT = (g, m) => { const t = title(g), n = m.series.toLowerCase(); if (!t.toLowerCase().startsWith(n)) return t;
+    const rest = t.slice(n.length), sep = rest.match(/^\s*[:\-–\/]+\s*/); if (!sep) return t; const r = rest.slice(sep[0].length); return r.length >= 8 ? r : t; };
 // An <img> with fallbacks (share.js swaps to the next address in data-alt when one fails)
 const im = (srcs, cls = '', style = '', extra = '') => { const l = [].concat(srcs).filter(Boolean); return l.length ? `<img class="${cls}" src="${esc(l[0])}"${l.length > 1 ? ` data-alt="${esc(l.slice(1).join('|'))}"` : ''}${style ? ` style="${style}"` : ''}${extra} alt="">` : ''; };
 const SA = 'https://cdn.akamai.steamstatic.com/steam/apps';
@@ -112,7 +114,9 @@ function yearsCard(m, k, ctx) {
     const wide = k === 'wide', yr = t => new Date(t).getFullYear();
     const list = m.started.map(g => ({ ...g, y: yr(g.first || g.lastMs) })).sort((a, b) => (a.first || a.lastMs) - (b.first || b.lastMs));
     const y0 = list[0].y, y1 = Math.max(...list.map(g => yr(g.lastMs || g.first))), years = [...new Set(list.map(g => g.y))].map(y => [y, list.filter(g => g.y === y)]);
-    const span = `<div class="span num">${y0}${y1 > y0 ? `<i>→</i>${y1}` : ''}</div>`;
+    // The arrow is drawn: Oxanium has no →, and the fallback glyph sat small on the baseline (Android). Square ends, a mitred
+    // head and about the digits' stroke, so it reads as part of the numerals
+    const span = `<div class="span num">${y0}${y1 > y0 ? `<svg class="ar" viewBox="0 0 56 40" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true"><path d="M0 20H48M32 4L48 20L32 36"/></svg>${y1}` : ''}</div>`;
     const sub = `<b>${list.length}</b> of ${m.total} games started${m.minutes ? ` · <b>${hm(m.minutes)}</b> played` : ''}`;
     const state = g => `<u class="${g.st === m.best ? 'c' : ''}">${stWord(g, true)}</u>`;
     // Wide: every year on one row, so the covers take the largest height that fits (Steam banners are 2.1× wide);

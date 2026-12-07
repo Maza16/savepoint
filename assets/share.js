@@ -4,6 +4,7 @@
 //   spec: { kind: 'game', p, id }  ·  { kind: 'recap', recap }: a period (analytics/app.js shareRecap), the finished shelf
 //   (completions/app.js shareShelf, kind 'shelf') or the last 7 days (activity/app.js shareWeek, kind 'week')
 //   · { kind: 'series', id, sub? }: a shared series of data/hub/series-games.json, or one of its sub-series (group id, '_other')
+//   · { kind: 'series', raw, link }: a profile's own series, games already in the series-games.json shape (profile Series tabs)
 // Plain DOM, no React, so every page (and the vanilla hub) can load it on the first tap. Styles: .shr-* below.
 // Cards are drawn at their real size (1080 × 1920 …) in a shadow root and scaled down to preview.
 import { designsFor, fit } from './share-cards.js';
@@ -100,6 +101,11 @@ export async function loadSeries(id, sub) {
         const keys = new Set(grp ? grp.keys : sub === '_other' ? s.games.filter(g => !inG.has(g.key)).map(g => g.key) : []);
         if (keys.size) raw = { name: grp ? grp.name : s.name, kicker: grp ? s.name : 'Series · Other', series: s.name, games: s.games.filter(g => keys.has(g.key)) };
     }
+    return enrichSeries(raw);
+}
+// raw: { name, kicker?, series?, groups?, games: [{ key, p, id, title, console?, icon, art?, unlocked, total, minutes?, beaten?, lastMs }] }
+export async function enrichSeries(raw) {
+    raw = { ...raw };
     raw.games = await Promise.all(raw.games.map(async g => {
         if (!(g.total > 0 && g.unlocked > 0)) return g;
         const d = await getJson(`data/${g.p}/games/${g.id}.json`);
@@ -260,10 +266,10 @@ export async function openShare(spec) {
     const ctx = { user: cfg?.username ?? 'Player', avatar: ROOT + 'assets/avatar.png', mark: ROOT + 'assets/favicon.svg', mosaic: ROOT + 'assets/art-fallback.webp' };
     let g = null, recap = null, series = null, link;
     if (spec.kind === 'series') {
-        series = await loadSeries(spec.id, spec.sub);
+        series = spec.raw ? await enrichSeries(spec.raw) : await loadSeries(spec.id, spec.sub);
         if (!series?.started.length) { $('.shr-body').innerHTML = '<p style="padding:24px 0;text-align:center;color:#546270;font-size:12px">Nothing started in this series yet.</p>'; return; }
         $('.shr-head .w').textContent = series.kicker === 'Series' ? series.name : `${series.series} · ${series.name}`;
-        link = `${ROOT}series/?open=${encodeURIComponent(spec.id)}${spec.sub ? `&sub=${encodeURIComponent(spec.sub)}` : ''}`;
+        link = spec.raw ? ROOT + spec.link : `${ROOT}series/?open=${encodeURIComponent(spec.id)}${spec.sub ? `&sub=${encodeURIComponent(spec.sub)}` : ''}`;
     } else if (spec.kind === 'game') {
         g = await loadGame(spec.p, spec.id);
         if (!g) { $('.shr-body').innerHTML = '<p style="padding:24px 0;text-align:center;color:#546270;font-size:12px">This game isn\'t in your data.</p>'; return; }

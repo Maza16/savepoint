@@ -268,6 +268,13 @@ export function SheetHead({ dragRef, back, art, cover, title, sub, meta = [], ta
 // Share button beside a game sheet's close button (left of it, same round look; .sheet-share in ui.css).
 // assets/share.js loads on the first tap, so a page that never shares never downloads it
 const SHARE_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>';
+// A profile Series sheet's series (or the sub-series picked: `sub` index into series.subs) for the share cards
+// (assets/share-series.js): its games in series-games.json's shape, `game(x)` maps one of the page's series games
+export const seriesShare = (series, c, sub, p, game) => ({ kind: 'series', link: `profile/${p}/?tab=series`, raw: {
+  name: c.series.name, kicker: sub != null ? series.series.name : 'Series', series: series.series.name,
+  games: c.games.map(x => ({ key: `${p}:${x.id}`, p, ...game(x), id: String(x.id) })),
+  groups: sub == null && series.subs ? series.subs.filter(s => s.groupId !== '_other').map(s => ({ id: s.groupId, name: s.name, keys: s.games.map(x => `${p}:${x.id}`) })) : null } });
+
 // `spec` shares something other than a game (the Series page passes { kind: 'series', id, sub })
 export const ShareButton = ({ p, id, spec }) => h('button', {
   className: 'sheet-share', 'aria-label': 'Share', title: 'Share',
