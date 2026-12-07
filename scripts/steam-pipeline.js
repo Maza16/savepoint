@@ -468,9 +468,10 @@ async function resolveHeaders(progress, cached, ids) {
     await resolveCovers(progress, cached, check);
 }
 
-// Portrait covers (library_600x900) moved the same way, and some games name theirs differently
-// (portrait.png): 19 of 175 played games on 2026-12-07. The store's GetItems lists the real file;
-// saved as `coverUrl` (index + game file) when the fixed address is a 404.
+// Portrait covers (library_600x900) moved the same way: the store's GetItems lists the real file,
+// saved as `coverUrl` (index + game file) when the fixed address is a 404. Games without a cover list
+// `portrait.png` instead: Steam's stand-in, the banner on a blurred copy of itself, not a cover
+// (95 of 101 on 2026-12-07). Those get no coverUrl, so the cards skip their cover designs.
 async function resolveCovers(progress, cached, check) {
     for (const [appId, g] of Object.entries(progress)) {
         if (!('coverUrl' in g) && cached[appId]?.coverUrl) g.coverUrl = cached[appId].coverUrl;
@@ -496,7 +497,8 @@ async function resolveCovers(progress, cached, check) {
             const d = await fetch(`https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(JSON.stringify(q))}`).then(x => x.json());
             for (const it of d?.response?.store_items ?? []) {
                 const a = it.assets, file = a?.library_capsule_2x || a?.library_capsule, g = progress[String(it.appid)];
-                if (!g || !file || !a.asset_url_format) continue;
+                if (!g) continue;
+                if (!file || !a.asset_url_format || /(^|\/)portrait\.png$/.test(file)) { delete g.coverUrl; continue; }
                 g.coverUrl = 'https://shared.akamai.steamstatic.com/store_item_assets/' + a.asset_url_format.replace('${FILENAME}', file).replace(/\?.*$/, '');
                 found++;
             }

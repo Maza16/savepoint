@@ -1,12 +1,12 @@
 # Changelog
 
 ## v26.12.07
-Share cards show the cover art of Steam games that keep it under another name
+Share cards find Steam covers that moved, and skip the cover designs for games without one
 
 ### Steam
 
-- fix: **Share cards** show the cover of games whose cover Steam keeps under another name
-  A game with no cover at all skips the cover designs instead of showing an empty card.
+- fix: **Share cards** no longer show an empty cover
+  A cover Steam moved is found again. A game with no cover skips Poster, Plate, Cover story and Split instead of showing an empty card or Steam's blurred stand-in.
 
 ### Pipelines
 
