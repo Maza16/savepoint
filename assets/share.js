@@ -3,9 +3,11 @@
 // (html-to-image from the CDN) to hand to the phone's share menu, save or copy a link to.
 //   spec: { kind: 'game', p, id }  ·  { kind: 'recap', recap }: a period (analytics/app.js shareRecap), the finished shelf
 //   (completions/app.js shareShelf, kind 'shelf') or the last 7 days (activity/app.js shareWeek, kind 'week')
+//   · { kind: 'series', id, sub? }: a shared series of data/hub/series-games.json, or one of its sub-series (group id, '_other')
 // Plain DOM, no React, so every page (and the vanilla hub) can load it on the first tap. Styles: .shr-* below.
 // Cards are drawn at their real size (1080 × 1920 …) in a shadow root and scaled down to preview.
 import { designsFor, fit } from './share-cards.js';
+import { seriesModel } from './share-series.js';
 
 const ROOT = new URL('../', import.meta.url).href;
 const RA = 'https://media.retroachievements.org';
@@ -87,6 +89,29 @@ export async function loadGame(p, id) {
     return g;
 }
 
+// A shared series (series-games.json), scoped to a sub-series when `sub` is given. Each started game's own file adds
+// `first` (its first unlock, for Years) and the RA in-game screenshot `shot` (the series file's RA art is SteamGridDB: no CORS)
+export async function loadSeries(id, sub) {
+    const s = ((await getJson('data/hub/series-games.json'))?.series ?? []).find(x => x.id === id);
+    if (!s) return null;
+    let raw = { name: s.name, games: s.games, groups: s.groups };
+    if (sub && s.groups?.length) {
+        const inG = new Set(s.groups.flatMap(g => g.keys)), grp = s.groups.find(g => g.id === sub);
+        const keys = new Set(grp ? grp.keys : sub === '_other' ? s.games.filter(g => !inG.has(g.key)).map(g => g.key) : []);
+        if (keys.size) raw = { name: grp ? grp.name : s.name, kicker: grp ? s.name : 'Series · Other', series: s.name, games: s.games.filter(g => keys.has(g.key)) };
+    }
+    raw.games = await Promise.all(raw.games.map(async g => {
+        if (!(g.total > 0 && g.unlocked > 0)) return g;
+        const d = await getJson(`data/${g.p}/games/${g.id}.json`);
+        if (!d) return g;
+        const list = Array.isArray(d.achievements) ? d.achievements : Object.values(d.achievements ?? {});
+        const first = Math.min(...list.flatMap(a => [a.unlockedAt, a.dateEarnedHardcore, a.dateEarned].filter(Boolean).map(toMs)).filter(t => t > 0));
+        const shot = g.p === 'ra' && d.imageIngame && !/\/00000[12]\.png$/.test(d.imageIngame) ? RA + d.imageIngame : null;
+        return { ...g, first: isFinite(first) ? first : 0, shot };
+    }));
+    return seriesModel(raw);
+}
+
 // Recap art: Steam portrait cover + hero, RA screenshot (pixelated) and icon, Xbox hero / poster
 async function recapArt(r) {
     // Shelf tiles, square: Steam's portrait cover cropped (the banner if it has none), RA and Xbox box art
@@ -162,7 +187,7 @@ const cardCss = () => cardSheet ??= fetch(ROOT + 'assets/share-cards.css').then(
 const addOnce = (id, make) => { if (!document.getElementById(id)) { const el = make(); el.id = id; document.head.appendChild(el); } };
 
 // A card drawn at full size in a shadow root, scaled to `scale`. Returns { el, card }
-async function drawCard(design, scale) {
+export async function drawCard(design, scale) {
     const fr = document.createElement('div');
     fr.className = 'fr';
     fr.style.cssText = `width:${Math.round(design.w * scale)}px;height:${Math.round(design.h * scale)}px;flex-shrink:0`;
@@ -177,6 +202,11 @@ async function drawCard(design, scale) {
         if (!alts.length) { img.removeEventListener('error', next); img.style.visibility = 'hidden'; return; }
         img.dataset.alt = alts.slice(1).join('|'); img.src = alts[0];
     }));
+    // Pixel art at a whole scale once its size is known: data-int="W,H" is the box (RA screenshots on the series cards)
+    sh.querySelectorAll('img[data-int]').forEach(img => { const size = () => { const [W, H] = img.dataset.int.split(',').map(Number), nw = img.naturalWidth, nh = img.naturalHeight;
+        if (!nw) return; const f = Math.min(W / nw, H / nh), k = f >= 1 ? Math.floor(f) : f;
+        img.style.width = Math.round(nw * k) + 'px'; img.style.height = Math.round(nh * k) + 'px'; img.style.visibility = ''; };
+        if (img.complete) size(); else img.addEventListener('load', size, { once: true }); });
     fr.appendChild(host);
     return { el: fr, card: sh.firstElementChild, root: sh };
 }
@@ -228,8 +258,13 @@ export async function openShare(spec) {
 
     const [cfg] = await Promise.all([getJson('data/hub/config.json')]);
     const ctx = { user: cfg?.username ?? 'Player', avatar: ROOT + 'assets/avatar.png', mark: ROOT + 'assets/favicon.svg', mosaic: ROOT + 'assets/art-fallback.webp' };
-    let g = null, recap = null, link;
-    if (spec.kind === 'game') {
+    let g = null, recap = null, series = null, link;
+    if (spec.kind === 'series') {
+        series = await loadSeries(spec.id, spec.sub);
+        if (!series?.started.length) { $('.shr-body').innerHTML = '<p style="padding:24px 0;text-align:center;color:#546270;font-size:12px">Nothing started in this series yet.</p>'; return; }
+        $('.shr-head .w').textContent = series.kicker === 'Series' ? series.name : `${series.series} · ${series.name}`;
+        link = `${ROOT}series/?open=${encodeURIComponent(spec.id)}${spec.sub ? `&sub=${encodeURIComponent(spec.sub)}` : ''}`;
+    } else if (spec.kind === 'game') {
         g = await loadGame(spec.p, spec.id);
         if (!g) { $('.shr-body').innerHTML = '<p style="padding:24px 0;text-align:center;color:#546270;font-size:12px">This game isn\'t in your data.</p>'; return; }
         $('.shr-head .w').textContent = tidy(g.title);
@@ -242,7 +277,7 @@ export async function openShare(spec) {
     // Picks that survive re-renders
     const unlocks = g ? [...g.unl].reverse() : [];
     const st = { subject: 'game', format: 'story', design: null, unlock: unlocks[0]?.key ?? null };
-    const subjectOf = () => recap ? { type: 'recap', r: recap } : st.subject === 'unlock' ? { type: 'unlock', g, u: unlocks.find(a => a.key === st.unlock) } : { type: 'game', g };
+    const subjectOf = () => series ? { type: 'series', m: series } : recap ? { type: 'recap', r: recap } : st.subject === 'unlock' ? { type: 'unlock', g, u: unlocks.find(a => a.key === st.unlock) } : { type: 'game', g };
 
     let current = null, gen = 0;
     async function render() {
@@ -294,13 +329,13 @@ export async function openShare(spec) {
     async function act(a, btn) {
         if (a === 'link') { try { await navigator.clipboard.writeText(link); toast('Link copied'); } catch { toast(link); } return; }
         const { card, design } = current;
-        const name = `${slug(g ? (st.subject === 'unlock' ? unlocks.find(x => x.key === st.unlock)?.n : g.title) : recap.label)}-${design.id}.${design.kind === 'sticker' ? 'png' : 'jpg'}`;
+        const name = `${slug(g ? (st.subject === 'unlock' ? unlocks.find(x => x.key === st.unlock)?.n : g.title) : series ? series.name : recap.label)}-${design.id}.${design.kind === 'sticker' ? 'png' : 'jpg'}`;
         const label = btn.innerHTML; btn.disabled = true; btn.textContent = 'Drawing…';
         try {
             const blob = await picture(card, design);
             const file = new File([blob], name, { type: blob.type });
             if (a === 'share' && navigator.canShare?.({ files: [file] })) {
-                await navigator.share({ files: [file], title: g ? tidy(g.title) : recap.label }).catch(e => { if (e.name !== 'AbortError') throw e; });
+                await navigator.share({ files: [file], title: g ? tidy(g.title) : series ? series.name : recap.label }).catch(e => { if (e.name !== 'AbortError') throw e; });
             } else {
                 const url = URL.createObjectURL(blob), el = Object.assign(document.createElement('a'), { href: url, download: name });
                 document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);

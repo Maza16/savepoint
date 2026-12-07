@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Layers, Search, X, Trophy, Star, ChevronLeft } from 'lucide-react';
-import { useSheet, useArtSrc, useAnimatedHeight, SheetHead, seriesTags, statusPills } from '../assets/sheet.js';
+import { useSheet, useArtSrc, useAnimatedHeight, SheetHead, seriesTags, statusPills, ShareButton } from '../assets/sheet.js';
 import { shortAgo } from '../assets/game-view.js';
 import { SubFold, SubStrip, SubChips, subsMatch } from '../assets/subseries.js';
 import { GameSheet } from '../assets/game-sheet.js';
@@ -188,6 +188,8 @@ const SeriesSheet = ({ c: series, onClose, onOpenGame, onScope }) => {
             <div className="sheet-backdrop anim-backdrop" />
             <div ref={panelRef} className="sheet-panel" onClick={e => e.stopPropagation()}>
                 <button onClick={close} className="sheet-close" aria-label="Close"><X size={15} /></button>
+                {/* Share cards of the series, or of the sub-series picked (assets/share-series.js); only once something is started */}
+                {c.started + c.beaten + c.done > 0 && <ShareButton spec={{ kind: 'series', id: series.id, sub: sub != null ? series.subs[sub].groupId : undefined }} />}
                 <SheetHead dragRef={dragRef}
                     art={art.src && <div className="art-bg art-sheet"><img src={art.src} alt="" ref={art.ref} onLoad={art.onLoad} onError={art.onError} className={`${c.cover?.p === 'ra' && !c.cover?.wide ? 'px' : ''} ${art.src === c.cover?.icon ? 'art-icon' : ''} ${art.loaded ? 'loaded' : ''}`} /></div>}
                     cover={<Cover g={c.cover} cls={c.cover?.p === 'steam' ? 'relative w-32 h-16 rounded-[2px] border border-[#101214] object-cover shrink-0 shadow-[0_6px_18px_rgba(0,0,0,0.55)]' : 'relative w-16 h-16 rounded-[3px] border-2 border-white/20 object-cover shrink-0 shadow-[0_6px_18px_rgba(0,0,0,0.55)]'} />}

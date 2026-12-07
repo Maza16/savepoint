@@ -1,8 +1,10 @@
 // Share card designs (Fable 5.2, backlog/share-card/fable-5.2/cards.html) on real data. ES module, plain strings.
 // designsFor(subject, ctx) → [{ id, name, kind: 'story' | 'post' | 'wide' | 'sticker', w, h, html }]
-//   subject: { type: 'game', g } · { type: 'unlock', g, u } · { type: 'recap', r }   (models built by assets/share.js)
+//   subject: { type: 'game', g } · { type: 'unlock', g, u } · { type: 'recap', r } · { type: 'series', m }   (models built by assets/share.js)
 //   ctx: { user, avatar, mark }   (the identity row on every card)
 // Styles: assets/share-cards.css, applied inside a shadow root. Markup and class names follow cards.html: keep in step.
+
+import { seriesDesigns } from './share-series.js';
 
 export const SIZES = { story: [1080, 1920], post: [1080, 1350], wide: [1200, 630] };
 
@@ -392,7 +394,8 @@ const week = (W, ctx) => {
 };
 
 export function designsFor(s, ctx) {
-    const list = s.type === 'unlock' ? unlock(s.g, s.u, ctx)
+    const list = s.type === 'series' ? seriesDesigns(s.m, ctx)
+        : s.type === 'unlock' ? unlock(s.g, s.u, ctx)
         : s.type === 'game' ? game(s.g, ctx)
         : s.r.kind === 'shelf' ? shelf(s.r, ctx) : s.r.kind === 'week' ? week(s.r, ctx)
         : s.r.kind === '30d' ? thirty(s.r, ctx) : s.r.kind === '3m' ? season(s.r, ctx) : year(s.r, ctx);

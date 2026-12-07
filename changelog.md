@@ -1,7 +1,7 @@
 # Changelog
 
 ## v26.12.07
-Share cards find Steam covers that moved, and games without a cover get Poster and Plate built around their banner
+Share a whole series, share cards find Steam covers that moved, and games without a cover get Poster and Plate built around their banner
 
 ### Steam
 
@@ -9,6 +9,11 @@ Share cards find Steam covers that moved, and games without a cover get Poster a
   A cover Steam moved is found again. A game with no cover skips Cover story and Split instead of showing an empty card or Steam's blurred stand-in.
 - new: **Poster** and **Plate** for games without a cover
   The game's store capsule across the card or in a wide frame, so these games keep three story designs.
+
+### Hub
+
+- new: **Share** a series from its sheet on the Series page
+  Four designs: Lead (the game you got furthest in, the rest of the series around it), Years (the series by the year you started each game), Shelf (every game you started as art) and Branches (the sub-series, for series that have them). With a sub-series picked, the cards show only that one.
 
 ### Pipelines
 
