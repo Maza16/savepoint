@@ -51,14 +51,13 @@ const banner = g => [g.icon, S(g.id).cap];   // series-games.json's Steam icon i
 const bgs = m => { const g = m.lead; const src = g.p === 'steam' ? banner(g) : g.p === 'xbox' ? xboxImg(g.art || g.icon, 640) : [g.shot, g.icon];
     return `${im(src, `bg${g.p === 'ra' ? ' px' : ''}`)}<div class="scrim"></div>`; };
 // A game's art in a w × h box. Steam: the hero when the box is wider than the banner, else the banner (it has the logo).
-// Xbox: the store hero at a width. RA (SteamGridDB sends no CORS): `shot` = the in-game screenshot alone at a whole scale
-// (data-int: share.js sizes it once it loads); otherwise the icon at a whole multiple of 96px; both on the blurred screenshot
-function pic(g, w, h, m, shot) {
+// Xbox: the store hero at a width. RA (SteamGridDB sends no CORS): the icon at a whole multiple of 96px on the blurred
+// in-game screenshot (the icon is the game's identity; a screenshot is one random moment, often mostly menus)
+function pic(g, w, h, m) {
     const st = `width:${w}px;height:${h}px`, cls = `pic${m ? on(m, g) : ''}`;
     if (g.p === 'steam') return `<div class="${cls}" style="${st}">${im(w > 470 ? [S(g.id).hero, S(g.id).cap, g.icon] : banner(g), 'fill')}</div>`;
     if (g.p === 'xbox') return `<div class="${cls}" style="${st}">${im([xboxImg(g.art, w > 640 ? 1080 : 640), xboxImg(g.icon, 300)], 'fill')}</div>`;
     const blur = im([g.shot, g.icon], 'fill blur px');
-    if (shot && g.shot) return `<div class="${cls}" style="${st}">${blur}<div class="mid">${im(g.shot, 'px', 'visibility:hidden', ` data-int="${w - 48},${h - 24}"`)}</div></div>`;
     const s = Math.max(1, Math.min(4, Math.floor((h - 12) / 96))) * 96;
     return `<div class="${cls}" style="${st}">${blur}<div class="mid">${im(g.icon, 'px', `width:${s}px;height:${s}px`)}</div></div>`;
 }
@@ -85,8 +84,8 @@ function leadCard(m, k, ctx) {
     const ch = !wide && others.reduce((x, o) => x + covW(o, 192) + 14, -14) <= 936 ? 192 : 96, [show, more] = fitCovers(others, wide ? 668 : 936, ch, wide ? 10 : 14);
     const also = !others.length ? '' : `<div class="also">${show.map(o => `<div>${cov(o, ch, m)}${wide ? '' : `<span class="${o.st === m.best ? 'c' : ''}">${stWord(o)}</span>`}</div>`).join('')}${more ? `<div><div class="plus">+${more}</div></div>` : ''}</div>`;
     if (!wide) return `<div class="card story sr sra" style="--c:${m.c}">${bgs(m)}<div class="safe">${head(m, '108,60,2')}<p class="cnt">${counts(m)}</p>${cells(m.games, m)}
-        <div class="lead">${pic(g, 936, 520, null, true)}${cap}</div>${others.length ? '<div class="k dim">Also started</div>' : ''}${also}${m.none ? `<p class="rest"><b>${m.none}</b> not started</p>` : ''}${ident(ctx)}</div></div>`;
-    return `<div class="card wide sr sra" style="--c:${m.c}">${bgs(m)}${leftCol(m, ctx)}<div class="rt"><div class="lead">${pic(g, 668, 330, null, true)}${cap}</div><div class="sp"></div>${also}</div></div>`;
+        <div class="lead">${pic(g, 936, 520)}${cap}</div>${others.length ? '<div class="k dim">Also started</div>' : ''}${also}${m.none ? `<p class="rest"><b>${m.none}</b> not started</p>` : ''}${ident(ctx)}</div></div>`;
+    return `<div class="card wide sr sra" style="--c:${m.c}">${bgs(m)}${leftCol(m, ctx)}<div class="rt"><div class="lead">${pic(g, 668, 330)}${cap}</div><div class="sp"></div>${also}</div></div>`;
 }
 
 // ── B · Shelf: every started game as a tile, full rows only; the untouched ones are a count ──

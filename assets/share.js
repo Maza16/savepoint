@@ -208,11 +208,6 @@ export async function drawCard(design, scale) {
         if (!alts.length) { img.removeEventListener('error', next); img.style.visibility = 'hidden'; return; }
         img.dataset.alt = alts.slice(1).join('|'); img.src = alts[0];
     }));
-    // Pixel art at a whole scale once its size is known: data-int="W,H" is the box (RA screenshots on the series cards)
-    sh.querySelectorAll('img[data-int]').forEach(img => { const size = () => { const [W, H] = img.dataset.int.split(',').map(Number), nw = img.naturalWidth, nh = img.naturalHeight;
-        if (!nw) return; const f = Math.min(W / nw, H / nh), k = f >= 1 ? Math.floor(f) : f;
-        img.style.width = Math.round(nw * k) + 'px'; img.style.height = Math.round(nh * k) + 'px'; img.style.visibility = ''; };
-        if (img.complete) size(); else img.addEventListener('load', size, { once: true }); });
     fr.appendChild(host);
     return { el: fr, card: sh.firstElementChild, root: sh };
 }

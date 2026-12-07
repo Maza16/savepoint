@@ -14,6 +14,8 @@ Share a whole series, share cards find Steam covers that moved, and games withou
 
 - new: **Share** a series from its sheet on the Series page and the RA, Steam and Xbox Series tabs
   Four designs: Lead (the game you got furthest in, the rest of the series around it), Years (the series by the year you started each game), Shelf (every game you started as art) and Branches (the sub-series, for series that have them). With a sub-series picked, the cards show only that one.
+- improved: **Series share cards** show a RetroAchievements lead game by its icon
+  The icon over the game's blurred screenshot, instead of the screenshot alone, which was often mostly menus.
 
 ### Pipelines
 
