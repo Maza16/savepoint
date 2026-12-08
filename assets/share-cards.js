@@ -265,7 +265,7 @@ const unlock = (g, u, ctx) => {
             <div class="what">${im(u.img, u.px ? 'px' : '', g.p === 'xbox' ? '' : 'width:180px')}<div><b>${esc(u.n)}</b><span>${titleHtml(g.title)}${val}</span></div></div>${ident(ctx)}</div></div>` });
     list.push({ id: 'w4', name: 'Ticket', kind: 'wide', html: `
         <div class="card wide w4" style="--c:var(--gold)"><div class="tk"><div class="l">${g.p === 'xbox' ? im(u.img, 'sh') : im(g.art.hero, `sh ${px(g)}`)}
-          <div class="tx"><div class="lab gold">${word} · ${esc(g.plat)}</div><div class="n">${esc(u.n)}</div><div class="g">${titleHtml(g.title)}${val}</div><div class="sp"></div>${ident(ctx)}</div></div>
+          <div class="tx">${g.p === 'xbox' ? '' : `<div class="hd">${im(u.img, `bd ${u.px ? 'px' : ''}`)}<div>`}<div class="lab gold">${g.p === 'xbox' ? word : rare ? 'Rare unlock' : 'Unlocked'} · ${esc(g.plat)}</div><div class="n">${esc(u.n)}</div><div class="g">${titleHtml(g.title)}${val}</div>${g.p === 'xbox' ? '' : '</div></div>'}<div class="sp"></div>${ident(ctx)}</div></div>
           <div class="r">${r != null ? `<div class="num">${R}<small>%</small></div><p>of players have this</p>
             <div class="dots">${Array.from({ length: 100 }, (_, i) => `<i class="${i < Math.max(1, Math.round(r)) ? 'on' : ''}"></i>`).join('')}</div>` : `<div class="num">${dm(u.t)}</div><p>${new Date(u.t).getFullYear()}</p>`}</div></div></div>` });
     list.push({ id: 'o2', name: 'Toast', kind: 'sticker', w: 320, h: 160, html: `

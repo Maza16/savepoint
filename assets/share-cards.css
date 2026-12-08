@@ -244,6 +244,10 @@ h1 { font-weight: 800; letter-spacing: -.02em; line-height: 1.02; text-wrap: bal
 .tk .r { position: relative; border-left: 4px dashed rgba(255,255,255,.28); padding: 30px 36px; }
 .tk .r::before, .tk .r::after { content: ''; position: absolute; left: -24px; width: 44px; height: 44px; border-radius: 50%; background: #05070b; } .tk .r::before { top: -22px; } .tk .r::after { bottom: -22px; }
 .tk .r .num { font-size: 124px; color: var(--gold); letter-spacing: -.04em; } .tk .r .num small { font-size: 60px; } .tk .r p { font-size: 24px; color: var(--ink2); margin: 6px 0 22px; }
+/* Steam and RA: the art is the game's, so the achievement's icon sits on its bottom edge beside the name (Xbox's art is the
+   achievement's own picture) */
+.tk .tx .hd { display: flex; gap: 26px; align-items: flex-start; } .tk .tx .hd > div { min-width: 0; flex: 1; } .tk .tx .hd .lab { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tk .tx .bd { position: relative; width: 128px; height: 128px; flex-shrink: 0; margin-top: -92px; border-radius: 16px; border: 5px solid var(--panel); background: var(--panel); box-shadow: 0 14px 34px rgba(0,0,0,.5); }
 .tk .dots { grid-template-columns: repeat(10, 22px); gap: 8px; } .tk .dots i { width: 22px; height: 22px; } .tk .dots i.on { box-shadow: 0 0 16px var(--gold); }
 
 /* W5 Road, left to right */

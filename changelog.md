@@ -11,6 +11,8 @@ RetroAchievements games get four more share cards built around their icon, and s
 - new: **Poster**, **Plate**, **Cover story** and **Split** share cards for RetroAchievements games
   Built around the game's icon, large and crisp over its blurred screenshot, since RetroAchievements games have no cover art.
 - improved: **Banner** and **Bento** show the game's icon beside its name
+- improved: **Ticket** share card shows the achievement's icon
+  On RetroAchievements and Steam games, the icon sits on the edge of the game art beside the achievement's name. Xbox already showed the achievement's own picture.
 
 ## v26.12.07
 Share a whole series, share cards find Steam covers that moved, and games without a cover get Poster and Plate built around their banner
