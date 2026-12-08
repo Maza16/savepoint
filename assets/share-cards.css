@@ -610,3 +610,18 @@ h1 .rtag, .hn .rtag { font-size: .3em; vertical-align: .55em; }
 .rtag { display: inline-block !important; font-style: normal !important; }
 .rsub.blk { display: block; font-size: .42em; line-height: 1.25; margin-top: .22em; letter-spacing: 0; }
 .rsub.blk .rtag { font-size: .62em; margin: 0 .55em 0 0; vertical-align: .14em; }
+
+/* RA games without a cover (share-cards.js `ri`): the icon, crisp at a whole multiple of 96px over the blurred screenshot,
+   stands in for the cover on Poster, Plate, Cover story and Split, and sits beside the title on Banner and Bento */
+.rai { display: block; flex-shrink: 0; border-radius: 6px; box-shadow: 0 0 0 3px rgba(255,255,255,.16), 0 26px 64px rgba(0,0,0,.6); }
+.ric { display: flex; align-items: center; justify-content: center; min-height: 0; }
+.ti { display: flex; align-items: flex-end; gap: 30px; } .ti > div { min-width: 0; flex: 1; }
+.ti h1 { margin-bottom: 0 !important; }
+.bento .a img.rai { position: static; inset: auto; }
+.w2 .ti { margin-bottom: 26px; max-width: 860px; } .w2 .ti h1 { max-width: none; }
+.s1.ri .ric { padding-bottom: 40px; }
+.s3.ri .frame img { width: 480px; height: 480px; }
+.s3.ri .frame img.rai { border-radius: 0; box-shadow: none; }
+.p1.ri .ric { padding: 24px 0; }
+.w1 .cvi { display: flex; align-items: center; justify-content: center; background: rgba(6,9,14,.38); }
+.w2.ri .scrim { background: linear-gradient(90deg, rgba(6,9,14,.95), rgba(6,9,14,.82) 50%, rgba(6,9,14,.3) 78%, transparent 92%), linear-gradient(transparent 60%, rgba(6,9,14,.7)); }
