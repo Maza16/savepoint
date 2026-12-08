@@ -1,0 +1,163 @@
+/* Period share cards (Fable, backlog/share-card/analytics): A Clock .va, B Week .vb, C Lead .vc, D Bands .vd, E Rarest .ve.
+   Markup in assets/share-period.js. This sheet is adopted on its own in each card's shadow root (share.js drawCard, design.css),
+   not with share-cards.css, so its short class names (.rows, .bar, .pic, .tx …) never meet the game cards'. Keep it in step with
+   backlog/share-card/analytics/analytics.html. */
+
+/* ── Tokens and base classes, as in share-cards.css ── */
+:host {
+  --base: #080c14; --panel: #101724; --line: rgba(255,255,255,.12);
+  --ink: #fff; --ink2: #c6d4df; --ink3: #8f98a0;
+  --gold: #e5b143; --silver: #b8c4ce; --steam: #66c0f4; --ra: #e5b143; --xbox: #52b043;
+  --sans: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --disp: 'Oxanium', 'Segoe UI', system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+:host { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+img { max-width: none; display: block; }
+.px { image-rendering: pixelated; }
+.num { font-family: var(--disp); font-weight: 700; font-variant-numeric: tabular-nums; line-height: .9; letter-spacing: -.01em; }
+.num small { font-size: .42em; font-weight: 600; margin: 0 .1em 0 .04em; letter-spacing: 0; }
+.lab { font-family: var(--disp); font-weight: 600; text-transform: uppercase; letter-spacing: .18em; font-size: 28px; white-space: nowrap; }
+.lab u { text-decoration: none; color: var(--ink2); }
+.c { color: var(--c); }
+.card { position: relative; overflow: hidden; background: var(--base); color: var(--ink); --c: var(--steam); }
+.story { width: 1080px; height: 1920px; } .post { width: 1080px; height: 1350px; } .wide { width: 1200px; height: 630px; }
+.bg { position: absolute; left: -60px; top: -60px; width: calc(100% + 120px); height: calc(100% + 120px); object-fit: cover; filter: blur(50px) brightness(.26) saturate(1.2); }
+.scrim { position: absolute; inset: 0; background: linear-gradient(rgba(8,12,20,.6), rgba(8,12,20,.25) 45%, rgba(8,12,20,.75)); }
+.safe { position: absolute; left: 72px; right: 72px; top: 262px; bottom: 250px; display: flex; flex-direction: column; }   /* Instagram's bars: content between y=262 and y=1670 */
+.post .safe { left: 64px; right: 64px; top: 64px; bottom: 60px; }
+.wide .l { position: absolute; left: 40px; top: 40px; bottom: 40px; width: 412px; display: flex; flex-direction: column; }
+.wide .rc { position: absolute; left: 492px; right: 40px; top: 40px; bottom: 40px; display: flex; flex-direction: column; }   /* 668 × 550 */
+.wide .pad { position: absolute; left: 40px; right: 40px; top: 40px; bottom: 40px; display: flex; flex-direction: column; }
+.sp { flex: 1; }
+h1 { font-weight: 800; letter-spacing: -.02em; line-height: 1.04; text-wrap: balance; }
+.id { display: flex; align-items: center; gap: 16px; font-size: 30px; font-weight: 600; white-space: nowrap; margin-top: 36px; flex-shrink: 0; }
+.id .av { width: 56px; height: 56px; border-radius: 50%; border: 2px solid rgba(255,255,255,.55); }
+.id i { width: 2px; height: 30px; background: currentColor; opacity: .3; }
+.id .mk { width: 38px; height: 38px; margin-right: -6px; }
+.id span { font-family: var(--disp); font-weight: 700; letter-spacing: .02em; }
+.wide .lab { font-size: 18px; letter-spacing: .14em; }
+.wide .id { font-size: 24px; gap: 12px; margin-top: 20px; } .wide .id .av { width: 44px; height: 44px; } .wide .id .mk { width: 30px; height: 30px; margin-right: -4px; } .wide .id i { height: 24px; }
+.post .id { margin-top: 28px; }
+.sub { color: var(--ink2); } .sub b { color: #fff; font-weight: 700; }
+.one { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k { font-family: var(--disp); font-weight: 600; text-transform: uppercase; letter-spacing: .16em; font-size: 24px; color: var(--c); white-space: nowrap; } .k.dim { color: var(--ink3); }
+.wide .k { font-size: 17px; }
+/* RA title syntax (assets/share-cards.css) */
+.rtag { display: inline-block; font-style: normal; font-weight: 700; font-size: .6em; line-height: 1.15; letter-spacing: .07em; text-transform: uppercase;
+  white-space: nowrap; margin-left: .45em; padding: .14em .42em .1em; border-radius: 3px; vertical-align: .12em;
+  color: rgb(var(--t)); border: 1px solid rgba(var(--t), .4); background: rgba(var(--t), .13); }
+h1 .rtag, .hn .rtag { font-size: .3em; vertical-align: .55em; }
+.rt, .rsub:not(.blk) { display: inline !important; margin: 0 !important; padding: 0 !important; font-size: inherit !important; }
+.rt { color: inherit !important; } .rsub { color: #c8a84b !important; }
+.rsub.blk { display: block; font-size: .5em; line-height: 1.25; margin-top: .22em; letter-spacing: 0; font-weight: 700; }
+.rsub.blk .rtag { font-size: .62em; margin: 0 .55em 0 0; vertical-align: .14em; }
+/* A game's picture (series.html .pic): Steam / Xbox art, or the RA icon at a whole multiple of 96px on its own blurred screenshot */
+.pic { position: relative; overflow: hidden; flex-shrink: 0; background: var(--panel); }
+.pic .fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pic .fill.blur { inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); filter: blur(22px) brightness(.5) saturate(1.2); }
+.pic .mid { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.pic .mid img { flex-shrink: 0; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+.cv { flex-shrink: 0; object-fit: cover; background: var(--panel); }
+.bar { height: 8px; background: rgba(255,255,255,.16); overflow: hidden; } .bar b { display: block; height: 100%; background: rgba(255,255,255,.82); min-width: 6px; } .bar b.on { background: var(--c); }
+/* Facts: a number over its label (the Year cards' big3) */
+.f3 { display: flex; gap: 44px; flex-shrink: 0; } .f3 > div { min-width: 0; } .f3 b { display: block; font-size: 76px; white-space: nowrap; }
+.f3 span { display: block; font-family: var(--disp); font-weight: 600; text-transform: uppercase; letter-spacing: .14em; font-size: 22px; color: var(--ink2); margin-top: 12px; white-space: nowrap; }
+.story .f3 span, .post .f3 span { font-size: 24px; }
+.wide .f3 { gap: 26px; } .wide .f3 b { font-size: 46px; } .wide .f3 span { font-size: 16px; margin-top: 8px; letter-spacing: .12em; }
+
+/* ── A · Clock: the 24 hours as a ring, the busiest two hours of the week in the middle ── */
+.ring { position: relative; flex-shrink: 0; align-self: center; } .ring svg { display: block; width: 100%; height: 100%; }
+.ring .mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.ring .mid .k { color: #fff; } .ring .mid .num { color: var(--c); margin: .1em 0 .12em; white-space: nowrap; } .ring .mid p { color: var(--ink2); } .ring .mid p b { color: #fff; }
+.wd { display: flex; align-items: flex-end; flex-shrink: 0; } .wd > div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+.wd s { display: block; width: 100%; background: rgba(255,255,255,.26); text-decoration: none; min-height: 4px; } .wd .on s { background: var(--c); }
+.wd span { font-family: var(--disp); font-weight: 600; color: var(--ink2); margin-top: 10px; } .wd .on span { color: #fff; } .wd em { font-style: normal; font-family: var(--disp); font-weight: 700; color: var(--c); margin-bottom: 8px; white-space: nowrap; }
+.va.story .ring { width: 770px; height: 770px; margin-top: 4px; } .va.story .ring .k { font-size: 28px; } .va.story .ring .num { font-size: 150px; } .va.story .ring p { font-size: 30px; }
+.va.story .wd { height: 230px; gap: 14px; margin-top: 14px; } .va.story .wd span { font-size: 26px; } .va.story .wd em { font-size: 28px; }
+.va.story .f3 { margin-top: 40px; justify-content: space-between; }
+.va.post .ring { width: 640px; height: 640px; margin-top: 0; } .va.post .ring .k { font-size: 24px; } .va.post .ring .num { font-size: 124px; } .va.post .ring p { font-size: 26px; }
+.va.post .wd { height: 200px; gap: 14px; margin-top: 6px; } .va.post .wd span { font-size: 26px; } .va.post .wd em { font-size: 28px; }
+.va.post .f3 { margin-top: 30px; justify-content: space-between; } .va.post .f3 b { font-size: 68px; }
+.va.wide .ring { width: 550px; height: 550px; } .va.wide .ring .k { font-size: 20px; letter-spacing: .12em; } .va.wide .ring .num { font-size: 104px; } .va.wide .ring p { font-size: 22px; }
+.va.wide .wd { height: 160px; gap: 8px; margin-top: 26px; } .va.wide .wd span { font-size: 22px; margin-top: 6px; } .va.wide .wd em { font-size: 22px; margin-bottom: 5px; }
+.va.wide .f3 { margin-top: 24px; gap: 18px 34px; flex-wrap: wrap; } .va.wide .f3 > div:first-child { flex-basis: 100%; } .va.wide .f3 b { font-size: 40px; } .va.wide .rc { align-items: center; justify-content: center; }
+
+/* ── B · Week: every hour of the week as a cell; the busiest two outlined ── */
+.vb .hero { color: var(--c); white-space: nowrap; }
+.grid { display: grid; flex-shrink: 0; } .grid i { background: rgba(255,255,255,.05); } .grid i.pk { box-shadow: 0 0 0 4px #fff; position: relative; z-index: 1; }
+.grid span { font-family: var(--disp); font-weight: 600; color: var(--ink2); white-space: nowrap; } .grid span.h { color: var(--ink3); } .grid span.on { color: var(--c); font-weight: 700; } .grid span b { display: block; color: #fff; font-weight: 700; } .grid span.on b { color: var(--c); }
+.vb.story .hero { font-size: 150px; margin: 22px 0 14px; } .vb.story .sub { font-size: 34px; }
+.vb.story .grid { grid-template-columns: 76px repeat(7, 1fr); gap: 4px 8px; margin-top: 30px; } .vb.story .grid i { height: 29px; }
+.vb.story .grid span { font-size: 24px; text-align: center; line-height: 1.25; padding-bottom: 8px; } .vb.story .grid span b { font-size: 28px; } .vb.story .grid span.h { text-align: left; padding: 0; line-height: 29px; }
+.vb.story .f3 { margin-top: 34px; } .vb.story .f3 b { font-size: 60px; }
+.vb.post .hero { font-size: 170px; margin: 20px 0 12px; } .vb.post .sub { font-size: 33px; }
+.vb.post .grid { grid-template-columns: 80px repeat(24, 1fr) 84px; gap: 6px 4px; margin-top: 44px; align-items: center; } .vb.post .grid i { height: 80px; }
+.vb.post .grid span { font-size: 26px; } .vb.post .grid span.r { text-align: right; font-size: 28px; color: #fff; font-weight: 700; } .vb.post .grid span.r.on { color: var(--c); } .vb.post .grid span.h { font-size: 24px; padding-top: 4px; }
+.vb.post .f3 { margin-top: 44px; }
+.vb.wide .top { display: flex; align-items: flex-end; gap: 40px; } .vb.wide .hero { font-size: 100px; margin: 10px 0 0; } .vb.wide .sub { font-size: 22px; padding-bottom: 6px; flex: 1; line-height: 1.4; }
+.vb.wide .grid { grid-template-columns: 62px repeat(24, 1fr) 62px; gap: 4px; margin-top: 22px; align-items: center; } .vb.wide .grid i { height: 36px; }
+.vb.wide .grid span { font-size: 22px; } .vb.wide .grid span.r { text-align: right; color: #fff; font-weight: 700; } .vb.wide .grid span.r.on { color: var(--c); } .vb.wide .grid span.h { font-size: 18px; }
+.vb.wide .foot { display: flex; align-items: flex-end; justify-content: space-between; } .vb.wide .foot .id { margin: 0; } .vb.wide .f3 { gap: 34px; } .vb.wide .f3 b { font-size: 36px; } .vb.wide .f3 span { margin-top: 5px; }
+
+/* ── C · Lead: the most played game is the card, the next ones a short list ── */
+.vc .tot { font-size: 34px; margin-top: 14px; }
+.vc .lead { margin-top: 30px; } .vc .cap { display: flex; align-items: flex-end; gap: 28px; margin-top: 24px; } .vc .cap .tx { flex: 1; min-width: 0; }
+.vc .hn { display: block; font-size: 56px; font-weight: 800; letter-spacing: -.02em; line-height: 1.06; margin: 8px 0 10px; text-wrap: balance; }
+.vc .cap p { font-size: 28px; color: var(--ink2); } .vc .cap p b { color: #fff; }
+.vc .cap .num { font-size: 132px; color: var(--c); letter-spacing: -.03em; white-space: nowrap; }
+.vc .rows { display: flex; flex-direction: column; gap: 20px; margin-top: 18px; flex-shrink: 0; }
+.vc .ln { display: flex; align-items: center; gap: 24px; } .vc .ln .tx { flex: 1; min-width: 0; } .vc .ln .tx b { display: block; font-size: 32px; font-weight: 700; } .vc .ln .bar { margin-top: 14px; }
+.vc .ln .v { text-align: right; flex-shrink: 0; width: 176px; } .vc.wide .ln .v { width: 128px; } .vc .ln .v b { display: block; font-family: var(--disp); font-weight: 700; font-size: 40px; white-space: nowrap; } .vc .ln .v span { display: block; font-family: var(--disp); font-weight: 600; font-size: 24px; color: var(--ink2); margin-top: 6px; }
+.vc .ln .rk { font-family: var(--disp); font-weight: 700; font-size: 30px; color: var(--ink3); width: 30px; flex-shrink: 0; }
+.vc.story .lead { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; } .vc.story .lead .pic { flex: 1 1 0; height: auto !important; min-height: 300px; max-height: 520px; } .vc .k.dim { margin-top: 34px; }
+.vc.post .lead { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; margin-top: 24px; } .vc.post .lead .pic { flex: 1 1 0; height: auto !important; min-height: 240px; max-height: 440px; }
+.vc.post .cap .num { font-size: 120px; } .vc.post .hn { font-size: 50px; } .vc.post .k.dim { margin-top: 26px; } .vc.post .rows { gap: 16px; }
+.vc.wide .hn { font-size: 44px; margin: 8px 0 0; } .vc.wide .big { font-size: 104px; color: var(--c); letter-spacing: -.03em; margin-top: 22px; white-space: nowrap; } .vc.wide .l p { font-size: 22px; color: var(--ink2); margin-top: 12px; line-height: 1.4; } .vc.wide .l p b { color: #fff; }
+.vc.wide .rows { gap: 11px; margin-top: 0; } .vc.wide .ln { gap: 16px; } .vc.wide .ln .tx b { font-size: 24px; } .vc.wide .ln .bar { margin-top: 9px; height: 6px; } .vc.wide .ln .v b { font-size: 30px; } .vc.wide .ln .v span { font-size: 22px; margin-top: 2px; } .vc.wide .ln .rk { font-size: 22px; width: 20px; }
+.vc.wide .rc .pic { flex: 1 1 0; height: auto !important; min-height: 0; margin-bottom: 16px; }
+
+/* ── D · Bands: the period's play as bands, each as tall as the game's share of it ── */
+.vd .hero { font-size: 170px; margin: 22px 0 14px; } .vd .sub { font-size: 34px; }
+.bands { display: flex; flex-direction: column; gap: 8px; margin-top: 34px; flex-shrink: 0; }
+.band { position: relative; overflow: hidden; background: var(--panel); flex-shrink: 0; }
+.band .fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .band .fill.blur { inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); filter: blur(22px) brightness(.55) saturate(1.2); }
+.band .sc { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,12,20,.93), rgba(8,12,20,.78) 42%, rgba(8,12,20,.3) 68%, rgba(8,12,20,.3) 76%, rgba(8,12,20,.8)); }
+.band.tall .sc { background: linear-gradient(rgba(8,12,20,0) 30%, rgba(8,12,20,.9)); }
+.band .in { position: absolute; inset: 0; display: flex; align-items: center; gap: 22px; padding: 0 26px 0 22px; } .band.tall .in { align-items: flex-end; padding-bottom: 22px; }
+.band .ic { flex-shrink: 0; box-shadow: 0 6px 22px rgba(0,0,0,.5); }
+.band .tx { flex: 1; min-width: 0; } .band .tx b { display: block; font-size: 34px; font-weight: 700; text-shadow: 0 2px 10px rgba(0,0,0,.6); } .band .tx span { display: block; font-size: 26px; color: var(--ink2); margin-top: 4px; text-shadow: 0 2px 8px rgba(0,0,0,.6); } .band .tx span u { text-decoration: none; color: #fff; font-weight: 700; }
+.band.tall .tx b { font-size: 46px; line-height: 1.08; white-space: normal; text-wrap: balance; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; } .band.tall .tx span { font-size: 30px; margin-top: 8px; }
+.band .pc { font-size: 64px; flex-shrink: 0; text-shadow: 0 2px 12px rgba(0,0,0,.6); } .band.tall .pc { font-size: 150px; } .band.first .pc { color: var(--c); }
+.band.first { box-shadow: inset 6px 0 0 var(--c); }
+.vd .more { font-size: 26px; color: var(--ink2); margin-top: 16px; } .vd .more b { color: #fff; }
+.vd.post .hero { font-size: 150px; margin: 18px 0 10px; } .vd.post .sub { font-size: 32px; } .vd.post .bands { margin-top: 28px; }
+.vd.wide .hero { font-size: 112px; margin: 14px 0 12px; } .vd.wide .sub { font-size: 22px; line-height: 1.45; } .vd.wide .bands { margin: 0; gap: 6px; }
+.vd.wide .band .tx b { font-size: 24px; } .vd.wide .band .tx span { font-size: 22px; margin-top: 2px; } .vd.wide .band .pc { font-size: 44px; } .vd.wide .band.tall .tx b { font-size: 32px; } .vd.wide .band.tall .tx span { font-size: 22px; } .vd.wide .band.tall .pc { font-size: 92px; }
+.vd.wide .band .in { gap: 16px; padding: 0 18px 0 16px; } .vd.wide .band.tall .in { padding-bottom: 14px; } .vd.wide .more { font-size: 20px; margin-top: 10px; }
+
+/* ── E · Rarest: the period's rarest unlock big, the next ones under it ── */
+.ve .top { display: flex; align-items: center; gap: 40px; margin-top: 30px; } .ve .top .bd { flex-shrink: 0; box-shadow: 0 0 0 4px var(--c), 0 16px 50px rgba(0,0,0,.5); background: var(--panel); object-fit: cover; }
+.ve .top .num { font-size: 210px; color: var(--c); letter-spacing: -.03em; white-space: nowrap; } .ve .top p { font-size: 30px; color: var(--ink2); margin-top: 14px; line-height: 1.4; } .ve .top p b { color: var(--c); font-family: var(--disp); text-transform: uppercase; letter-spacing: .12em; font-size: .9em; }
+.ve h1 { margin-top: 30px; } .ve .gm { display: flex; align-items: center; gap: 18px; font-size: 30px; color: var(--ink2); margin-top: 18px; font-weight: 600; min-width: 0; } .ve .gm img { width: 56px; height: 56px; flex-shrink: 0; border-radius: 6px; } .ve .gm img.px { border-radius: 0; width: 64px; height: 64px; } .ve .gm span.t { color: #fff; min-width: 0; }
+.ve .rows { display: flex; flex-direction: column; gap: 18px; margin-top: 16px; flex-shrink: 0; }
+.ve .ln { display: flex; align-items: center; gap: 24px; } .ve .ln .bx { flex-shrink: 0; display: grid; place-items: center; background: var(--panel); } .ve .ln .bx img { object-fit: cover; }
+.ve .ln .tx { flex: 1; min-width: 0; } .ve .ln .tx b { display: block; font-size: 34px; font-weight: 700; } .ve .ln .tx span { display: block; font-size: 26px; color: var(--ink2); margin-top: 6px; }
+.ve .ln .num { font-size: 52px; flex-shrink: 0; white-space: nowrap; } .ve .ln .num i { display: inline-block; width: .32em; height: .32em; background: var(--c); margin-right: .34em; vertical-align: .14em; }
+.ve .desc { font-size: 22px; line-height: 1.4; color: var(--ink2); margin-top: 16px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ve .k.dim { margin-top: 34px; }
+.tiers { margin-top: 30px; flex-shrink: 0; } .tiers .tb { display: flex; height: 16px; gap: 4px; } .tiers .tb i { min-width: 6px; background: var(--c); }
+.tiers .tk { display: flex; flex-wrap: wrap; gap: 6px 30px; margin-top: 14px; font-size: 24px; color: var(--ink2); white-space: nowrap; } .tiers .tk span { display: flex; align-items: center; gap: 10px; } .tiers .tk i { width: 20px; height: 20px; background: var(--c); } .tiers .tk b { color: #fff; }
+.ve.post .top .num { font-size: 190px; } .ve.post h1 { margin-top: 24px; } .ve.post .k.dim { margin-top: 26px; } .ve.post .rows { gap: 14px; } .ve.post .tiers { margin-top: 24px; }
+.ve.wide .top { margin-top: 18px; gap: 20px; } .ve.wide .top .num { font-size: 104px; } .ve.wide .top p { font-size: 20px; margin-top: 8px; } .ve.wide .top .bd { box-shadow: 0 0 0 3px var(--c); }
+.ve.wide h1 { margin-top: 20px; } .ve.wide .gm { font-size: 22px; margin-top: 12px; gap: 12px; } .ve.wide .gm img { width: 40px; height: 40px; } .ve.wide .gm img.px { width: 32px; height: 32px; }
+.ve.wide .rows { margin: 0; gap: 10px; } .ve.wide .ln { gap: 16px; } .ve.wide .ln .tx b { font-size: 24px; } .ve.wide .ln .tx span { font-size: 22px; margin-top: 2px; } .ve.wide .ln .num { font-size: 36px; }
+.ve.wide .tiers { margin-top: 0; } .ve.wide .tiers .tb { height: 10px; gap: 3px; } .ve.wide .tiers .tk { font-size: 20px; gap: 4px 20px; margin-top: 10px; } .ve.wide .tiers .tk i { width: 14px; height: 14px; }
+/* A subset under a game's name in a row (share-period.js subL): its own gold line with the Subset badge. Last and !important:
+   the rows style every span in .tx grey (.band .tx span, .ve .ln .tx span), which turned it white */
+.sl { display: block !important; color: #c8a84b !important; font-weight: 700 !important; font-size: 24px !important; line-height: 1.25; margin-top: 4px !important; }
+.sl .rtag { margin: 0 .55em 0 0; font-size: .62em; vertical-align: .14em; }
+.wide .sl { font-size: 20px !important; margin-top: 2px !important; }
+.ve .gm + .sl { font-size: 26px !important; margin-top: 10px !important; } .ve.wide .gm + .sl { font-size: 20px !important; margin-top: 6px !important; }
+.ve .ln .sl { font-size: 22px !important; } .ve.wide .ln .sl { font-size: 20px !important; } .vc .ln .sl + .bar { margin-top: 10px; }
+.band .sl { text-shadow: 0 2px 8px rgba(0,0,0,.6); }

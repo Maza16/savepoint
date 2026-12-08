@@ -1,6 +1,7 @@
 // RA title syntax on the share cards, as on the rest of the site (profile/ra/utils/helpers.js parseTitle):
 // "~Hack~ Name" → the name with a small coloured badge after it; "Name [Subset - Other]" → the name, then the subset's name
-// in gold: on its own line under a big title (with a Subset badge, like the RA sheet header), beside a small one.
+// in gold on its own line with a Subset badge, like the RA sheet header: under a big title (titleHtml block) and under a small
+// one (baseHtml + subLine; titleHtml inline, subset beside the name, is left for one-line places like the share sheet's header).
 // Styles: .rtag / .rsub in share-cards.css (cards), .shr-head .rsub in share.js (the sheet header). The shared game sheet
 // (game-sheet.js) uses parseT and the colours for its header.
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -25,3 +26,8 @@ export const titleHtml = (s, block = false, base) => {
     // One inline box for a small title, so a flex row (Spotlight's game line) keeps it one item
     return block || (!tags && !sub) ? html : `<span class="rt">${html}</span>`;
 };
+// A small title in two pieces, so the subset goes on its own line under the name (rows, game lines, captions): baseHtml is the
+// name with its tilde badges, subLine the subset as a gold line with the Subset badge ('' when there is none). Use both, with
+// anything that follows the name (" · 10 pts") between them. CSS: .rsub.ln in share-cards.css, .sl in share-period.css
+export const baseHtml = (s, base) => { const p = parseT(s), tags = p.tags.map(x => badge(x, TAGS[x] ?? TAGS.Prototype)).join(''); return `${esc(base ?? p.base)}${tags}`; };
+export const subLine = (s, cls = 'rsub ln') => { const p = parseT(s); return p.sub ? `<span class="${cls}">${badge('Subset', SUBSET)}${esc(p.sub)}</span>` : ''; };

@@ -1146,10 +1146,10 @@ const App = () => {
         const newIcons = [...newGames].sort((a, b) => b.minutes - a.minutes || b.last - a.last).slice(0, 5)
             .map(x => ({ key: x.key, icon: data.meta[x.platform][x.id]?.icon ?? null }));
 
-        // ── Share card (assets/share.js): the period by the same rules as the page, for 30 days,
-        // 3 months, 12 months and this year (All time has no card)
+        // ── Share card (assets/share.js): the period by the same rules as the page. 30 days, 3 months, 12 months and
+        // this year have their own card (Thirty, Season, Year); every period, All time too, gets the period cards of
+        // assets/share-period.js (Clock, Week, Lead, Bands, Rarest) from `rhythm`, `games` and `rare` below
         const shareRecap = (() => {
-            if (period === 'all') return null;
             const dayMin = {}, dayUn = {}, dayGame = {};
             for (const x of days) if (inRange(x.key, startKey, endKey)) {
                 dayMin[x.key] = (dayMin[x.key] || 0) + x.minutes;
@@ -1160,7 +1160,7 @@ const App = () => {
             const keys = [];
             for (let k = startKey; k <= endKey; k = addDays(k, 1)) keys.push(k);
             const gameOf = (gk, m) => { const [p, ...rest] = gk.split('-'); const id = rest.join('-');
-                return { p, id, name: parseTitle(nameOf(p, id)).baseTitle, icon: data.meta[p][id]?.icon ?? null, m: Math.round(m) }; };
+                return { p, id, name: nameOf(p, id), icon: data.meta[p][id]?.icon ?? null, m: Math.round(m) }; };   // the full RA title: the card shows its subset and tags
             const span = ks => { const per = {}; let m = 0, u = 0, act = 0;
                 for (const k of ks) { m += dayMin[k] || 0; u += dayUn[k] || 0; if ((dayMin[k] || 0) >= 1 || dayUn[k]) act++;
                     for (const [gk, v] of Object.entries(dayGame[k] || {})) per[gk] = (per[gk] || 0) + v; }
@@ -1169,7 +1169,31 @@ const App = () => {
             const all = span(keys);
             const dMin = prev && prevPlayTracked ? pct(cur.minutes, prev.minutes) : null;
             const label = PERIODS.find(p => p.id === period).label;
-            const base = { kind: period, label: period === '30d' ? 'Last 30 days' : label, from: startKey, to: endKey, ...all, sessions: cur.sessions, dMin };
+            // Rhythm: the playtime grid of the page (RA + Steam, sessions split across local hours)
+            const rhythm = !playTotal ? null : {
+                total: Math.round(playTotal), grid: playGrid.map(r => r.map(v => Math.round(v))), hours: hourAll.map(v => Math.round(v)),
+                peak: { day: Math.floor(peakAt / 24), hour: peakAt % 24, share: share(peakMinutes) },
+                weekdays: weekdayMinutes.map(v => Math.round(v)), fav: favDay, favShare: share(weekdayMinutes[favDay]),
+                weekend: weekendShare, late: lateShare, start: typicalStart,
+                parts: DAY_PARTS.map(p => ({ name: p.label, range: p.range, share: share(playGrid.reduce((a, r) => a + p.hours.reduce((b, h) => b + r[h], 0), 0)) })),
+            };
+            // Top games: Most played, with the days played, unlocks in the period and ★ when completed in it
+            const gameDays = {};
+            for (const x of days) if (x.minutes > 0 && inRange(x.key, startKey, endKey)) (gameDays[`${x.s.platform}-${x.s.gameId}`] ??= new Set()).add(x.key);
+            const played = games.filter(x => x.minutes >= 1).sort((a, b) => b.minutes - a.minutes);
+            const playMin = played.reduce((a, x) => a + x.minutes, 0);
+            const top = played.slice(0, 5).map(x => ({ p: x.platform, id: x.id, name: nameOf(x.platform, x.id), console: data.meta[x.platform][x.id]?.console,
+                icon: data.meta[x.platform][x.id]?.icon ?? null, m: Math.round(x.minutes), share: playMin ? x.minutes / playMin * 100 : 0,
+                days: gameDays[`${x.platform}-${x.id}`]?.size ?? 0, unlocks: x.unlocks, done: doneInPeriod.has(`${x.platform}-${x.id}`) }));
+            // Rarest finds: one unlock per game (a game can fill the page's list on its own), and the tier counts
+            const rated = periodUnlocks.filter(u => u.r != null), tiers = RARITY_TIERS.map(() => 0), seen = new Set();
+            for (const u of rated) tiers[RARITY_TIERS.indexOf(rarityTier(u.r))]++;
+            const rareList = [...rated].sort((a, b) => a.r - b.r).filter(u => !seen.has(`${u.platform}-${u.g}`) && seen.add(`${u.platform}-${u.g}`)).slice(0, 5)
+                .map(u => ({ p: u.platform, id: String(u.g), a: String(u.a), n: u.n, r: u.r, game: nameOf(u.platform, u.g), console: data.meta[u.platform][String(u.g)]?.console, icon: data.meta[u.platform][String(u.g)]?.icon ?? null }));
+            const since = startKey < trackingKey ? keyToDate(trackingKey).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(period === 'all' ? { year: 'numeric' } : {}) }) : null;
+            const base = { kind: period, label: period === '30d' ? 'Last 30 days' : label, from: startKey, to: endKey, ...all, sessions: cur.sessions, dMin,
+                platform, since, rhythm, played: { count: played.length, top }, rare: { list: rareList, tiers, rated: rated.length } };
+            if (period === 'all') return base;
             if (period === '30d') return { ...base, bars: keys.map(k => ({ k, m: Math.round(dayMin[k] || 0), u: dayUn[k] || 0 })) };
             if (period === '3m') {
                 const months = [0, 1, 2].map(i => { const a = monthStartKey(startKey, -i), ks = keys.filter(k => k.slice(0, 7) === a.slice(0, 7));

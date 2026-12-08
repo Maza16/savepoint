@@ -1,5 +1,20 @@
 # Changelog
 
+## v26.12.09
+Analytics gets five more share cards for any period, All time too
+
+### RetroAchievements
+
+- improved: **Share cards** put a subset's name on its own line under the game
+  In rows, captions, stickers and series tiles the subset now sits in gold under the name with its Subset tag, instead of beside it where it was often cut off. Thirty, Season and Week show subsets and tags too.
+
+### Analytics
+
+- new: **Clock**, **Week**, **Lead**, **Bands** and **Rarest** share cards for every period
+  When you play (a 24-hour ring, or the week hour by hour with your busiest two hours), what you played most (the top game big, or every game as a band as tall as its share) and your rarest finds. Each comes as a story, post and wide card.
+- new: **All time** can be shared now
+  It offers the Rarest card, and the playtime cards since tracking began.
+
 ## v26.12.08
 RetroAchievements games get four more share cards built around their icon, and subsets and tags show like everywhere else
 

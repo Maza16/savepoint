@@ -5,7 +5,8 @@
 // Styles: assets/share-cards.css, applied inside a shadow root. Markup and class names follow cards.html: keep in step.
 
 import { seriesDesigns } from './share-series.js';
-import { titleHtml, plainT } from './share-title.js';
+import { periodDesigns } from './share-period.js';
+import { titleHtml, plainT, baseHtml, subLine } from './share-title.js';
 
 export const SIZES = { story: [1080, 1920], post: [1080, 1350], wide: [1200, 630] };
 
@@ -117,7 +118,7 @@ const raWides = (g, ctx) => g.p === 'ra' ? [showcase(g, ctx, true), path(g, ctx,
 
 // Finished only: Ending (the unlock that ended it) and Results (the run tallied)
 const kick = g => g.state === 'beaten' ? 'The ending' : 'The last one';
-const ofLine = g => `<div class="of"><b>${titleHtml(g.title)}</b><span>${g.state === 'beaten' ? 'beaten' : `${ST[g.state].word.toLowerCase()}, <u>${g.unlocked} of ${g.total}</u>`} on ${dmy(g.t)}${g.minutes ? ` · ${hm(g.minutes)} played` : ''}${g.end.r != null ? ` · ${rr(g.end.r)}% of players have this one` : ''}</span></div>`;
+const ofLine = g => `<div class="of"><b>${baseHtml(g.title)}${subLine(g.title)}</b><span>${g.state === 'beaten' ? 'beaten' : `${ST[g.state].word.toLowerCase()}, <u>${g.unlocked} of ${g.total}</u>`} on ${dmy(g.t)}${g.minutes ? ` · ${hm(g.minutes)} played` : ''}${g.end.r != null ? ` · ${rr(g.end.r)}% of players have this one` : ''}</span></div>`;
 const ending = (g, kind, cls, ctx) => `<div class="card ${kind} en ${cls}" style="--c:${col(g)}">${bgBlur(g)}<div class="scrim"></div>
   ${kind === 'wide' ? im(g.end.img, `ic ${g.end.px ? 'px' : ''}`) : ''}
   <div class="safe"><div class="lab c">${lab(g)}</div>${kind === 'wide' ? '' : `<div class="sp"></div>${im(g.end.img, `ic ${g.end.px ? 'px' : ''}`)}`}
@@ -135,8 +136,8 @@ const tally = (g, max) => `<div class="tally">${rows(g).slice(0, max).map(([l, v
 const thumb = g => g.p === 'ra' ? im(g.art.icon, 'px', 'aspect-ratio:1;width:auto') : im(g.art.header);
 const results = (g, kind, cls, max, ctx) => `<div class="card ${kind} rs ${cls}" style="--c:${col(g)}">${bgBlur(g)}<div class="scrim"></div>
   ${kind === 'wide'
-    ? `<div class="l"><div class="lab c">${lab(g)}</div>${word(g, 520, 124)}<div class="gm">${thumb(g)}<b>${titleHtml(g.title)}</b></div><div class="sp"></div>${ident(ctx)}</div>${tally(g, max)}`
-    : `<div class="safe"><div class="lab c">${lab(g)}</div>${word(g, kind === 'story' ? 936 : 952, 210)}<div class="gm">${thumb(g)}<b>${titleHtml(g.title)}</b></div>${tally(g, max)}<div class="sp"></div>${ident(ctx)}</div>`}</div>`;
+    ? `<div class="l"><div class="lab c">${lab(g)}</div>${word(g, 520, 124)}<div class="gm">${thumb(g)}<b>${baseHtml(g.title)}${subLine(g.title)}</b></div><div class="sp"></div>${ident(ctx)}</div>${tally(g, max)}`
+    : `<div class="safe"><div class="lab c">${lab(g)}</div>${word(g, kind === 'story' ? 936 : 952, 210)}<div class="gm">${thumb(g)}<b>${baseHtml(g.title)}${subLine(g.title)}</b></div>${tally(g, max)}<div class="sp"></div>${ident(ctx)}</div>`}</div>`;
 // Road: five unlocks from the first to the finish (a quarter of the way each); beaten games stop at the win condition
 const road = (g, ctx, wide) => {
     if (g.state === 'progress') return null;
@@ -231,15 +232,15 @@ const game = (g, ctx) => {
         road(g, ctx, true),
         ...raWides(g, ctx),
         { id: 'o1', name: 'Ring', kind: 'sticker', w: 200, h: 200, html: `
-        <div class="ov o1" style="--c:${c}"><div class="ring" style="--p:${W}">${coverOrIcon(g)}</div><div class="t">${titleHtml(g.title)}</div><p>${P}%<span>${g.unlocked} of ${g.total}</span></p></div>` },
+        <div class="ov o1" style="--c:${c}"><div class="ring" style="--p:${W}">${coverOrIcon(g)}</div><div class="t">${baseHtml(g.title)}</div>${subLine(g.title)}<p>${P}%<span>${g.unlocked} of ${g.total}</span></p></div>` },
         { id: 'o6', name: 'Meter', kind: 'sticker', w: 320, h: 160, html: `
-        <div class="ov o6" style="--c:${c}"><div class="hd">${coverOrIcon(g)}<div><div class="lab c">${ST[g.state].lab} · ${esc(g.plat)}</div><div class="t" style="font-size:16px;margin-top:3px">${titleHtml(g.title)}</div></div></div>
+        <div class="ov o6" style="--c:${c}"><div class="hd">${coverOrIcon(g)}<div><div class="lab c">${ST[g.state].lab} · ${esc(g.plat)}</div><div class="t" style="font-size:16px;margin-top:3px">${baseHtml(g.title)}</div>${subLine(g.title)}</div></div>
           ${segs(24, Math.round(24 * g.unlocked / Math.max(1, g.total)))}<div class="ft"><b>${P}%</b><span>${g.unlocked} of ${g.total}${g.minutes ? ` · ${hm(g.minutes)}` : g.gsTotal ? ` · ${g.gs} G` : ''}</span></div></div>` },
         fin && { id: 'o4', name: 'Stamp', kind: 'sticker', w: 200, h: 200, html: `
         <div class="ov o4"${top ? '' : ' style="--gold:var(--silver)"'}><svg viewBox="0 0 200 200"><defs><path id="arc" d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0"/></defs><text fill="${top ? '#e5b143' : '#b8c4ce'}" font-family="Oxanium, sans-serif" font-weight="700" font-size="12.5" letter-spacing="2.6"><textPath href="#arc">${esc(stampArc(g))}</textPath></text></svg>
           <div class="in"><div class="star">${mark(g)}</div><div class="big">${ST[g.state].word.toUpperCase()}</div><div class="dt">${dmy(g.t).toUpperCase()}</div></div></div>` },
         { id: 'o3', name: 'Counter', kind: 'sticker', w: 210, h: 150, html: `
-        <div class="ov o3" style="--c:${c}"><div class="lab">${ST[g.state].lab}</div><div class="num">${g.unlocked}<small>/${g.total}</small></div><div class="t" style="font-size:11px;-webkit-line-clamp:1">${titleHtml(g.title)}</div></div>` },
+        <div class="ov o3" style="--c:${c}"><div class="lab">${ST[g.state].lab}</div><div class="num">${g.unlocked}<small>/${g.total}</small></div><div class="t" style="font-size:11px;-webkit-line-clamp:1">${baseHtml(g.title)}</div>${subLine(g.title)}</div>` },
     ].filter(Boolean);
 };
 // The stamp's ring of text: title · platform · count, cut to fit the circle (~44 characters)
@@ -255,29 +256,29 @@ const unlock = (g, u, ctx) => {
         <div class="card story s4" style="--c:var(--gold)">${bgBlur(g)}<div class="rays"></div>
           <div class="safe ctr">${im(u.img, `ach ${u.px ? 'px' : ''}`)}<div class="lab gold">${word} · ${dm(u.t)}</div><h1 data-fit="108,60,2">${esc(u.n)}</h1>
             ${r != null ? `<div class="of"><b>${R}%</b>of players have this</div><div class="scale"><i style="left:${Math.min(100, r)}%"></i></div><div><span>Rare</span><span>Common</span></div>` : u.d ? `<div class="of">${esc(u.d)}</div>` : ''}
-            <div class="sp"></div><div class="game">${g.art.cover ? im(g.art.cover) : im(g.art.icon, g.p === 'ra' ? 'px' : '', 'width:108px;height:108px')}${titleHtml(g.title)}</div>${ident(ctx)}</div></div>` },
+            <div class="sp"></div><div class="game">${g.art.cover ? im(g.art.cover) : im(g.art.icon, g.p === 'ra' ? 'px' : '', 'width:108px;height:108px')}<span class="rtl">${baseHtml(g.title)}${subLine(g.title)}</span></div>${ident(ctx)}</div></div>` },
     ];
     if (r != null) list.push({ id: 'p4', name: 'One in a hundred', kind: 'post', html: `
         <div class="card post p4" style="--c:var(--gold)">${im(g.art.hero, `bg blur ${px(g)}`, 'opacity:.6')}
           <div class="safe"><div class="lab gold">${word} · ${esc(g.plat)}</div><div class="num hero">${R}<small>%</small></div><div class="of">of players have this one</div>
             <div class="dots">${Array.from({ length: 100 }, (_, i) => `<i class="${i < Math.max(1, Math.round(r)) ? 'on' : ''}"></i>`).join('')}</div>
             <div class="key"><i></i>Each dot is 1% of players</div><div class="sp"></div>
-            <div class="what">${im(u.img, u.px ? 'px' : '', g.p === 'xbox' ? '' : 'width:180px')}<div><b>${esc(u.n)}</b><span>${titleHtml(g.title)}${val}</span></div></div>${ident(ctx)}</div></div>` });
+            <div class="what">${im(u.img, u.px ? 'px' : '', g.p === 'xbox' ? '' : 'width:180px')}<div><b>${esc(u.n)}</b><span>${baseHtml(g.title)}${val}${subLine(g.title)}</span></div></div>${ident(ctx)}</div></div>` });
     list.push({ id: 'w4', name: 'Ticket', kind: 'wide', html: `
         <div class="card wide w4" style="--c:var(--gold)"><div class="tk"><div class="l">${im(g.art.hero, `sh ${px(g)}`)}
-          <div class="tx"><div class="hd">${im(u.img, `bd ${u.px ? 'px' : ''}`)}<div><div class="lab gold">${rare ? 'Rare unlock' : 'Unlocked'} · ${esc(g.plat)}</div><div class="n">${esc(u.n)}</div><div class="g">${titleHtml(g.title)}${val}</div></div></div><div class="sp"></div>${ident(ctx)}</div></div>
+          <div class="tx"><div class="hd">${im(u.img, `bd ${u.px ? 'px' : ''}`)}<div><div class="lab gold">${rare ? 'Rare unlock' : 'Unlocked'} · ${esc(g.plat)}</div><div class="n">${esc(u.n)}</div><div class="g">${baseHtml(g.title)}${val}${subLine(g.title)}</div></div></div><div class="sp"></div>${ident(ctx)}</div></div>
           <div class="r">${r != null ? `<div class="num">${R}<small>%</small></div><p>of players have this</p>
             <div class="dots">${Array.from({ length: 100 }, (_, i) => `<i class="${i < Math.max(1, Math.round(r)) ? 'on' : ''}"></i>`).join('')}</div>` : `<div class="num">${dm(u.t)}</div><p>${new Date(u.t).getFullYear()}</p>`}</div></div></div>` });
     list.push({ id: 'o2', name: 'Toast', kind: 'sticker', w: 320, h: 160, html: `
         <div class="ov o2"><div class="top"><img class="mk" src="${ctx.mark}" alt=""><span class="lab">${word}</span></div>
-          <div class="mid">${im(u.img, u.px ? 'px' : '', 'object-fit:cover')}<div><b>${esc(u.n)}</b><span>${r != null ? `${R}% of players` : dm(u.t)}${val}</span></div></div><div class="btm">${titleHtml(g.title)} · ${esc(g.plat)}</div></div>` });
+          <div class="mid">${im(u.img, u.px ? 'px' : '', 'object-fit:cover')}<div><b>${esc(u.n)}</b><span>${r != null ? `${R}% of players` : dm(u.t)}${val}</span></div></div><div class="btm">${baseHtml(g.title)} · ${esc(g.plat)}${subLine(g.title)}</div></div>` });
     if (rare) list.push({ id: 'o8', name: 'Gem', kind: 'sticker', w: 190, h: 210, html: `
         <div class="ov o8"><div class="hx"></div><div class="hx"><div class="num">${R}<small>%</small></div><div class="lab">Rare unlock</div><div class="t">${esc(u.n)}</div></div></div>` });
     return list;
 };
 
 // ── A period (Analytics) ─────────────────────────────────────────────────────
-const topRows = (list, n) => `<div class="tops">${list.slice(0, n).map(g => `<div>${im(g.icon, g.p === 'ra' ? 'px' : '')}<span>${titleHtml(g.name)}</span><b>${hm(g.m)}</b></div>`).join('')}</div>`;
+const topRows = (list, n) => `<div class="tops">${list.slice(0, n).map(g => `<div>${im(g.icon, g.p === 'ra' ? 'px' : '')}<span>${baseHtml(g.name)}${subLine(g.name)}</span><b>${hm(g.m)}</b></div>`).join('')}</div>`;
 const thirty = (R, ctx) => {
     const T = R, mxT = Math.max(1, ...T.bars.map(d => d.m)), mxU = Math.max(1, ...T.bars.map(d => d.u)), n = T.bars.length;
     const d30 = `<div class="d30">${T.bars.map(d => `<s><b class="${d.m ? '' : 'none'}" style="height:${d.m ? Math.max(3, 100 * d.m / mxT) : 0}%"></b></s>`).join('')}</div>
@@ -307,7 +308,7 @@ const season = (Q, ctx) => {
     const tile = m => { const g = m.top[0], a = g?.art || {};
         const img = !g ? '' : a.cover ? im(a.cover, 'a') : im(a.icon ?? g.icon, 'a px');
         return `<div>${img}<div class="sc"></div><div class="t"><div class="lab">${m.name.slice(0, 3)}${m.partial ? '<small>so far</small>' : ''}</div></div>
-          <div class="b"><b class="num">${hrs(m.minutes)}</b><p><u>${m.unlocks} unlocks</u><span class="dy"> · ${m.active} days</span></p>${g ? `<div class="g">${titleHtml(g.name)}</div>` : ''}</div></div>`; };
+          <div class="b"><b class="num">${hrs(m.minutes)}</b><p><u>${m.unlocks} unlocks</u><span class="dy"> · ${m.active} days</span></p>${g ? `<div class="g${subLine(g.name) ? ' sub' : ''}"><span class="gb">${baseHtml(g.name)}</span>${subLine(g.name)}</div>` : ''}</div></div>`; };
     const mxW = Math.max(1, ...Q.weeks.map(w => w.m));
     const weeks = `<div class="wk">${Q.weeks.map(w => `<s><b style="height:${Math.max(4, 100 * w.m / mxW)}%"></b></s>`).join('')}</div><div class="ax"><span>Hours per week</span><span class="e">${Q.weeks.length} weeks</span></div>`;
     const span = `${Q.months[0].name} to ${Q.months[2].name} ${Q.year}`;
@@ -404,7 +405,8 @@ export function designsFor(s, ctx) {
         : s.type === 'unlock' ? unlock(s.g, s.u, ctx)
         : s.type === 'game' ? game(s.g, ctx)
         : s.r.kind === 'shelf' ? shelf(s.r, ctx) : s.r.kind === 'week' ? week(s.r, ctx)
-        : s.r.kind === '30d' ? thirty(s.r, ctx) : s.r.kind === '3m' ? season(s.r, ctx) : year(s.r, ctx);
+        // A period: its own card (none for All time), then the period cards (share-period.js: Clock, Week, Lead, Bands, Rarest)
+        : [...(s.r.kind === '30d' ? thirty(s.r, ctx) : s.r.kind === '3m' ? season(s.r, ctx) : s.r.kind === 'all' ? [] : year(s.r, ctx)), ...periodDesigns(s.r, ctx)];
     return list.map(d => ({ ...d, w: d.w ?? SIZES[d.kind][0], h: d.h ?? SIZES[d.kind][1] }));
 }
 
@@ -416,4 +418,7 @@ export function fit(root) {
         // a subset's own line under the title (share-title.js) isn't one of the title's lines
         const over = () => { const h = (el.getBoundingClientRect().height - [...el.querySelectorAll('.rsub.blk')].reduce((a, x) => a + x.getBoundingClientRect().height, 0)) / z; return h > parseFloat(getComputedStyle(el).lineHeight) * lines + 2 || h > maxH || el.scrollWidth > el.clientWidth + 1; };
         while (over() && s > min) { s -= 2; el.style.fontSize = s + 'px'; } });
+    // An RA icon in a box that flexes (period cards, .pic[data-ra]): the largest whole multiple of 96px it has room for, up to 4×
+    root.querySelectorAll('.pic[data-ra]').forEach(p => { const z = p.offsetWidth ? p.getBoundingClientRect().width / p.offsetWidth : 1, h = p.getBoundingClientRect().height / z, i = p.querySelector('[data-icon]');
+        if (i && h) i.style.width = i.style.height = Math.max(1, Math.min(4, Math.floor((h - 24) / 96))) * 96 + 'px'; });
 }

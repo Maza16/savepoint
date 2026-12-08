@@ -132,7 +132,25 @@ async function recapArt(r) {
             ? { hero: d?.imageIngame ? RA + d.imageIngame : g.icon, icon: g.icon, px: true }
             : { hero: xboxImg(d?.heroUrl, 1920), cover: d?.posterUrl ? xboxImg(d.posterUrl, 720) : null };
     }));
+    if (r.played || r.rare) await periodArt(r);
     return r;
+}
+// The period cards (assets/share-period.js): art and badges from each game's own file. Steam: a moved banner; RA: the real
+// icon (the index's can be the admin's SteamGridDB pick, which has no CORS) and the in-game screenshot; Xbox: the hero.
+// Rarest: the badge picture and the description of each unlock
+const SCDN = 'https://shared.akamai.steamstatic.com/community_assets/images/apps/';
+async function periodArt(r) {
+    const art = async x => { const d = await getJson(`data/${x.p}/games/${x.id}.json`);
+        if (x.p === 'steam') return { d, headerUrl: d?.headerUrl ?? null };
+        if (x.p === 'xbox') return { d, hero: d?.heroUrl ?? null, icon: d?.iconUrl ?? x.icon };
+        return { d, shot: d?.imageIngame && !/\/00000[12]\.png$/.test(d.imageIngame) ? RA + d.imageIngame : null, icon: d?.imageIcon ? RA + d.imageIcon : x.icon }; };
+    const top = r.played?.top ?? [], rare = r.rare?.list ?? [];
+    await Promise.all([...top, ...rare].map(async x => { const { d, ...a } = await art(x); Object.assign(x, a);
+        if (!('a' in x)) return;
+        const list = Array.isArray(d?.achievements) ? d.achievements : Object.values(d?.achievements ?? {});
+        const ach = list.find(y => String(x.p === 'ra' ? y.id : y.apiName) === x.a);
+        x.img = !ach ? null : x.p === 'ra' ? `${RA}/Badge/${ach.badgeName}.png` : x.p === 'steam' ? (ach.iconUrl ? `${SCDN}${x.id}/${ach.iconUrl}` : null) : ach.iconUrl;
+        x.d = ach?.description ?? ''; }));
 }
 
 // ── Styles of the sheet (the cards' own are in share-cards.css) ──────────────
@@ -192,6 +210,9 @@ const X_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" strok
 
 let cardSheet = null;
 const cardCss = () => cardSheet ??= fetch(ROOT + 'assets/share-cards.css').then(r => r.text()).then(t => { const s = new CSSStyleSheet(); s.replaceSync(t); return s; });
+// A design with its own stylesheet (`css`: the period cards, share-period.css) gets only that one, so its class names never meet the game cards'
+const sheets = {};
+const cssSheet = f => sheets[f] ??= fetch(ROOT + 'assets/' + f).then(r => r.text()).then(t => { const s = new CSSStyleSheet(); s.replaceSync(t); return s; });
 const addOnce = (id, make) => { if (!document.getElementById(id)) { const el = make(); el.id = id; document.head.appendChild(el); } };
 
 // A card drawn at full size in a shadow root, scaled to `scale`. Returns { el, card }
@@ -202,7 +223,7 @@ export async function drawCard(design, scale) {
     const host = document.createElement('div');
     host.style.cssText = `width:${design.w}px;height:${design.h}px;transform:scale(${scale});transform-origin:0 0`;
     const sh = host.attachShadow({ mode: 'open' });
-    sh.adoptedStyleSheets = [await cardCss()];
+    sh.adoptedStyleSheets = [await (design.css ? cssSheet(design.css) : cardCss())];
     sh.innerHTML = design.html;
     // Fallback chains (Steam portrait covers 404 on some games, RA screenshots can be missing)
     sh.querySelectorAll('img[data-alt]').forEach(img => img.addEventListener('error', function next() {

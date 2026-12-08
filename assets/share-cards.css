@@ -608,7 +608,7 @@ svg.md { width: .95em; height: .95em; vertical-align: -.12em; flex-shrink: 0; }
   color: rgb(var(--t)); border: 1px solid rgba(var(--t), .4); background: rgba(var(--t), .13); }
 h1 .rtag, .hn .rtag { font-size: .3em; vertical-align: .55em; }
 /* Cards style bare spans and italics (".what span" is a grey block line): these keep their own look inside them */
-.rt, .rsub:not(.blk) { display: inline !important; margin: 0 !important; padding: 0 !important; font-size: inherit !important; }
+.rt, .rsub:not(.blk):not(.ln) { display: inline !important; margin: 0 !important; padding: 0 !important; font-size: inherit !important; }
 .rt { color: inherit !important; }
 .rsub { color: #c8a84b !important; }
 .rtag { display: inline-block !important; font-style: normal !important; }
@@ -629,3 +629,12 @@ h1 .rtag, .hn .rtag { font-size: .3em; vertical-align: .55em; }
 .p1.ri .ric { padding: 24px 0; }
 .w1 .cvi { display: flex; align-items: center; justify-content: center; background: rgba(6,9,14,.38); }
 .w2.ri .scrim { background: linear-gradient(90deg, rgba(6,9,14,.95), rgba(6,9,14,.82) 50%, rgba(6,9,14,.3) 78%, transparent 92%), linear-gradient(transparent 60%, rgba(6,9,14,.7)); }
+/* A subset under a small title (share-title.js subLine): its own gold line with the Subset badge, cut with … when long.
+   .rtl wraps the two pieces where the name sits in a flex row (Spotlight's game line) */
+.rsub.ln { display: block !important; font-size: .8em !important; line-height: 1.25 !important; margin: .14em 0 0 !important; padding: 0 !important; font-weight: 700 !important; letter-spacing: 0 !important; text-transform: none !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+.rsub.ln .rtag { font-size: .62em; margin: 0 .5em 0 0; vertical-align: .14em; }
+.rtl { display: block; min-width: 0; }
+/* Stickers clamp their title to one or two lines, so the subset line sits after it, not inside */
+.ov .rsub.ln { font-size: 11px !important; margin-top: 3px !important; } .o1 .rsub.ln { max-width: 176px; margin: 3px auto 0 !important; }
+/* Season tiles keep the name to two lines (2.4em): with a subset, the name takes one and the subset the other */
+.mo3 .g.sub { display: block; } .mo3 .g.sub .gb { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mo3 .g.sub .rsub.ln { margin-top: .05em !important; }
