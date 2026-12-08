@@ -9,6 +9,7 @@
 // Cards are drawn at their real size (1080 × 1920 …) in a shadow root and scaled down to preview.
 import { designsFor, fit } from './share-cards.js';
 import { seriesModel } from './share-series.js';
+import { titleHtml, plainT } from './share-title.js';
 
 const ROOT = new URL('../', import.meta.url).href;
 const RA = 'https://media.retroachievements.org';
@@ -21,7 +22,6 @@ const getJson = path => once[path] ??= fetch(ROOT + path).then(r => r.ok ? r.jso
 const toMs = s => { if (!s) return 0; const t = Date.parse(/^\d{4}-\d{2}-\d{2} \d/.test(s) ? s.replace(' ', 'T') + 'Z' : s); return isNaN(t) ? 0 : t; };
 const EDS = [64, 128, 150, 200, 208, 300, 424];
 const xboxImg = (u, w) => !u ? u : u.includes('store-images.s-microsoft.com') ? `${u}${u.includes('?') ? '&' : '?'}w=${w}` : u.includes('images-eds') ? `${u}&w=${EDS.find(x => x >= w) ?? 424}` : u;
-const tidy = s => String(s ?? '').replace(/~[^~]+~\s*/g, '').replace(/[®™]/g, '').trim();
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // ── The game, in one shape for the three platforms ──────────────────────────
@@ -149,6 +149,8 @@ const CSS = `
 .shr-head{display:flex;align-items:center;gap:8px;padding:6px 0 10px}
 .shr-head b{font-size:13px;color:#fff;text-transform:uppercase;letter-spacing:.07em;font-weight:500}
 .shr-head .w{font-size:12px;color:#8f98a0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.shr-head .rsub{color:#c8a84b}
+.shr-head .rtag{font-style:normal;font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-left:6px;padding:1px 4px;border-radius:2px;vertical-align:1px;color:rgb(var(--t));border:1px solid rgba(var(--t),.3);background:rgba(var(--t),.1)}
 .shr-x{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#131a22;border:1px solid #2a475e;color:#c6d4df;flex-shrink:0;cursor:pointer}
 .shr-seg{display:flex;background:#131a22;border:1px solid #2a475e;border-radius:3px;padding:2px;margin-bottom:10px}
 .shr-seg button{flex:1;font:inherit;font-size:12px;padding:6px 0;border:0;border-radius:2px;color:#8f98a0;background:none;cursor:pointer}
@@ -235,7 +237,7 @@ async function picture(card, design) {
 
 // ── The sheet ────────────────────────────────────────────────────────────────
 const FORMATS = [['story', 'Story'], ['post', 'Post'], ['wide', 'Wide'], ['sticker', 'Sticker']];
-const slug = s => tidy(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'card';
+const slug = s => plainT(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'card';
 
 export async function openShare(spec) {
     addOnce('shr-css', () => Object.assign(document.createElement('style'), { textContent: CSS }));
@@ -268,7 +270,7 @@ export async function openShare(spec) {
     } else if (spec.kind === 'game') {
         g = await loadGame(spec.p, spec.id);
         if (!g) { $('.shr-body').innerHTML = '<p style="padding:24px 0;text-align:center;color:#546270;font-size:12px">This game isn\'t in your data.</p>'; return; }
-        $('.shr-head .w').textContent = tidy(g.title);
+        $('.shr-head .w').innerHTML = titleHtml(g.title);
         link = `${ROOT}profile/${spec.p}/?game=${encodeURIComponent(spec.id)}`;
     } else {
         recap = await recapArt(spec.recap);
@@ -336,7 +338,7 @@ export async function openShare(spec) {
             const blob = await picture(card, design);
             const file = new File([blob], name, { type: blob.type });
             if (a === 'share' && navigator.canShare?.({ files: [file] })) {
-                await navigator.share({ files: [file], title: g ? tidy(g.title) : series ? series.name : recap.label }).catch(e => { if (e.name !== 'AbortError') throw e; });
+                await navigator.share({ files: [file], title: g ? plainT(g.title) : series ? series.name : recap.label }).catch(e => { if (e.name !== 'AbortError') throw e; });
             } else {
                 const url = URL.createObjectURL(blob), el = Object.assign(document.createElement('a'), { href: url, download: name });
                 document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);

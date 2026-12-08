@@ -1,5 +1,14 @@
 # Changelog
 
+## v26.12.08
+Share cards show RetroAchievements subsets and tags the way the rest of the site does
+
+### RetroAchievements
+
+- fix: **Share cards** show subsets and tags like the rest of the site
+  The game's name, then the subset's name in gold with a Subset tag, and Homebrew, Hack, Demo or Prototype as a small coloured tag. Before, a subset printed its raw "[Subset - …]" name and the tags were dropped.
+- fix: **Game sheet** opened from the hub, Activity or Analytics shows a subset like the RA profile does
+
 ## v26.12.07
 Share a whole series, share cards find Steam covers that moved, and games without a cover get Poster and Plate built around their banner
 

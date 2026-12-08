@@ -4,6 +4,7 @@
 //   seriesDesigns(m, ctx) → [{ id, name, kind, html }] for designsFor in assets/share-cards.js
 // Styles: the "Series" block at the end of assets/share-cards.css, all under .sr (the game cards own .v/.va/.vb, .tc, .rows, .bar)
 
+import { parseT, titleHtml } from './share-title.js';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const EDS = [64, 128, 150, 200, 208, 300, 424];
 const xboxImg = (u, w) => !u ? u : u.includes('store-images.s-microsoft.com') ? `${u}${u.includes('?') ? '&' : '?'}w=${w}` : u.includes('images-eds') ? `${u}&w=${EDS.find(x => x >= w) ?? 424}` : u;
@@ -12,7 +13,9 @@ const pctL = p => p > 0 && p < 1 ? '<1%' : `${Math.floor(p)}%`;
 const DONE = { ra: 'Mastered', steam: 'Perfect', xbox: 'Completed' };
 const CON = { 'SNES/Super Famicom': 'SNES', 'NES/Famicom': 'NES', 'PlayStation Portable': 'PSP', 'PlayStation': 'PS1', 'PlayStation 2': 'PS2', 'Game Boy Advance': 'GBA', 'Game Boy Color': 'GBC', 'Nintendo DS': 'DS', 'Genesis/Mega Drive': 'Genesis' };
 const plat = (g, short) => g.p === 'steam' ? 'Steam' : g.p === 'xbox' ? 'Xbox' : (short ? CON[g.console] : 0) || g.console || 'RetroAchievements';
-const title = g => String(g.title ?? '').replace(/~[^~]+~\s*/g, '').replace(/[™®]/g, '').replace(/\s+/g, ' ').trim();
+const title = g => parseT(g.title).base;
+// A game's name as HTML: the shortened name, with the RA tilde badges and subset of its full title (share-title.js)
+const nameHtml = (g, m) => titleHtml(g.title, false, shortT(g, m));
 // In a tile or a line the series name is already on the card: "The Legend of Heroes: Trails in the Sky" → "Trails in the Sky",
 // ".hack//Infection" → "Infection". Only at a separator (":", "-", "//"; "Devil May Cry 4 Special Edition" stays) and when
 // enough is left to be a name
@@ -78,7 +81,7 @@ const leftCol = (m, ctx) => `<div class="l">${head(m, '66,34,2')}<p class="cnt">
 function leadCard(m, k, ctx) {
     const g = m.lead, wide = k === 'wide', others = m.started.slice(1);
     const kick = `${g.st === 'done' ? '★ ' + DONE[g.p] : g.st === 'beaten' ? 'Beaten' : 'Furthest in'} · ${esc(plat(g))}`;
-    const cap = `<div class="cap"><div class="tx"><div class="k">${kick}</div><b class="hn${wide ? ' one' : ''}" data-fit="${wide ? '34,24,1' : '54,36,2'}">${esc(shortT(g, m))}</b>
+    const cap = `<div class="cap"><div class="tx"><div class="k">${kick}</div><b class="hn${wide ? ' one' : ''}" data-fit="${wide ? '34,24,1' : '54,36,2'}">${nameHtml(g, m)}</b>
         <p><b>${g.unlocked}</b> of ${g.total} achievements${g.minutes ? ` · <b>${hm(g.minutes)}</b> played` : ''}</p></div><div class="num">${Math.floor(g.pct)}<small>%</small></div></div>`;
     // A few others: their covers at double size (story); else one line of small covers, the last place counting the rest
     const ch = !wide && others.reduce((x, o) => x + covW(o, 192) + 14, -14) <= 936 ? 192 : 96, [show, more] = fitCovers(others, wide ? 668 : 936, ch, wide ? 10 : 14);
@@ -101,7 +104,7 @@ function shelfCard(m, k, ctx) {
         const line = (r, x) => `<div class="mrow">${r.map(g => cov(g, 96, m)).join('')}${x ? `<div class="plus" style="width:96px;height:96px">+${x}</div>` : ''}</div>`;
         return `<div class="tile" style="width:${w}px"><div class="more" style="height:${H}px">${line(r1, two ? 0 : x2)}${two ? line(r2, x2) : ''}</div><div class="tcp"><b class="one">${l.length} more started</b></div></div>`; };
     const tile = (g, w) => g.more ? moreTile(g.more, w)
-        : `<div class="tile" style="width:${w}px">${pic(g, w, H, m)}<div class="tcp"><b class="one">${esc(shortT(g, m))}</b><span class="${g.st === m.best ? 'c' : ''}">${stWord(g, w > 400)}</span></div><div class="mb"><b class="${g.st === m.best ? 'on' : ''}" style="width:${g.pct}%"></b></div></div>`;
+        : `<div class="tile" style="width:${w}px">${pic(g, w, H, m)}<div class="tcp"><b class="one">${nameHtml(g, m)}</b><span class="${g.st === m.best ? 'c' : ''}">${stWord(g, w > 400)}</span></div><div class="mb"><b class="${g.st === m.best ? 'on' : ''}" style="width:${g.pct}%"></b></div></div>`;
     const grid = `<div class="grid">${shelfRows(m.started, 3).map(r => `<div class="grow">${r.map(g => tile(g, r.length === 1 ? W : (W - gap) / 2)).join('')}</div>`).join('')}</div>`;
     const foot = `<p class="foot"><b>${m.started.length}</b> of ${m.total} started${m.minutes ? ` · <b>${hm(m.minutes)}</b> played` : ''} · <b>${m.ach.toLocaleString('en')}</b> unlocks</p>`;
     if (!wide) return `<div class="card post sr srb" style="--c:${m.c}">${bgs(m)}<div class="safe">${head(m, '92,52,1')}<p class="cnt">${counts(m)}</p>${grid}<div class="sp"></div>${cells(m.games, m, 4, 16)}${foot}${ident(ctx)}</div></div>`;
@@ -129,14 +132,14 @@ function yearsCard(m, k, ctx) {
         while (mode !== 'big' && cost() > 7) { const next = years.filter(([y, l]) => !fold.has(y) && l.length > 1).sort((a, b) => b[1].length - a[1].length)[0]; if (!next) break; fold.add(next[0]); }
         // One picture column for every line: banners and square icons in one box width, so the names start in one place
         const lines = list.filter(g => !fold.has(g.y)), bw = Math.max(h, ...lines.map(g => covW(g, h)));
-        const line = g => `<div class="ln"><div class="cvb" style="width:${bw}px;height:${h}px">${cov(g, h, m)}</div><div><b>${esc(shortT(g, m))}</b><span>${state(g)} · ${esc(plat(g, true))}${g.minutes ? ` · ${hm(g.minutes)}` : ''}</span></div></div>`;
+        const line = g => `<div class="ln"><div class="cvb" style="width:${bw}px;height:${h}px">${cov(g, h, m)}</div><div><b>${nameHtml(g, m)}</b><span>${state(g)} · ${esc(plat(g, true))}${g.minutes ? ` · ${hm(g.minutes)}` : ''}</span></div></div>`;
         const strip = l => { const r = [...l].sort((a, b) => a.rank - b.rank || b.pct - a.pct), [show, more] = fitCovers(r, 480, 96, 14);
             return `${show.map(g => `<div class="cc">${cov(g, 96, m)}<span class="${g.st === m.best ? 'c' : ''}">${stWord(g)}</span></div>`).join('')}${more ? `<div class="plus" style="width:96px;height:96px">+${more}</div>` : ''}
-                <div class="tx"><b>${esc(shortT(r[0], m))}</b><span>and ${l.length - 1} more</span></div>`; };
+                <div class="tx"><b>${nameHtml(r[0], m)}</b><span>and ${l.length - 1} more</span></div>`; };
         return `<div class="card story sr src" style="--c:${m.c}">${bgs(m)}<div class="safe">${head(m, '96,56,2')}${span}<p class="ysub">${sub}</p>
             <div class="rail ${mode}">${years.map(([y, l]) => `<div class="yg${fold.has(y) ? ' strip' : ''}"><div class="y num">${y}</div><div class="ys">${fold.has(y) ? strip(l) : l.map(line).join('')}</div></div>`).join('')}</div><div class="sp"></div>${cells(m.games, m)}${ident(ctx)}</div></div>`; }
     const oneRow = mode === 'strip' && rowW(h) <= 1120;
-    const item = g => `<div class="cc" style="width:${covW(g, h)}px">${cov(g, h, m)}${mode === 'big' ? `<b>${esc(shortT(g, m))}</b>` : ''}<span class="${g.st === m.best ? 'c' : ''}">${stWord(g, mode === 'big')}</span></div>`;
+    const item = g => `<div class="cc" style="width:${covW(g, h)}px">${cov(g, h, m)}${mode === 'big' ? `<b>${nameHtml(g, m)}</b>` : ''}<span class="${g.st === m.best ? 'c' : ''}">${stWord(g, mode === 'big')}</span></div>`;
     return `<div class="card wide sr src" style="--c:${m.c}">${bgs(m)}<div class="pad"><div class="top"><div>${head(m, '60,34,1')}</div><div>${span}<p class="ysub">${sub}</p></div></div>
         <div class="axis ${mode}">${years.map(([y, l]) => `<div class="yg"><div class="y num">${y}</div><div class="ys">${l.map(item).join('')}</div></div>`).join('')}</div>${oneRow ? `<div class="sp"></div><p class="cnt">${counts(m)}</p>${cells(m.games, m, m.total > 40 ? 3 : 4, 16)}` : '<div class="sp"></div>'}${ident(ctx)}</div></div>`;
 }
@@ -152,7 +155,7 @@ function branchCard(m, k, ctx) {
     const ic = H >= 204 ? 192 : 96, aw = wide ? Math.min(300, Math.round(H * 460 / 215)) : 300;
     const art = g => H < 96 ? '' : g.p === 'ra' ? `<div class="art ra" style="width:${Math.max(H, 112)}px">${im(g.icon, 'px', `width:${ic}px;height:${ic}px`)}</div>`
         : `<div class="art" style="width:${aw}px">${im(g.p === 'steam' ? banner(g) : xboxImg(g.art || g.icon, 640), 'fill')}</div>`;
-    const names = s => s.started.map(g => esc(shortT(g, m))).join(' · ');
+    const names = s => s.started.map(g => nameHtml(g, m)).join(' · ');
     const rows = `<div class="brs" style="gap:${gap}px">${live.map(s => `<div class="br" style="height:${H}px"><div class="tx"><b class="one">${esc(s.name)}</b>${H >= 112 ? `<p class="one">${names(s)}</p>` : ''}${cells(s.games, m)}</div>
         <div class="n num">${s.started.length}<small>/${s.games.length}</small></div>${art(s.started[0])}</div>`).join('')}
         ${dead.length ? `<div class="dead"><span class="k dim">Not started</span>${dead.map(s => `<span>${esc(s.name)} <b>${s.games.length}</b></span>`).join('')}</div>` : ''}</div>`;

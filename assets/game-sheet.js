@@ -9,6 +9,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { X, ChevronLeft, Trophy, Medal, ExternalLink } from 'lucide-react';
 import { useSheet, useArtSrc, useAnimatedHeight, SheetHead, ShareButton } from './sheet.js';
+import { parseT, TAGS, SUBSET } from './share-title.js';
 import { shortAgo } from './game-view.js';
 import { raIcon } from './ra-icon.js';
 
@@ -158,6 +159,7 @@ export function GameSheet({ g: hint, backLabel, onBack, onClose, profileLink = t
     const out = outsideUrl(g.p, g.id, g.title);
     const link = (href, text, ext) => h('a', { href, ...(ext ? { target: '_blank', rel: 'noreferrer' } : {}), className: 'inline-flex items-center gap-1 text-[#66c0f4] hover:text-white transition-colors' }, text, ext && h(ExternalLink, { size: 10 }));
     const tagCls = 'shrink-0 text-[9px] font-bold uppercase tracking-wider px-1.5 py-[1px] rounded-sm flex items-center gap-1';
+    const T = g.p === 'ra' ? parseT(g.title) : { base: baseTitle(g.title), sub: null, tags: [] };
     return h('div', { ref: rootRef, className: 'sheet-root', onClick: close },
         h('div', { className: 'sheet-backdrop anim-backdrop' }),
         h('div', { ref: panelRef, className: 'sheet-panel', role: 'dialog', 'aria-label': baseTitle(g.title) || 'Game', onClick: e => e.stopPropagation() },
@@ -169,7 +171,8 @@ export function GameSheet({ g: hint, backLabel, onBack, onClose, profileLink = t
                 art: art.src && h('div', { className: 'art-bg art-sheet' }, h('img', { src: art.src, alt: '', ref: art.ref, onLoad: art.onLoad, onError: art.onError,
                     className: `${g.p === 'ra' && !g.wide ? 'px' : ''} ${art.src === g.icon ? 'art-icon' : ''} ${art.loaded ? 'loaded' : ''}` })),
                 cover: h(Cover, { g }),
-                title: baseTitle(g.title) || h('span', { className: 'shimmer inline-block h-4 w-40 rounded' }),
+                title: T.base || h('span', { className: 'shimmer inline-block h-4 w-40 rounded' }),
+                sub: T.sub,
                 meta: [
                     h('span', { className: 'inline-flex items-center gap-1.5 text-[#c6d4df]' }, h('img', { src: P.icon, alt: '', className: 'w-3 h-3 object-contain' }), g.console ?? P.label),
                     link(out, P.out, true),
@@ -179,6 +182,9 @@ export function GameSheet({ g: hint, backLabel, onBack, onClose, profileLink = t
                     g.done && h('span', { key: 'd', className: `${tagCls} text-[#101214] bg-[#e5b143]` }, h(Trophy, { size: 9 }), ' ', DONE[g.p]),
                     !g.done && g.beaten && h('span', { key: 'b', className: tagCls, style: { background: '#2a3440', color: '#c6d4df', border: '1px solid rgba(184,196,206,0.3)' } }, h(Medal, { size: 9 }), ' Beaten'),
                     g.want && h('span', { key: 'w', className: tagCls, style: { color: '#8f98a0', border: '1px solid #323f4c' } }, 'Want to play'),
+                    // RA title syntax, as on the RA profile: a Subset tag (its name is the gold line under the title) and the ~tags~
+                    ...[T.sub && 'Subset', ...T.tags].filter(Boolean).map(x => { const c = x === 'Subset' ? SUBSET : TAGS[x] ?? TAGS.Prototype;
+                        return h('span', { key: 't' + x, className: tagCls, style: { color: `rgb(${c})`, border: `1px solid rgba(${c},0.3)`, background: `rgba(${c},0.1)` } }, x); }),
                 ],
                 stats: [
                     (hasAch || loading) && { value: known(g.total != null ? g.unlocked ?? 0 : null), total: g.total, label: 'Achievements', color: '#66c0f4' },
