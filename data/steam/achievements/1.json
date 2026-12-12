@@ -1,0 +1,1704 @@
+{
+    "recentAchievements": [
+        {
+            "appId": 4001890,
+            "gameName": "How to Fish",
+            "apiName": "A10_EatMiniBoss",
+            "displayName": "Competitive eating",
+            "description": "Eat a mini-boss",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/09cd177f7515ba9d693b6c2ebf7ed8bc2794b4d9.jpg",
+            "unlockedAt": "2026-12-12T14:13:26.000Z",
+            "globalPct": 24.8
+        },
+        {
+            "appId": 4001890,
+            "gameName": "How to Fish",
+            "apiName": "A06_FlyingBoat",
+            "displayName": "I'm the bird now",
+            "description": "Make the boat fly",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/bc58e071e58ac9e5ca2797f2969fadcdec9fb038.jpg",
+            "unlockedAt": "2026-12-12T14:04:44.000Z",
+            "globalPct": 33.9
+        },
+        {
+            "appId": 4001890,
+            "gameName": "How to Fish",
+            "apiName": "A17_Roulette",
+            "displayName": "All in",
+            "description": "Bet on green and win at roulette",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/0ec14d7ad488508265fb44fe7325aba8f41284a2.jpg",
+            "unlockedAt": "2026-12-12T13:15:15.000Z",
+            "globalPct": 39.9
+        },
+        {
+            "appId": 4001890,
+            "gameName": "How to Fish",
+            "apiName": "A04_Noob",
+            "displayName": "Noob",
+            "description": "Get a kill with no kill score multiplier",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/02285b1970ee67fc8e26dc0b5f048f1ce4578e7d.jpg",
+            "unlockedAt": "2026-12-12T13:11:40.000Z",
+            "globalPct": 84.5
+        },
+        {
+            "appId": 4001890,
+            "gameName": "How to Fish",
+            "apiName": "A12_360Noscope",
+            "displayName": "360 no scope",
+            "description": "Kill a creature with a 360 no scope",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/a55985a010ece627f4dff09393720b4c4e79d369.jpg",
+            "unlockedAt": "2026-12-12T13:09:41.000Z",
+            "globalPct": 65.5
+        },
+        {
+            "appId": 4001890,
+            "gameName": "How to Fish",
+            "apiName": "A24_MaxBoat",
+            "displayName": "I am speed",
+            "description": "Buy the best engine for the boat",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/669f3fd0b5a8952445dc00cfe0d423ab8cd9ab60.jpg",
+            "unlockedAt": "2026-12-12T12:51:46.000Z",
+            "globalPct": 64.8
+        },
+        {
+            "appId": 4001890,
+            "gameName": "How to Fish",
+            "apiName": "A13_Boss3",
+            "displayName": "Vacation",
+            "description": "Help the tourist swim on his vacation",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/97f20b60e492d66ed5658a8b38a27aef46a6bb91.jpg",
+            "unlockedAt": "2026-12-12T12:32:39.000Z",
+            "globalPct": 71
+        },
+        {
+            "appId": 4001890,
+            "gameName": "How to Fish",
+            "apiName": "A26_FastBoss",
+            "displayName": "Easy",
+            "description": "Kill a boss within 10 seconds",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/fcb224953994284c7f14c237460c8e8b3ff4f3d0.jpg",
+            "unlockedAt": "2026-12-12T12:17:56.000Z",
+            "globalPct": 36.7
+        },
+        {
+            "appId": 4001890,
+            "gameName": "How to Fish",
+            "apiName": "A31_MoneyInABottle",
+            "displayName": "Money in a bottle",
+            "description": "Find money in a bottle",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/05b417a939ac2c4e6ddcece2a3e694b59b4e7a45.jpg",
+            "unlockedAt": "2026-12-12T12:15:04.000Z",
+            "globalPct": 19.8
+        },
+        {
+            "appId": 4001890,
+            "gameName": "How to Fish",
+            "apiName": "A09_BurntCreature",
+            "displayName": "Yummy in my tummy",
+            "description": "Eat a burnt creature",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/5ad1884e2ecbeaf019e4eade2cf34ef62106a922.jpg",
+            "unlockedAt": "2026-12-11T15:21:56.000Z",
+            "globalPct": 48.4
+        },
+        {
+            "appId": 4001890,
+            "gameName": "How to Fish",
+            "apiName": "A14_GrillMaster",
+            "displayName": "Grillmaster",
+            "description": "Start the grill",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/1522c6c670294903e081b891472540313e050587.jpg",
+            "unlockedAt": "2026-12-11T15:20:05.000Z",
+            "globalPct": 79.5
+        },
+        {
+            "appId": 4001890,
+            "gameName": "How to Fish",
+            "apiName": "A19_AllAttachments",
+            "displayName": "Fully equipped",
+            "description": "Apply all attachments to a single weapon",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/588da3b50c3fa6eb15a43e0a74d7531fc88373e0.jpg",
+            "unlockedAt": "2026-12-11T15:01:52.000Z",
+            "globalPct": 61.3
+        },
+        {
+            "appId": 4001890,
+            "gameName": "How to Fish",
+            "apiName": "A08_Boss2",
+            "displayName": "Dinnertime",
+            "description": "Catch dinner for the lady in the forest",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/dac3b88201a5d24704692af43b62f29a4a639843.jpg",
+            "unlockedAt": "2026-12-11T13:46:29.000Z",
+            "globalPct": 81.2
+        },
+        {
+            "appId": 4001890,
+            "gameName": "How to Fish",
+            "apiName": "A11_KillscoreMultiplier",
+            "displayName": "Impressive",
+            "description": "Get a 5x killscore multiplier",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/5e68e833d65a5892b8a75e42a4d4e3dfc4fe991a.jpg",
+            "unlockedAt": "2026-12-11T13:31:49.000Z",
+            "globalPct": 83
+        },
+        {
+            "appId": 4001890,
+            "gameName": "How to Fish",
+            "apiName": "A07_BoatUpgrade",
+            "displayName": "Getting an upgrade",
+            "description": "Upgrade the engine on the boat",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/f4237c00b430233fd4cdbca4350dc37a07fc82ba.jpg",
+            "unlockedAt": "2026-12-11T13:31:44.000Z",
+            "globalPct": 85.4
+        },
+        {
+            "appId": 4001890,
+            "gameName": "How to Fish",
+            "apiName": "A18_LegendarySkin",
+            "displayName": "GOLD GOLD GOLD",
+            "description": "Unlock a legendary skin from the slot machine",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/fb6197d91ad32488087439f861627f4757b03077.jpg",
+            "unlockedAt": "2026-12-11T13:12:39.000Z",
+            "globalPct": 67.5
+        },
+        {
+            "appId": 4001890,
+            "gameName": "How to Fish",
+            "apiName": "A29_FirstEuro",
+            "displayName": "Bilingual",
+            "description": "Earn your first euro",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/ec4cf0382f82ce1b2a603c436c6e388316bd02ce.jpg",
+            "unlockedAt": "2026-12-11T12:59:56.000Z",
+            "globalPct": 23.6
+        },
+        {
+            "appId": 4001890,
+            "gameName": "How to Fish",
+            "apiName": "A03_Boss1",
+            "displayName": "Who stole my beer",
+            "description": "Find and kill the culprit, and bring it to the lighthouse keeper",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/fe3f2fff4b264155ff6433c2cbdeef6462454979.jpg",
+            "unlockedAt": "2026-12-11T12:50:43.000Z",
+            "globalPct": 91.7
+        },
+        {
+            "appId": 4001890,
+            "gameName": "How to Fish",
+            "apiName": "A02_Seagull",
+            "displayName": "Let me go",
+            "description": "Get picked up by a seagull",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/b6595a889f04c3b8c639cf9ebe54d2841ecc822e.jpg",
+            "unlockedAt": "2026-12-11T12:44:51.000Z",
+            "globalPct": 83.1
+        },
+        {
+            "appId": 4001890,
+            "gameName": "How to Fish",
+            "apiName": "A05_DripCreature",
+            "displayName": "Drip",
+            "description": "Kill a drip creature",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/b2d534bef56baa1529465cdf37f06a0c8e5b2ad8.jpg",
+            "unlockedAt": "2026-12-11T12:24:45.000Z",
+            "globalPct": 96
+        },
+        {
+            "appId": 4150720,
+            "gameName": "PUKEY GODDESS SHOT TRICK",
+            "apiName": "TROPHY_30",
+            "displayName": "Golden Key",
+            "description": "",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/36c7b2dfbd848dcf977f87be5c4ae8ff751cdafa.jpg",
+            "unlockedAt": "2026-12-11T09:10:50.000Z",
+            "globalPct": 64.5
+        },
+        {
+            "appId": 4150720,
+            "gameName": "PUKEY GODDESS SHOT TRICK",
+            "apiName": "TROPHY_33",
+            "displayName": "COCYTUS",
+            "description": "Puke it all out.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/97e7b7b448597fbe288419cefeb42a5f24b914b3.jpg",
+            "unlockedAt": "2026-12-11T09:00:15.000Z",
+            "globalPct": 69.7
+        },
+        {
+            "appId": 4150720,
+            "gameName": "PUKEY GODDESS SHOT TRICK",
+            "apiName": "TROPHY_22",
+            "displayName": "Hellspirytus",
+            "description": "Hehe... I just can't wait to finish you off.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/0b55ebb1e3457ddc81d433293bb2f55469cc625c.jpg",
+            "unlockedAt": "2026-12-11T09:00:04.000Z",
+            "globalPct": 74.2
+        },
+        {
+            "appId": 4001890,
+            "gameName": "How to Fish",
+            "apiName": "A01_FirstCreature",
+            "displayName": "Getting started",
+            "description": "Kill your first creature",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/6dd241ec65b3f2b01f98b522d4654dee4d049b73.jpg",
+            "unlockedAt": "2026-12-11T08:53:50.000Z",
+            "globalPct": 98.3
+        },
+        {
+            "appId": 4150720,
+            "gameName": "PUKEY GODDESS SHOT TRICK",
+            "apiName": "TROPHY_04",
+            "displayName": "Water",
+            "description": "There's nothing written on it!\nDarling, this one's a dud!",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/86f4be4bf84ff28915756a1eb5c3e8e06d6ad415.jpg",
+            "unlockedAt": "2026-12-10T11:16:31.000Z",
+            "globalPct": 84.5
+        },
+        {
+            "appId": 4150720,
+            "gameName": "PUKEY GODDESS SHOT TRICK",
+            "apiName": "TROPHY_15",
+            "displayName": "Lucifabsinthe",
+            "description": "Heaven or Hell, it's all up to you, Darling.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/0adb8bbd6c033cef96326da2733d7b37e9e8edc2.jpg",
+            "unlockedAt": "2026-12-10T11:14:31.000Z",
+            "globalPct": 81.6
+        },
+        {
+            "appId": 4150720,
+            "gameName": "PUKEY GODDESS SHOT TRICK",
+            "apiName": "TROPHY_20",
+            "displayName": "Satavodka",
+            "description": "Darling, you can take all your frustration out on me.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/9d8cdda04d6ca26fd9159a2e15fcc36ee4ae9f94.jpg",
+            "unlockedAt": "2026-12-10T11:03:12.000Z",
+            "globalPct": 82.1
+        },
+        {
+            "appId": 4150720,
+            "gameName": "PUKEY GODDESS SHOT TRICK",
+            "apiName": "TROPHY_29",
+            "displayName": "Silver Key",
+            "description": "",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/8ed6c2108c44cd8e572219b28921da167c6c4324.jpg",
+            "unlockedAt": "2026-12-10T11:00:12.000Z",
+            "globalPct": 88.4
+        },
+        {
+            "appId": 4150720,
+            "gameName": "PUKEY GODDESS SHOT TRICK",
+            "apiName": "TROPHY_21",
+            "displayName": "Belphemead",
+            "description": "You can leave aaall of it to me, okay?",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/e398ad2229890d5e45f5424451ab56ff55114081.jpg",
+            "unlockedAt": "2026-12-10T10:50:56.000Z",
+            "globalPct": 77.7
+        },
+        {
+            "appId": 4150720,
+            "gameName": "PUKEY GODDESS SHOT TRICK",
+            "apiName": "TROPHY_19",
+            "displayName": "Beelzebourbon",
+            "description": "Now your body just can't settle for normal anymore, huh?",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/672a2d6087d1964ef6795ec4d0c01f240bd4550c.jpg",
+            "unlockedAt": "2026-12-10T10:47:15.000Z",
+            "globalPct": 75
+        },
+        {
+            "appId": 4150720,
+            "gameName": "PUKEY GODDESS SHOT TRICK",
+            "apiName": "TROPHY_03",
+            "displayName": "Drunken Deception",
+            "description": "I'll allow any kind of play.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/8ff89469008456e2e264af16515cf47dca4afe4c.jpg",
+            "unlockedAt": "2026-12-10T10:46:26.000Z",
+            "globalPct": 98
+        },
+        {
+            "appId": 4150720,
+            "gameName": "PUKEY GODDESS SHOT TRICK",
+            "apiName": "TROPHY_32",
+            "displayName": "Bunny",
+            "description": "",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/2f102de792bfc3edcb37006e7bb926a86b552312.jpg",
+            "unlockedAt": "2026-12-10T10:44:42.000Z",
+            "globalPct": 88.6
+        },
+        {
+            "appId": 4150720,
+            "gameName": "PUKEY GODDESS SHOT TRICK",
+            "apiName": "TROPHY_02",
+            "displayName": "Pukey",
+            "description": "Bleeeurgh...",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/ce7bf23e0b11f7dbf5aaab25c8c91f73c9ee2275.jpg",
+            "unlockedAt": "2026-12-10T10:42:30.000Z",
+            "globalPct": 98.3
+        },
+        {
+            "appId": 4150720,
+            "gameName": "PUKEY GODDESS SHOT TRICK",
+            "apiName": "TROPHY_01",
+            "displayName": "First Toast",
+            "description": "I took your first time, Darling.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/29de09d6e677ee6bea9629688549e37fac774c73.jpg",
+            "unlockedAt": "2026-12-10T10:40:16.000Z",
+            "globalPct": 97.7
+        },
+        {
+            "appId": 3224770,
+            "gameName": "Umamusume: Pretty Derby",
+            "apiName": "CgkIhYPDs_QDEAIQAg",
+            "displayName": "Play through 10 trainees' Careers",
+            "description": "Complete a Career playthrough for 10 trainees",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "globalPct": 37.1
+        },
+        {
+            "appId": 3224770,
+            "gameName": "Umamusume: Pretty Derby",
+            "apiName": "CgkIhYPDs_QDEAIQAw",
+            "displayName": "Play through 30 trainees' Careers",
+            "description": "Complete a Career playthrough for 30 trainees",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "globalPct": 27.1
+        },
+        {
+            "appId": 3224770,
+            "gameName": "Umamusume: Pretty Derby",
+            "apiName": "CgkIhYPDs_QDEAIQBA",
+            "displayName": "Play through 50 trainees' Careers",
+            "description": "Complete a Career playthrough for 50 trainees",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "globalPct": 22
+        },
+        {
+            "appId": 3224770,
+            "gameName": "Umamusume: Pretty Derby",
+            "apiName": "CgkIhYPDs_QDEAIQBQ",
+            "displayName": "Reach a good ending in Career",
+            "description": "Reach the good ending for a trainee",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "globalPct": 39.2
+        },
+        {
+            "appId": 3224770,
+            "gameName": "Umamusume: Pretty Derby",
+            "apiName": "CgkIhYPDs_QDEAIQCA",
+            "displayName": "Reach 3 good endings in Career",
+            "description": "Reach the good ending for 3 trainees",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "globalPct": 31.7
+        },
+        {
+            "appId": 3224770,
+            "gameName": "Umamusume: Pretty Derby",
+            "apiName": "CgkIhYPDs_QDEAIQCg",
+            "displayName": "Collect 20 trophies",
+            "description": "Collect 20 trophies in Career",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "globalPct": 36.8
+        },
+        {
+            "appId": 3224770,
+            "gameName": "Umamusume: Pretty Derby",
+            "apiName": "CgkIhYPDs_QDEAIQCQ",
+            "displayName": "Reach 5 good endings in Career",
+            "description": "Reach the good ending for 5 trainees",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "globalPct": 28
+        },
+        {
+            "appId": 3224770,
+            "gameName": "Umamusume: Pretty Derby",
+            "apiName": "CgkIhYPDs_QDEAIQCw",
+            "displayName": "Collect 40 trophies",
+            "description": "Collect 40 trophies in Career",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "globalPct": 28.9
+        },
+        {
+            "appId": 3224770,
+            "gameName": "Umamusume: Pretty Derby",
+            "apiName": "CgkIhYPDs_QDEAIQDg",
+            "displayName": "Collect 60 trophies",
+            "description": "Collect 60 trophies in Career",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "globalPct": 21.4
+        },
+        {
+            "appId": 3224770,
+            "gameName": "Umamusume: Pretty Derby",
+            "apiName": "CgkIhYPDs_QDEAIQEA",
+            "displayName": "Play Team Trials 50 times",
+            "description": "Race other players in Team Trials 50 times",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "globalPct": 22.7
+        },
+        {
+            "appId": 3224770,
+            "gameName": "Umamusume: Pretty Derby",
+            "apiName": "CgkIhYPDs_QDEAIQFg",
+            "displayName": "Play Team Trials 500 times",
+            "description": "Race other players in Team Trials 500 times",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "globalPct": 7.8
+        },
+        {
+            "appId": 3224770,
+            "gameName": "Umamusume: Pretty Derby",
+            "apiName": "CgkIhYPDs_QDEAIQFQ",
+            "displayName": "Play Team Trials 100 times",
+            "description": "Race other players in Team Trials 100 times",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "globalPct": 18.1
+        },
+        {
+            "appId": 3224770,
+            "gameName": "Umamusume: Pretty Derby",
+            "apiName": "CgkIhYPDs_QDEAIQFw",
+            "displayName": "Raise Bond Levels 10 times",
+            "description": "Raise your Bond Level with trainees 10 times",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "globalPct": 38.6
+        },
+        {
+            "appId": 3224770,
+            "gameName": "Umamusume: Pretty Derby",
+            "apiName": "CgkIhYPDs_QDEAIQGA",
+            "displayName": "Raise Bond Levels 30 times",
+            "description": "Raise your Bond Level with trainees 30 times",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "globalPct": 29.7
+        },
+        {
+            "appId": 3224770,
+            "gameName": "Umamusume: Pretty Derby",
+            "apiName": "CgkIhYPDs_QDEAIQGg",
+            "displayName": "Raise Potential Level 5 times",
+            "description": "Raise your trainees' Potential Level 5 times",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "globalPct": 33.6
+        },
+        {
+            "appId": 3224770,
+            "gameName": "Umamusume: Pretty Derby",
+            "apiName": "CgkIhYPDs_QDEAIQGQ",
+            "displayName": "Raise Bond Levels 50 times",
+            "description": "Raise your Bond Level with trainees 50 times",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "globalPct": 25.1
+        },
+        {
+            "appId": 3224770,
+            "gameName": "Umamusume: Pretty Derby",
+            "apiName": "CgkIhYPDs_QDEAIQGw",
+            "displayName": "Raise Potential Level 10 times",
+            "description": "Raise your trainees' Potential Level 10 times",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "globalPct": 28.2
+        },
+        {
+            "appId": 3224770,
+            "gameName": "Umamusume: Pretty Derby",
+            "apiName": "CgkIhYPDs_QDEAIQHA",
+            "displayName": "Raise Potential Level 20 times",
+            "description": "Raise your trainees' Potential Level 20 times",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "globalPct": 21.2
+        },
+        {
+            "appId": 3224770,
+            "gameName": "Umamusume: Pretty Derby",
+            "apiName": "CgkIhYPDs_QDEAIQHg",
+            "displayName": "Acquire 50 Support Cards",
+            "description": "Acquire a total of 50 different Support Cards",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "globalPct": 43.2
+        },
+        {
+            "appId": 3224770,
+            "gameName": "Umamusume: Pretty Derby",
+            "apiName": "CgkIhYPDs_QDEAIQHQ",
+            "displayName": "Acquire 15 Trainees",
+            "description": "Acquire a total of 15 Trainee Umamusume",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "globalPct": 56
+        },
+        {
+            "appId": 2617420,
+            "gameName": "DarkSwarm Closed Alpha",
+            "apiName": "DS_ACH_FIRST_MISSION_SUCCESS",
+            "displayName": "Mission Run Like a Pro",
+            "description": "First mission completed",
+            "iconUrl": null,
+            "unlockedAt": "2026-12-08T12:18:10.000Z",
+            "globalPct": 42.4
+        },
+        {
+            "appId": 2617420,
+            "gameName": "DarkSwarm Closed Alpha",
+            "apiName": "DS_ACH_MISSION_WIN_NO_DEATH",
+            "displayName": "True Survivor",
+            "description": "",
+            "iconUrl": null,
+            "unlockedAt": "2026-12-08T12:18:10.000Z",
+            "globalPct": 37.1
+        },
+        {
+            "appId": 2617420,
+            "gameName": "DarkSwarm Closed Alpha",
+            "apiName": "DS_ACH_MISSION_WIN_NO_TEAM_DEATHS",
+            "displayName": "Optimized Survival",
+            "description": "",
+            "iconUrl": null,
+            "unlockedAt": "2026-12-08T12:18:10.000Z",
+            "globalPct": 32.2
+        },
+        {
+            "appId": 2617420,
+            "gameName": "DarkSwarm Closed Alpha",
+            "apiName": "DS_ACH_THREE_CONSECUTIVE_QUICK_RELOAD_FAILS",
+            "displayName": "Fat-fingered",
+            "description": "",
+            "iconUrl": null,
+            "unlockedAt": "2026-12-08T12:07:44.000Z",
+            "globalPct": 43.6
+        },
+        {
+            "appId": 2617420,
+            "gameName": "DarkSwarm Closed Alpha",
+            "apiName": "DS_ACH_FIRST_ENEMY_KILL",
+            "displayName": "First Blood",
+            "description": "First enemy kill",
+            "iconUrl": null,
+            "unlockedAt": "2026-12-08T12:01:34.000Z",
+            "globalPct": 49.9
+        },
+        {
+            "appId": 2617420,
+            "gameName": "DarkSwarm Closed Alpha",
+            "apiName": "DS_ACH_TENDRAAL_UNLOCKED",
+            "displayName": "Planet BBQ in Wait",
+            "description": "Tendraal unlocked",
+            "iconUrl": null,
+            "unlockedAt": "2026-12-08T11:59:50.000Z",
+            "globalPct": 53.5
+        },
+        {
+            "appId": 582010,
+            "gameName": "Monster Hunter: World",
+            "apiName": "Achievement63",
+            "displayName": "Source of Relaxation",
+            "description": "Spend some time in a natural hot spring.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/582010/18a8aabc8c01bf628b04fe81eb917547c1e9e5c3.jpg",
+            "unlockedAt": "2026-12-06T12:03:13.000Z",
+            "globalPct": 33.7
+        },
+        {
+            "appId": 413150,
+            "gameName": "Stardew Valley",
+            "apiName": "12",
+            "displayName": "Networking",
+            "description": "Reach a 5-heart friend level with 10 people.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/8d54a60fa7642a6f48eeccc39821bce1cfc0a55d.jpg",
+            "unlockedAt": "2026-12-04T06:05:00.000Z",
+            "globalPct": 22.5
+        },
+        {
+            "appId": 413150,
+            "gameName": "Stardew Valley",
+            "apiName": "13",
+            "displayName": "Popular",
+            "description": "Reach a 5-heart friend level with 20 people.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/e594c58534bf0d583e853db55bbef754c6ce80d4.jpg",
+            "unlockedAt": "2026-12-04T06:05:00.000Z",
+            "globalPct": 16.4
+        },
+        {
+            "appId": 413150,
+            "gameName": "Stardew Valley",
+            "apiName": "21",
+            "displayName": "Artisan",
+            "description": "Craft 30 different items.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/b20a49e94c49ef54d009da987d56b0f9b74447ae.jpg",
+            "unlockedAt": "2026-12-04T06:05:00.000Z",
+            "globalPct": 22.8
+        },
+        {
+            "appId": 413150,
+            "gameName": "Stardew Valley",
+            "apiName": "30",
+            "displayName": "A Big Help",
+            "description": "Complete 40 'Help Wanted' requests.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/8d54bc99fbb7cdcd3039509fc09439ad60f6907a.jpg",
+            "unlockedAt": "2026-12-04T06:05:00.000Z",
+            "globalPct": 11.7
+        },
+        {
+            "appId": 413150,
+            "gameName": "Stardew Valley",
+            "apiName": "32",
+            "displayName": "Monoculture",
+            "description": "Ship 300 of one crop.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/204eb62019fa81c54d4dafa83c05c8e16fe7fde1.jpg",
+            "unlockedAt": "2026-12-04T06:05:00.000Z",
+            "globalPct": 33.3
+        },
+        {
+            "appId": 35140,
+            "gameName": "Batman: Arkham Asylum GOTY Edition",
+            "apiName": "NEW_ACHIEVEMENT_1_2",
+            "displayName": "Malpractice Needs More Practice",
+            "description": "Survive the onslaught from the deformed Joker henchman",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/35140/858eff024794a5620f9c179670dc60c671b1db08.jpg",
+            "unlockedAt": "2026-11-28T12:39:55.000Z",
+            "globalPct": 71.3
+        },
+        {
+            "appId": 413150,
+            "gameName": "Stardew Valley",
+            "apiName": "3",
+            "displayName": "Millionaire",
+            "description": "Earn 1,000,000g",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/f96dbf78eebf05e027d1ca2fb25296a7db8f2036.jpg",
+            "unlockedAt": "2026-11-28T07:42:52.000Z",
+            "globalPct": 32.5
+        },
+        {
+            "appId": 8980,
+            "gameName": "Borderlands GOTY",
+            "apiName": "Achievement_21",
+            "displayName": "Discovered Headstone Mine",
+            "description": "Discovered Headstone Mine",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/8980/d9d6166ea65476e3e3970fd20a922a920725b053.jpg",
+            "unlockedAt": "2026-11-25T09:33:19.000Z",
+            "globalPct": 51.4
+        },
+        {
+            "appId": 35140,
+            "gameName": "Batman: Arkham Asylum GOTY Edition",
+            "apiName": "NEW_ACHIEVEMENT_1_1",
+            "displayName": "Leave No Man Behind",
+            "description": "Rescue the guards and henchman from the Joker toxin in Decontamination",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/35140/063536fd46bb58d6d54dafa6e62b78f9674751b1.jpg",
+            "unlockedAt": "2026-11-23T12:36:44.000Z",
+            "globalPct": 68.7
+        },
+        {
+            "appId": 35140,
+            "gameName": "Batman: Arkham Asylum GOTY Edition",
+            "apiName": "NEW_ACHIEVEMENT_1_0",
+            "displayName": "Shocking Rescue",
+            "description": "Take down Zsasz in the Patient Pacification Chamber",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/35140/ceebaa4198a219b156a882bc363a1bb544aa3a14.jpg",
+            "unlockedAt": "2026-11-23T12:30:08.000Z",
+            "globalPct": 74.3
+        },
+        {
+            "appId": 35140,
+            "gameName": "Batman: Arkham Asylum GOTY Edition",
+            "apiName": "NEW_ACHIEVEMENT_1_26",
+            "displayName": "Freeflow Combo 10",
+            "description": "Complete a combo of 10 moves (any play mode)",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/35140/86215e3d11650e6aac6a8f78d9f4b4a476438c7c.jpg",
+            "unlockedAt": "2026-11-23T12:16:45.000Z",
+            "globalPct": 55.6
+        },
+        {
+            "appId": 35140,
+            "gameName": "Batman: Arkham Asylum GOTY Edition",
+            "apiName": "NEW_ACHIEVEMENT_1_25",
+            "displayName": "Freeflow Combo 5",
+            "description": "Complete a combo of 5 moves (any play mode)",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/35140/1333bce738d2e3a271c02604058781be184ca9cc.jpg",
+            "unlockedAt": "2026-11-23T12:12:54.000Z",
+            "globalPct": 77
+        },
+        {
+            "appId": 892970,
+            "gameName": "Valheim",
+            "apiName": "Arrived",
+            "displayName": "I Have Arrived!",
+            "description": "",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/892970/63534b06771e32d358b7f7aa40cadbfcce7e6a6d.jpg",
+            "unlockedAt": "2026-11-22T07:49:00.000Z",
+            "globalPct": 21
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_build_foundation_1000",
+            "displayName": "Expert Builder!",
+            "description": "Build 1000 foundations.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/d0423f59d3a4e64d5df03fc81ef58ca77aa89af8.jpg",
+            "unlockedAt": "2026-11-22T07:20:28.000Z",
+            "globalPct": 5.1
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_gatherer_5000",
+            "displayName": "Expert Gatherer!",
+            "description": "Hook 5000 items.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/7a0b09da2d2e66ab8e979bae6ae61a674f74f865.jpg",
+            "unlockedAt": "2026-11-22T07:20:28.000Z",
+            "globalPct": 1.2
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_build_painter_1000",
+            "displayName": "Expert Painter!",
+            "description": "Paint 1000 blocks.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/3f16165ec41f10810e2350ae66f16badcf16723a.jpg",
+            "unlockedAt": "2026-11-22T07:20:28.000Z",
+            "globalPct": 2.2
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_build_foundation_100",
+            "displayName": "Intermediate Builder!",
+            "description": "Build 100 foundations.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/e502b2fd3d5054b76b26553641bd6af7f899871f.jpg",
+            "unlockedAt": "2026-11-22T06:36:01.000Z",
+            "globalPct": 41.6
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_gatherer_500",
+            "displayName": "Intermediate Gatherer!",
+            "description": "Hook 500 items.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/d72d06458856e2e19b4a221294c7c9de2048b0e2.jpg",
+            "unlockedAt": "2026-11-22T06:36:01.000Z",
+            "globalPct": 33.2
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_survivor_year",
+            "displayName": "Master Survivor!",
+            "description": "Survive 365 days.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/b44f2836b14c49948a2dcf53757b7d2483ca494c.jpg",
+            "unlockedAt": "2026-11-22T06:36:01.000Z",
+            "globalPct": 1.4
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_boarKiller_50",
+            "displayName": "Expert Warthog Hunter!",
+            "description": "Kill 50 Warthogs.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/75ea6e91bd7615cd89fd821182dfc0a07e521315.jpg",
+            "unlockedAt": "2026-11-22T06:36:01.000Z",
+            "globalPct": 1.4
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_allRBPaintings",
+            "displayName": "Artistic Collection!",
+            "description": "",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/6621b489d9b796ecdbc48db1192d6b55d4721947.jpg",
+            "unlockedAt": "2026-11-22T06:36:01.000Z",
+            "globalPct": 1
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_zip_1500m",
+            "displayName": "Expert Ziponaut!",
+            "description": "Travel 1500 meters with the zipline tool.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/99fce8182c31ceb3dabf948fa3809d8a9e24ed12.jpg",
+            "unlockedAt": "2026-11-22T06:36:01.000Z",
+            "globalPct": 2.5
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_tiki_completed",
+            "displayName": "Former Glory!",
+            "description": "",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/25ea3813ccc458ef62f7060802505c99b96b826e.jpg",
+            "unlockedAt": "2026-11-22T06:36:01.000Z",
+            "globalPct": 1.1
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_anglerFishKiller_50",
+            "displayName": "Expert Anglerfish Hunter!",
+            "description": "Kill 50 Anglerfish.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/d243c8e0d5b70aa09265e8d26e396b9ff4ecfe80.jpg",
+            "unlockedAt": "2026-11-22T06:36:01.000Z",
+            "globalPct": 0.6
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_captureAnimal_50",
+            "displayName": "Expert Wrangler!",
+            "description": "Capture 50 animals.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/65a367b2e33b90669fbe1e080ef7ec485a2bd772.jpg",
+            "unlockedAt": "2026-11-21T06:46:00.000Z",
+            "globalPct": 1.2
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_bearKiller_50",
+            "displayName": "Expert Bear Hunter!",
+            "description": "Kill 50 Bears.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/0cfc588c27f73d1bd3c87e4b5c8e2d3a08512a83.jpg",
+            "unlockedAt": "2026-11-21T05:49:13.000Z",
+            "globalPct": 2.8
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_excevator_50",
+            "displayName": "Expert Excavator!",
+            "description": "Dig up 50 treasures.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/7738966b0a8e6fd625d8f6adfc7f8b458591f667.jpg",
+            "unlockedAt": "2026-11-21T05:42:34.000Z",
+            "globalPct": 3
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_hoarder",
+            "displayName": "Hoarder!",
+            "description": "Have 20 storages on the same raft.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/b580e4ab8f2f31af3e403e491367904273edd851.jpg",
+            "unlockedAt": "2026-11-21T04:31:57.000Z",
+            "globalPct": 24.2
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_fireworks_50",
+            "displayName": "Real Fireworks!",
+            "description": "Witness 50 firework explosions.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/59ac292988a48d6cada423bd8a527c3886d6e47e.jpg",
+            "unlockedAt": "2026-11-21T04:17:47.000Z",
+            "globalPct": 4.3
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_stoneBirdKiller_50",
+            "displayName": "Expert Screecher Hunter!",
+            "description": "Kill 50 Screechers.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/906ad0d09f8e2e275f1fc5ef662c14ff3fe419e7.jpg",
+            "unlockedAt": "2026-11-21T03:33:29.000Z",
+            "globalPct": 0.9
+        },
+        {
+            "appId": 8980,
+            "gameName": "Borderlands GOTY",
+            "apiName": "Achievement_29",
+            "displayName": "Rootinest, Tootinest, Shootinest",
+            "description": "Killed 5 Rakk in under 10 seconds",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/8980/2a3b79bbe5b3973a08932034bbd8ac3e184c67e7.jpg",
+            "unlockedAt": "2026-11-20T13:40:09.000Z",
+            "globalPct": 53.8
+        },
+        {
+            "appId": 8980,
+            "gameName": "Borderlands GOTY",
+            "apiName": "Achievement_31",
+            "displayName": "Fence",
+            "description": "Sold 50 guns to a shop",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/8980/7152c5b157aeced02e160f1a0637f8a679db4260.jpg",
+            "unlockedAt": "2026-11-20T13:33:48.000Z",
+            "globalPct": 50.7
+        },
+        {
+            "appId": 582010,
+            "gameName": "Monster Hunter: World",
+            "apiName": "Achievement74",
+            "displayName": "Personal Treasure",
+            "description": "",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/582010/2942a56e55e3163f37238466f64161935aac1514.jpg",
+            "unlockedAt": "2026-11-19T11:44:31.000Z",
+            "globalPct": 34.7
+        },
+        {
+            "appId": 582010,
+            "gameName": "Monster Hunter: World",
+            "apiName": "Achievement33",
+            "displayName": "Miniature Crown",
+            "description": "Record your first miniature crown for monsters that appear from low or high rank.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/582010/e4c73c7e29668074e719b8ba8b51a87071e8352b.jpg",
+            "unlockedAt": "2026-11-19T09:49:51.000Z",
+            "globalPct": 38.7
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_stoneBirdKiller_10",
+            "displayName": "Intermediate Screecher Hunter!",
+            "description": "Kill 10 Screechers.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/0c7ac44dfce99a8900f5e4cba5bc49d8ab6832a0.jpg",
+            "unlockedAt": "2026-11-18T14:07:05.000Z",
+            "globalPct": 3.1
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_boarKiller_10",
+            "displayName": "Intermediate Warthog Hunter!",
+            "description": "Kill 10 Warthogs.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/5af5692e1aad10295486ae7e8d714376c752a998.jpg",
+            "unlockedAt": "2026-11-18T13:41:05.000Z",
+            "globalPct": 15.8
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_beekeeper_10",
+            "displayName": "Bee Keeper!",
+            "description": "Have 10 beehives placed at once.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/41ef4f0469ba961afc0679d0b00e0e58d8c0972a.jpg",
+            "unlockedAt": "2026-11-18T13:07:14.000Z",
+            "globalPct": 2.1
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_build_painter_200",
+            "displayName": "Intermediate Painter!",
+            "description": "Paint 200 blocks.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/988235dcf973f88e7f8f7e73d7c06dc6d5eef254.jpg",
+            "unlockedAt": "2026-11-18T12:46:55.000Z",
+            "globalPct": 5.9
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_ratKiller_50",
+            "displayName": "Expert Lurker Hunter!",
+            "description": "Kill 50 Lurkers.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/f91f3fb6541bdb5d25b4b883915c9c62a0b2f9b4.jpg",
+            "unlockedAt": "2026-11-18T12:00:39.000Z",
+            "globalPct": 8.5
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_build_painter_50",
+            "displayName": "Beginner Painter!",
+            "description": "Paint 50 blocks.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/a41c3227c58b7dea29efef13072b5c6614881dc2.jpg",
+            "unlockedAt": "2026-11-18T11:38:35.000Z",
+            "globalPct": 9.9
+        },
+        {
+            "appId": 8980,
+            "gameName": "Borderlands GOTY",
+            "apiName": "Achievement_42",
+            "displayName": "1.21 Gigawatts",
+            "description": "Killed 25 enemies with shock weapons",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/8980/da215bcf2ce6cea97031310e6c7367f0152d85f3.jpg",
+            "unlockedAt": "2026-11-16T12:34:57.000Z",
+            "globalPct": 42.8
+        },
+        {
+            "appId": 8980,
+            "gameName": "Borderlands GOTY",
+            "apiName": "Achievement_20",
+            "displayName": "Discovered Sledge's Safe House",
+            "description": "Discovered Sledge's Safe House",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/8980/d9d6166ea65476e3e3970fd20a922a920725b053.jpg",
+            "unlockedAt": "2026-11-16T12:24:41.000Z",
+            "globalPct": 56.7
+        },
+        {
+            "appId": 8980,
+            "gameName": "Borderlands GOTY",
+            "apiName": "Achievement_28",
+            "displayName": "Get A Little Blood on the Tires",
+            "description": "Killed 25 enemies by ramming them with any vehicle",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/8980/c39d978183f33a2bc9be266e5ff6122929b2d733.jpg",
+            "unlockedAt": "2026-11-16T11:49:57.000Z",
+            "globalPct": 53.8
+        },
+        {
+            "appId": 8980,
+            "gameName": "Borderlands GOTY",
+            "apiName": "Achievement_48",
+            "displayName": "Careful, He Bites",
+            "description": "Killed 15 enemies with the Hunter's action skill",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/8980/ecbf18aadbd848691f87a223c83d6d39627574c5.jpg",
+            "unlockedAt": "2026-11-15T10:52:20.000Z",
+            "globalPct": 25.4
+        },
+        {
+            "appId": 8980,
+            "gameName": "Borderlands GOTY",
+            "apiName": "Achievement_15",
+            "displayName": "Ding! Novice",
+            "description": "Earned level 10",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/8980/0aba305b3ba0dcd06330a5c3fc42c616d5216836.jpg",
+            "unlockedAt": "2026-11-15T10:40:37.000Z",
+            "globalPct": 67.5
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_captureAnimal_10",
+            "displayName": "Intermediate Wrangler!",
+            "description": "Capture 10 animals.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/7bddc7d61b9cab6bd75978f322609fb4159f5391.jpg",
+            "unlockedAt": "2026-11-15T02:41:10.000Z",
+            "globalPct": 8.3
+        },
+        {
+            "appId": 8980,
+            "gameName": "Borderlands GOTY",
+            "apiName": "Achievement_43",
+            "displayName": "Pyro",
+            "description": "Killed 25 enemies with incendiary weapons",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/8980/b8627853600d30c87d83bc238504d980ad85d87f.jpg",
+            "unlockedAt": "2026-11-14T11:56:21.000Z",
+            "globalPct": 60.1
+        },
+        {
+            "appId": 8980,
+            "gameName": "Borderlands GOTY",
+            "apiName": "Achievement_14",
+            "displayName": "Ding! Newbie",
+            "description": "Earned level 5",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/8980/0aba305b3ba0dcd06330a5c3fc42c616d5216836.jpg",
+            "unlockedAt": "2026-11-14T10:38:01.000Z",
+            "globalPct": 77.5
+        },
+        {
+            "appId": 8980,
+            "gameName": "Borderlands GOTY",
+            "apiName": "Achievement_19",
+            "displayName": "Discovered Skag Gully",
+            "description": "Discovered Skag Gully",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/8980/d9d6166ea65476e3e3970fd20a922a920725b053.jpg",
+            "unlockedAt": "2026-11-14T10:36:46.000Z",
+            "globalPct": 75
+        },
+        {
+            "appId": 8980,
+            "gameName": "Borderlands GOTY",
+            "apiName": "Achievement_1",
+            "displayName": "Paid in Fyrestone",
+            "description": "Completed 5 missions in the Arid Badlands",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/8980/1cbd67b545d2a4e244436eed0ef5ec19d6fbd3bd.jpg",
+            "unlockedAt": "2026-11-14T10:15:12.000Z",
+            "globalPct": 82.2
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_anglerFishKiller_10",
+            "displayName": "Intermediate Anglerfish Hunter!",
+            "description": "Kill 10 Anglerfish.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/40f069294e9a49366cffbfbb72b1b4db67c6d0a3.jpg",
+            "unlockedAt": "2026-11-14T05:02:07.000Z",
+            "globalPct": 3.2
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_grabbersNest",
+            "displayName": "Cache Collector!",
+            "description": "Locate all Grabber caches on Varuna Point.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/19323cd82fa0c6fb1016ace996bbac326955adc9.jpg",
+            "unlockedAt": "2026-11-14T04:42:32.000Z",
+            "globalPct": 7.7
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_beeCaptures_25",
+            "displayName": "Expert Bee-nevolent!",
+            "description": "Capture 25 bees.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/6d77541be738f96d5a2678b2bf63ebb84105c9df.jpg",
+            "unlockedAt": "2026-11-14T04:05:37.000Z",
+            "globalPct": 4.9
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_pufferKiller_50",
+            "displayName": "Expert Poison-Puffer Hunter!",
+            "description": "Kill 50 Poison-puffers.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/9d18aec4059bd4b87bd8476a6e6883c0a1f80c6f.jpg",
+            "unlockedAt": "2026-11-14T03:49:17.000Z",
+            "globalPct": 2.5
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_allFoodBuffs",
+            "displayName": "Powered Up!",
+            "description": "Have all buffs from meals and drinks active on you at the same time.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/5dbd0de04c4d1a85f0a63594879528e1eb2bfeca.jpg",
+            "unlockedAt": "2026-11-14T02:41:32.000Z",
+            "globalPct": 1.2
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_farmer",
+            "displayName": "Farmer!",
+            "description": "Have 20 cropplots on the same raft.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/e72a2bd7a40f8fcfc0273fe97cb77e1e1f0a826c.jpg",
+            "unlockedAt": "2026-11-14T02:20:46.000Z",
+            "globalPct": 24.3
+        },
+        {
+            "appId": 3678970,
+            "gameName": "TBH: Task Bar Hero",
+            "apiName": "STEAM_ACHIEVEMENT_118001",
+            "displayName": "Embrace the Blight",
+            "description": "Successfully perform Corrosion for the first time.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3678970/4908b9d5e4717de975d8dc5ef2c9b12d3f96742a.jpg",
+            "unlockedAt": "2026-11-12T08:37:36.000Z",
+            "globalPct": 6.1
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_researcher",
+            "displayName": "Bookworm!",
+            "description": "Research everything in the research table.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/71312ab0ec382ea70f58e62f00fd1ab3c6c880ec.jpg",
+            "unlockedAt": "2026-11-11T14:38:05.000Z",
+            "globalPct": 10.7
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_build_reorganizer",
+            "displayName": "This Goes Here!",
+            "description": "",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/e11e71a54f79a59ff408204c3891e57079f0e6f5.jpg",
+            "unlockedAt": "2026-11-11T12:42:40.000Z",
+            "globalPct": 29.6
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_pipes_30",
+            "displayName": "Plumber Power!",
+            "description": "Have 30 pipes placed at once.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/24ff274a7747aba261162cced42a7881b624ca11.jpg",
+            "unlockedAt": "2026-11-11T12:41:43.000Z",
+            "globalPct": 7.6
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_mamaBearKill",
+            "displayName": "Mother Lode!",
+            "description": "Slay the Mama Bear.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/4559b4ad77c4d172a1d25c38a91747b4308e2773.jpg",
+            "unlockedAt": "2026-11-08T09:11:29.000Z",
+            "globalPct": 12.3
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_sharkKiller_50",
+            "displayName": "Expert Shark Hunter!",
+            "description": "Kill 50 sharks.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/03ececea4603b7e1c3ed2dc37bdad7d04d2b9ba3.jpg",
+            "unlockedAt": "2026-11-08T08:56:03.000Z",
+            "globalPct": 10.3
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_botKiller_20",
+            "displayName": "Expert Disruptor!",
+            "description": "Disrupt 20 Butler-Bots.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/ec2793ecd76f15d1056ba7ace323413fccb4090c.jpg",
+            "unlockedAt": "2026-11-08T08:22:39.000Z",
+            "globalPct": 8.1
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_secret_tangaroa_claw",
+            "displayName": "Boxed In!",
+            "description": "",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/63c6dec0c7b38fc38cc217fe06802f87db1a6058.jpg",
+            "unlockedAt": "2026-11-08T08:16:42.000Z",
+            "globalPct": 7.1
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_hidden_tangaroa_room",
+            "displayName": "You Should Not Be Here!",
+            "description": "",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/d895eccc9894f4b661e640814d1ab0d20acb908b.jpg",
+            "unlockedAt": "2026-11-08T08:06:41.000Z",
+            "globalPct": 7
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_excevator_20",
+            "displayName": "Intermediate Excavator!",
+            "description": "Dig up 20 treasures.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/7b3c8361f19cca1395dda23bf7f3c86887739850.jpg",
+            "unlockedAt": "2026-11-08T07:18:16.000Z",
+            "globalPct": 7.8
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_beeCaptures_10",
+            "displayName": "Intermediate Bee-nevolent!",
+            "description": "Capture 10 bees.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/082d687c18362e445bdd4d509a8e9d1262d5d9cd.jpg",
+            "unlockedAt": "2026-11-08T06:28:55.000Z",
+            "globalPct": 16
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_reach_pilotIsland",
+            "displayName": "Not A Great Landing!",
+            "description": "",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/9df061c2b224cf3ba321483aec07ef77a28ea1a9.jpg",
+            "unlockedAt": "2026-11-08T05:34:37.000Z",
+            "globalPct": 14.1
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_cemetary",
+            "displayName": "An Ocean Cemetery!",
+            "description": "",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/d69689068b1c5d99eccc77a7e4cd26ef1ad49007.jpg",
+            "unlockedAt": "2026-11-08T04:00:46.000Z",
+            "globalPct": 15.7
+        },
+        {
+            "appId": 1446780,
+            "gameName": "MONSTER HUNTER RISE",
+            "apiName": "GC_Award_N_03",
+            "displayName": "Ancestral Blade",
+            "description": "A prize for vanquishing Magnamalo. This blade has led Kamura for generations.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/1446780/6b34be035f7e6fc366e8235d1264fb9e5d1d1ba7.jpg",
+            "unlockedAt": "2026-11-07T13:44:18.000Z",
+            "globalPct": 45.3
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_zip_500m",
+            "displayName": "Intermediate Ziponaut!",
+            "description": "Travel 500 meters with the zipline tool.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/7f03b952ca0f42e8c35ab2812f942ab1e6fb8f5b.jpg",
+            "unlockedAt": "2026-11-07T09:31:39.000Z",
+            "globalPct": 12.3
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_tier3Trader",
+            "displayName": "Expert Merchant!",
+            "description": "Reach tier 3 in the trading post.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/7b34ca1af9a4cd5353199f11d90acea9629614ea.jpg",
+            "unlockedAt": "2026-11-07T09:30:11.000Z",
+            "globalPct": 12.7
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_tier2Trader",
+            "displayName": "Intermediate Merchant!",
+            "description": "Reach tier 2 in the trading post.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/4a706b427cda82a8755818db312bef79518f5cf3.jpg",
+            "unlockedAt": "2026-11-07T08:52:50.000Z",
+            "globalPct": 16.9
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "apiName": "ach_pufferKiller_10",
+            "displayName": "Intermediate Poison-Puffer Hunter!",
+            "description": "Kill 10 Poison-puffers.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/a32d12e917d8fb642fd2a4dc216f9b333472f68b.jpg",
+            "unlockedAt": "2026-11-07T08:10:33.000Z",
+            "globalPct": 18
+        },
+        {
+            "appId": 2864560,
+            "gameName": "Rune Factory: Guardians of Azuma",
+            "apiName": "ACH_001",
+            "displayName": "Clash of Dragons",
+            "description": "",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/2864560/caf681fa38542571680db69dd4ae1d35fbb3ae72.jpg",
+            "unlockedAt": "2026-11-05T11:06:21.000Z",
+            "globalPct": 97.8
+        },
+        {
+            "appId": 548430,
+            "gameName": "Deep Rock Galactic",
+            "apiName": "BIGGAMEHUNTER",
+            "displayName": "Big Game Hunter",
+            "description": "Participate in killing 40 Dreadnoughts.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/548430/e0eb69c2e088f01884537534566e531e0257214b.jpg",
+            "unlockedAt": "2026-11-05T10:40:31.000Z",
+            "globalPct": 12.6
+        },
+        {
+            "appId": 814380,
+            "gameName": "Sekiro™: Shadows Die Twice",
+            "apiName": "ACH19",
+            "displayName": "Resurrection",
+            "description": "Returned from the dead using \"Resurrection\" for the first time",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/814380/1fa9f3969c2e07bc44b9607031b10572dc7d8275.jpg",
+            "unlockedAt": "2026-11-02T12:48:27.000Z",
+            "globalPct": 85.4
+        },
+        {
+            "appId": 814380,
+            "gameName": "Sekiro™: Shadows Die Twice",
+            "apiName": "ACH17",
+            "displayName": "Shinobi Prosthetic",
+            "description": "Acquired the Shinobi Prosthetic",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/814380/2a664af0026dcd3489d7f60122e232f241889cde.jpg",
+            "unlockedAt": "2026-11-02T12:34:01.000Z",
+            "globalPct": 89.6
+        },
+        {
+            "appId": 814380,
+            "gameName": "Sekiro™: Shadows Die Twice",
+            "apiName": "ACH16",
+            "displayName": "Revered Blade",
+            "description": "Received the \"Kusabimaru\" from Kuro",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/814380/4f2088f8818ec2eb60119b3cd3a9213509bab46d.jpg",
+            "unlockedAt": "2026-11-02T12:11:04.000Z",
+            "globalPct": 93.9
+        },
+        {
+            "appId": 413150,
+            "gameName": "Stardew Valley",
+            "apiName": "18",
+            "displayName": "Moving Up",
+            "description": "Upgrade your house.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/67f2c064873468b80c57218f0992c15f7d2fe83e.jpg",
+            "unlockedAt": "2026-11-01T03:38:30.000Z",
+            "globalPct": 42.7
+        },
+        {
+            "appId": 413150,
+            "gameName": "Stardew Valley",
+            "apiName": "Achievement_SingularTalent",
+            "displayName": "Singular Talent",
+            "description": "Reach level 10 in a skill.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/1ec2b88c7f5e482edfc962a649360b40c38a4401.jpg",
+            "unlockedAt": "2026-10-31T13:33:46.000Z",
+            "globalPct": 40.9
+        },
+        {
+            "appId": 548430,
+            "gameName": "Deep Rock Galactic",
+            "apiName": "ITSMYPARTY",
+            "displayName": "It's My Party",
+            "description": "",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/548430/d6f66923fb67f3688eeebabb4e6ffde93bfd6e0e.jpg",
+            "unlockedAt": "2026-10-25T03:37:01.000Z",
+            "globalPct": 10
+        },
+        {
+            "appId": 413150,
+            "gameName": "Stardew Valley",
+            "apiName": "Achievement_TheBottom",
+            "displayName": "The Bottom",
+            "description": "Reach the lowest level of the mines.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/d013c91bc0788fd047be29bf04447c4ada43b57c.jpg",
+            "unlockedAt": "2026-10-24T14:20:49.000Z",
+            "globalPct": 43.1
+        },
+        {
+            "appId": 413150,
+            "gameName": "Stardew Valley",
+            "apiName": "2",
+            "displayName": "Homesteader",
+            "description": "Earn 250,000g",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/b81de530e1de874a4add0b690d372df3ffc44ea2.jpg",
+            "unlockedAt": "2026-10-24T14:16:31.000Z",
+            "globalPct": 44.4
+        },
+        {
+            "appId": 548430,
+            "gameName": "Deep Rock Galactic",
+            "apiName": "CORPORATECLIMBER",
+            "displayName": "Corporate Climber",
+            "description": "Promote any two Dwarves at least once.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/548430/7208c7355c290f20c58ae74cff1baee757696305.jpg",
+            "unlockedAt": "2026-10-15T09:54:27.000Z",
+            "globalPct": 13.1
+        },
+        {
+            "appId": 548430,
+            "gameName": "Deep Rock Galactic",
+            "apiName": "MUTATEDSCAVENGER",
+            "displayName": "Mutated Scavenger",
+            "description": "Successfully complete 20 missions tagged with Warnings from start to finish.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/548430/72f5499186bc1ec21de0f354b438b61abe2ef672.jpg",
+            "unlockedAt": "2026-10-15T09:24:10.000Z",
+            "globalPct": 17.5
+        },
+        {
+            "appId": 1446780,
+            "gameName": "MONSTER HUNTER RISE",
+            "apiName": "GC_Award_N_02",
+            "displayName": "Kamura Amulet",
+            "description": "A trinket given to new hunters who have proved themselves capable.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/1446780/01c4593add4173fdfdfcf8e50b6e99438c7895e8.jpg",
+            "unlockedAt": "2026-10-13T13:00:02.000Z",
+            "globalPct": 86.7
+        },
+        {
+            "appId": 582010,
+            "gameName": "Monster Hunter: World",
+            "apiName": "Achievement76",
+            "displayName": "Experienced Rider",
+            "description": "Use Raider Ride many times.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/582010/acdcc3490dc8fdc4b6ace2f70e6005dd72de9c3e.jpg",
+            "unlockedAt": "2026-10-07T10:19:05.000Z",
+            "globalPct": 24.8
+        },
+        {
+            "appId": 582010,
+            "gameName": "Monster Hunter: World",
+            "apiName": "Achievement94",
+            "displayName": "The True Hunt Begins",
+            "description": "Hunt your first large monster in a master rank quest.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/582010/f9c980e8730f2cc4c65fc6a869bafe4bda342893.jpg",
+            "unlockedAt": "2026-10-03T10:02:42.000Z",
+            "globalPct": 36.9
+        },
+        {
+            "appId": 582010,
+            "gameName": "Monster Hunter: World",
+            "apiName": "Achievement51",
+            "displayName": "The Beginning of a New Expedition",
+            "description": "",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/582010/765fa26a30f56f66b4624e4d2b38c18f7e5f17e8.jpg",
+            "unlockedAt": "2026-10-03T10:02:41.000Z",
+            "globalPct": 37
+        },
+        {
+            "appId": 521200,
+            "gameName": "Epic Battle Fantasy 3",
+            "apiName": "Equip Fan",
+            "displayName": "Equip Fan",
+            "description": "Get 40 pieces of equipment.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/521200/afc1a5f751b2aa49d80d09651d81243691ad70ab.jpg",
+            "unlockedAt": "2026-09-30T08:30:23.000Z",
+            "globalPct": 36.2
+        },
+        {
+            "appId": 521200,
+            "gameName": "Epic Battle Fantasy 3",
+            "apiName": "Helper",
+            "displayName": "Helper",
+            "description": "Complete 10 sidequests.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/521200/6b55d697d0699467522176c82a411f8ce449b111.jpg",
+            "unlockedAt": "2026-09-30T08:30:13.000Z",
+            "globalPct": 35.2
+        },
+        {
+            "appId": 521200,
+            "gameName": "Epic Battle Fantasy 3",
+            "apiName": "Forest Treasure",
+            "displayName": "Forest Treasure",
+            "description": "Find all treasure chests in Vegetable Forest.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/521200/b4e82aecc80358d5eb7636eb6870bf077ab9e458.jpg",
+            "unlockedAt": "2026-09-29T10:35:56.000Z",
+            "globalPct": 29.9
+        },
+        {
+            "appId": 521200,
+            "gameName": "Epic Battle Fantasy 3",
+            "apiName": "Pirate Treasure",
+            "displayName": "Pirate Treasure",
+            "description": "Find all treasure chests in Rock Lake.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/521200/6239224543f3e50da6a4d063533e872e2b49d70e.jpg",
+            "unlockedAt": "2026-09-29T10:24:23.000Z",
+            "globalPct": 32.6
+        },
+        {
+            "appId": 521200,
+            "gameName": "Epic Battle Fantasy 3",
+            "apiName": "Swordsman",
+            "displayName": "Swordsman",
+            "description": "",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/521200/cedf1c19506546bc76a1aa26ed3444e94080f62c.jpg",
+            "unlockedAt": "2026-09-29T10:20:44.000Z",
+            "globalPct": 40.7
+        },
+        {
+            "appId": 521200,
+            "gameName": "Epic Battle Fantasy 3",
+            "apiName": "Narwhal Surfer",
+            "displayName": "Narwhal Surfer",
+            "description": "Get 130 points in the second minigame.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/521200/58ba4ee3c77edfe8f303c80867035ab37b0c1b3e.jpg",
+            "unlockedAt": "2026-09-27T11:02:16.000Z",
+            "globalPct": 27.9
+        },
+        {
+            "appId": 521200,
+            "gameName": "Epic Battle Fantasy 3",
+            "apiName": "Narwhal Rider",
+            "displayName": "Narwhal Rider",
+            "description": "Get 80 points in the second minigame.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/521200/04b307bfdb5fd818deda961c8ff2b2fbb617ecca.jpg",
+            "unlockedAt": "2026-09-27T11:00:18.000Z",
+            "globalPct": 31.8
+        },
+        {
+            "appId": 521200,
+            "gameName": "Epic Battle Fantasy 3",
+            "apiName": "Beast Tamer",
+            "displayName": "Beast Tamer",
+            "description": "Scan 25 foes.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/521200/5cbe380c24f88d9c3e89171b5e4abc989acb4dda.jpg",
+            "unlockedAt": "2026-09-27T10:56:10.000Z",
+            "globalPct": 39.1
+        },
+        {
+            "appId": 521200,
+            "gameName": "Epic Battle Fantasy 3",
+            "apiName": "Slime Splatter",
+            "displayName": "Slime Splatter",
+            "description": "",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/521200/f62c6684e39647f10ccdea6b841c0c77c91ce894.jpg",
+            "unlockedAt": "2026-09-27T10:45:09.000Z",
+            "globalPct": 43.4
+        },
+        {
+            "appId": 521200,
+            "gameName": "Epic Battle Fantasy 3",
+            "apiName": "Brute",
+            "displayName": "Brute",
+            "description": "Deal 1,000 damage to a foe.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/521200/269ff75918a2aa92985a344941881708fd995610.jpg",
+            "unlockedAt": "2026-09-27T09:44:35.000Z",
+            "globalPct": 43.6
+        },
+        {
+            "appId": 521200,
+            "gameName": "Epic Battle Fantasy 3",
+            "apiName": "Hoarder",
+            "displayName": "Hoarder",
+            "description": "Save up 10,000 gold.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/521200/1cdc482be4223fc4bfab7d9d71d10dcaea091324.jpg",
+            "unlockedAt": "2026-09-27T09:42:59.000Z",
+            "globalPct": 44.3
+        },
+        {
+            "appId": 521200,
+            "gameName": "Epic Battle Fantasy 3",
+            "apiName": "Fat Cat",
+            "displayName": "Fat Cat",
+            "description": "Get 130 points in the first minigame.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/521200/57ef9c0be9736138592e8a43a2b0f5995c8962e8.jpg",
+            "unlockedAt": "2026-09-24T12:58:50.000Z",
+            "globalPct": 35.5
+        },
+        {
+            "appId": 521200,
+            "gameName": "Epic Battle Fantasy 3",
+            "apiName": "Greedy Cat",
+            "displayName": "Greedy Cat",
+            "description": "Get 80 points in the first minigame.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/521200/760e0a7de93e87989d308bf67612522cd1703c97.jpg",
+            "unlockedAt": "2026-09-24T12:58:49.000Z",
+            "globalPct": 36.9
+        },
+        {
+            "appId": 521200,
+            "gameName": "Epic Battle Fantasy 3",
+            "apiName": "Level Builder",
+            "displayName": "Level Builder",
+            "description": "Get a player up to level 10.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/521200/f72bc606b926f06305864d4fc68c03c19e9923fc.jpg",
+            "unlockedAt": "2026-09-24T12:56:45.000Z",
+            "globalPct": 46.7
+        },
+        {
+            "appId": 521200,
+            "gameName": "Epic Battle Fantasy 3",
+            "apiName": "Squire",
+            "displayName": "Squire",
+            "description": "",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/521200/1cb55f56682ab25df30a485705e290982b9b8158.jpg",
+            "unlockedAt": "2026-09-24T12:56:30.000Z",
+            "globalPct": 48.4
+        },
+        {
+            "appId": 521200,
+            "gameName": "Epic Battle Fantasy 3",
+            "apiName": "Learner",
+            "displayName": "Learner",
+            "description": "",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/521200/5bb3c951a994332556d36fe8e1d6789419a3e73c.jpg",
+            "unlockedAt": "2026-09-24T11:45:58.000Z",
+            "globalPct": 54.4
+        },
+        {
+            "appId": 521200,
+            "gameName": "Epic Battle Fantasy 3",
+            "apiName": "Pig Molester",
+            "displayName": "Pig Molester",
+            "description": "",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/521200/a382216a6499633e2dcad43c6a9454d5a54e160d.jpg",
+            "unlockedAt": "2026-09-23T10:04:23.000Z",
+            "globalPct": 37.3
+        },
+        {
+            "appId": 582010,
+            "gameName": "Monster Hunter: World",
+            "apiName": "Achievement46",
+            "displayName": "Hunters United",
+            "description": "Complete a quest via multiplayer.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/582010/1f753f3edfc578c88d3c076f9f6fc4e0d272f4a9.jpg",
+            "unlockedAt": "2026-09-20T10:36:11.000Z",
+            "globalPct": 66.9
+        },
+        {
+            "appId": 582010,
+            "gameName": "Monster Hunter: World",
+            "apiName": "Achievement8",
+            "displayName": "The Sapphire Star",
+            "description": "",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/582010/1122a5179d2959b60b701493af25f7c67bf70253.jpg",
+            "unlockedAt": "2026-09-15T14:07:55.000Z",
+            "globalPct": 43.2
+        }
+    ]
+}

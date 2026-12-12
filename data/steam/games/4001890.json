@@ -1,0 +1,413 @@
+{
+    "appId": 4001890,
+    "hasAchievements": true,
+    "total": 31,
+    "unlocked": 21,
+    "gameName": "How to Fish",
+    "achievements": [
+        {
+            "apiName": "A01_FirstCreature",
+            "unlocked": true,
+            "unlockedAt": "2026-12-11T08:53:50.000Z",
+            "displayName": "Getting started",
+            "description": "Kill your first creature",
+            "iconUrl": "6dd241ec65b3f2b01f98b522d4654dee4d049b73.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 98.3
+        },
+        {
+            "apiName": "A02_Seagull",
+            "unlocked": true,
+            "unlockedAt": "2026-12-11T12:44:51.000Z",
+            "displayName": "Let me go",
+            "description": "Get picked up by a seagull",
+            "iconUrl": "b6595a889f04c3b8c639cf9ebe54d2841ecc822e.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 83.1
+        },
+        {
+            "apiName": "A03_Boss1",
+            "unlocked": true,
+            "unlockedAt": "2026-12-11T12:50:43.000Z",
+            "displayName": "Who stole my beer",
+            "description": "Find and kill the culprit, and bring it to the lighthouse keeper",
+            "iconUrl": "fe3f2fff4b264155ff6433c2cbdeef6462454979.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 91.7
+        },
+        {
+            "apiName": "A04_Noob",
+            "unlocked": true,
+            "unlockedAt": "2026-12-12T13:11:40.000Z",
+            "displayName": "Noob",
+            "description": "Get a kill with no kill score multiplier",
+            "iconUrl": "02285b1970ee67fc8e26dc0b5f048f1ce4578e7d.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 84.5
+        },
+        {
+            "apiName": "A05_DripCreature",
+            "unlocked": true,
+            "unlockedAt": "2026-12-11T12:24:45.000Z",
+            "displayName": "Drip",
+            "description": "Kill a drip creature",
+            "iconUrl": "b2d534bef56baa1529465cdf37f06a0c8e5b2ad8.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 96
+        },
+        {
+            "apiName": "A06_FlyingBoat",
+            "unlocked": true,
+            "unlockedAt": "2026-12-12T14:04:44.000Z",
+            "displayName": "I'm the bird now",
+            "description": "Make the boat fly",
+            "iconUrl": "bc58e071e58ac9e5ca2797f2969fadcdec9fb038.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 33.9
+        },
+        {
+            "apiName": "A07_BoatUpgrade",
+            "unlocked": true,
+            "unlockedAt": "2026-12-11T13:31:44.000Z",
+            "displayName": "Getting an upgrade",
+            "description": "Upgrade the engine on the boat",
+            "iconUrl": "f4237c00b430233fd4cdbca4350dc37a07fc82ba.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 85.4
+        },
+        {
+            "apiName": "A08_Boss2",
+            "unlocked": true,
+            "unlockedAt": "2026-12-11T13:46:29.000Z",
+            "displayName": "Dinnertime",
+            "description": "Catch dinner for the lady in the forest",
+            "iconUrl": "dac3b88201a5d24704692af43b62f29a4a639843.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 81.2
+        },
+        {
+            "apiName": "A09_BurntCreature",
+            "unlocked": true,
+            "unlockedAt": "2026-12-11T15:21:56.000Z",
+            "displayName": "Yummy in my tummy",
+            "description": "Eat a burnt creature",
+            "iconUrl": "5ad1884e2ecbeaf019e4eade2cf34ef62106a922.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 48.4
+        },
+        {
+            "apiName": "A10_EatMiniBoss",
+            "unlocked": true,
+            "unlockedAt": "2026-12-12T14:13:26.000Z",
+            "displayName": "Competitive eating",
+            "description": "Eat a mini-boss",
+            "iconUrl": "09cd177f7515ba9d693b6c2ebf7ed8bc2794b4d9.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 24.8
+        },
+        {
+            "apiName": "A11_KillscoreMultiplier",
+            "unlocked": true,
+            "unlockedAt": "2026-12-11T13:31:49.000Z",
+            "displayName": "Impressive",
+            "description": "Get a 5x killscore multiplier",
+            "iconUrl": "5e68e833d65a5892b8a75e42a4d4e3dfc4fe991a.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 83
+        },
+        {
+            "apiName": "A12_360Noscope",
+            "unlocked": true,
+            "unlockedAt": "2026-12-12T13:09:41.000Z",
+            "displayName": "360 no scope",
+            "description": "Kill a creature with a 360 no scope",
+            "iconUrl": "a55985a010ece627f4dff09393720b4c4e79d369.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 65.5
+        },
+        {
+            "apiName": "A13_Boss3",
+            "unlocked": true,
+            "unlockedAt": "2026-12-12T12:32:39.000Z",
+            "displayName": "Vacation",
+            "description": "Help the tourist swim on his vacation",
+            "iconUrl": "97f20b60e492d66ed5658a8b38a27aef46a6bb91.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 71
+        },
+        {
+            "apiName": "A14_GrillMaster",
+            "unlocked": true,
+            "unlockedAt": "2026-12-11T15:20:05.000Z",
+            "displayName": "Grillmaster",
+            "description": "Start the grill",
+            "iconUrl": "1522c6c670294903e081b891472540313e050587.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 79.5
+        },
+        {
+            "apiName": "A15_SellWorth",
+            "unlocked": false,
+            "unlockedAt": null,
+            "displayName": "Rich! Millionaire",
+            "description": "Sell something worth 100,000 or more",
+            "iconUrl": "82b360170155e88b25173c34c4540215c4d75b94.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 20.2
+        },
+        {
+            "apiName": "A16_AllCreatures",
+            "unlocked": false,
+            "unlockedAt": null,
+            "displayName": "Collector",
+            "description": "Find and kill all the creatures",
+            "iconUrl": "4031100910abf99aa0482464a06991bc9273e417.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 16.6
+        },
+        {
+            "apiName": "A17_Roulette",
+            "unlocked": true,
+            "unlockedAt": "2026-12-12T13:15:15.000Z",
+            "displayName": "All in",
+            "description": "Bet on green and win at roulette",
+            "iconUrl": "0ec14d7ad488508265fb44fe7325aba8f41284a2.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 39.9
+        },
+        {
+            "apiName": "A18_LegendarySkin",
+            "unlocked": true,
+            "unlockedAt": "2026-12-11T13:12:39.000Z",
+            "displayName": "GOLD GOLD GOLD",
+            "description": "Unlock a legendary skin from the slot machine",
+            "iconUrl": "fb6197d91ad32488087439f861627f4757b03077.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 67.5
+        },
+        {
+            "apiName": "A19_AllAttachments",
+            "unlocked": true,
+            "unlockedAt": "2026-12-11T15:01:52.000Z",
+            "displayName": "Fully equipped",
+            "description": "Apply all attachments to a single weapon",
+            "iconUrl": "588da3b50c3fa6eb15a43e0a74d7531fc88373e0.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 61.3
+        },
+        {
+            "apiName": "A20_Boss4",
+            "unlocked": false,
+            "unlockedAt": null,
+            "displayName": "Terrorizing bird",
+            "description": "Defend the scared islanders from the terrorizing bird",
+            "iconUrl": "e870f7f510d6256f48c73e6be911d2c50fe2de38.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 58.6
+        },
+        {
+            "apiName": "A21_Boss5",
+            "unlocked": false,
+            "unlockedAt": null,
+            "displayName": "Deadliest catch",
+            "description": "Help the military defeat the big creature they located",
+            "iconUrl": "8b8ec5975c1db36b9ee8faffb8497e07e59fa22b.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 47.2
+        },
+        {
+            "apiName": "A22_SeagullDynamite",
+            "unlocked": false,
+            "unlockedAt": null,
+            "displayName": "Everyone's dream",
+            "description": "Kill a seagull with dynamite",
+            "iconUrl": "5d3f868c0630042e23a547e9dd6689efa875bea8.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 7.5
+        },
+        {
+            "apiName": "A23_AllDripCreatures",
+            "unlocked": false,
+            "unlockedAt": null,
+            "displayName": "Fishipedia",
+            "description": "Find and kill all drip creatures",
+            "iconUrl": "147a0ddca007ca61f1c422ec9d16e67b98905c5b.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 3.7
+        },
+        {
+            "apiName": "A24_MaxBoat",
+            "unlocked": true,
+            "unlockedAt": "2026-12-12T12:51:46.000Z",
+            "displayName": "I am speed",
+            "description": "Buy the best engine for the boat",
+            "iconUrl": "669f3fd0b5a8952445dc00cfe0d423ab8cd9ab60.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 64.8
+        },
+        {
+            "apiName": "A25_FinishGame",
+            "unlocked": false,
+            "unlockedAt": null,
+            "displayName": "We are so back",
+            "description": "Finish the game",
+            "iconUrl": "717fa9271a6f07b6f3827c6c21fe36e49ab6f0ae.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 45.6
+        },
+        {
+            "apiName": "A26_FastBoss",
+            "unlocked": true,
+            "unlockedAt": "2026-12-12T12:17:56.000Z",
+            "displayName": "Easy",
+            "description": "Kill a boss within 10 seconds",
+            "iconUrl": "fcb224953994284c7f14c237460c8e8b3ff4f3d0.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 36.7
+        },
+        {
+            "apiName": "A27_Speedrunner",
+            "unlocked": false,
+            "unlockedAt": null,
+            "displayName": "Bean",
+            "description": "Finish the game within 1 hour",
+            "iconUrl": "4da2c251978cafab300932d7bfa1d6fc4b60edf6.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 3.2
+        },
+        {
+            "apiName": "A28_Boss5MeleeKill",
+            "unlocked": false,
+            "unlockedAt": null,
+            "displayName": "Handyman",
+            "description": "Defeat the final boss with your bare hands",
+            "iconUrl": "9f978a5ee40c390d66605ee42333628186ccd337.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 4.3
+        },
+        {
+            "apiName": "A29_FirstEuro",
+            "unlocked": true,
+            "unlockedAt": "2026-12-11T12:59:56.000Z",
+            "displayName": "Bilingual",
+            "description": "Earn your first euro",
+            "iconUrl": "ec4cf0382f82ce1b2a603c436c6e388316bd02ce.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 23.6
+        },
+        {
+            "apiName": "A30_EquipBow",
+            "unlocked": false,
+            "unlockedAt": null,
+            "displayName": "Hobin Rood",
+            "description": "Kill a creature with an arrow",
+            "iconUrl": "57d3cc31607d6c7532174c784e5be3ee7c51687b.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 9.4
+        },
+        {
+            "apiName": "A31_MoneyInABottle",
+            "unlocked": true,
+            "unlockedAt": "2026-12-12T12:15:04.000Z",
+            "displayName": "Money in a bottle",
+            "description": "Find money in a bottle",
+            "iconUrl": "05b417a939ac2c4e6ddcece2a3e694b59b4e7a45.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "hidden": false,
+            "globalPct": 19.8
+        }
+    ],
+    "headerUrl": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4001890/45c4ddff4901e32c4b8b643e1b97d0d01898d299/header.jpg",
+    "coverUrl": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4001890/280684ffc5f512083f4e81a551df2b9ae3ff71db/library_capsule_2x.jpg",
+    "playtimeForever": 352,
+    "lastPlayedTs": "2026-12-12T14:40:20.000Z",
+    "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/5c598fcb05447d87a6c67b5b9224103d7d93c16d.jpg",
+    "lastUnlockedAt": "2026-12-12T14:13:26.000Z",
+    "lastUnlockName": "Competitive eating",
+    "preview": [
+        {
+            "apiName": "A10_EatMiniBoss",
+            "displayName": "Competitive eating",
+            "unlocked": true,
+            "unlockedAt": "2026-12-12T14:13:26.000Z",
+            "iconUrl": "09cd177f7515ba9d693b6c2ebf7ed8bc2794b4d9.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "globalPct": 24.8
+        },
+        {
+            "apiName": "A06_FlyingBoat",
+            "displayName": "I'm the bird now",
+            "unlocked": true,
+            "unlockedAt": "2026-12-12T14:04:44.000Z",
+            "iconUrl": "bc58e071e58ac9e5ca2797f2969fadcdec9fb038.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "globalPct": 33.9
+        },
+        {
+            "apiName": "A17_Roulette",
+            "displayName": "All in",
+            "unlocked": true,
+            "unlockedAt": "2026-12-12T13:15:15.000Z",
+            "iconUrl": "0ec14d7ad488508265fb44fe7325aba8f41284a2.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "globalPct": 39.9
+        },
+        {
+            "apiName": "A04_Noob",
+            "displayName": "Noob",
+            "unlocked": true,
+            "unlockedAt": "2026-12-12T13:11:40.000Z",
+            "iconUrl": "02285b1970ee67fc8e26dc0b5f048f1ce4578e7d.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "globalPct": 84.5
+        },
+        {
+            "apiName": "A12_360Noscope",
+            "displayName": "360 no scope",
+            "unlocked": true,
+            "unlockedAt": "2026-12-12T13:09:41.000Z",
+            "iconUrl": "a55985a010ece627f4dff09393720b4c4e79d369.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "globalPct": 65.5
+        },
+        {
+            "apiName": "A24_MaxBoat",
+            "displayName": "I am speed",
+            "unlocked": true,
+            "unlockedAt": "2026-12-12T12:51:46.000Z",
+            "iconUrl": "669f3fd0b5a8952445dc00cfe0d423ab8cd9ab60.jpg",
+            "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
+            "globalPct": 64.8
+        }
+    ]
+}

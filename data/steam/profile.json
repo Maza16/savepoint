@@ -1,0 +1,236 @@
+{
+    "metadata": {
+        "extractionTimestamp": "2026-12-12T14:39:05.917Z"
+    },
+    "profile": {
+        "steamId": "76561199053767945",
+        "displayName": "Maza",
+        "avatar": "https://avatars.steamstatic.com/4ba4f41d017e7d21e7e59c76b97bdd952dbbf27a_full.jpg",
+        "profileUrl": "https://steamcommunity.com/profiles/76561199053767945/",
+        "status": 1,
+        "lastOnline": "2026-12-12T09:48:16.000Z",
+        "countryCode": "ID"
+    },
+    "stats": {
+        "totalGames": 123,
+        "totalPlaytimeMin": 36757,
+        "totalPlaytimeHrs": 613,
+        "gamesWithPlaytime": 31,
+        "totalAchievements": 2048,
+        "unlockedAchievements": 621,
+        "gamesWithAchievements": 31,
+        "perfectCount": 2,
+        "completionPct": 30,
+        "avgPlaytimeMin": 1185
+    },
+    "recentlyPlayed": [
+        {
+            "appId": 413150,
+            "name": "Stardew Valley",
+            "playtime2Weeks": 480,
+            "playtimeForever": 4519,
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/35d1377200084a4034238c05b0c8930451e2fb40.jpg",
+            "storeUrl": "https://store.steampowered.com/app/413150",
+            "lastPlayedTs": "2026-12-12T14:40:20.000Z",
+            "achUnlocked": 22,
+            "achTotal": 49
+        },
+        {
+            "appId": 4001890,
+            "name": "How to Fish",
+            "playtime2Weeks": 352,
+            "playtimeForever": 352,
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/5c598fcb05447d87a6c67b5b9224103d7d93c16d.jpg",
+            "storeUrl": "https://store.steampowered.com/app/4001890",
+            "lastPlayedTs": "2026-12-12T14:40:20.000Z",
+            "achUnlocked": 21,
+            "achTotal": 31
+        },
+        {
+            "appId": 4150720,
+            "name": "PUKEY GODDESS SHOT TRICK",
+            "playtime2Weeks": 100,
+            "playtimeForever": 100,
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/304949b6288f749f7902203dd4b67a058766e60e.jpg",
+            "storeUrl": "https://store.steampowered.com/app/4150720",
+            "lastPlayedTs": "2026-12-11T12:06:02.000Z",
+            "achUnlocked": 13,
+            "achTotal": 35
+        },
+        {
+            "appId": 1446780,
+            "name": "MONSTER HUNTER RISE",
+            "playtime2Weeks": 119,
+            "playtimeForever": 772,
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/1446780/560dd364b52075b783424961a43c01f9b69fde15.jpg",
+            "storeUrl": "https://store.steampowered.com/app/1446780",
+            "lastPlayedTs": "2026-12-10T14:16:38.000Z",
+            "achUnlocked": 2,
+            "achTotal": 100
+        },
+        {
+            "appId": 582010,
+            "name": "Monster Hunter: World",
+            "playtime2Weeks": 123,
+            "playtimeForever": 2456,
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/582010/6ec147f2d423f435e15eb79b3d82f771913de634.jpg",
+            "storeUrl": "https://store.steampowered.com/app/582010",
+            "lastPlayedTs": "2026-12-09T11:01:51.000Z",
+            "achUnlocked": 27,
+            "achTotal": 100
+        },
+        {
+            "appId": 3224770,
+            "name": "Umamusume: Pretty Derby",
+            "playtime2Weeks": 114,
+            "playtimeForever": 250,
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/e6ef0ead88a3ef46988b7aa75e83a8c97c5e48d1.jpg",
+            "storeUrl": "https://store.steampowered.com/app/3224770",
+            "lastPlayedTs": "2026-12-09T08:17:59.000Z",
+            "achUnlocked": 20,
+            "achTotal": 20
+        },
+        {
+            "appId": 548430,
+            "name": "Deep Rock Galactic",
+            "playtime2Weeks": 37,
+            "playtimeForever": 5650,
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/548430/e033e23c29a192a17c16a7645a2b423ac64ff447.jpg",
+            "storeUrl": "https://store.steampowered.com/app/548430",
+            "lastPlayedTs": "2026-12-09T07:27:33.000Z",
+            "achUnlocked": 29,
+            "achTotal": 69
+        },
+        {
+            "appId": 5009060,
+            "name": "Weiss Schwarz Online Demo",
+            "playtime2Weeks": 25,
+            "playtimeForever": 25,
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/5009060/d0f58077f81546a2d285fbb59b055e69fb664d1e.jpg",
+            "storeUrl": "https://store.steampowered.com/app/5009060",
+            "lastPlayedTs": "2026-12-08T13:17:44.000Z",
+            "achUnlocked": null,
+            "achTotal": null
+        },
+        {
+            "appId": 2617420,
+            "name": "DarkSwarm Closed Alpha",
+            "playtime2Weeks": 25,
+            "playtimeForever": 25,
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/2617420/bb2e4c429b7ecb6f7aa44bcb3ef752ba83350216.jpg",
+            "storeUrl": "https://store.steampowered.com/app/2617420",
+            "lastPlayedTs": "2026-12-08T12:20:10.000Z",
+            "achUnlocked": 6,
+            "achTotal": 44
+        },
+        {
+            "appId": 1449850,
+            "name": "Yu-Gi-Oh!  Master Duel",
+            "playtime2Weeks": 1,
+            "playtimeForever": 1481,
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/1449850/35626d2f6ccc0ef2fd167a8b519a2f4f944a9bb5.jpg",
+            "storeUrl": "https://store.steampowered.com/app/1449850",
+            "lastPlayedTs": "2026-12-04T12:11:48.000Z",
+            "achUnlocked": 6,
+            "achTotal": 11
+        },
+        {
+            "appId": 892970,
+            "name": "Valheim",
+            "playtime2Weeks": 9,
+            "playtimeForever": 17,
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/892970/2f64c9a826e2c6cf3253fea4834c2e612db09143.jpg",
+            "storeUrl": "https://store.steampowered.com/app/892970",
+            "lastPlayedTs": "2026-12-04T10:18:50.000Z",
+            "achUnlocked": 1,
+            "achTotal": 53
+        },
+        {
+            "appId": 1507190,
+            "name": "Machinika Museum",
+            "playtime2Weeks": 58,
+            "playtimeForever": 225,
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/1507190/f4bb2176803e4b08c0da1032ea59d9a995ccff5b.jpg",
+            "storeUrl": "https://store.steampowered.com/app/1507190",
+            "lastPlayedTs": "2026-12-03T09:09:17.000Z",
+            "achUnlocked": null,
+            "achTotal": null
+        },
+        {
+            "appId": 220700,
+            "name": "RPG Maker VX Ace",
+            "playtime2Weeks": 1,
+            "playtimeForever": 1,
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/220700/a3dff4fdcaf4c339b980d6f4820f2bbc71b5e978.jpg",
+            "storeUrl": "https://store.steampowered.com/app/220700",
+            "lastPlayedTs": "2026-12-03T08:02:35.000Z",
+            "achUnlocked": null,
+            "achTotal": null
+        },
+        {
+            "appId": 1169040,
+            "name": "Necesse",
+            "playtime2Weeks": 20,
+            "playtimeForever": 41,
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/1169040/b9e3becff5c706c4e57db3699ab7451cd178394e.jpg",
+            "storeUrl": "https://store.steampowered.com/app/1169040",
+            "lastPlayedTs": null,
+            "achUnlocked": 5,
+            "achTotal": 51
+        },
+        {
+            "appId": 4249150,
+            "name": "Breath of Fire IV",
+            "playtime2Weeks": 1,
+            "playtimeForever": 4,
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4249150/22bb3e54bb9de7af0f572db89e19d2fb0a923cfc.jpg",
+            "storeUrl": "https://store.steampowered.com/app/4249150",
+            "lastPlayedTs": null,
+            "achUnlocked": null,
+            "achTotal": null
+        }
+    ],
+    "mostRecentGame": {
+        "appId": 413150,
+        "name": "Stardew Valley",
+        "playtime2Weeks": 480,
+        "playtimeForever": 4519,
+        "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/35d1377200084a4034238c05b0c8930451e2fb40.jpg",
+        "storeUrl": "https://store.steampowered.com/app/413150",
+        "lastPlayedTs": "2026-12-12T14:40:20.000Z"
+    },
+    "mostRecentUnlock": {
+        "appId": 4001890,
+        "gameName": "How to Fish",
+        "apiName": "A10_EatMiniBoss",
+        "displayName": "Competitive eating",
+        "description": "Eat a mini-boss",
+        "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/09cd177f7515ba9d693b6c2ebf7ed8bc2794b4d9.jpg",
+        "unlockedAt": "2026-12-12T14:13:26.000Z",
+        "globalPct": 24.8
+    },
+    "perfectGames": [
+        {
+            "appId": 3224770,
+            "gameName": "Umamusume: Pretty Derby",
+            "total": 20,
+            "playtimeForever": 250,
+            "completedAt": "2026-12-09T07:57:47.000Z",
+            "lastAchName": "Play through 10 trainees' Careers",
+            "lastAchIconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "lastAchGlobalPct": 37.1,
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/e6ef0ead88a3ef46988b7aa75e83a8c97c5e48d1.jpg"
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "total": 104,
+            "playtimeForever": 0,
+            "completedAt": "2026-11-22T07:20:28.000Z",
+            "lastAchName": "Expert Builder!",
+            "lastAchIconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/d0423f59d3a4e64d5df03fc81ef58ca77aa89af8.jpg",
+            "lastAchGlobalPct": 5.1,
+            "iconUrl": null
+        }
+    ]
+}

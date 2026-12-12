@@ -1,0 +1,383 @@
+{
+    "metadata": {
+        "generatedAt": "2026-12-12T14:40:20Z",
+        "year": 2026
+    },
+    "games": {
+        "8980": {
+            "name": "Borderlands GOTY",
+            "icon": "https://shared.akamai.steamstatic.com/community_assets/images/apps/8980/eb45fb32b7f4e75564a30a52aa3c35a191253ea0.jpg"
+        },
+        "35140": {
+            "name": "Batman: Arkham Asylum GOTY Edition",
+            "icon": "https://shared.akamai.steamstatic.com/community_assets/images/apps/35140/e52f91ecb0d3f20263e96fe188de1bcc8c91643e.jpg"
+        },
+        "413150": {
+            "name": "Stardew Valley",
+            "icon": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/35d1377200084a4034238c05b0c8930451e2fb40.jpg"
+        },
+        "548430": {
+            "name": "Deep Rock Galactic",
+            "icon": "https://shared.akamai.steamstatic.com/community_assets/images/apps/548430/e033e23c29a192a17c16a7645a2b423ac64ff447.jpg"
+        },
+        "582010": {
+            "name": "Monster Hunter: World",
+            "icon": "https://shared.akamai.steamstatic.com/community_assets/images/apps/582010/6ec147f2d423f435e15eb79b3d82f771913de634.jpg"
+        },
+        "648800": {
+            "name": "Raft",
+            "icon": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/6a9ae357c4133b1b631b520edd25b1974f3afb68.jpg"
+        },
+        "892970": {
+            "name": "Valheim",
+            "icon": "https://shared.akamai.steamstatic.com/community_assets/images/apps/892970/2f64c9a826e2c6cf3253fea4834c2e612db09143.jpg"
+        },
+        "1446780": {
+            "name": "MONSTER HUNTER RISE",
+            "icon": "https://shared.akamai.steamstatic.com/community_assets/images/apps/1446780/560dd364b52075b783424961a43c01f9b69fde15.jpg"
+        },
+        "1507190": {
+            "name": "Machinika Museum",
+            "icon": "https://shared.akamai.steamstatic.com/community_assets/images/apps/1507190/f4bb2176803e4b08c0da1032ea59d9a995ccff5b.jpg"
+        },
+        "2617420": {
+            "name": "DarkSwarm Closed Alpha",
+            "icon": "https://shared.akamai.steamstatic.com/community_assets/images/apps/2617420/bb2e4c429b7ecb6f7aa44bcb3ef752ba83350216.jpg"
+        },
+        "3224770": {
+            "name": "Umamusume: Pretty Derby",
+            "icon": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/e6ef0ead88a3ef46988b7aa75e83a8c97c5e48d1.jpg"
+        },
+        "3678970": {
+            "name": "TBH: Task Bar Hero",
+            "icon": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3678970/293a05477b85149969a15de321eb0ed066187f51.jpg"
+        },
+        "4001890": {
+            "name": "How to Fish",
+            "icon": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/5c598fcb05447d87a6c67b5b9224103d7d93c16d.jpg"
+        },
+        "4150720": {
+            "name": "PUKEY GODDESS SHOT TRICK",
+            "icon": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/304949b6288f749f7902203dd4b67a058766e60e.jpg"
+        },
+        "5009060": {
+            "name": "Weiß Schwarz Online Demo",
+            "icon": "https://shared.akamai.steamstatic.com/community_assets/images/apps/5009060/d0f58077f81546a2d285fbb59b055e69fb664d1e.jpg"
+        }
+    },
+    "sessions": [
+        {
+            "start": "2026-11-13T10:45:41Z",
+            "end": "2026-11-13T13:43:12Z",
+            "gameId": 3678970,
+            "minutes": 177
+        },
+        {
+            "start": "2026-11-14T01:17:01Z",
+            "end": "2026-11-14T02:00:01Z",
+            "gameId": 3678970,
+            "minutes": 43
+        },
+        {
+            "start": "2026-11-14T08:09:09Z",
+            "end": "2026-11-14T08:19:09Z",
+            "gameId": 3678970,
+            "minutes": 10
+        },
+        {
+            "start": "2026-11-15T00:29:32Z",
+            "end": "2026-11-15T01:38:32Z",
+            "gameId": 3678970,
+            "minutes": 69
+        },
+        {
+            "start": "2026-11-15T04:33:06Z",
+            "end": "2026-11-15T06:10:06Z",
+            "gameId": 648800,
+            "minutes": 97,
+            "approx": true
+        },
+        {
+            "start": "2026-11-15T13:41:52Z",
+            "end": "2026-11-15T14:49:52Z",
+            "gameId": 8980,
+            "minutes": 68,
+            "approx": true
+        },
+        {
+            "start": "2026-11-15T12:25:52Z",
+            "end": "2026-11-15T14:49:52Z",
+            "gameId": 413150,
+            "minutes": 144,
+            "approx": true
+        },
+        {
+            "start": "2026-11-16T17:19:46Z",
+            "end": "2026-11-16T18:39:46Z",
+            "gameId": 8980,
+            "minutes": 80,
+            "approx": true
+        },
+        {
+            "start": "2026-11-18T17:35:09Z",
+            "end": "2026-11-18T20:39:09Z",
+            "gameId": 648800,
+            "minutes": 184,
+            "approx": true
+        },
+        {
+            "start": "2026-11-19T18:29:48Z",
+            "end": "2026-11-19T20:44:48Z",
+            "gameId": 582010,
+            "minutes": 135,
+            "approx": true
+        },
+        {
+            "start": "2026-11-20T19:50:44Z",
+            "end": "2026-11-20T20:28:44Z",
+            "gameId": 8980,
+            "minutes": 38,
+            "approx": true
+        },
+        {
+            "start": "2026-11-20T18:57:44Z",
+            "end": "2026-11-20T20:28:44Z",
+            "gameId": 582010,
+            "minutes": 91,
+            "approx": true
+        },
+        {
+            "start": "2026-11-21T03:35:56Z",
+            "end": "2026-11-21T06:54:56Z",
+            "gameId": 648800,
+            "minutes": 199,
+            "approx": true
+        },
+        {
+            "start": "2026-11-21T10:35:53Z",
+            "end": "2026-11-21T11:15:53Z",
+            "gameId": 648800,
+            "minutes": 40,
+            "approx": true
+        },
+        {
+            "start": "2026-11-21T12:44:37Z",
+            "end": "2026-11-21T13:14:37Z",
+            "gameId": 1507190,
+            "minutes": 30
+        },
+        {
+            "start": "2026-11-22T06:38:56Z",
+            "end": "2026-11-22T06:47:56Z",
+            "gameId": 548430,
+            "minutes": 9
+        },
+        {
+            "start": "2026-11-25T15:09:59Z",
+            "end": "2026-11-25T15:42:59Z",
+            "gameId": 8980,
+            "minutes": 33,
+            "approx": true
+        },
+        {
+            "start": "2026-11-27T12:47:06Z",
+            "end": "2026-11-27T13:03:06Z",
+            "gameId": 1507190,
+            "minutes": 16
+        },
+        {
+            "start": "2026-11-28T04:34:40Z",
+            "end": "2026-11-28T04:45:40Z",
+            "gameId": 1507190,
+            "minutes": 11
+        },
+        {
+            "start": "2026-11-28T06:30:11Z",
+            "end": "2026-11-28T07:32:11Z",
+            "gameId": 413150,
+            "minutes": 62,
+            "approx": true
+        },
+        {
+            "start": "2026-11-28T12:13:37Z",
+            "end": "2026-11-28T12:32:37Z",
+            "gameId": 1507190,
+            "minutes": 19
+        },
+        {
+            "start": "2026-11-28T11:11:16Z",
+            "end": "2026-11-28T13:09:16Z",
+            "gameId": 413150,
+            "minutes": 118,
+            "approx": true
+        },
+        {
+            "start": "2026-11-28T12:39:16Z",
+            "end": "2026-11-28T13:09:16Z",
+            "gameId": 35140,
+            "minutes": 30,
+            "approx": true
+        },
+        {
+            "start": "2026-11-28T20:49:12Z",
+            "end": "2026-11-28T21:00:12Z",
+            "gameId": 35140,
+            "minutes": 11,
+            "approx": true
+        },
+        {
+            "start": "2026-11-28T20:19:12Z",
+            "end": "2026-11-28T21:00:12Z",
+            "gameId": 1446780,
+            "minutes": 41,
+            "approx": true
+        },
+        {
+            "start": "2026-12-02T09:35:04Z",
+            "end": "2026-12-02T09:56:04Z",
+            "gameId": 1507190,
+            "minutes": 21
+        },
+        {
+            "start": "2026-12-03T08:32:17Z",
+            "end": "2026-12-03T09:09:17Z",
+            "gameId": 1507190,
+            "minutes": 37
+        },
+        {
+            "start": "2026-12-04T05:13:07Z",
+            "end": "2026-12-04T05:42:07Z",
+            "gameId": 548430,
+            "minutes": 29
+        },
+        {
+            "start": "2026-12-04T10:02:50Z",
+            "end": "2026-12-04T10:18:50Z",
+            "gameId": 413150,
+            "minutes": 16,
+            "approx": true
+        },
+        {
+            "start": "2026-12-04T10:09:50Z",
+            "end": "2026-12-04T10:18:50Z",
+            "gameId": 892970,
+            "minutes": 9,
+            "approx": true
+        },
+        {
+            "start": "2026-12-05T06:26:02Z",
+            "end": "2026-12-05T07:26:02Z",
+            "gameId": 413150,
+            "minutes": 60,
+            "approx": true
+        },
+        {
+            "start": "2026-12-05T10:20:19Z",
+            "end": "2026-12-05T12:07:19Z",
+            "gameId": 413150,
+            "minutes": 107,
+            "approx": true
+        },
+        {
+            "start": "2026-12-06T06:42:54Z",
+            "end": "2026-12-06T07:12:54Z",
+            "gameId": 413150,
+            "minutes": 30,
+            "approx": true
+        },
+        {
+            "start": "2026-12-06T09:31:30Z",
+            "end": "2026-12-06T12:04:30Z",
+            "gameId": 413150,
+            "minutes": 153,
+            "approx": true
+        },
+        {
+            "start": "2026-12-06T19:57:09Z",
+            "end": "2026-12-06T20:39:09Z",
+            "gameId": 582010,
+            "minutes": 42,
+            "approx": true
+        },
+        {
+            "start": "2026-12-08T11:55:10Z",
+            "end": "2026-12-08T12:20:10Z",
+            "gameId": 2617420,
+            "minutes": 25
+        },
+        {
+            "start": "2026-12-08T12:52:44Z",
+            "end": "2026-12-08T13:17:44Z",
+            "gameId": 5009060,
+            "minutes": 25
+        },
+        {
+            "start": "2026-12-09T07:21:33Z",
+            "end": "2026-12-09T07:27:33Z",
+            "gameId": 548430,
+            "minutes": 6
+        },
+        {
+            "start": "2026-12-09T06:23:59Z",
+            "end": "2026-12-09T08:17:59Z",
+            "gameId": 3224770,
+            "minutes": 114
+        },
+        {
+            "start": "2026-12-09T09:40:51Z",
+            "end": "2026-12-09T11:01:51Z",
+            "gameId": 582010,
+            "minutes": 81,
+            "approx": true
+        },
+        {
+            "start": "2026-12-09T14:01:39Z",
+            "end": "2026-12-09T14:59:39Z",
+            "gameId": 1446780,
+            "minutes": 58,
+            "approx": true
+        },
+        {
+            "start": "2026-12-10T13:14:38Z",
+            "end": "2026-12-10T14:16:38Z",
+            "gameId": 1446780,
+            "minutes": 62,
+            "approx": true
+        },
+        {
+            "start": "2026-12-11T11:11:02Z",
+            "end": "2026-12-11T12:06:02Z",
+            "gameId": 4150720,
+            "minutes": 55,
+            "approx": true
+        },
+        {
+            "start": "2026-12-11T12:22:20Z",
+            "end": "2026-12-11T14:52:20Z",
+            "gameId": 4001890,
+            "minutes": 150,
+            "approx": true
+        },
+        {
+            "start": "2026-12-12T05:06:50Z",
+            "end": "2026-12-12T05:56:50Z",
+            "gameId": 4001890,
+            "minutes": 50,
+            "approx": true
+        },
+        {
+            "start": "2026-12-12T12:45:20Z",
+            "end": "2026-12-12T14:40:20Z",
+            "gameId": 413150,
+            "minutes": 115,
+            "approx": true
+        },
+        {
+            "start": "2026-12-12T12:13:20Z",
+            "end": "2026-12-12T14:40:20Z",
+            "gameId": 4001890,
+            "minutes": 147,
+            "approx": true
+        }
+    ]
+}
