@@ -104,7 +104,7 @@ const marks = read('data/hub/farm-games.json', {});
 const notFarm = new Set(marks.notFarms ?? []);
 const farms = new Set([
     ...Object.entries(steamIndex)
-        .filter(([, g]) => g.unlocked >= FARM_MIN_UNLOCKS && g.unlocked / Math.max((g.playtimeForever ?? 0) / 60, 0.1) > FARM_PER_HOUR)
+        .filter(([, g]) => g.unlocked >= FARM_MIN_UNLOCKS && g.playtimeForever != null && g.unlocked / Math.max((g.playtimeForever ?? 0) / 60, 0.1) > FARM_PER_HOUR)
         .map(([id]) => `steam:${id}`).filter(k => !notFarm.has(k)),
     ...(marks.farms ?? []),
 ]);

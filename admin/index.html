@@ -2266,7 +2266,7 @@ function FarmGamesModule() {
         apiData('data/hub/farm-games.json').catch(() => null).then(d => load({ farms: d?.farms ?? [], notFarms: d?.notFarms ?? [] }));
         apiData('data/steam/games/index.json').catch(() => null).then(d => setDetected(Object.values(d?.achievementProgress ?? {})
             .map(g => ({ ...g, rate: g.unlocked / Math.max((g.playtimeForever ?? 0) / 60, 0.1) }))
-            .filter(g => g.unlocked >= FARM_MIN_UNLOCKS && g.rate > FARM_PER_HOUR)
+            .filter(g => g.unlocked >= FARM_MIN_UNLOCKS && g.playtimeForever != null && g.rate > FARM_PER_HOUR)
             .sort((a, b) => b.rate - a.rate)
             .map(g => ({ id: `steam:${g.appId}`, title: g.gameName ?? `App ${g.appId}`, icon: g.iconUrl, consoleName: 'Steam',
                 extra: `${g.unlocked} unlocks in ${Math.round((g.playtimeForever ?? 0) / 6) / 10}h · ${Math.round(g.rate)}/h` }))));

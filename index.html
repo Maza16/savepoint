@@ -1025,7 +1025,7 @@
         const farms = new Set([...(await Promise.all(steamIds.map(async id => {
           if (notFarm.has(`steam:${id}`)) return null;
           const g = await fetchJsonOnce(`./data/steam/games/${id}.json`);
-          return g && g.unlocked >= 10 && g.unlocked / Math.max((g.playtimeForever ?? 0) / 60, 0.1) > 15 ? `steam:${id}` : null;
+          return g && g.unlocked >= 10 && g.playtimeForever != null && g.unlocked / Math.max((g.playtimeForever ?? 0) / 60, 0.1) > 15 ? `steam:${id}` : null;
         }))).filter(Boolean), ...(farmMarks.farms ?? [])]);
         // Games hidden in the admin (data/hub/hidden-games.json) are left out like farms. Idle games
         // (data/hub/idle-games.json) only lose their playtime: left running isn't play, their unlocks still count

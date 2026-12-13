@@ -146,7 +146,7 @@ export async function loadPlaying(fetchJson, base = './', now = Date.now()) {
             if (file) {
                 const total = file.total ?? 0, unlocked = file.unlocked ?? 0;
                 if (total > 0 && unlocked >= total) return null;
-                if (!notFarm.has(g.key) && unlocked >= FARM_MIN_UNLOCKS
+                if (!notFarm.has(g.key) && unlocked >= FARM_MIN_UNLOCKS && file.playtimeForever != null
                     && unlocked / Math.max((file.playtimeForever ?? 0) / 60, 0.1) > FARM_PER_HOUR) return null;
                 g.name ??= file.gameName ?? null;
                 g.icon ??= file.iconUrl ?? null;

@@ -3,6 +3,11 @@
 ## v26.12.13
 Completions can be shared as a timeline, one year at a time, and Memory Card lists finished games as a timeline
 
+### Steam
+
+- fix: **Steam Family games** with achievements are no longer taken for achievement farms
+  A shared game has no lifetime playtime on Steam, so the farm rule read it as zero hours and left it out of Memory Card, Analytics and Playing.
+
 ### Completions
 
 - new: **Timeline** and **Months** share cards for finished games

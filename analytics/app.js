@@ -744,7 +744,7 @@ async function loadAll() {
     const notFarm = new Set((farmMarks.notFarms ?? []).map(id => String(id).replace(':', '-')));
     const farms = new Set([
         ...Object.entries(steamIndex?.achievementProgress ?? {})
-            .filter(([, g]) => g.unlocked >= FARM_MIN_UNLOCKS && g.unlocked / Math.max((g.playtimeForever ?? 0) / 60, 0.1) > FARM_PER_HOUR)
+            .filter(([, g]) => g.unlocked >= FARM_MIN_UNLOCKS && g.playtimeForever != null && g.unlocked / Math.max((g.playtimeForever ?? 0) / 60, 0.1) > FARM_PER_HOUR)
             .map(([id]) => `steam-${id}`).filter(k => !notFarm.has(k)),
         ...(farmMarks.farms ?? []).map(id => String(id).replace(':', '-')),
     ]);

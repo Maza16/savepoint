@@ -31,6 +31,8 @@ export const rarityTier = (r) => RARITY_TIERS.find(t => r < t.max) ?? RARITY_TIE
 // Real games stay at or under ~6 per hour of lifetime playtime; farms run 20 to 700.
 export const FARM_PER_HOUR = 15;
 export const FARM_MIN_UNLOCKS = 10;   // so a short game with 3 quick achievements isn't flagged
+// A game with no lifetime playtime (Steam Family games: Steam only reports it for owned games) is never judged by the rule:
+// unknown is not zero. Mark a real farm among them by hand. Every copy of the rule (playing.js, build-recap.js, the hub, admin) does the same
 
 // Magnitude ramp for the punchcards (one hue, dark → light on the dark surface)
 export const HEAT_RAMP = ['#101214', '#0d2a3d', '#1a5275', '#2a7bba', '#66c0f4'];
