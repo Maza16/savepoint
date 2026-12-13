@@ -1230,10 +1230,9 @@
     ]
   },
   "539330": {
-    "mode": "and",
+    "mode": "or",
     "achievements": [
-      "achievement_ep1_clear",
-      "achievement_ep1_clear_p2"
+      "achievement_ep1_clear"
     ]
   },
   "552500": {
@@ -1979,7 +1978,7 @@
     ]
   },
   "2238900": {
-    "mode": "and",
+    "mode": "or",
     "achievements": [
       "Achievement_14",
       "Achievement_15"

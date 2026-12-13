@@ -9,6 +9,8 @@ Completions can be shared as a timeline, one year at a time, and Memory Card lis
   A shared game has no lifetime playtime on Steam, so the farm rule read it as zero hours and left it out of Memory Card, Analytics and Playing.
 - improved: **Beaten** markers for 69 more games, from the games Maza and Budi play
   Cyberpunk 2077, God of War, Skyrim, Witcher 3, DOOM and more now count as beaten once their ending is reached. Multiplayer and endless games still have none.
+- fix: **Star Ocean The Second Story R** and **Light Fairytale Episode 1** count as beaten after one ending
+  Both needed a second playthrough as the other hero. Now finishing the story once is enough.
 
 ### Completions
 
