@@ -2,7 +2,7 @@
 // Memory Card share pictures: screenshots each year's page in its card modes with headless Chrome
 //   memory-card/share/{YYYY}-link.jpg    1200 × 630, the link preview (og:image)
 //   memory-card/share/{YYYY}-story.jpg   1080 × 1920, the picture the page's Share sheet opens with
-//   …-{link,story}-{cover,blocks,shelf,title}.jpg   the other styles the Share sheet offers
+//   …-{link,story}-{cover,blocks,shelf,timeline,title}.jpg   the other styles the Share sheet offers (timeline: years with a finished game)
 //   memory-card/share/{YYYY}-slide-{key}.jpg   the story's slides, 1080 × 1920; …-slide-{key}-wide.jpg the same slides wide, 1200 × 630
 //   memory-card/share/{YYYY}-video-{key}.mp4   the latest year only: each story section filmed, 1080 × 1920, 30 fps, H.264
 //   memory-card/share/video.json   { year, hash, keys }: which year the videos are of, and of which version of its page
@@ -29,7 +29,7 @@ const args = process.argv.slice(2);
 const ROOT = path.resolve(args.find(a => !/^\d{4}$/.test(a) && !a.startsWith('--')) || path.join(__dirname, '..'));
 const only = args.filter(a => /^\d{4}$/.test(a)).map(Number);
 const OUT = path.join(ROOT, 'memory-card', 'share');
-const STYLES = ['card', 'cover', 'blocks', 'shelf', 'title'];             // 'card' keeps the plain file name: it is the og:image
+const STYLES = ['card', 'cover', 'blocks', 'shelf', 'timeline', 'title'];             // 'card' keeps the plain file name: it is the og:image
 const CARDS = [{ kind: 'link', w: 1200, h: 630 }, { kind: 'story', w: 1080, h: 1920 }]
     .flatMap(c => STYLES.map(style => ({ ...c, style, query: `card=${c.kind}${style === 'card' ? '' : `&style=${style}`}`, name: `${c.kind}${style === 'card' ? '' : `-${style}`}` })));
 const SLIDE = { w: 450, h: 800, scale: 2.4 };            // a story slide at phone size, saved as 1080 × 1920
@@ -61,7 +61,8 @@ const server = http.createServer((req, res) => {
 });
 
 (async () => {
-    const years = JSON.parse(fs.readFileSync(path.join(ROOT, 'memory-card', 'years.json'), 'utf8')).years.filter(y => !only.length || only.includes(y));
+    const saved = JSON.parse(fs.readFileSync(path.join(ROOT, 'memory-card', 'years.json'), 'utf8')), years = saved.years.filter(y => !only.length || only.includes(y));
+    const noneFinished = new Set((saved.list || []).filter(y => !y.finished).map(y => y.year));      // no Timeline picture for these
     await new Promise(r => server.listen(0, '127.0.0.1', r));
     const origin = `http://127.0.0.1:${server.address().port}`;
     const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'recap-chrome-'));
@@ -133,7 +134,7 @@ const server = http.createServer((req, res) => {
         for (const year of years) {
             const hash = pageHash(year), cached = await fromLive(year, hash);
             if (cached) { index[year] = { hash, files: cached }; reused++; continue; }
-            for (const card of CARDS) await shoot(year, card);
+            for (const card of CARDS) if (card.style !== 'timeline' || !noneFinished.has(year)) await shoot(year, card);
             // The story's slides: the first load also tells which slides this year has
             await shoot(year, { ...SLIDE, query: 'card=slide', name: 'slide-year' });
             const keys = (await tab('Runtime.evaluate', { expression: `document.body?.dataset.slides ?? ''` })).result?.value ?? '';

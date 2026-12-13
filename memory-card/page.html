@@ -173,19 +173,9 @@
         .mini p { margin: 6px 0 0; font-size: 12.5px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
         /* Finished */
-        .done { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .dn { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 158px; padding: 12px; border-radius: 6px; overflow: hidden; isolation: isolate; background: #10131c; border: 1px solid rgba(184, 196, 206, 0.32); }
-        .dn.completed { border-color: rgba(229, 177, 67, 0.85); box-shadow: 0 0 18px rgba(229, 177, 67, 0.16); }
-        .dn img.art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
-        .dn.pix img.art { image-rendering: pixelated; }
-        .dn::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(9, 11, 18, 0) 0%, rgba(9, 11, 18, 0.08) 34%, rgba(9, 11, 18, 0.84) 62%, rgba(9, 11, 18, 0.97) 100%); }
-        .dn .tag { position: absolute; top: 8px; left: 8px; }
-        .dn h3 { margin: 0; font: 700 15px/1.15 var(--display); text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-        .dn p { margin: 4px 0 0; font-size: 11.5px; color: var(--dim); display: flex; gap: 6px; align-items: center; white-space: nowrap; overflow: hidden; }
-        .dn p img { width: 11px; height: 11px; flex: none; }
         /* Seen through as a timeline (Fable 5.2, backlog/memory-card-timeline): one rail down the left in the year's colour, a month a
            glowing block on it, a finished game a save row hanging off it: the day as a small pixel block on the rail (gold completed,
-           silver beaten), then the card: art in its own box, every word on solid ground. The story slide and Shelf keep .done / .dn */
+           silver beaten), then the card: art in its own box, every word on solid ground. Fixed frames draw it as .tls, below */
         .tl { position: relative; --rail: 15px; --gut: 38px; }
         .tm { position: relative; padding-top: 18px; }
         .tm:first-child { padding-top: 0; }
@@ -232,6 +222,41 @@
         /* Beaten's mark everywhere on the page: a medal (Lucide 0.263.1 Medal, the Completions page's icon), drawn (no font here has one), never a flag */
         .medal { width: 1.15em; height: 1.15em; flex: none; color: var(--silver); vertical-align: -0.2em; }
         .sh .px .gold { color: var(--gold); } .sh .px .silver { color: var(--silver); }
+        /* Seen through in a fixed frame (the story slide, its film and pictures, the Timeline share picture): the same timeline as
+           one rail that always fits. A row is as tall as the frame allows (--rh; --rhw in the wide story) and comes in three
+           densities picked by seenRail(): big (name on two lines, tier line, the closing achievement on its own line), mid (the
+           achievement closes the tier line) and dense (name on one line, smaller type). The month stands left of the rail where it changes, the day is the block on the rail. The wide story
+           and the wide picture run two rails side by side (--rw rows each). Sizes are custom properties, so the wide story can
+           take another density than the tall one from the same markup (k-* tall, w-* wide; a-* / b-* mark the month and the
+           rail's ends for each) */
+        .tls { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gp) 18px; min-width: 0; --rhx: var(--rh); }
+        .tls.k-big, .story.wide .tls.w-big { --gp: 8px; --pd: 6px; --ag: 12px; --ic: 48px; --fs: 14.5px; --lh: 1.18; --lc: 2; --ms: 12px; --mg: 4px; --fd: flex; --sd: none; --cd: inline; }
+        .tls.k-mid, .story.wide .tls.w-mid { --gp: 6px; --pd: 5px; --ag: 10px; --ic: 32px; --fs: 14.5px; --lh: 1.18; --lc: 2; --ms: 11.5px; --mg: 3px; --fd: none; --sd: inline; --cd: none; }
+        .tls.k-dense, .story.wide .tls.w-dense { --gp: 5px; --pd: 4px; --ag: 9px; --ic: 24px; --fs: 13px; --lh: 1.12; --lc: 1; --ms: 10.5px; --mg: 2px; --fd: none; --sd: inline; --cd: none; }
+        .tls.cols, .story.wide .tls { grid-template-columns: none; grid-template-rows: repeat(var(--rw), auto); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+        .story.wide .tls { --rhx: var(--rhw); }
+        /* two rails are narrow: smaller art, and the console gives its place to the achievement where they share a line */
+        .tls.cols, .story.wide .tls { --amax: 50px; } .tls.cols.k-mid, .tls.cols.k-dense, .story.wide .tls.w-mid, .story.wide .tls.w-dense { --kd: none; } .story.wide .tls.w-big { --kd: inline; }
+        .tr { position: relative; isolation: isolate; display: grid; grid-template-columns: 26px 28px minmax(0, 1fr); gap: 6px; align-items: center; height: var(--rhx); min-width: 0; }
+        .tr::before, .tr::after { content: ''; position: absolute; z-index: -1; left: 45px; width: 2px; background: rgba(var(--a), 0.45); }
+        .tr::before { top: calc(var(--gp) * -1); height: calc(50% + var(--gp)); } .tr::after { top: 50%; height: 50%; }
+        .tr.g::before, .tr:has(+ .tr.g)::after { left: 44px; width: 4px; background: radial-gradient(circle, rgba(var(--a), 0.75) 1.1px, transparent 1.5px) center top / 4px 6px repeat-y; }      /* months skipped: dots */
+        .tr.a-t::before, .tr.a-b::after { content: none; }
+        .story.wide .tr.a-t::before, .story.wide .tr.a-b::after { content: ''; } .story.wide .tr.b-t::before, .story.wide .tr.b-b::after { content: none; }
+        .tls .tr .tmo { color: rgb(var(--a)); font-size: 10px; text-align: right; visibility: hidden; }
+        .tls .tr.a-m .tmo { visibility: visible; } .story.wide .tls .tr.a-m .tmo { visibility: hidden; } .story.wide .tls .tr.b-m .tmo { visibility: visible; }
+        .tr .td { height: 22px; border-radius: 3px; border-right: 1px solid rgba(184, 196, 206, 0.55); padding-left: 1px; } .tr.completed .td { border-right-color: var(--gold); }
+        .tr .tc { grid-template-columns: auto minmax(0, 1fr); gap: var(--ag); height: 100%; min-height: 0; padding: var(--pd) 10px var(--pd) var(--pd); border-radius: 6px; overflow: hidden; }
+        .tr .tart { width: auto; height: min(var(--rhx) - 2 * var(--pd) - 2px, var(--amax, 58px)); border-radius: 3px; } .tr .tart img.ic { width: var(--ic); height: var(--ic); }
+        .tr .tx h3 { font-size: var(--fs); line-height: var(--lh); -webkit-line-clamp: var(--lc); }
+        .tr .tsub, .tr .tfact { display: var(--fd); margin-top: var(--mg); }
+        .tr .tmeta { margin-top: var(--mg); font-size: var(--ms); line-height: 1.15; } .tr .tmeta img { width: var(--ms); height: var(--ms); } .tr .tmeta b { font-size: calc(var(--ms) - 1.5px); }
+        .tr .tmeta .tss { display: var(--sd); color: var(--gold); } .tr .tmeta span:has(+ .tmf) { display: var(--kd, inline); } .tr .tmeta .tss + span { display: var(--cd); }      /* a subset's name takes the console's place when its own line is gone */
+        /* without the achievement's own line it closes the tier line: its name, the player % at the right edge */
+        .tr .tmeta .tmf { display: var(--sd); flex: 0 100 auto; margin-left: auto; padding-left: 6px; } .tr .tmeta .tmf i { font-style: normal; margin-right: 4px; font-size: 0.9em; }
+        .tr.completed .tmf i { color: var(--gold); } .tr .tmeta .tmf .medal { margin-right: 4px; }
+        .tr .tmeta em { display: var(--sd); flex: none; font: 700 1em/1 var(--display); font-variant-numeric: tabular-nums; color: var(--mute); } .tr .tmeta em.rare { color: var(--gold); }
+        .tmore { margin: 0 0 0 66px; height: 18px; color: var(--mute); }
 
         /* Rarest */
         .rare { display: grid; gap: 8px; }
@@ -358,7 +383,6 @@
             .feat { min-height: 380px; } .feat h3 { font-size: 36px; } .feat .rank { font-size: 110px; }
             .months { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px 18px; }
             .duo { grid-template-columns: repeat(4, 1fr); }
-            .done { grid-template-columns: repeat(4, 1fr); } .dn { min-height: 180px; }
             /* the timeline: the rail and its months stay; a month's games sit side by side, each with its day block as a tab */
             .tl { --rail: 17px; --gut: 44px; }
             .tm { padding-top: 26px; } .tm.gap { padding-top: 44px; } .tm.gap > .skip { height: 38px; }
@@ -442,7 +466,6 @@
         .stage .feat .rank { font-size: 64px; top: 12px; } .stage .feat .in { padding: 14px 16px; }
         .stage .facts { gap: 6px 16px; } .stage .fact .num { font-size: 20px; }
         .stage .rows { display: grid; gap: 8px; } .stage .grow { min-height: 64px; padding-block: 10px; }
-        .stage .done { gap: 8px; grid-template-columns: 1fr 1fr; } .stage .dn { min-height: 0; height: var(--th, 132px); } .stage .done .dn:last-child:nth-child(odd) { grid-column: 1 / -1; }
         .stage .duo { margin: 0; gap: 8px; grid-template-columns: 1fr 1fr; } .stage .mini { padding: 12px 14px; } .stage .mini .num { font-size: 26px; margin-top: 8px; }
         .stage .card { padding: 12px 14px; border-radius: 6px; } .stage .card .big { font-size: 20px; margin-top: 8px; } .stage .card .big small { font-size: 12px; }
         .stage .bars { height: 52px; margin-top: 10px; gap: 2px; }
@@ -577,9 +600,6 @@
         .story.wide .stage .strip { --c: calc((365px - 53 * var(--g)) / 54); }
         .story.wide .stage .feat { max-height: none; min-height: 0; } .story.wide .stage .feat h3 { font-size: 22px; }
         .story.wide .stage .grow { min-height: 58px; padding-block: 8px; }
-        .story.wide .stage .done { grid-template-columns: repeat(var(--cw, 4), 1fr); } .story.wide .stage .dn { height: var(--thw, 130px); }
-        .story.wide .stage .done .dn:last-child:nth-child(odd) { grid-column: auto; }
-        .story.wide .stage.two .done { grid-template-columns: 1fr 1fr; } .story.wide .stage.two .dn { height: 100px; } .story.wide .stage.two .done .dn:last-child:nth-child(odd) { grid-column: 1 / -1; }
         .story.wide .stage .mini { padding: 9px 12px; } .story.wide .stage .mini .num { font-size: 22px; margin-top: 5px; }
         .story.wide .stage .card { padding: 10px 12px; } .story.wide .stage .bars { height: 44px; margin-top: 8px; }
         .story.wide .stage .rr { padding-block: 5px; } .story.wide .stage .rr .ic, .story.wide .stage .end .ic { width: 40px; height: 40px; }
@@ -592,7 +612,7 @@
         .story.still.wide .stop { top: 16px; } .story.still.wide .stage { padding-top: 50px; }
         .story .x.mode svg { width: 15px; height: 15px; }
 
-        /* ── Share images: ?card=link (1200 × 630) and ?card=story (1080 × 1920), each in three styles (&style=cover | blocks,
+        /* ── Share images: ?card=link (1200 × 630) and ?card=story (1080 × 1920), each in six styles (&style=cover | blocks | shelf | timeline | title,
               none = card), rendered by scripts/render-recap.js ── */
         body.shot { overflow: hidden; }
         .shotc { position: relative; overflow: hidden; background: var(--bg); isolation: isolate; }
@@ -686,10 +706,24 @@
         .sc-story.v-title .tf { margin-top: 50px; } .sc-story.v-title .tf div { grid-template-columns: 250px minmax(0, 1fr) auto; gap: 24px; padding: 24px 0; }
         .sc-story.v-title .tf h3 { font-size: 32px; } .sc-story.v-title .tf b { font-size: 36px; }
 
+        /* Timeline: the year's finished games as the page's timeline (.tls). The wide picture: a short head, then two rails */
+        .shotc .shd .px { color: rgb(var(--a)); } .shotc .shd p { margin: 0; color: var(--dim); white-space: nowrap; }
+        .shotc .shd b { font: 800 1em/1 var(--display); margin-right: 0.22em; } .shotc .shd b.gold { color: var(--gold); } .shotc .shd b.silver { color: var(--silver); }
+        .shotc .seen { display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+        .sc-link.v-timeline { display: flex; flex-direction: column; }
+        .sc-link.v-timeline .top { display: flex; align-items: center; justify-content: space-between; } .sc-link.v-timeline .slot { margin: 0; }
+        .sc-link.v-timeline .hd { display: flex; align-items: flex-end; gap: 30px; margin-top: 18px; } .sc-link.v-timeline .year { font-size: 112px; margin: 0 0 -8px -4px; }
+        .sc-link.v-timeline .shd .px { font-size: 15px; } .sc-link.v-timeline .shd div { display: flex; gap: 26px; margin-top: 12px; } .sc-link.v-timeline .shd p { font-size: 18px; } .sc-link.v-timeline .shd b { font-size: 40px; }
+        .sc-link.v-timeline .site { margin-left: auto; white-space: nowrap; font: 700 15px/1 var(--display); color: var(--dim); }
+        .sc-link.v-timeline .seen { flex: 1; margin-top: 22px; }
+        .sc-story.v-timeline .hd { display: flex; align-items: flex-end; gap: 44px; margin-top: 20px; } .sc-story.v-timeline .hd .year { font-size: 230px; margin: 0 0 -14px -10px; }
+        .sc-story.v-timeline .shd .px { font-size: 24px; } .sc-story.v-timeline .shd div { margin-top: 16px; display: grid; gap: 12px; } .sc-story.v-timeline .shd p { font-size: 30px; } .sc-story.v-timeline .shd b { font-size: 60px; }
+        .sc-story.v-timeline .seen { flex: 1; margin-top: 44px; } .sc-story.v-timeline .foot { margin-top: 0; }
+        .sc-story.v-timeline.few .year { font-size: 330px; } .sc-story.v-timeline.few > .shd { margin-top: 44px; } .sc-story.v-timeline.few .shd div { display: flex; gap: 36px; } .sc-story.v-timeline.few .shd b { font-size: 44px; } .sc-story.v-timeline.few .seen { margin-top: 22px; }
         .sc-story { width: 1080px; height: 1920px; padding: 140px 76px 150px; display: flex; flex-direction: column; }
         /* The brand below the top ~14% where Instagram / Facebook put the poster's name over a story; what follows ~8% smaller to make room */
         .sc-story.v-blocks > .months { zoom: 0.64; } .sc-story.v-blocks .year { font-size: 280px; } .sc-story .sc-row { min-height: 94px; } .sc-story.v-title .tf div { padding: 16px 0; }
-        .sc-story { padding-top: 262px; padding-bottom: 250px; } .sc-story > :not(.brand) { zoom: 0.92; } .sc-story.v-card > :not(.brand), .sc-story.v-title > :not(.brand) { zoom: 0.88; }      /* the two with the year strip in the footer */      /* and the bottom ~13% where the reply bar sits */
+        .sc-story { padding-top: 262px; padding-bottom: 250px; } .sc-story > :not(.brand) { zoom: 0.92; } .sc-story.v-card > :not(.brand), .sc-story.v-title > :not(.brand), .sc-story.v-timeline.few > :not(.brand) { zoom: 0.88; }      /* the two with the year strip in the footer */      /* and the bottom ~13% where the reply bar sits */
         .sc-story::before { background: radial-gradient(100% 50% at 50% 0%, rgba(var(--a), 0.3), transparent 70%), linear-gradient(180deg, rgba(9, 11, 18, 0.6) 0%, rgba(9, 11, 18, 0.9) 45%, rgba(9, 11, 18, 0.97) 100%); }
         .sc-story .brand { font-size: 34px; }
         .sc-story .slot { margin-top: 44px; } .sc-story .px { font-size: 20px; } .sc-story .slot i { width: 14px; height: 14px; }
@@ -727,7 +761,7 @@
         const D = JSON.parse(document.getElementById('recap').textContent);
         const R = D.recap, YEARS = D.years, BASE = D.base, T = R.totals;
         const Q = new URLSearchParams(location.search), CARD = Q.get('card');
-        const STYLE = ['cover', 'blocks', 'shelf', 'title'].includes(Q.get('style')) ? Q.get('style') : 'card';     // which of the five share pictures
+        const STYLE = ['cover', 'blocks', 'shelf', 'title'].includes(Q.get('style')) || (Q.get('style') === 'timeline' && R.completions.length) ? Q.get('style') : 'card';     // which of the six share pictures (Timeline only in a year with a finished game)
         const RA_ICON = BASE + 'assets/icon-ra.png', ICON = { ra: RA_ICON, steam: BASE + 'assets/icon-steam.png', xbox: BASE + 'assets/icon-xbox.png' };
         const PLATFORM = { ra: 'RetroAchievements', steam: 'Steam', xbox: 'Xbox' }, PCOLOR = { ra: 'var(--ra)', steam: 'var(--steam)', xbox: 'var(--xbox)' };
         // Card colour: the main hue of the year's top game art, worked out by build-recap.js (`colour`, "r, g, b")
@@ -839,11 +873,51 @@
                 <div class="val"><div class="num">${rowVal(g)[0]}</div><span>${rowVal(g)[1]}</span></div>
                 <i class="meter" style="width:${Math.max(2, 100 * g.share / top1.share)}%"></i>
             </${tag}>`;
-        const tileHtml = (g, tag = 'div', cls = '', attrs = '') => `
-            <${tag} class="dn ${cls} ${g.tier}${pix(g) ? ' pix' : ''}" ${attrs}>
-                ${img(midArt(g), 'art')}${tierTag(g.tier, g.label)}
-                <h3>${esc(g.name)}</h3><p><img src="${ICON[g.platform]}" alt=""><span>${g.console ? `${esc(g.console)} · ` : ''}${day(g.day)}${!g.console && g.fact?.pct != null ? ` · ${g.fact.pct}% rarity` : ''}</span></p>
-            </${tag}>`;
+        const TAGC = { Homebrew: 'hb', Hack: 'hack', Demo: 'demo', Prototype: 'proto' };
+        // Art in its own box: wide art when the game has it; an RA game with only an icon gets it crisp on its blurred screenshot
+        const tArt = g => {
+            const steam = g.platform === 'steam';
+            const wide = [steam ? g.cover : g.heroThumb, steam ? g.hero : sized(g, g.hero, 640), steam ? null : sized(g, g.cover, 424)].filter(Boolean);
+            if (wide.length) return `<span class="tart">${img([...wide, g.shot, sized(g, g.icon, 300)])}</span>`;
+            return `<span class="tart">${img([g.shot, g.icon], 'bl')}${img([sized(g, g.icon, 300)], 'ic')}</span>`;
+        };
+        const tName = g => `${(g.tags ?? []).map(t => `<span class="mini-tag ${TAGC[t] ?? 'proto'}">${esc(t)}</span>`).join('')}${esc(g.name)}`;
+        const tFact = g => g.fact ? `<p class="tfact"><i>${g.tier === 'completed' ? '★' : MEDAL}</i><span>${esc(g.fact.name)}</span>${g.fact.pct != null ? `<em class="${g.fact.pct < 10 ? 'rare' : ''}">${g.fact.pct}%</em>` : ''}</p>` : '';
+        // ── Seen through in a fixed frame: the timeline as a rail that always fits (CSS .tls). A frame says how much room it has
+        //    (h px), how many rails side by side (cols) and at what zoom it may be drawn (z0 to z1: 1 in the story, more in the
+        //    share pictures). The richest row that fits wins: big, then mid, then dense; rows then grow to fill the room. If
+        //    even dense rows don't fit, the earliest games fold into "+N earlier" ──
+        const RAIL = [{ k: 'big', min: 86, max: 92, gap: 8 }, { k: 'mid', min: 64, max: 70, gap: 6 }, { k: 'dense', min: 38, max: 50, gap: 5 }];
+        const railFit = (count, { h, cols = 1, z0 = 1, z1 = 1 }, folded) => {
+            const rows = Math.ceil(count / cols), room = h - (folded ? 24 * z0 : 0);
+            for (const d of RAIL) {
+                const need = rows * d.min + (rows - 1) * d.gap;
+                if (need * z0 > room) continue;
+                const z = Math.min(z1, room / need);
+                return { k: d.k, rows, z, rh: Math.min(d.max, Math.floor((room / z - (rows - 1) * d.gap) / rows)) };
+            }
+            return null;
+        };
+        // A: the tall story, or a picture; B: the wide story, when the same markup is shown both ways
+        const seenRail = (list, A, B, cls = '') => {
+            const all = [...list].sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : 0), mon = g => +g.day.slice(5, 7) - 1;
+            let shown = all.length, a, b;
+            const fit = () => { const folded = shown < all.length; a = railFit(shown, A, folded); b = B ? railFit(shown, B, folded) : a; return a && b; };
+            while (!fit() && shown > 1) shown--;
+            a ??= { k: 'dense', rows: shown, z: A.z0 ?? 1, rh: RAIL[2].min }; b ??= a;
+            const games = all.slice(-shown);
+            const marks = (f, t, i) => { const top = i % f.rows === 0;
+                return `${top || mon(games[i]) !== mon(games[i - 1]) ? ` ${t}-m` : ''}${top ? ` ${t}-t` : ''}${i % f.rows === f.rows - 1 || i === shown - 1 ? ` ${t}-b` : ''}`; };
+            return `${shown < all.length ? `<p class="tmore px ${cls}">+${all.length - shown} earlier</p>` : ''}
+                <div class="tls k-${a.k} w-${b.k}${!B && A.cols > 1 ? ' cols' : ''}" style="--rh:${a.rh}px;--rhw:${b.rh}px;--rw:${(B ? b : a).rows}${a.z !== 1 ? `;zoom:${a.z.toFixed(3)}` : ''}">${games.map((g, i) => `
+                <div class="tr ${g.tier}${i && mon(g) - mon(games[i - 1]) > 1 ? ' g' : ''}${marks(a, 'a', i)}${marks(b, 'b', i)} ${cls}">
+                    <span class="tmo px">${MONTHS[mon(g)]}</span><span class="td">${g.day.slice(8)}</span>
+                    <span class="tc">${tArt(g)}<span class="tx"><h3>${tName(g)}</h3>
+                        ${g.subset ? `<p class="tsub"><span class="mini-tag sub-t">Subset</span><span>${esc(g.subset)}</span></p>` : ''}
+                        <p class="tmeta"><img src="${ICON[g.platform]}" alt=""><b>${esc(g.label)}</b>${g.subset ? `<span class="tss">${esc(g.subset)}</span>` : ''}${g.console ? `<span>${esc(g.console)}</span>` : ''}${g.fact ? `<span class="tmf">${g.tier === 'completed' ? '<i>★</i>' : MEDAL}${esc(g.fact.name)}</span>${g.fact.pct != null ? `<em class="${g.fact.pct < 10 ? 'rare' : ''}">${g.fact.pct}%</em>` : ''}` : ''}</p>
+                        ${g.subset ? '' : tFact(g)}
+                    </span></span></div>`).join('')}</div>`;
+        };
         const monthsHtml = `<div class="months">${MONTHS.map((name, m) => `<div class="mo${R.peakMonth === m ? ' peak' : ''}"><div class="px"><span>${name}</span><b>${monthTotal(m) || ''}</b></div><div class="cells">${monthCells(m)}</div></div>`).join('')}</div>`;
         const minis = cls => `
             <div class="mini ${cls}"><div class="px">Longest streak</div><div class="num">${R.streak.days}<small>${plural(R.streak.days, 'day')}</small></div><p>${R.streak.days > 1 ? `${day(R.streak.from)} to ${day(R.streak.to)}` : 'No two days in a row'}</p></div>
@@ -856,7 +930,7 @@
             const wait = () => document.fonts.ready.then(() => settled() ? (document.body.dataset.ready = '1') : setTimeout(wait, 80));
             wait();
         };
-        // ── Share pictures: ?card=link|story in one of five styles (&style=cover|blocks|shelf|title, none = card) ──
+        // ── Share pictures: ?card=link|story in one of six styles (&style=cover|blocks|shelf|title|timeline, none = card) ──
         if (CARD === 'link' || CARD === 'story') {
             // tall: four rows, a fifth would run under the story's reply bar
             const rows = R.top.slice(0, CARD === 'story' ? 4 : 5).map((g, i) => `<div class="sc-row">${rowArt(g)}<span class="rk">${i + 1}</span><span></span><h3>${esc(g.name)}</h3>
@@ -879,14 +953,20 @@
                 R.bestDay ? [`${R.bestDay.unlocks} ${plural(R.bestDay.unlocks, 'unlock')}`, `biggest day, ${day(R.bestDay.day)}`] : null,
                 R.peakMonth != null ? [MONTHS_LONG[R.peakMonth], 'busiest month'] : null,
             ].filter(Boolean).map(([v, l]) => `<div><b>${v}</b>${l}</div>`).join('');
-            // Shelf: the year's games as art tiles, the top games first, then the finished ones; an odd count gives the first a full row
+            // Shelf: the year's top games as art tiles; an odd count gives the first a full row. (Finished games used to fill it up:
+            // they have their own picture now, Timeline)
             const shelfOf = max => {
-                const seen = new Set(), all = [...R.top, ...R.completions].filter(g => !seen.has(g.key) && seen.add(g.key)).slice(0, max);
-                const list = all.length % 2 || all.length < 3 ? all : all.slice(0, all.length - 1);
+                const all = R.top.slice(0, max), list = all.length % 2 || all.length < 3 ? all : all.slice(0, all.length - 1);
                 return `<div class="shelf">${list.map((g, i) => `<div class="stile ${g.tier === 'completed' ? 'gold' : g.tier ? 'silver' : ''}">${img(i ? midArt(g) : bigArt(g), 'art' + (pix(g) ? ' pixart' : ''))}
-                    ${i < R.top.length ? `<span class="rk">${i + 1}</span>` : ''}
-                    <div class="cap"><h3>${esc(g.name)}</h3><span>${i < R.top.length ? `<b>${rowVal(g)[0]}</b>${byTime && g.minutes ? '' : ` ${rowVal(g)[1]}`}` : `<b>${g.tier === 'completed' ? '★' : MEDAL}</b> ${day(g.day)}`}</span></div></div>`).join('')}</div>`;
+                    <span class="rk">${i + 1}</span>
+                    <div class="cap"><h3>${esc(g.name)}</h3><span><b>${rowVal(g)[0]}</b>${byTime && g.minutes ? '' : ` ${rowVal(g)[1]}`}</span></div></div>`).join('')}</div>`;
             };
+            // Timeline: the finished games as the page's timeline. Up to three games keep the Card's head (year, title, numbers)
+            // over one rail; more get a short head and the whole frame; the wide picture runs two rails from three games up
+            const dn = R.completions.length, few = dn <= 3;
+            const seenHd = `<div class="shd"><span class="px">Seen through</span><div>${T.completed ? `<p><b class="gold">★ ${T.completed}</b>completed</p>` : ''}${T.beaten ? `<p><b class="silver">${MEDAL} ${T.beaten}</b>beaten</p>` : ''}</div></div>`;
+            const seen = CARD !== 'story' ? `<div class="seen">${seenRail(R.completions, { h: 372, cols: dn > 2 ? 2 : 1, z0: 1.2, z1: dn > 2 ? 1.4 : 2.2 })}</div>`
+                : `<div class="seen">${seenRail(R.completions, few ? { h: 470, z0: 1.9, z1: 2.3 } : { h: 1040, z0: 1.9, z1: 2.1 })}</div>`;
             // Title: the title earned as the picture, sized so its longest word fits the width
             const words = R.title.name.split(' '), longest = Math.max(...words.map(w => w.length));
             const big = (width, max, oneLine) => `<div class="big" style="font-size:${Math.min(max, Math.floor(width / ((oneLine ? R.title.name.length : longest) * 0.7)))}px"><div class="px">Title earned</div>${esc(R.title.name)}<small>${esc(R.title.why)}</small></div>`;
@@ -898,7 +978,8 @@
             ].filter(Boolean).slice(0, 3).map(([l, name, v]) => `<div><span class="px">${l}</span><h3>${esc(name)}</h3><b>${v}</b></div>`).join('')}</div>`;
             const cards = {
                 link: {
-                    shelf: `${bg}<div class="l">${brand}${slot}${year}${ttl}${st}</div>${shelfOf(7)}`,
+                    shelf: `${bg}<div class="l">${brand}${slot}${year}${ttl}${st}</div>${shelfOf(5)}`,
+                    timeline: `${bg}<div class="top">${brand}${slot}</div><div class="hd">${year}${seenHd}<b class="site">${site}</b></div>${seen}`,
                     title: `${bg}<div class="top">${brand}${slot}</div>${big(1090, 150, true)}<div class="bot">${year}${st}<b class="site">${site}</b></div>`,
                     card: `${bg}<div class="l">${brand}${slot}${year}${ttl}${st}</div>${list}`,
                     cover: `${cov || bg}<div class="l">${brand}${slot}${year}${ttl}${st}</div>${game}`,
@@ -906,6 +987,7 @@
                 },
                 story: {
                     shelf: `${bg}${brand}${slot}${year}${ttl}${st}${shelfOf(5)}${foot('')}`,
+                    timeline: few ? `${bg}${brand}${slot}${year}${ttl}${st}${seenHd}${seen}${foot(strip())}` : `${bg}${brand}${slot}<div class="hd">${year}${seenHd}</div>${seen}${foot('')}`,
                     title: `${bg}${brand}${slot}${big(928, 176, false)}${year}${st}${tfacts}${foot(strip())}`,
                     card: `${bg}${brand}${slot}${year}${ttl}${st}${list}${foot(strip())}`,
                     cover: `${cov || bg}${brand}${slot}${game}${year}${ttl}${st}${foot(strip())}`,
@@ -913,7 +995,7 @@
                 },
             };
             document.body.classList.add('shot');
-            document.getElementById('app').innerHTML = `<div class="shotc sc-${CARD} v-${STYLE}">${cards[CARD][STYLE]}</div>`;
+            document.getElementById('app').innerHTML = `<div class="shotc sc-${CARD} v-${STYLE}${STYLE === 'timeline' && few ? ' few' : ''}">${cards[CARD][STYLE]}</div>`;
             document.querySelectorAll('img.pixart').forEach(i => { i.style.imageRendering = 'pixelated'; });
             shotReady();
             return;
@@ -974,20 +1056,12 @@
             </div></section>`;
 
         // Seen through: the year's finished games as a timeline, January to December (Fable 5.2, backlog/memory-card-timeline)
-        const TAGC = { Homebrew: 'hb', Hack: 'hack', Demo: 'demo', Prototype: 'proto' };
-        // Art in its own box: wide art when the game has it; an RA game with only an icon gets it crisp on its blurred screenshot
-        const tArt = g => {
-            const steam = g.platform === 'steam';
-            const wide = [steam ? g.cover : g.heroThumb, steam ? g.hero : sized(g, g.hero, 640), steam ? null : sized(g, g.cover, 424)].filter(Boolean);
-            if (wide.length) return `<span class="tart">${img([...wide, g.shot, sized(g, g.icon, 300)])}</span>`;
-            return `<span class="tart">${img([g.shot, g.icon], 'bl')}${img([sized(g, g.icon, 300)], 'ic')}</span>`;
-        };
         const tEntry = (g, i) => `<a class="te ${g.tier} rv" href="${esc(g.url ?? '#')}" target="_blank" rel="noopener" style="transition-delay:${Math.min(i, 4) * 50}ms" title="${esc(g.name)} · ${day(g.day)}">
             <span class="td">${g.day.slice(8)}</span>
-            <span class="tc">${tArt(g)}<span class="tx"><h3>${(g.tags ?? []).map(t => `<span class="mini-tag ${TAGC[t] ?? 'proto'}">${esc(t)}</span>`).join('')}${esc(g.name)}</h3>
+            <span class="tc">${tArt(g)}<span class="tx"><h3>${tName(g)}</h3>
                 ${g.subset ? `<p class="tsub"><span class="mini-tag sub-t">Subset</span><span>${esc(g.subset)}</span></p>` : ''}
                 <p class="tmeta"><img src="${ICON[g.platform]}" alt=""><b>${esc(g.label)}</b>${g.console ? `<span>${esc(g.console)}</span>` : ''}</p>
-                ${g.fact ? `<p class="tfact"><i>${g.tier === 'completed' ? '★' : MEDAL}</i><span>${esc(g.fact.name)}</span>${g.fact.pct != null ? `<em class="${g.fact.pct < 10 ? 'rare' : ''}">${g.fact.pct}%</em>` : ''}</p>` : ''}
+                ${tFact(g)}
             </span></span></a>`;
         const timelineHtml = () => {
             const months = [];
@@ -1064,8 +1138,6 @@
         const sRare = u => `<div class="rr sa">${uIcon(u)}<div style="min-width:0"><h3>${esc(u.name)}</h3><p><img src="${ICON[u.game.platform]}" alt=""><span>${esc(u.game.name)} · ${day(u.day)}</span></p></div>
             <div class="pct"><div class="num">${u.pct}%</div><span>of players</span></div></div>`;
         const sEnd = (u, label) => !u ? '' : `<div class="end sa">${uIcon(u)}<div style="min-width:0"><div class="px">${label} · ${day(u.day)}</div><h3>${esc(u.name)}</h3><p>${esc(u.game.name)}</p></div></div>`;
-        const sTiles = (list, max) => { const shown = Math.min(list.length, max), rows = Math.ceil(shown / 2), wrows = shown > 4 ? 2 : 1;      // wide: up to four across
-            return `<div class="done" style="--th:${Math.min(180, Math.floor((TALL ? 430 : 540) / rows))}px;--thw:${wrows > 1 ? 128 : 240}px;--cw:${Math.ceil(shown / wrows)}">${list.slice(0, max).map(g => tileHtml(g, 'div', 'sa pop')).join('')}</div>${list.length > max ? `<p class="lead sa">and ${list.length - max} more</p>` : ''}`; };
         const fewDone = R.completions.length > 0 && R.completions.length < 3;      // too few for a slide of their own: they join the rarest finds
         const tierLine = `${T.completed ? `★ ${T.completed} ` : ''}${T.beaten ? `${MEDAL} ${T.beaten}` : ''}`;
         // The tall slide pictures and the videos keep Instagram's top and bottom bands clear: one row or tile row fewer there
@@ -1084,7 +1156,7 @@
                     <div class="facts">${[...gameFacts(top1), top1.sessions ? { v: n(top1.sessions), l: plural(top1.sessions, 'session') } : null, top1.total ? { v: `${top1.unlockedAll ?? top1.unlocks}/${top1.total}`, l: 'achievements' } : null]
                         .filter(Boolean).map(f => `<div class="fact"><div class="num">${f.v}</div><span>${f.l}</span></div>`).join('')}</div></div></div></div>
                 ${R.top.length > 1 ? `<div class="hf2"><div class="rows">${R.top.slice(1, TALL ? 4 : 5).map((g, i) => rowHtml(g, i + 2, 'div', 'sa')).join('')}</div></div>` : ''}` },
-            R.completions.length >= 3 && { key: 'done', name: 'Seen through', html: `<div class="shead sa"><h2>Seen through</h2><span class="px">${tierLine}</span></div>${sTiles(R.completions, TALL ? 6 : 8)}` },
+            R.completions.length >= 3 && { key: 'done', name: 'Seen through', html: `<div class="shead sa"><h2>Seen through</h2><span class="px">${tierLine}</span></div>${seenRail(R.completions, { h: TALL ? 540 : 560 }, { h: 290, cols: 2 }, 'sa')}` },
             T.unlocks && { key: 'blocks', name: 'Blocks', two: true, html: `<div class="hf1"><div class="shead sa"><h2>${n(T.activeDays)} blocks used</h2><span class="px">of ${daysSoFar} days</span></div>
                 <div class="sa wipe">${strip()}</div><div class="duo">${minis('sa pop')}</div></div>
                 <div class="hf2"><div class="duo"><div class="card sa"><h3>Time of day</h3><div class="big">${esc(R.dayPart.label)}<small>${R.dayPart.pct}% of unlocks</small></div>
@@ -1099,7 +1171,7 @@
             (R.rarest.length || R.first) && (() => {
                 // Up to three blocks (finished games when too few for their own slide, rarest finds, first / last unlock) in two halves;
                 // the bookends always come last when stacked (.late), and get a heading of their own only when wide (.wonly)
-                const seen = fewDone ? `<div class="shead sa"><h2>Seen through</h2><span class="px">${tierLine}</span></div>${sTiles(R.completions, 2)}` : '';
+                const seen = fewDone ? `<div class="shead sa"><h2>Seen through</h2><span class="px">${tierLine}</span></div>${seenRail(R.completions, { h: TALL ? 112 : 170 }, { h: 86 }, 'sa')}` : '';
                 const rare = R.rarest.length ? `<div class="shead sa"><h2>Rarest finds</h2><span class="px">One per game</span></div><div class="rare">${R.rarest.slice(0, fewDone ? 3 : 5).map(sRare).join('')}</div>` : '';
                 const ends = R.first ? `<div class="late"><div class="shead sa${rare ? ' wonly' : ''}"><h2>Bookends</h2></div><div class="ends">${sEnd(R.first, 'First unlock')}${sEnd(R.last, R.partial ? 'Latest unlock' : 'Last unlock')}</div></div>` : '';
                 const halves = seen ? [seen + ends, rare] : rare ? [rare, ends] : [ends, ''];
@@ -1299,7 +1371,7 @@
         // ── Sharing: the pictures are rendered at deploy time, so sharing is fetching a file ──
         const pageUrl = `${D.site}/memory-card/${R.year}/`;
         const shareTitle = `${R.user.name}'s Memory Card ${R.year}`;
-        const STYLES = [['card', 'Card'], ['cover', 'Cover'], ['blocks', 'Blocks'], ['shelf', 'Shelf'], ['title', 'Title']];
+        const STYLES = [['card', 'Card'], ['cover', 'Cover'], ['blocks', 'Blocks'], ['shelf', 'Shelf'], ['timeline', 'Timeline'], ['title', 'Title']].filter(([id]) => id !== 'timeline' || R.completions.length);
         const picName = (kind, style = 'card') => `${R.year}-${kind}${style === 'card' ? '' : `-${style}`}.jpg`;
         const imageUrl = (kind, style) => `${BASE}memory-card/share/${picName(kind, style)}`;
         const copy = async (btn) => {
@@ -1338,7 +1410,7 @@
             } catch (err) { return err?.name === 'AbortError' ? 'cancelled' : 'failed'; }
         };
         const openShare = (from = 'story', wide = DESK.matches) => {
-            // Three sections, one picture picked from thumbnails in each: the tall and the wide picture in their five styles, and the story's
+            // Three sections, one picture picked from thumbnails in each: the tall and the wide picture in their six styles, and the story's
             // slides (wide ones on a desktop, or when the story was playing wide)
             let kind = from, pick = '';
             const picks = () => kind === 'video' ? SLIDES.filter(x => vids.includes(x.key)).map(x => ({ id: `video-${x.key}`, name: x.name, url: slidePic(x.key, false), file: videoFile(x.key), video: videoUrl(x.key) }))
