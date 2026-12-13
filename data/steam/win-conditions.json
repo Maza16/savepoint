@@ -1,4 +1,10 @@
 {
+  "220": {
+    "mode": "or",
+    "achievements": [
+      "HL2_BEAT_GAME"
+    ]
+  },
   "550": {
     "mode": "and",
     "achievements": [
@@ -27,6 +33,12 @@
       "Achievement_11"
     ]
   },
+  "8980": {
+    "mode": "or",
+    "achievements": [
+      "Achievement_11"
+    ]
+  },
   "20920": {
     "mode": "or",
     "achievements": [
@@ -37,6 +49,15 @@
     "mode": "or",
     "achievements": [
       "ACH_CHAPTER63_CLEAR"
+    ]
+  },
+  "22380": {
+    "mode": "or",
+    "achievements": [
+      "A40",
+      "A39",
+      "A38",
+      "A41"
     ]
   },
   "35140": {
@@ -57,6 +78,12 @@
     "mode": "or",
     "achievements": [
       "game_completed"
+    ]
+  },
+  "42700": {
+    "mode": "or",
+    "achievements": [
+      "SP_WIN_UNDERWATERBASE"
     ]
   },
   "43160": {
@@ -115,6 +142,12 @@
     "mode": "or",
     "achievements": [
       "NEW_ACHIEVEMENT_1_13"
+    ]
+  },
+  "201810": {
+    "mode": "or",
+    "achievements": [
+      "ach_9"
     ]
   },
   "203160": {
@@ -240,6 +273,12 @@
       "Prog_Campaign_Hard"
     ]
   },
+  "225540": {
+    "mode": "or",
+    "achievements": [
+      "ach_mm400"
+    ]
+  },
   "230230": {
     "mode": "or",
     "achievements": [
@@ -260,6 +299,12 @@
     "mode": "or",
     "achievements": [
       "FA_DefeatedAbigail"
+    ]
+  },
+  "234140": {
+    "mode": "or",
+    "achievements": [
+      "TRP_PAINT_MY_NAME_WITH_BLOOD"
     ]
   },
   "235210": {
@@ -314,10 +359,22 @@
       "FF3_ACHIEVEMENT_5"
     ]
   },
+  "239140": {
+    "mode": "or",
+    "achievements": [
+      "ACH_9"
+    ]
+  },
   "241930": {
     "mode": "or",
     "achievements": [
       "The_Black_Hand"
+    ]
+  },
+  "242050": {
+    "mode": "or",
+    "achievements": [
+      "ACBF_Ach_13"
     ]
   },
   "242640": {
@@ -408,6 +465,12 @@
       "FinalBoss"
     ]
   },
+  "261030": {
+    "mode": "or",
+    "achievements": [
+      "ACH_40_ALL_THE_DEAD_LIE_DOWN"
+    ]
+  },
   "261110": {
     "mode": "or",
     "achievements": [
@@ -419,6 +482,12 @@
     "mode": "or",
     "achievements": [
       "completeGame"
+    ]
+  },
+  "261640": {
+    "mode": "or",
+    "achievements": [
+      "Achievement_12"
     ]
   },
   "269790": {
@@ -455,6 +524,12 @@
       "spartan"
     ]
   },
+  "287700": {
+    "mode": "or",
+    "achievements": [
+      "Trophy_TPP_10"
+    ]
+  },
   "288470": {
     "mode": "or",
     "achievements": [
@@ -471,6 +546,12 @@
     "mode": "or",
     "achievements": [
       "Fallen"
+    ]
+  },
+  "292030": {
+    "mode": "or",
+    "achievements": [
+      "PASSED_THE_TRIAL"
     ]
   },
   "292120": {
@@ -703,6 +784,12 @@
       "BEAT_CAPITAL_B"
     ]
   },
+  "361420": {
+    "mode": "or",
+    "achievements": [
+      "BeatGame"
+    ]
+  },
   "367500": {
     "mode": "or",
     "achievements": [
@@ -717,6 +804,13 @@
       "ENDING_B",
       "ENDING_C",
       "ENDINGD"
+    ]
+  },
+  "371660": {
+    "mode": "and",
+    "achievements": [
+      "FCPrimal_Ach_11",
+      "FCPrimal_Ach_12"
     ]
   },
   "372360": {
@@ -735,6 +829,30 @@
     "mode": "or",
     "achievements": [
       "CgkIgrPmjcATEAIQKw"
+    ]
+  },
+  "379430": {
+    "mode": "or",
+    "achievements": [
+      "TheEnd"
+    ]
+  },
+  "379720": {
+    "mode": "or",
+    "achievements": [
+      "ach_6"
+    ]
+  },
+  "383180": {
+    "mode": "or",
+    "achievements": [
+      "ACH_10"
+    ]
+  },
+  "383870": {
+    "mode": "or",
+    "achievements": [
+      "VG_DAY79"
     ]
   },
   "388410": {
@@ -780,6 +898,12 @@
     "mode": "or",
     "achievements": [
       "ach.seventh"
+    ]
+  },
+  "397540": {
+    "mode": "or",
+    "achievements": [
+      "Achievement_41"
     ]
   },
   "399810": {
@@ -844,6 +968,15 @@
     "mode": "or",
     "achievements": [
       "FINAL_HELA"
+    ]
+  },
+  "414700": {
+    "mode": "or",
+    "achievements": [
+      "Achievement_1",
+      "Achievement_2",
+      "Achievement_3",
+      "Achievement_4"
     ]
   },
   "415300": {
@@ -1012,10 +1145,25 @@
       "chapter2_complete"
     ]
   },
+  "489830": {
+    "mode": "or",
+    "achievements": [
+      "NEW_ACHIEVEMENT_8_0"
+    ]
+  },
   "491950": {
     "mode": "or",
     "achievements": [
       "ACH_DAY5_COMPLETE"
+    ]
+  },
+  "495420": {
+    "mode": "or",
+    "achievements": [
+      "XBL_52",
+      "XBL_53",
+      "XBL_54",
+      "XBL_55"
     ]
   },
   "504130": {
@@ -1028,6 +1176,12 @@
     "mode": "or",
     "achievements": [
       "CH7"
+    ]
+  },
+  "521200": {
+    "mode": "or",
+    "achievements": [
+      "Savior"
     ]
   },
   "524220": {
@@ -1063,6 +1217,12 @@
       "TROPHY_ENDING_001"
     ]
   },
+  "534380": {
+    "mode": "or",
+    "achievements": [
+      "ACH_14"
+    ]
+  },
   "538680": {
     "mode": "or",
     "achievements": [
@@ -1074,6 +1234,15 @@
     "achievements": [
       "achievement_ep1_clear",
       "achievement_ep1_clear_p2"
+    ]
+  },
+  "552500": {
+    "mode": "or",
+    "achievements": [
+      "complete_skittergate_recruit",
+      "complete_skittergate_veteran",
+      "complete_skittergate_champion",
+      "complete_skittergate_legend"
     ]
   },
   "555150": {
@@ -1163,6 +1332,12 @@
       "ACH_EVENT_DEFEAT_VAYNE"
     ]
   },
+  "599140": {
+    "mode": "or",
+    "achievements": [
+      "hidden_portal"
+    ]
+  },
   "601150": {
     "mode": "or",
     "achievements": [
@@ -1186,6 +1361,18 @@
       "TROPHY_E_PRIVATEED_05",
       "TROPHY_E_PRIVATEED_08",
       "TROPHY_E_PRIVATEED_09"
+    ]
+  },
+  "612880": {
+    "mode": "or",
+    "achievements": [
+      "ach_21"
+    ]
+  },
+  "617290": {
+    "mode": "or",
+    "achievements": [
+      "Kill_Dreamer"
     ]
   },
   "632360": {
@@ -1292,6 +1479,12 @@
       "AC12"
     ]
   },
+  "782330": {
+    "mode": "or",
+    "achievements": [
+      "NEW_ACHIEVEMENT_1_7"
+    ]
+  },
   "798460": {
     "mode": "or",
     "achievements": [
@@ -1337,6 +1530,19 @@
       "WAKE_ACHIEVEMENT"
     ]
   },
+  "883710": {
+    "mode": "or",
+    "achievements": [
+      "NEW_ACHIEVEMENT_1_7",
+      "NEW_ACHIEVEMENT_1_8"
+    ]
+  },
+  "892970": {
+    "mode": "or",
+    "achievements": [
+      "Boss8FrozenKing"
+    ]
+  },
   "899440": {
     "mode": "or",
     "achievements": [
@@ -1354,6 +1560,20 @@
       "ACHIEVEMENT_024",
       "ACHIEVEMENT_028",
       "ACHIEVEMENT_032"
+    ]
+  },
+  "924970": {
+    "mode": "or",
+    "achievements": [
+      "Achievement_Campaign_021"
+    ]
+  },
+  "960990": {
+    "mode": "or",
+    "achievements": [
+      "STEAM_ACHIEVEMENT_37",
+      "STEAM_ACHIEVEMENT_33",
+      "STEAM_ACHIEVEMENT_32"
     ]
   },
   "969990": {
@@ -1405,6 +1625,17 @@
       "NEW_ACHIEVEMENT_1_3"
     ]
   },
+  "1091500": {
+    "mode": "or",
+    "achievements": [
+      "TheWorld",
+      "TheDevil",
+      "TheStar",
+      "TheSun",
+      "Temperance",
+      "TheTower"
+    ]
+  },
   "1104660": {
     "mode": "or",
     "achievements": [
@@ -1414,10 +1645,36 @@
       "MO_ACHIEVEMENT_0027"
     ]
   },
+  "1118240": {
+    "mode": "or",
+    "achievements": [
+      "ACH_CITYENDING",
+      "ACH_STAYENDING",
+      "ACH_LEAVEENDING"
+    ]
+  },
   "1145360": {
     "mode": "or",
     "achievements": [
       "AchReachedEnding"
+    ]
+  },
+  "1151640": {
+    "mode": "or",
+    "achievements": [
+      "NEW_ACHIEVEMENT_4_19"
+    ]
+  },
+  "1169040": {
+    "mode": "or",
+    "achievements": [
+      "defeated_ascended"
+    ]
+  },
+  "1172380": {
+    "mode": "or",
+    "achievements": [
+      "Achievement_GOSCC_6"
     ]
   },
   "1174180": {
@@ -1446,16 +1703,44 @@
       "WATCH_CREDITS"
     ]
   },
+  "1222140": {
+    "mode": "or",
+    "achievements": [
+      "46"
+    ]
+  },
   "1229240": {
     "mode": "or",
     "achievements": [
       "STORY4"
     ]
   },
+  "1237970": {
+    "mode": "or",
+    "achievements": [
+      "Achievement_GOSCC_23"
+    ]
+  },
+  "1238840": {
+    "mode": "and",
+    "achievements": [
+      "Achievement_GOSCC_11",
+      "Achievement_GOSCC_12",
+      "Achievement_GOSCC_13",
+      "Achievement_GOSCC_14",
+      "Achievement_GOSCC_15"
+    ]
+  },
   "1257360": {
     "mode": "or",
     "achievements": [
       "NEW_ACHIEVEMENT_1_9"
+    ]
+  },
+  "1259420": {
+    "mode": "or",
+    "achievements": [
+      "DG1_ACH_11"
     ]
   },
   "1272840": {
@@ -1468,6 +1753,25 @@
     "mode": "or",
     "achievements": [
       "DoItAgain"
+    ]
+  },
+  "1313140": {
+    "mode": "or",
+    "achievements": [
+      "KILL_BOSS_5"
+    ]
+  },
+  "1326470": {
+    "mode": "or",
+    "achievements": [
+      "ACH_LEAVE_THE_ISLAND",
+      "ACH_STAY_BEHIND"
+    ]
+  },
+  "1332010": {
+    "mode": "or",
+    "achievements": [
+      "ACH_016"
     ]
   },
   "1369630": {
@@ -1490,10 +1794,38 @@
       "GC_Award_N_06"
     ]
   },
+  "1462040": {
+    "mode": "or",
+    "achievements": [
+      "ACH_18"
+    ]
+  },
+  "1593500": {
+    "mode": "or",
+    "achievements": [
+      "ACHIEVEMENT_11"
+    ]
+  },
   "1658290": {
     "mode": "or",
     "achievements": [
       "ACHIEVEMENT008"
+    ]
+  },
+  "1659420": {
+    "mode": "or",
+    "achievements": [
+      "TROPHY_NAME_FINISH_EXPLORER",
+      "TROPHY_NAME_FINISH_EASY",
+      "TROPHY_NAME_FINISH_NORMAL",
+      "TROPHY_NAME_FINISH_HARD",
+      "TROPHY_NAME_FINISH_UHARD"
+    ]
+  },
+  "1663850": {
+    "mode": "or",
+    "achievements": [
+      "ACH_C10"
     ]
   },
   "1668510": {
@@ -1544,6 +1876,12 @@
       "trophy_0026"
     ]
   },
+  "1817070": {
+    "mode": "or",
+    "achievements": [
+      "endgame"
+    ]
+  },
   "1817230": {
     "mode": "or",
     "achievements": [
@@ -1552,6 +1890,12 @@
       "ACH_010",
       "ACH_011",
       "ACH_012"
+    ]
+  },
+  "1868140": {
+    "mode": "or",
+    "achievements": [
+      "Achievement_14130021"
     ]
   },
   "1883260": {
@@ -1570,6 +1914,12 @@
     "mode": "or",
     "achievements": [
       "ACHIEVEMENT_20"
+    ]
+  },
+  "1954200": {
+    "mode": "or",
+    "achievements": [
+      "ACH_BOSS_ROT_GOD"
     ]
   },
   "2001120": {
@@ -1622,6 +1972,12 @@
       "TCTD2_Ach_11"
     ]
   },
+  "2231380": {
+    "mode": "or",
+    "achievements": [
+      "GRBreakpoint_Ach_4"
+    ]
+  },
   "2238900": {
     "mode": "and",
     "achievements": [
@@ -1633,6 +1989,12 @@
     "mode": "or",
     "achievements": [
       "MEDAL_004"
+    ]
+  },
+  "2379780": {
+    "mode": "or",
+    "achievements": [
+      "BAL_03"
     ]
   },
   "2515020": {
@@ -1648,11 +2010,53 @@
       "SR2_CONFRONT_KAIN"
     ]
   },
+  "2622380": {
+    "mode": "or",
+    "achievements": [
+      "ACH14"
+    ]
+  },
+  "2623190": {
+    "mode": "or",
+    "achievements": [
+      "Main_ChampionOfCyrodiil"
+    ]
+  },
   "2679460": {
     "mode": "or",
     "achievements": [
       "ACHIEVEMENT_2",
       "ACHIEVEMENT_42"
+    ]
+  },
+  "2807960": {
+    "mode": "or",
+    "achievements": [
+      "ACHIEVEMENT06"
+    ]
+  },
+  "2864560": {
+    "mode": "or",
+    "achievements": [
+      "ACH_032"
+    ]
+  },
+  "2909400": {
+    "mode": "or",
+    "achievements": [
+      "ACH_14"
+    ]
+  },
+  "3017860": {
+    "mode": "or",
+    "achievements": [
+      "NEW_ACHIEVEMENT_1_7"
+    ]
+  },
+  "3161220": {
+    "mode": "or",
+    "achievements": [
+      "ACH_FINISH_ONCE"
     ]
   },
   "3321460": {
@@ -1661,10 +2065,56 @@
       "ExpertStoryteller"
     ]
   },
+  "3527290": {
+    "mode": "or",
+    "achievements": [
+      "PeakBadge",
+      "RuleZeroBadge"
+    ]
+  },
+  "3556750": {
+    "mode": "or",
+    "achievements": [
+      "A028_"
+    ]
+  },
   "3678970": {
     "mode": "or",
     "achievements": [
       "STEAM_ACHIEVEMENT_100004"
+    ]
+  },
+  "3751950": {
+    "mode": "or",
+    "achievements": [
+      "ACObsidian_Ach_27"
+    ]
+  },
+  "3768760": {
+    "mode": "or",
+    "achievements": [
+      "KNT_Achievement_18"
+    ]
+  },
+  "3892270": {
+    "mode": "or",
+    "achievements": [
+      "ACH_ENDING_COINFLIP_WON",
+      "ACH_ENDING_COINFLIP_LOST",
+      "ACH_ENDING_DEBT_PAID"
+    ]
+  },
+  "4001890": {
+    "mode": "or",
+    "achievements": [
+      "A25_FinishGame"
+    ]
+  },
+  "4150720": {
+    "mode": "or",
+    "achievements": [
+      "TROPHY_13",
+      "TROPHY_14"
     ]
   }
 }

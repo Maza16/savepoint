@@ -7,6 +7,8 @@ Completions can be shared as a timeline, one year at a time, and Memory Card lis
 
 - fix: **Steam Family games** with achievements are no longer taken for achievement farms
   A shared game has no lifetime playtime on Steam, so the farm rule read it as zero hours and left it out of Memory Card, Analytics and Playing.
+- improved: **Beaten** markers for 69 more games, from the games Maza and Budi play
+  Cyberpunk 2077, God of War, Skyrim, Witcher 3, DOOM and more now count as beaten once their ending is reached. Multiplayer and endless games still have none.
 
 ### Completions
 
