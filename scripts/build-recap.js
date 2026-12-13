@@ -70,7 +70,7 @@ for (const g of Object.values(raIndex)) {
     const shot = [g.imageIngame, g.imageTitle].find(x => x && !x.endsWith('/000002.png'));
     const noIcon = !g.imageIcon || g.imageIcon === '/Images/000001.png';
     games[`ra:${g.id}`] = {
-        platform: 'ra', id: g.id, name: t.name, subset: t.subset, console: g.consoleName,
+        platform: 'ra', id: g.id, name: t.name, subset: t.subset, tags: t.tags?.length ? t.tags : undefined, console: g.consoleName,
         icon: noIcon && pick.icon ? pick.icon.thumb : g.imageIcon ? RA_MEDIA + g.imageIcon : null,
         cover: pick.grid?.thumb ?? null,                       // wide banner, when picked in the admin
         hero: pick.hero?.url ?? pick.grid?.url ?? null,        // big art behind things
@@ -168,7 +168,9 @@ for (const platform of ['steam', 'xbox']) {
     for (const [id, rule] of Object.entries(read(`data/${platform}/win-conditions.json`, {}))) {
         const pick = beatenBy(rule, read(`data/${platform}/games/${id}.json`)?.achievements);
         const t = pick ? ms(pick.unlockedAt) : 0;
-        if (t) completions.push({ key: `${platform}:${id}`, tier: 'beaten', t, label: 'Beaten' });
+        // the achievement that beat it, with how many players have it, like RA's win condition
+        const name = pick?.displayName ?? pick?.name, pct = pick?.globalPct == null ? null : Math.round(pick.globalPct * 10) / 10;
+        if (t) completions.push({ key: `${platform}:${id}`, tier: 'beaten', t, label: 'Beaten', fact: name ? { name, pct } : undefined });
     }
 }
 for (const c of completions) Object.assign(c, { year: local(c.t).year, day: local(c.t).day });
@@ -189,7 +191,7 @@ const achievement = u => {
 
 const gameCard = key => {
     const g = games[key] ?? { platform: key.split(':')[0], id: key.split(':')[1], name: 'Unknown game' };
-    return { key, platform: g.platform, name: g.name, subset: g.subset, console: g.console, icon: g.icon, cover: g.cover, hero: g.hero, heroThumb: g.heroThumb, shot: g.shot, url: g.url };
+    return { key, platform: g.platform, name: g.name, subset: g.subset, tags: g.tags, console: g.console, icon: g.icon, cover: g.cover, hero: g.hero, heroThumb: g.heroThumb, shot: g.shot, url: g.url };
 };
 const round1 = n => Math.round(n * 10) / 10;
 const addDay = (day, n) => { const d = new Date(day + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };

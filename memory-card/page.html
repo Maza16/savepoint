@@ -183,6 +183,55 @@
         .dn h3 { margin: 0; font: 700 15px/1.15 var(--display); text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
         .dn p { margin: 4px 0 0; font-size: 11.5px; color: var(--dim); display: flex; gap: 6px; align-items: center; white-space: nowrap; overflow: hidden; }
         .dn p img { width: 11px; height: 11px; flex: none; }
+        /* Seen through as a timeline (Fable 5.2, backlog/memory-card-timeline): one rail down the left in the year's colour, a month a
+           glowing block on it, a finished game a save row hanging off it: the day as a small pixel block on the rail (gold completed,
+           silver beaten), then the card: art in its own box, every word on solid ground. The story slide and Shelf keep .done / .dn */
+        .tl { position: relative; --rail: 15px; --gut: 38px; }
+        .tm { position: relative; padding-top: 18px; }
+        .tm:first-child { padding-top: 0; }
+        .tm::before { content: ''; position: absolute; left: calc(var(--rail) - 1px); top: 0; bottom: 0; width: 2px; background: rgba(var(--a), 0.38); }
+        .tm:first-child::before { top: 12px; }
+        .tm:last-child::before { bottom: 50px; background: linear-gradient(180deg, rgba(var(--a), 0.38) 0, rgba(var(--a), 0.38) calc(100% - 26px), rgba(var(--a), 0)); }
+        .tm.gap { padding-top: 34px; }      /* months with nothing finished in between: dots, and a longer stretch */
+        .tm.gap > .skip { position: absolute; left: calc(var(--rail) - 2px); top: 3px; width: 4px; height: 28px; background: var(--bg);
+            background-image: radial-gradient(circle, rgba(var(--a), 0.55) 1.2px, transparent 1.6px); background-size: 4px 7px; background-position: center 1px; }
+        .tmh { position: relative; display: flex; align-items: center; gap: 8px; height: 24px; padding-left: var(--gut); margin-bottom: 10px; }
+        .tmh i { position: absolute; left: calc(var(--rail) - 5px); top: 7px; width: 10px; height: 10px; background: rgb(var(--a)); box-shadow: 0 0 0 4px var(--bg), 0 0 12px 3px rgba(var(--a), 0.55); }
+        .tmh b { font: 800 16px/1 var(--display); letter-spacing: 0.05em; text-transform: uppercase; }
+        .tmh .px { color: rgb(var(--a)); }
+        .tes { display: grid; gap: 10px; }
+        .te { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px; align-items: center; min-width: 0; }
+        .td { height: 22px; display: grid; place-items: center; background: var(--bg); border: 1px solid rgba(184, 196, 206, 0.55); color: var(--silver); font: 400 10px/1 var(--pixel); border-radius: 3px; padding-left: 1px; }
+        .completed > .td { border-color: var(--gold); color: #171204; background: var(--gold); box-shadow: 0 0 10px rgba(229, 177, 67, 0.35); }
+        .tc { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 74px; padding: 8px 12px 8px 8px; border-radius: 6px; background: #0d1018; border: 1px solid rgba(184, 196, 206, 0.26); transition: border-color 150ms, background-color 150ms; }
+        .completed > .tc { border-color: rgba(229, 177, 67, 0.6); background: linear-gradient(90deg, rgba(229, 177, 67, 0.07), rgba(229, 177, 67, 0) 60%), #0d1018; }
+        a.te:hover > .tc { border-color: rgba(var(--a), 0.6); }
+        .tart { display: block; position: relative; width: 124px; aspect-ratio: 460 / 215; border-radius: 4px; overflow: hidden; background: #151925; isolation: isolate; align-self: center; }
+        .tart img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .tart img.bl { inset: -12px; width: calc(100% + 24px); height: calc(100% + 24px); filter: blur(9px) saturate(1.2) brightness(0.75); }
+        .tart img.ic { inset: 0; margin: auto; width: 48px; height: 48px; border-radius: 3px; image-rendering: pixelated; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); }
+        .tx { display: block; min-width: 0; }
+        .tx h3 { margin: 0; font: 700 15px/1.18 var(--display); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-wrap: balance; }
+        .tx h3 .mini-tag { display: inline-flex; vertical-align: 2px; margin-right: 6px; }
+        .tsub { margin: 2px 0 0; font: 600 12px/1.25 var(--display); color: var(--gold); display: flex; gap: 6px; align-items: center; min-width: 0; }
+        .tsub span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .mini-tag { flex: none; height: 15px; padding: 0 5px; display: inline-flex; align-items: center; border-radius: 3px; font: 700 9px/1 var(--body); letter-spacing: 0.07em; text-transform: uppercase; border: 1px solid currentColor; }
+        .mini-tag.sub-t { color: var(--gold); } .mini-tag.hb { color: var(--steam); } .mini-tag.hack { color: #ff6b6b; } .mini-tag.demo { color: #57cbde; } .mini-tag.proto { color: var(--dim); }
+        .tmeta { margin: 5px 0 0; display: flex; gap: 6px; align-items: center; font-size: 12px; line-height: 1.2; color: var(--dim); white-space: nowrap; overflow: hidden; }
+        .tmeta img { width: 12px; height: 12px; flex: none; }
+        .tmeta b { font-weight: 700; font-size: 10.5px; letter-spacing: 0.07em; text-transform: uppercase; }
+        .tmeta span { overflow: hidden; text-overflow: ellipsis; }
+        .completed .tmeta b { color: var(--gold); } .beaten .tmeta b { color: var(--silver); }
+        /* what closed it (★ rarest / last unlock, medal = the ending), with how many players have it */
+        .tfact { margin: 5px 0 0; display: flex; gap: 8px; align-items: baseline; font-size: 12.5px; line-height: 1.2; color: var(--dim); min-width: 0; }
+        .tfact i { font-style: normal; flex: none; font-size: 11px; display: inline-flex; align-self: center; }
+        .completed .tfact i { color: var(--gold); } .beaten .tfact i { color: var(--silver); }
+        .tfact span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; margin-left: -3px; }
+        .tfact em { margin-left: auto; flex: none; font: 700 12.5px/1 var(--display); font-style: normal; font-variant-numeric: tabular-nums; color: var(--mute); }
+        .tfact em.rare { color: var(--gold); }
+        /* Beaten's mark everywhere on the page: a medal (Lucide 0.263.1 Medal, the Completions page's icon), drawn (no font here has one), never a flag */
+        .medal { width: 1.15em; height: 1.15em; flex: none; color: var(--silver); vertical-align: -0.2em; }
+        .sh .px .gold { color: var(--gold); } .sh .px .silver { color: var(--silver); }
 
         /* Rarest */
         .rare { display: grid; gap: 8px; }
@@ -295,6 +344,7 @@
             .reveal .rv { opacity: 1; transform: none; }
         }
 
+        @media (min-width: 1100px) { .tl .tes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }   /* .tl: beats the 720px block below */
         @media (min-width: 720px) {
             body { font-size: 16px; }
             .hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 40px; align-items: end; padding-top: 34px; }
@@ -309,6 +359,15 @@
             .months { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px 18px; }
             .duo { grid-template-columns: repeat(4, 1fr); }
             .done { grid-template-columns: repeat(4, 1fr); } .dn { min-height: 180px; }
+            /* the timeline: the rail and its months stay; a month's games sit side by side, each with its day block as a tab */
+            .tl { --rail: 17px; --gut: 44px; }
+            .tm { padding-top: 26px; } .tm.gap { padding-top: 44px; } .tm.gap > .skip { height: 38px; }
+            .tmh { margin-bottom: 12px; } .tmh b { font-size: 19px; }
+            .tes { padding-left: var(--gut); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; align-items: start; }
+            .te { grid-template-columns: 30px minmax(0, 1fr); gap: 0; align-items: stretch; }
+            .td { height: auto; border-radius: 6px 0 0 6px; border-right: 0; padding-left: 0; }
+            .tc { border-radius: 0 6px 6px 0; min-height: 80px; }
+            .tm:last-child::before { bottom: 0; }
             .rare, .ends { grid-template-columns: 1fr 1fr; }
             .rare .rr:first-child { grid-column: 1 / -1; }
             .bento { grid-template-columns: repeat(2, 1fr); }
@@ -712,7 +771,9 @@
             const wide = [g.heroThumb, steam ? g.hero : sized(g, g.hero, 640), steam ? g.cover : sized(g, g.cover, 424), g.shot].filter(Boolean);
             return img([...wide, sized(g, g.icon, 300)], 'rowart' + (wide.length ? '' : ' soft'));
         };
-        const tierTag = (t, label) => t ? `<span class="tag ${t}">${t === 'completed' ? '★' : '⚑'} ${esc(label ?? (t === 'completed' ? 'Completed' : 'Beaten'))}</span>` : '';
+        // Beaten's mark: a medal, never a flag. No font here has one: Lucide 0.263.1 Medal (the Completions page's icon), silver, 1em
+        const MEDAL = '<svg class="medal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="Beaten"><path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/></svg>';
+        const tierTag = (t, label) => t ? `<span class="tag ${t}">${t === 'completed' ? '★' : MEDAL} ${esc(label ?? (t === 'completed' ? 'Completed' : 'Beaten'))}</span>` : '';
         const platTag = g => `<span class="tag"><img src="${ICON[g.platform]}" alt="">${esc(g.console ?? PLATFORM[g.platform])}</span>`;
         const svg = { share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v14"/></svg>',
             link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
@@ -774,7 +835,7 @@
             <${tag} class="grow ${cls}" ${attrs}>${rowArt(g)}
                 <span class="rk">${rank}</span><span></span>
                 <div style="min-width:0"><h3>${esc(g.name)}</h3><div class="meta"><img src="${ICON[g.platform]}" alt="">
-                    ${g.tier ? `<span class="${g.tier === 'completed' ? 'gold' : 'silver'}">${g.tier === 'completed' ? '★ Completed' : '⚑ Beaten'}</span>` : `<span>${esc(g.console ?? PLATFORM[g.platform])}</span>`}</div></div>
+                    ${g.tier ? `<span class="${g.tier === 'completed' ? 'gold' : 'silver'}">${g.tier === 'completed' ? '★ Completed' : `${MEDAL} Beaten`}</span>` : `<span>${esc(g.console ?? PLATFORM[g.platform])}</span>`}</div></div>
                 <div class="val"><div class="num">${rowVal(g)[0]}</div><span>${rowVal(g)[1]}</span></div>
                 <i class="meter" style="width:${Math.max(2, 100 * g.share / top1.share)}%"></i>
             </${tag}>`;
@@ -824,7 +885,7 @@
                 const list = all.length % 2 || all.length < 3 ? all : all.slice(0, all.length - 1);
                 return `<div class="shelf">${list.map((g, i) => `<div class="stile ${g.tier === 'completed' ? 'gold' : g.tier ? 'silver' : ''}">${img(i ? midArt(g) : bigArt(g), 'art' + (pix(g) ? ' pixart' : ''))}
                     ${i < R.top.length ? `<span class="rk">${i + 1}</span>` : ''}
-                    <div class="cap"><h3>${esc(g.name)}</h3><span>${i < R.top.length ? `<b>${rowVal(g)[0]}</b>${byTime && g.minutes ? '' : ` ${rowVal(g)[1]}`}` : `<b>${g.tier === 'completed' ? '★' : '⚑'}</b> ${day(g.day)}`}</span></div></div>`).join('')}</div>`;
+                    <div class="cap"><h3>${esc(g.name)}</h3><span>${i < R.top.length ? `<b>${rowVal(g)[0]}</b>${byTime && g.minutes ? '' : ` ${rowVal(g)[1]}`}` : `<b>${g.tier === 'completed' ? '★' : MEDAL}</b> ${day(g.day)}`}</span></div></div>`).join('')}</div>`;
             };
             // Title: the title earned as the picture, sized so its longest word fits the width
             const words = R.title.name.split(' '), longest = Math.max(...words.map(w => w.length));
@@ -883,7 +944,7 @@
                 <div class="stat"><div class="num"><span data-count="${T.games}">${n(T.games)}</span></div><div class="lab">${plural(T.games, 'Game')} played</div>
                     ${T.newGames ? `<div class="sub"><span class="chip">${n(T.newGames)} new</span></div>` : ''}</div>
                 <div class="stat"><div class="num"><span data-count="${finished}">${n(finished)}</span></div><div class="lab">${plural(finished, 'Game')} finished</div>
-                    ${finished ? `<div class="sub">${T.completed ? `<span class="chip gold">★ ${T.completed} completed</span>` : ''}${T.beaten ? `<span class="chip silver">⚑ ${T.beaten} beaten</span>` : ''}</div>` : ''}</div>
+                    ${finished ? `<div class="sub">${T.completed ? `<span class="chip gold">★ ${T.completed} completed</span>` : ''}${T.beaten ? `<span class="chip silver">${MEDAL} ${T.beaten} beaten</span>` : ''}</div>` : ''}</div>
                 ${byTime ? '' : `<div class="stat"><div class="num"><span data-count="${T.activeDays}">${n(T.activeDays)}</span></div><div class="lab">${plural(T.activeDays, 'Day')} with an unlock</div>
                     ${T.rare ? `<div class="sub"><span class="chip gold">${n(T.rare)} rare</span></div>` : ''}</div>`}
             </div>`;
@@ -912,9 +973,33 @@
                 ${minis('rv')}
             </div></section>`;
 
+        // Seen through: the year's finished games as a timeline, January to December (Fable 5.2, backlog/memory-card-timeline)
+        const TAGC = { Homebrew: 'hb', Hack: 'hack', Demo: 'demo', Prototype: 'proto' };
+        // Art in its own box: wide art when the game has it; an RA game with only an icon gets it crisp on its blurred screenshot
+        const tArt = g => {
+            const steam = g.platform === 'steam';
+            const wide = [steam ? g.cover : g.heroThumb, steam ? g.hero : sized(g, g.hero, 640), steam ? null : sized(g, g.cover, 424)].filter(Boolean);
+            if (wide.length) return `<span class="tart">${img([...wide, g.shot, sized(g, g.icon, 300)])}</span>`;
+            return `<span class="tart">${img([g.shot, g.icon], 'bl')}${img([sized(g, g.icon, 300)], 'ic')}</span>`;
+        };
+        const tEntry = (g, i) => `<a class="te ${g.tier} rv" href="${esc(g.url ?? '#')}" target="_blank" rel="noopener" style="transition-delay:${Math.min(i, 4) * 50}ms" title="${esc(g.name)} · ${day(g.day)}">
+            <span class="td">${g.day.slice(8)}</span>
+            <span class="tc">${tArt(g)}<span class="tx"><h3>${(g.tags ?? []).map(t => `<span class="mini-tag ${TAGC[t] ?? 'proto'}">${esc(t)}</span>`).join('')}${esc(g.name)}</h3>
+                ${g.subset ? `<p class="tsub"><span class="mini-tag sub-t">Subset</span><span>${esc(g.subset)}</span></p>` : ''}
+                <p class="tmeta"><img src="${ICON[g.platform]}" alt=""><b>${esc(g.label)}</b>${g.console ? `<span>${esc(g.console)}</span>` : ''}</p>
+                ${g.fact ? `<p class="tfact"><i>${g.tier === 'completed' ? '★' : MEDAL}</i><span>${esc(g.fact.name)}</span>${g.fact.pct != null ? `<em class="${g.fact.pct < 10 ? 'rare' : ''}">${g.fact.pct}%</em>` : ''}</p>` : ''}
+            </span></span></a>`;
+        const timelineHtml = () => {
+            const months = [];
+            for (const g of [...R.completions].sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : 0)) {
+                const m = +g.day.slice(5, 7) - 1; (months.at(-1)?.m === m ? months.at(-1) : months[months.push({ m, list: [] }) - 1]).list.push(g); }
+            return `<div class="tl">${months.map((mo, k) => { const gap = k > 0 && mo.m - months[k - 1].m > 1;
+                return `<div class="tm${gap ? ' gap' : ''}">${gap ? '<span class="skip"></span>' : ''}<div class="tmh rv"><i></i><b>${MONTHS_LONG[mo.m]}</b>${mo.list.length > 1 ? `<span class="px">${mo.list.length}</span>` : ''}</div>
+                    <div class="tes">${mo.list.map(tEntry).join('')}</div></div>`; }).join('')}</div>`;
+        };
         const doneHtml = !R.completions.length ? '' : `
-            <section><div class="sh rv"><h2>Seen through</h2><span class="px">${T.completed ? `★ ${T.completed} ` : ''}${T.beaten ? `⚑ ${T.beaten}` : ''}</span></div>
-            <div class="done">${R.completions.map((g, i) => tileHtml(g, 'a', 'rv', `href="${esc(g.url ?? '#')}" target="_blank" rel="noopener" style="transition-delay:${Math.min(i, 7) * 40}ms"`)).join('')}</div></section>`;
+            <section><div class="sh rv"><h2>Seen through</h2><span class="px">${T.completed ? `<span class="gold">★ ${T.completed}</span> ` : ''}${T.beaten ? `<span class="silver">${MEDAL} ${T.beaten}</span>` : ''}</span></div>
+            ${timelineHtml()}</section>`;
 
         const rareHtml = !R.rarest.length ? '' : `
             <section><div class="sh rv"><h2>Rarest finds</h2><span class="px">One per game</span></div>
@@ -982,7 +1067,7 @@
         const sTiles = (list, max) => { const shown = Math.min(list.length, max), rows = Math.ceil(shown / 2), wrows = shown > 4 ? 2 : 1;      // wide: up to four across
             return `<div class="done" style="--th:${Math.min(180, Math.floor((TALL ? 430 : 540) / rows))}px;--thw:${wrows > 1 ? 128 : 240}px;--cw:${Math.ceil(shown / wrows)}">${list.slice(0, max).map(g => tileHtml(g, 'div', 'sa pop')).join('')}</div>${list.length > max ? `<p class="lead sa">and ${list.length - max} more</p>` : ''}`; };
         const fewDone = R.completions.length > 0 && R.completions.length < 3;      // too few for a slide of their own: they join the rarest finds
-        const tierLine = `${T.completed ? `★ ${T.completed} ` : ''}${T.beaten ? `⚑ ${T.beaten}` : ''}`;
+        const tierLine = `${T.completed ? `★ ${T.completed} ` : ''}${T.beaten ? `${MEDAL} ${T.beaten}` : ''}`;
         // The tall slide pictures and the videos keep Instagram's top and bottom bands clear: one row or tile row fewer there
         const TALL = CARD === 'film' || (CARD === 'slide' && !Q.has('wide'));
         const SLIDES = [

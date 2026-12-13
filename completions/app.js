@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Star, Gem, ChevronDown, Flame, Feather, Check, Plus, Medal, Clock, Share2 } from 'lucide-react';
-import { TZ, fmtDate, monthKey, yearOf, keyToDate } from '../assets/time.js';
+import { TZ, fmtDate, monthKey, yearOf, keyToDate, dayKey, toMs } from '../assets/time.js';
 import { raIcon } from '../assets/ra-icon.js';
 import { gameProps } from '../assets/game-sheet.js';
 
@@ -72,6 +72,7 @@ const normalizeRA = (awards, showBeaten, totals = {}) =>
             gameName: a.title,
             ...parseTitle(a.title),
             iconUrl: `${RA_MEDIA}${a.imageIcon}`,
+            rawIcon: `${RA_MEDIA}${a.imageIcon}`,   // RA's own icon even after raIcon() swaps in a pick (share cards: picks have no CORS)
             artUrl: raShotUrl(a.imageIngame),
             hardcore: a.awardDataExtra === 1,
             total: totals[a.awardData] ?? null,
@@ -131,6 +132,7 @@ const normalizeXbox = completedGames =>
         gameName: g.gameName,
         iconUrl: xboxImg(g.iconUrl, 128),   // square box art, like RA (Steam uses achievement art: no square game art)
         artUrl: g.heroUrl ? xboxImg(g.heroUrl, 640) : null,
+        xIcon: g.iconUrl, xHero: g.heroUrl ?? null,   // full size, for the share cards (they resize themselves)
         total: g.total,
         lastAchName: g.lastAchName,
         lastAchGlobalPct: g.lastAchGlobalPct,
@@ -145,6 +147,7 @@ const normalizeXboxBeaten = beatenGames =>
         gameName: g.gameName,
         iconUrl: xboxImg(g.iconUrl, 128),
         artUrl: g.heroUrl ? xboxImg(g.heroUrl, 640) : null,
+        xIcon: g.iconUrl, xHero: g.heroUrl ?? null,
         total: g.total,
         lastAchName: g.winConditionName,
         lastAchGlobalPct: g.winCondGlobalPct,
@@ -378,18 +381,26 @@ const YearSummary = ({ items }) => {
 
 // An open year. Phone: month timeline, highlights and rows in date order. Desktop: completed
 // games three across, then beaten rows three across.
-const YearOpen = ({ year, items, rarest, onToggle }) => {
+const YearOpen = ({ year, items, rarest, onToggle, onShare }) => {
     const months = groupByMonth(items);
     const done = items.filter(isComplete);
     const beaten = items.filter(i => !isComplete(i));
     const rare = item => item.rarest ?? rarest[`${item.platform}-${item.gameId}`];
     return (
         <section className="flex flex-col gap-4">
-            <button onClick={onToggle} className="flex items-baseline gap-3 text-left group outline-none">
-                <span className="text-[22px] font-semibold text-white leading-none">{year}</span>
-                <YearSummary items={items} />
-                <ChevronDown size={14} className="ml-auto self-center rotate-180 text-[#546270] group-hover:text-[#c6d4df] transition-colors" />
-            </button>
+            {/* The year line folds the year; its share button (a sibling: no button inside a button) opens the share sheet on this year */}
+            <div className="flex items-center gap-2">
+                <button onClick={onToggle} className="flex-1 min-w-0 flex items-baseline gap-3 text-left group outline-none">
+                    <span className="text-[22px] font-semibold text-white leading-none">{year}</span>
+                    <YearSummary items={items} />
+                </button>
+                {onShare && (
+                    <button className="share-btn shrink-0 anim-fade" onClick={onShare} aria-label={`Share ${year}`} title={`Share ${year}`}><Share2 size={14} /></button>
+                )}
+                <button onClick={onToggle} aria-label={`Fold ${year}`} className="shrink-0 p-1 -m-1 outline-none text-[#546270] hover:text-[#c6d4df] transition-colors">
+                    <ChevronDown size={14} className="rotate-180" />
+                </button>
+            </div>
 
             <div className="flex flex-col gap-5 md:hidden">
                 {months.map(([key, list]) => (
@@ -551,12 +562,6 @@ const App = () => {
     const groups  = useMemo(() => groupByMonth(completions), [completions]);
     const loading = raProfile === null || steamProfile === null || beatenSteamGames === null
         || xboxProfile === null || beatenXboxGames === null;
-    // Share card (assets/share.js): the shelf of what the filters show, newest first
-    const shareShelf = useMemo(() => loading || !completions.length ? null : {
-        kind: 'shelf', label: 'Finished games', plat: platform, platName: { ra: 'RetroAchievements', steam: 'Steam', xbox: 'Xbox' }[platform],
-        items: completions.map(c => ({ p: c.platform, id: String(c.gameId), top: isComplete(c), icon: c.iconUrl })),
-    }, [completions, loading, platform]);
-
     // Group months under years for rendering
     const byYear = useMemo(() => {
         const map = {};
@@ -582,6 +587,22 @@ const App = () => {
         });
         if (todo.length) loadRarest(todo).then(r => setRarest(prev => ({ ...prev, ...r })));
     }, [byYear, expandedYears]);
+
+    // Share cards (assets/share.js): every game the filters show, in the shape the timeline cards (share-done.js) and the Shelf
+    // read; the sheet cuts it to a year. Days, months and years in the viewer's timezone, as the page groups them. The fact: the
+    // rarest unlock of a completed game (when known; share.js looks up the rest for a small year), the win condition of a beaten one
+    const shareShelf = useMemo(() => loading || !completions.length ? null : {
+        kind: 'shelf', label: 'Finished games', plat: platform, platName: { ra: 'RetroAchievements', steam: 'Steam', xbox: 'Xbox' }[platform],
+        items: completions.map(c => {
+            const d = dayKey(c.completedAt), top = isComplete(c), rare = top ? c.rarest ?? rarest[`${c.platform}-${c.gameId}`] : null;
+            return { p: c.platform, id: String(c.gameId), top, at: toMs(c.completedAt), y: +d.slice(0, 4), mo: +d.slice(5, 7) - 1, day: +d.slice(8, 10),
+                name: c.gameName, console: c.console ?? null, pt: c.playtime || 0,
+                fact: top ? (rare ? { n: rare.n, r: rare.r } : null) : c.lastAchName ? { n: c.lastAchName, r: c.lastAchGlobalPct ?? null } : null,
+                icon: c.platform === 'ra' ? c.rawIcon : c.platform === 'xbox' ? c.xIcon : c.iconUrl,
+                shot: c.platform === 'ra' ? c.artUrl : null, headerUrl: c.platform === 'steam' ? c.artUrl : null, hero: c.platform === 'xbox' ? c.xHero : null };
+        }),
+    }, [completions, loading, platform, rarest]);
+    const openShareFor = year => shareShelf && import('../assets/share.js').then(m => m.openShare({ kind: 'recap', recap: shareShelf, year }));
 
     return (
         <div className="bg-[#171a21] text-[#c6d4df] min-h-screen flex flex-col font-sans selection:bg-[#66c0f4] selection:text-[#171a21]">
@@ -609,7 +630,7 @@ const App = () => {
                         <span className="ml-auto text-[10px] text-[#546270]" title="Dates are shown in your timezone">{TZ}</span>
                         {shareShelf && (
                             <button className="share-btn anim-fade" aria-label="Share these games" title="Share these games"
-                                onClick={() => import('../assets/share.js').then(m => m.openShare({ kind: 'recap', recap: shareShelf }))}>
+                                onClick={() => openShareFor(null)}>
                                 <Share2 size={14} />
                             </button>
                         )}
@@ -686,7 +707,7 @@ const App = () => {
                             return segs;
                         }, []).map(seg => seg.open ? (
                             <div key={seg.year} className="anim-fade">
-                                <YearOpen year={seg.year} items={seg.items} rarest={rarest} onToggle={() => toggleYear(seg.year)} />
+                                <YearOpen year={seg.year} items={seg.items} rarest={rarest} onToggle={() => toggleYear(seg.year)} onShare={shareShelf ? () => openShareFor(+seg.year) : null} />
                             </div>
                         ) : (
                             <div key={`closed-${seg.years[0].year}`} className="grid grid-cols-1 md:grid-cols-2 md:gap-x-8 border-b border-[#22344a]">

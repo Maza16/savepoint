@@ -1,5 +1,22 @@
 # Changelog
 
+## v26.12.13
+Completions can be shared as a timeline, one year at a time, and Memory Card lists finished games as a timeline
+
+### Completions
+
+- new: **Timeline** and **Months** share cards for finished games
+  Timeline is the page's month timeline as a story or post, newest first. Months shows the year's twelve months with every finished game stacked on its month, as the wide card.
+- new: **Share a year**: pick a year in the share sheet, or tap the share button on an open year
+  The sheet's year row lists every year with its count. The Shelf card follows the picked year too.
+- fix: **Share cards** fall back to the store banner when a Steam cover is missing
+
+### Structure
+
+- improved: **Memory Card** shows finished games as a timeline
+  The year's months down a line in the year's colour, each game as a row with its day, art, tier and the achievement that closed it. Steam and Xbox beaten games now name the achievement that beat them, and Homebrew and Hack games show their tag.
+- improved: **Memory Card** marks beaten games with a medal, like the rest of the site
+
 ## v26.12.09
 Analytics gets five more share cards for any period, All time too
 

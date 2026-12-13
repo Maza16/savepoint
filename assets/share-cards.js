@@ -6,6 +6,7 @@
 
 import { seriesDesigns } from './share-series.js';
 import { periodDesigns } from './share-period.js';
+import { doneDesigns } from './share-done.js';
 import { titleHtml, plainT, baseHtml, subLine } from './share-title.js';
 
 export const SIZES = { story: [1080, 1920], post: [1080, 1350], wide: [1200, 630] };
@@ -356,7 +357,7 @@ const shelf = (S, ctx) => {
     const tiles = n => { const over = S.items.length > n, list = S.items.slice(0, over ? n - 1 : n);
         return list.map(c => im(c.tile, `${c.p === 'ra' ? 'px ' : ''}${c.top ? '' : 'bt'}`)).join('') + (over ? `<div class="more">+${S.items.length - n + 1}</div>` : ''); };
     const split = br => `<b>★ ${top} ${TOPWORD[S.plat]}</b>${beaten ? `${br}<u>${beaten} beaten</u>` : ''}`;
-    const kick = `Finished · ${S.plat === 'all' ? 'all time' : esc(S.platName)}`;
+    const kick = `Finished · ${[S.year ?? (S.plat === 'all' ? 'all time' : null), S.plat === 'all' ? null : esc(S.platName)].filter(Boolean).join(' · ')}`;
     return [
         { id: 's16', name: 'Shelf', kind: 'story', html: `
         <div class="card story p9 s16" style="--c:var(--gold)"><div class="safe"><div class="lab gold">${kick}</div>
@@ -404,7 +405,8 @@ export function designsFor(s, ctx) {
     const list = s.type === 'series' ? seriesDesigns(s.m, ctx)
         : s.type === 'unlock' ? unlock(s.g, s.u, ctx)
         : s.type === 'game' ? game(s.g, ctx)
-        : s.r.kind === 'shelf' ? shelf(s.r, ctx) : s.r.kind === 'week' ? week(s.r, ctx)
+        // Finished games: the timeline cards (share-done.js: Timeline, Months), then the Shelf from 4 games
+        : s.r.kind === 'shelf' ? [...doneDesigns(s.r.P, ctx), ...(s.r.items.length >= 4 ? shelf(s.r, ctx) : [])] : s.r.kind === 'week' ? week(s.r, ctx)
         // A period: its own card (none for All time), then the period cards (share-period.js: Clock, Week, Lead, Bands, Rarest)
         : [...(s.r.kind === '30d' ? thirty(s.r, ctx) : s.r.kind === '3m' ? season(s.r, ctx) : s.r.kind === 'all' ? [] : year(s.r, ctx)), ...periodDesigns(s.r, ctx)];
     return list.map(d => ({ ...d, w: d.w ?? SIZES[d.kind][0], h: d.h ?? SIZES[d.kind][1] }));

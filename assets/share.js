@@ -2,12 +2,14 @@
 // one of its unlocks or one Analytics period, drawn from the real data, and turns the picked card into a picture
 // (html-to-image from the CDN) to hand to the phone's share menu, save or copy a link to.
 //   spec: { kind: 'game', p, id }  ·  { kind: 'recap', recap }: a period (analytics/app.js shareRecap), the finished shelf
-//   (completions/app.js shareShelf, kind 'shelf') or the last 7 days (activity/app.js shareWeek, kind 'week')
+//   (completions/app.js shareShelf, kind 'shelf', with `year` to open on one year: a row of year chips picks it) or the last
+//   7 days (activity/app.js shareWeek, kind 'week')
 //   · { kind: 'series', id, sub? }: a shared series of data/hub/series-games.json, or one of its sub-series (group id, '_other')
 //   · { kind: 'series', raw, link }: a profile's own series, games already in the series-games.json shape (profile Series tabs)
 // Plain DOM, no React, so every page (and the vanilla hub) can load it on the first tap. Styles: .shr-* below.
 // Cards are drawn at their real size (1080 × 1920 …) in a shadow root and scaled down to preview.
 import { designsFor, fit } from './share-cards.js';
+import { doneModel } from './share-done.js';
 import { seriesModel } from './share-series.js';
 import { titleHtml, plainT } from './share-title.js';
 
@@ -120,9 +122,7 @@ export async function enrichSeries(raw) {
 
 // Recap art: Steam portrait cover + hero, RA screenshot (pixelated) and icon, Xbox hero / poster
 async function recapArt(r) {
-    // Shelf tiles, square: Steam's portrait cover cropped (the banner if it has none), RA and Xbox box art
-    // Top tier first, then beaten, newest first in each (like the profiles' Completions shelf)
-    if (r.kind === 'shelf') { r.items = [...r.items.filter(c => c.top), ...r.items.filter(c => !c.top)]; for (const c of r.items) c.tile ??= c.p === 'steam' ? [`${SA}${c.id}/library_600x900.jpg`, `${SA}${c.id}/header.jpg`] : c.p === 'xbox' ? (c.icon ?? '').replace(/([?&]w=)\d+/, '$1256') : c.icon; return r; }
+    if (r.kind === 'shelf') return r;   // cut per year by shelfCut
     const games = [...(r.top ?? []), ...(r.months ?? []).flatMap(m => m.top ?? [])];
     await Promise.all(games.map(async g => {
         if (g.art) return;
@@ -134,6 +134,23 @@ async function recapArt(r) {
     }));
     if (r.played || r.rare) await periodArt(r);
     return r;
+}
+// Finished games (Completions) cut to one year (null = all): the timeline model (share-done.js) and the Shelf's tiles, square:
+// Steam's portrait cover cropped (the banner if it has none), RA and Xbox box art; top tier first, then beaten, newest first in each
+function shelfCut(r, year) {
+    const P = doneModel(r, year), recent = [...P.items].reverse();
+    const items = [...recent.filter(c => c.top), ...recent.filter(c => !c.top)].map(c => ({ ...c,
+        tile: c.p === 'steam' ? [`${SA}${c.id}/library_600x900.jpg`, c.headerUrl || `${SA}${c.id}/header.jpg`] : c.p === 'xbox' ? xboxImg(c.icon, 256) : c.icon }));
+    return { ...r, year, P, items, label: year ? `${r.label} · ${year}` : r.label };
+}
+// A completed Steam / Xbox game's rarest unlock (the page's loadRarest), for the few cards that show it (a year of up to 8)
+async function doneFacts(P) {
+    if (P.items.length > 8) return;
+    await Promise.all(P.items.filter(e => e.top && !e.fact && e.p !== 'ra').map(async e => {
+        const f = await getJson(`data/${e.p}/games/${e.id}.json`), l = Array.isArray(f?.achievements) ? f.achievements : Object.values(f?.achievements ?? {});
+        const a = l.filter(x => x.globalPct != null && x.unlocked !== false).sort((x, y) => x.globalPct - y.globalPct)[0];
+        if (a) e.fact = { n: a.displayName || a.name, r: a.globalPct };
+    }));
 }
 // The period cards (assets/share-period.js): art and badges from each game's own file. Steam: a moved banner; RA: the real
 // icon (the index's can be the admin's SteamGridDB pick, which has no CORS) and the in-game screenshot; Xbox: the hero.
@@ -188,9 +205,11 @@ const CSS = `
 .shr-prev .fr{box-shadow:0 6px 20px rgba(0,0,0,.6);border-radius:3px;overflow:hidden;animation:shr-in .22s ease-out backwards}
 .shr-prev.stk .fr{box-shadow:none;border-radius:0;overflow:visible}
 .shr-fmt{display:flex;gap:6px;margin-bottom:8px;overflow-x:auto;scrollbar-width:none}
-.shr-fmt button{height:28px;padding:0 11px;display:inline-flex;align-items:center;flex-shrink:0;border-radius:3px;font:inherit;font-size:12px;border:1px solid #2a475e;color:#8f98a0;background:#131a22;cursor:pointer}
-.shr-fmt button[aria-pressed=true]{color:#66c0f4;border-color:#66c0f4;background:rgba(102,192,244,.12)}
-.shr-fmt button i{font-style:normal;color:#546270;margin-left:5px}
+.shr-yr{display:flex;gap:6px;margin:0 -16px 10px;padding:0 16px;overflow-x:auto;scrollbar-width:none}.shr-yr::-webkit-scrollbar{display:none}
+.shr-yr .sep{width:1px;background:#2a475e;margin:5px 2px;flex-shrink:0}
+.shr-fmt button,.shr-yr button{height:28px;padding:0 11px;display:inline-flex;align-items:center;flex-shrink:0;border-radius:3px;font:inherit;font-size:12px;border:1px solid #2a475e;color:#8f98a0;background:#131a22;cursor:pointer}
+.shr-fmt button[aria-pressed=true],.shr-yr button[aria-pressed=true]{color:#66c0f4;border-color:#66c0f4;background:rgba(102,192,244,.12)}
+.shr-fmt button i,.shr-yr button i{font-style:normal;color:#546270;margin-left:5px}
 .shr-th{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .shr-th::-webkit-scrollbar{display:none}
 .shr-t{flex-shrink:0;text-align:center;font:inherit;font-size:10px;color:#8f98a0;background:none;border:0;padding:0;cursor:pointer}
@@ -215,6 +234,20 @@ const sheets = {};
 const cssSheet = f => sheets[f] ??= fetch(ROOT + 'assets/' + f).then(r => r.text()).then(t => { const s = new CSSStyleSheet(); s.replaceSync(t); return s; });
 const addOnce = (id, make) => { if (!document.getElementById(id)) { const el = make(); el.id = id; document.head.appendChild(el); } };
 
+// Fallback chains (Steam portrait covers 404 on some games, RA screenshots can be missing): the next address in data-alt.
+// Run again after a design's after() adds pictures (share-done.js); an image already wired is skipped
+function altChains(root) {
+    root.querySelectorAll('img[data-alt]:not([data-chain])').forEach(img => {
+        img.dataset.chain = 1;
+        const next = () => {
+            const alts = (img.dataset.alt || '').split('|').filter(Boolean);
+            if (!alts.length) { img.removeEventListener('error', next); img.style.visibility = 'hidden'; return; }
+            img.dataset.alt = alts.slice(1).join('|'); img.src = alts[0];
+        };
+        img.addEventListener('error', next);
+        if (img.complete && !img.naturalWidth && img.currentSrc) next();   // failed before it was wired
+    });
+}
 // A card drawn at full size in a shadow root, scaled to `scale`. Returns { el, card }
 export async function drawCard(design, scale) {
     const fr = document.createElement('div');
@@ -225,12 +258,7 @@ export async function drawCard(design, scale) {
     const sh = host.attachShadow({ mode: 'open' });
     sh.adoptedStyleSheets = [await (design.css ? cssSheet(design.css) : cardCss())];
     sh.innerHTML = design.html;
-    // Fallback chains (Steam portrait covers 404 on some games, RA screenshots can be missing)
-    sh.querySelectorAll('img[data-alt]').forEach(img => img.addEventListener('error', function next() {
-        const alts = (img.dataset.alt || '').split('|').filter(Boolean);
-        if (!alts.length) { img.removeEventListener('error', next); img.style.visibility = 'hidden'; return; }
-        img.dataset.alt = alts.slice(1).join('|'); img.src = alts[0];
-    }));
+    altChains(sh);
     fr.appendChild(host);
     return { el: fr, card: sh.firstElementChild, root: sh };
 }
@@ -300,12 +328,18 @@ export async function openShare(spec) {
     }
     // Picks that survive re-renders
     const unlocks = g ? [...g.unl].reverse() : [];
-    const st = { subject: 'game', format: 'story', design: null, unlock: unlocks[0]?.key ?? null };
-    const subjectOf = () => series ? { type: 'series', m: series } : recap ? { type: 'recap', r: recap } : st.subject === 'unlock' ? { type: 'unlock', g, u: unlocks.find(a => a.key === st.unlock) } : { type: 'game', g };
+    const st = { subject: 'game', format: 'story', design: null, unlock: unlocks[0]?.key ?? null, year: spec.year ?? null };
+    // Finished games: the years to pick from (every year the page's filters show), and the list cut to the picked one
+    const years = recap?.kind === 'shelf' ? doneModel(recap, null).years : null;
+    if (years && !years.some(y => y.y === st.year)) st.year = null;
+    let cut = null;
+    const cutFor = () => cut?.year === st.year ? cut : (cut = shelfCut(recap, st.year));
+    const subjectOf = () => series ? { type: 'series', m: series } : years ? { type: 'recap', r: cutFor() } : recap ? { type: 'recap', r: recap } : st.subject === 'unlock' ? { type: 'unlock', g, u: unlocks.find(a => a.key === st.unlock) } : { type: 'game', g };
 
     let current = null, gen = 0;
     async function render() {
         const my = ++gen;
+        if (years) { await doneFacts(cutFor().P); if (my !== gen) return; $('.shr-head .w').textContent = cutFor().label; }
         const all = designsFor(subjectOf(), ctx);
         const counts = Object.fromEntries(FORMATS.map(([f]) => [f, all.filter(d => d.kind === f).length]));
         if (!counts[st.format]) st.format = FORMATS.find(([f]) => counts[f])[0];
@@ -318,6 +352,7 @@ export async function openShare(spec) {
           ${g && unlocks.length ? `<div class="shr-seg" role="group" aria-label="What to share"><button data-sub="game" aria-pressed="${st.subject === 'game'}">This game</button><button data-sub="unlock" aria-pressed="${st.subject === 'unlock'}">An unlock</button></div>` : ''}
           ${u ? `<div class="shr-unl" role="group" aria-label="Pick an unlock">${unlocks.map(a => `<button data-u="${esc(a.key)}" aria-pressed="${a.key === st.unlock}" title="${esc(a.n)}"><img src="${esc(a.img)}" alt="" ${a.px ? 'style="image-rendering:pixelated"' : ''}>${a.r != null && a.r < 10 ? `<i>${a.r < 1 ? a.r.toFixed(1) : Math.round(a.r)}%</i>` : ''}</button>`).join('')}</div>
             <div class="shr-un"><b>${esc(u.n)}</b>${u.r != null ? `<span>${u.r < 1 ? u.r.toFixed(1) : Math.round(u.r * 10) / 10}%</span>` : ''}<em>${new Date(u.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</em></div>` : ''}
+          ${years ? `<div class="shr-yr" role="group" aria-label="Year"><button data-y="" aria-pressed="${st.year == null}">All years<i>${years.reduce((a, y) => a + y.n, 0)}</i></button><span class="sep"></span>${years.map(y => `<button data-y="${y.y}" aria-pressed="${y.y === st.year}">${y.y}<i>${y.n}</i></button>`).join('')}</div>` : ''}
           <div class="shr-prev${st.format === 'sticker' ? ' stk' : ''}"></div>
           <div class="shr-fmt" role="group" aria-label="Format">${FORMATS.filter(([f]) => counts[f]).map(([f, l]) => `<button data-f="${f}" aria-pressed="${f === st.format}">${l}<i>${counts[f]}</i></button>`).join('')}</div>
           <div class="shr-th" role="group" aria-label="Design"></div>
@@ -325,6 +360,8 @@ export async function openShare(spec) {
         body.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { st.subject = b.dataset.sub; st.design = null; render(); });
         body.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { st.unlock = b.dataset.u; render(); });
         body.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { st.format = b.dataset.f; st.design = null; render(); });
+        body.querySelectorAll('[data-y]').forEach(b => b.onclick = () => { st.year = b.dataset.y ? +b.dataset.y : null; render(); });
+        body.querySelector('.shr-yr [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
         body.querySelector('.shr-unl [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
         // Preview: the picked design scaled into the box (stickers up to 1.6× their size)
         const box = body.querySelector('.shr-prev'), bw = box.clientWidth - 24, bh = box.clientHeight - 24;
@@ -333,19 +370,21 @@ export async function openShare(spec) {
         if (my !== gen) return;
         box.appendChild(big.el); current = { card: big.card, design: d };
         // Thumbnails: every design of this format, 74px tall
-        const th = body.querySelector('.shr-th');
+        const th = body.querySelector('.shr-th'), drawn = [[d, big.root]];
         for (const x of list) {
             const b = document.createElement('button');
             b.className = 'shr-t'; b.setAttribute('aria-pressed', x.id === d.id); b.title = x.name;
             const t = await drawCard(x, Math.min(74 / x.h, 110 / x.w));
             if (my !== gen) return;
+            drawn.push([x, t.root]);
             b.append(t.el, document.createTextNode(x.name));
             b.onclick = () => { st.design = x.id; render(); };
             th.appendChild(b);
         }
         if (document.fonts) await document.fonts.ready;
         if (my !== gen) return;
-        fit(big.root); th.querySelectorAll('.fr > div').forEach(h => h.shadowRoot && fit(h.shadowRoot));
+        // A design that fills its box after it is in the page (share-done.js) lays out first, then titles and icons are fitted
+        for (const [x, r] of drawn) { if (x.after) { x.after(r); altChains(r); } fit(r); }
         body.querySelectorAll('[data-a]').forEach(b => b.onclick = () => act(b.dataset.a, b));
     }
 
@@ -353,13 +392,14 @@ export async function openShare(spec) {
     async function act(a, btn) {
         if (a === 'link') { try { await navigator.clipboard.writeText(link); toast('Link copied'); } catch { toast(link); } return; }
         const { card, design } = current;
-        const name = `${slug(g ? (st.subject === 'unlock' ? unlocks.find(x => x.key === st.unlock)?.n : g.title) : series ? series.name : recap.label)}-${design.id}.${design.kind === 'sticker' ? 'png' : 'jpg'}`;
+        const rl = years ? cutFor().label : recap?.label;
+        const name = `${slug(g ? (st.subject === 'unlock' ? unlocks.find(x => x.key === st.unlock)?.n : g.title) : series ? series.name : rl)}-${design.id}.${design.kind === 'sticker' ? 'png' : 'jpg'}`;
         const label = btn.innerHTML; btn.disabled = true; btn.textContent = 'Drawing…';
         try {
             const blob = await picture(card, design);
             const file = new File([blob], name, { type: blob.type });
             if (a === 'share' && navigator.canShare?.({ files: [file] })) {
-                await navigator.share({ files: [file], title: g ? plainT(g.title) : series ? series.name : recap.label }).catch(e => { if (e.name !== 'AbortError') throw e; });
+                await navigator.share({ files: [file], title: g ? plainT(g.title) : series ? series.name : rl }).catch(e => { if (e.name !== 'AbortError') throw e; });
             } else {
                 const url = URL.createObjectURL(blob), el = Object.assign(document.createElement('a'), { href: url, download: name });
                 document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
