@@ -16,6 +16,8 @@ Completions can be shared as a timeline, one year at a time, and Memory Card lis
 - improved: **Memory Card** shows finished games as a timeline
   The year's months down a line in the year's colour, each game as a row with its day, art, tier and the achievement that closed it. Steam and Xbox beaten games now name the achievement that beat them, and Homebrew and Hack games show their tag.
 - improved: **Memory Card** marks beaten games with a medal, like the rest of the site
+- fix: **Memory Card** shows the newest version on the first open after an update
+  Before, the app showed the copy it had kept from last time, and the new one only on the next visit.
 
 ## v26.12.09
 Analytics gets five more share cards for any period, All time too

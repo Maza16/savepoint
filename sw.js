@@ -67,7 +67,7 @@ self.addEventListener('activate', event => {
   );
 });
 
-// Fetch — network-first for JSON data, stale-while-revalidate for everything else
+// Fetch — network-first for JSON data and Memory Card pages, stale-while-revalidate for everything else
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
 
@@ -76,13 +76,17 @@ self.addEventListener('fetch', event => {
   // The deployed version, read by assets/update-notice.js: always from the network, never cached
   if (url.pathname === BASE + 'version.json') return;
 
-  const isData = url.pathname.startsWith(BASE + 'data/') ||
+  // Memory Card's pages and year list count as data: every data deploy rebuilds them (the recap is in the HTML), and the page
+  // has no update notice, so a cached copy would show last deploy's year. Its share pictures and videos stay cached
+  const mc = url.pathname.startsWith(BASE + 'memory-card/') && /(\/|\.html|years\.json)$/.test(url.pathname);
+  const isData = mc || url.pathname.startsWith(BASE + 'data/') ||
                  url.pathname.startsWith(BASE + 'changelog.md');
 
   if (isData) {
-    // Network-first: always try fresh data, fall back to cache if offline
+    // Network-first: always try fresh data, fall back to cache if offline. Memory Card revalidates past
+    // GitHub Pages' 10-minute HTTP cache too, or a deploy would still show up late
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, mc ? { cache: 'no-cache' } : undefined)
         .then(res => {
           const clone = res.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
