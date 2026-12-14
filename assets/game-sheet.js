@@ -144,6 +144,7 @@ export function GameSheet({ g: hint, backLabel, onBack, onClose, profileLink = t
     const g = { ...hint, ...(hint.p === 'steam' ? { icon: steamHeader(hint.id) } : {}), ...(info ?? {}) };
     for (const k of Object.keys(hint)) if (g[k] == null) g[k] = hint[k];
     const loading = info == null;
+    // Steam's cover is its banner, the same address as the art fallback: real art, not the icon stand-in (mosaic)
     const art = useArtSrc([g.art, g.artFallback, g.icon]);
     const list = useMemo(() => {
         if (!info?.achs) return [];
@@ -169,7 +170,7 @@ export function GameSheet({ g: hint, backLabel, onBack, onClose, profileLink = t
             h(SheetHead, {
                 dragRef, back: !!onBack,
                 art: art.src && h('div', { className: 'art-bg art-sheet' }, h('img', { src: art.src, alt: '', ref: art.ref, onLoad: art.onLoad, onError: art.onError,
-                    className: `${g.p === 'ra' && !g.wide ? 'px' : ''} ${art.src === g.icon ? 'art-icon' : ''} ${art.loaded ? 'loaded' : ''}` })),
+                    className: `${g.p === 'ra' && !g.wide ? 'px' : ''} ${art.src === g.icon && art.src !== g.artFallback ? 'art-icon' : ''} ${art.loaded ? 'loaded' : ''}` })),
                 cover: h(Cover, { g }),
                 title: T.base || h('span', { className: 'shimmer inline-block h-4 w-40 rounded' }),
                 sub: T.sub,

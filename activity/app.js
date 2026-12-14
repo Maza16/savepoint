@@ -661,7 +661,7 @@ const TileCover = ({ game: g }) => {
 const PlayingTile = ({ game: g }) => {
     const isRA = g.platform === 'ra';
     const { baseTitle, isSubset, tags } = isRA ? parseTitle(g.name) : { baseTitle: g.name };
-    const pct = g.progress?.total ? Math.round(g.progress.unlocked / g.progress.total * 100) : null;
+    const pct = g.progress?.total ? Math.floor(g.progress.unlocked / g.progress.total * 100) : null;
     const rgb = PLATFORM_RGB[g.platform];
     return (
         <a {...gameProps(g.platform, g.gameId, { title: g.name, icon: g.icon })}

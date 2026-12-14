@@ -3,6 +3,13 @@
 ## v26.12.14
 Activity shows each play session of a day, and Completions counts only the hours played in that year
 
+### Steam
+
+- fix: **Renamed games** show their current store name everywhere
+  Steam kept a renamed game's old name in its achievement list, so a renamed game could show its old name in its sheet.
+- fix: **Game sheets** show the game's banner behind the header when it has no hero art
+  It showed the library mosaic meant for games with no art at all. The Series sheets had the same problem.
+
 ### Completions
 
 - fix: **Hours played** count only the play logged in that year
@@ -16,6 +23,8 @@ Activity shows each play session of a day, and Completions counts only the hours
   Tap "2 sessions" under the row to see each one: when it ran, how long, and how many achievements it brought. Tapping the row itself still opens the game.
 - fix: **Playing** splits a session past midnight between the two days
   The weekly strip and days played count each day's share, like the rest of Activity.
+- fix: **Playing** rounds progress down, like the game sheet
+  A game at 10 of 35 shows 28%, not 29%, so 100% only ever means finished.
 
 ### Structure
 

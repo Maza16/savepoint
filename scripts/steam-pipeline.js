@@ -198,10 +198,11 @@ async function executeProfileExtraction() {
     const recentRes = await steamGet(url.recentlyPlayed(15));
     const recent = recentRes.response?.games ?? [];
 
+    const ownedNames = new Map(owned.map(g => [g.appid, g.name]));
     payload.recentlyPlayed = recent
         .map(g => ({
             appId:             g.appid,
-            name:              g.name,
+            name:              ownedNames.get(g.appid) || g.name,   // current store name (see enrichedProgress)
             playtime2Weeks:    g.playtime_2weeks   ?? 0,
             playtimeForever:   g.playtime_forever  ?? 0,
             iconUrl:           g.img_icon_url
@@ -575,6 +576,7 @@ function serializeLocally(payload, achievementProgress, sentinelCache, owned) {
     const ownedMap = {};
     (owned || []).forEach(g => {
         ownedMap[g.appid] = {
+            name:            g.name || null,
             playtimeForever: g.playtime_forever ?? 0,
             lastPlayedTs:    g.rtime_last_played
                 ? new Date(g.rtime_last_played * 1000).toISOString()
@@ -585,12 +587,14 @@ function serializeLocally(payload, achievementProgress, sentinelCache, owned) {
         };
     });
 
-    // Enrich achievementProgress entries with playtime + icon data
+    // Enrich achievementProgress entries with playtime + icon data, and the owned-games name: a renamed
+    // game keeps its old name in the achievement schema and recently played (Drunken Goddess Reflux
+    // was still "PUKEY GODDESS SHOT TRICK" there), while owned games has the store's current one
     const enrichedProgress = {};
     for (const [appId, data] of Object.entries(achievementProgress)) {
         const om = ownedMap[Number(appId)];
         enrichedProgress[appId] = om
-            ? { appId: Number(appId), ...data, playtimeForever: om.playtimeForever, lastPlayedTs: om.lastPlayedTs, iconUrl: om.iconUrl }
+            ? { appId: Number(appId), ...data, gameName: om.name ?? data.gameName, playtimeForever: om.playtimeForever, lastPlayedTs: om.lastPlayedTs, iconUrl: om.iconUrl }
             : { appId: Number(appId), ...data };
     }
 

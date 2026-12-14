@@ -1203,7 +1203,7 @@
           const t = g.platform === 'ra' ? _parseTitle(g.name) : { baseTitle: g.name, isSubset: false, tags: [] };
           const badges = (t.isSubset ? `<span style="${_BADGE_BASE}border:1px solid rgba(229,177,67,0.3);background:rgba(229,177,67,0.1);color:#c8a84b;">Subset</span>` : _tildeBadgesHtml(t.tags))
             + (g.beaten ? `<span style="${_BADGE_BASE}border:1px solid rgba(184,196,206,0.25);background:#2a3440;color:#c6d4df;" title="Beaten, still playing it">Beaten</span>` : '');
-          const pct = g.progress?.total ? Math.round(g.progress.unlocked / g.progress.total * 100) : null;
+          const pct = g.progress?.total ? Math.floor(g.progress.unlocked / g.progress.total * 100) : null;
           const cells = g.weeks.map(v => { const a = alpha(v); return `<i style="height:9px;border-radius:1px;background:${a ? `rgba(${rgb},${a})` : '#243444'};"></i>`; }).join('');
           return `
             <a href="./profile/${g.platform}/?game=${encodeURIComponent(g.gameId)}" data-game="${g.platform}:${esc(g.gameId)}" data-game-title="${esc(g.name)}" data-game-icon="${esc(icon || '')}" class="flex flex-col min-w-0 bg-[#1b2838] border border-[#2a475e] rounded-[2px] overflow-hidden hover:border-[#4c9be8] transition-colors">
