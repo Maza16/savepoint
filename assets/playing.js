@@ -5,7 +5,7 @@
 // RA and Steam only: rotation is measured in play time, and Xbox reports none (judging it by
 // unlocks would miss games played without unlocking anything).
 // Plain ES module (no JSX), imported by the Activity page and, via import(), by the hub.
-import { toMs, dayKey, addDays, keyToDate } from './time.js';
+import { toMs, dayKey, addDays, keyToDate, splitByDay } from './time.js';
 import { raIcon } from './ra-icon.js';
 
 // 13 weeks, so the weekly play strip and the session stats cover the same days
@@ -86,8 +86,14 @@ export async function loadPlaying(fetchJson, base = './', now = Date.now()) {
             g.consoleName ??= meta.console ?? null;
             g.minutes += s.minutes;
             g.sessions++;
-            g.weeks[weekOf(end)] += s.minutes;
-            g.dayKeys.add(dayKey(end));
+            // A session past midnight counts on each day by the share played on it (week cells, days played)
+            const parts = splitByDay(toMs(s.start) || end, end), span = parts.reduce((n, x) => n + x.ms, 0);
+            for (const x of parts) {
+                const at = keyToDate(x.key).getTime();
+                if (at < startMs) continue;
+                g.weeks[weekOf(at)] += span ? s.minutes * x.ms / span : s.minutes;
+                g.dayKeys.add(x.key);
+            }
             g.activity.push(end);
         }
     }
@@ -167,7 +173,7 @@ export async function loadPlaying(fetchJson, base = './', now = Date.now()) {
         const group = groupOf(ago, g.minutes);
         if (!group || (beatenMs && group !== 'playing')) return null;
         const { dayKeys, activity: _a, ...rest } = g;
-        return { ...rest, name: g.name ?? `#${g.gameId}`, cover, progress, totalMinutes, lastMs, daysAgo: ago, days, beaten: !!beatenMs, group };
+        return { ...rest, weeks: rest.weeks.map(Math.round), name: g.name ?? `#${g.gameId}`, cover, progress, totalMinutes, lastMs, daysAgo: ago, days, beaten: !!beatenMs, group };
     }))).filter(Boolean).sort((a, b) => b.lastMs - a.lastMs);
 
     const groups = Object.fromEntries(PLAYING_GROUPS.map(x => [x.id, out.filter(g => g.group === x.id)]));

@@ -48,6 +48,30 @@ const local = t => {
     const p = Object.fromEntries(partsFmt.formatToParts(new Date(t)).map(x => [x.type, x.value]));
     return { year: +p.year, month: +p.month, day: `${p.year}-${p.month}-${p.day}`, hour: +p.hour, weekday: WEEKDAYS.indexOf(p.weekday) };
 };
+// The owner's next midnight after t (the zone's offset read at that moment, twice for a DST change)
+const fullFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const offsetAt = t => {
+    const p = Object.fromEntries(fullFmt.formatToParts(new Date(t)).map(x => [x.type, x.value]));
+    return Date.UTC(+p.year, p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(t / 1000) * 1000;
+};
+const nextMidnight = t => {
+    const [y, m, d] = local(t).day.split('-').map(Number), wall = Date.UTC(y, m - 1, d + 1);
+    return wall - offsetAt(wall - offsetAt(wall));
+};
+// A session past midnight counts on each day by the share played on it (like Activity and Analytics).
+// Pieces: { t (piece end), minutes, ...local of the piece }; the last piece carries the whole session (`full`)
+const splitSession = (start, end, minutes) => {
+    const out = [];
+    for (let a = Math.min(start, end); ;) {
+        const cut = nextMidnight(a), b = Math.min(cut, end);
+        if (b >= end) { out.push({ t: end, share: end - a, ...local(end) }); break; }
+        out.push({ t: b, share: b - a, ...local(b - 1) });
+        a = b;
+    }
+    const span = Math.max(end - Math.min(start, end), 1);
+    return out.map((x, i) => ({ t: x.t, minutes: out.length === 1 ? minutes : minutes * x.share / span, full: i === out.length - 1 ? minutes : 0,
+        year: x.year, month: x.month, day: x.day, hour: x.hour, weekday: x.weekday }));
+};
 const parseTitle = title => {
     const tags = [];
     const base = String(title ?? '').replace(/~([^~]+)~\s*/g, (_, tag) => { tags.push(tag); return ''; }).trim();
@@ -125,7 +149,7 @@ for (const platform of ['ra', 'steam', 'xbox']) {
 }
 unlocks.sort((a, b) => a.t - b.t);
 
-const sessions = [];  // { key, t (end ms), minutes, ...local }
+const sessions = [];  // one per day a session touched: { key, t (piece end ms), minutes, full (the whole session's minutes on its last piece, else 0), ...local }
 let trackedFrom = Infinity;
 for (const platform of ['steam', 'ra']) {
     const dir = path.join(ROOT, `data/${platform}/playtime`);
@@ -143,7 +167,7 @@ for (const platform of ['steam', 'ra']) {
                     cover: platform === 'steam' ? `${STEAM_CDN}/${s.gameId}/header.jpg` : null,
                     hero: platform === 'steam' ? `${STEAM_CDN}/${s.gameId}/library_hero.jpg` : null, total: 0, unlocked: 0 };
             }
-            sessions.push({ key, platform, t, minutes: s.minutes, ...local(t) });
+            for (const piece of splitSession(ms(s.start) || t, t, s.minutes)) sessions.push({ key, platform, ...piece });
         }
     }
 }
@@ -213,7 +237,7 @@ function buildYear(year) {
     const per = {};
     const slot = k => per[k] ??= { key: k, unlocks: 0, minutes: 0, sessions: 0, first: Infinity, last: 0 };
     for (const u of us) { const g = slot(u.key); g.unlocks++; g.first = Math.min(g.first, u.t); g.last = Math.max(g.last, u.t); }
-    for (const s of ss) { const g = slot(s.key); g.minutes += s.minutes; g.sessions++; g.first = Math.min(g.first, s.t); g.last = Math.max(g.last, s.t); }
+    for (const s of ss) { const g = slot(s.key); g.minutes += s.minutes; if (s.full) g.sessions++; g.first = Math.min(g.first, s.t); g.last = Math.max(g.last, s.t); }
     const minutes = ss.reduce((n, s) => n + s.minutes, 0);
 
     // Play time exists from the first logged session (2026-03-25). A year with it ranks by time, others by unlocks
@@ -226,7 +250,7 @@ function buildYear(year) {
 
     const ranked = Object.values(per).sort((a, b) => byTime ? (b.minutes - a.minutes || b.unlocks - a.unlocks) : (b.unlocks - a.unlocks || b.last - a.last));
     const top = ranked.slice(0, TOP).map(g => ({
-        ...gameCard(g.key), unlocks: g.unlocks, minutes: g.minutes || undefined, sessions: g.sessions || undefined,
+        ...gameCard(g.key), unlocks: g.unlocks, minutes: Math.round(g.minutes) || undefined, sessions: g.sessions || undefined,
         share: round1(100 * (byTime ? g.minutes / minutes : g.unlocks / us.length)),
         total: games[g.key]?.total || undefined, unlockedAll: games[g.key]?.unlocked || undefined, tier: tierOf(g.key) ?? undefined,
     }));
@@ -243,6 +267,7 @@ function buildYear(year) {
         months[s.month - 1].minutes += s.minutes;
         (days[s.day] ??= { unlocks: 0, minutes: 0, games: {} }).minutes += s.minutes;
     }
+    for (const m of months) m.minutes = Math.round(m.minutes);
     const dayKeys = Object.keys(days).sort();
     let streak = { days: 0 }, run = 0, start = null;
     dayKeys.forEach((d, i) => {
@@ -256,7 +281,7 @@ function buildYear(year) {
     // Year heatmap: one number per day of the year (unlocks; the page draws it), from 1 Jan
     const yearDays = (Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / 864e5;
     const heat = Array.from({ length: yearDays }, (_, i) => days[addDay(`${year}-01-01`, i)]?.unlocks ?? 0);
-    const played = byTime ? Array.from({ length: yearDays }, (_, i) => days[addDay(`${year}-01-01`, i)]?.minutes ?? 0) : undefined;
+    const played = byTime ? Array.from({ length: yearDays }, (_, i) => Math.round(days[addDay(`${year}-01-01`, i)]?.minutes ?? 0)) : undefined;
 
     const PARTS = [['morning', 'Morning', '05–12', [5, 6, 7, 8, 9, 10, 11]], ['afternoon', 'Afternoon', '12–17', [12, 13, 14, 15, 16]],
         ['evening', 'Evening', '17–22', [17, 18, 19, 20, 21]], ['night', 'Night', '22–05', [22, 23, 0, 1, 2, 3, 4]]];
@@ -284,7 +309,7 @@ function buildYear(year) {
         unlocks: us.length, byPlatform, games: gameKeys.length, gamesBy,
         newGames: gameKeys.filter(k => firstEver[k] === year).length,
         completed: yearDone.filter(c => c.tier === 'completed').length, beaten: yearDone.filter(c => c.tier === 'beaten').length,
-        minutes: byTime ? minutes : undefined, sessions: byTime ? ss.length : undefined,
+        minutes: byTime ? Math.round(minutes) : undefined, sessions: byTime ? ss.filter(s => s.full).length : undefined,
         points: us.filter(u => u.platform === 'ra').reduce((n, u) => n + u.p, 0) || undefined,
         gamerscore: us.filter(u => u.platform === 'xbox').reduce((n, u) => n + u.p, 0) || undefined,
         activeDays: dayKeys.length, rare: us.filter(u => u.r != null && u.r < 10).length,
@@ -315,7 +340,7 @@ function buildYear(year) {
         series: inSeries ? Math.round(100 * share(inSeries.unlocks)) : 0, seriesName: inSeries?.name,
         hardcore: raUs.length >= 20 ? Math.round(100 * share(raUs.filter(u => u.hc).length, raUs.length)) : 0, raUnlocks: raUs.length,
         retro: Math.round(100 * share(byPlatform.ra)),
-        longest: ss.reduce((n, x) => Math.max(n, x.minutes), 0),
+        longest: ss.reduce((n, x) => Math.max(n, x.full), 0),
         bestDay: best ? days[best].unlocks : 0,
     };
 

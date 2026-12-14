@@ -56,6 +56,7 @@ svg.mk { width: .92em; height: .92em; vertical-align: -.1em; flex-shrink: 0; } .
 .hd { display: flex; align-items: flex-end; gap: 36px; margin: 22px 0 36px; flex-shrink: 0; }
 .hd .num { font-size: 176px; color: var(--c); letter-spacing: -.03em; }
 .hd p { font-size: 30px; line-height: 1.36; color: var(--ink2); white-space: nowrap; padding-bottom: 2px; } .hd p b { color: #fff; font-weight: 700; } .hd p .g, .hd p .s { font-weight: 700; }
+.hd p u.sn { text-decoration: none; font-size: .72em; font-weight: 500; color: var(--ink2); border: 1px solid rgba(255, 255, 255, .2); border-radius: .4em; padding: .05em .45em; margin-left: .35em; vertical-align: .12em; }
 .post .hd { margin: 16px 0 28px; } .post .hd .num { font-size: 150px; }
 .wide .hd { display: block; margin: 16px 0 0; } .wide .hd .num { font-size: 136px; } .wide .hd p { font-size: 22px; line-height: 1.42; margin-top: 18px; }
 

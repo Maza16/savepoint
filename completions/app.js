@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Star, Gem, ChevronDown, Flame, Feather, Check, Plus, Medal, Clock, Share2 } from 'lucide-react';
-import { TZ, fmtDate, monthKey, yearOf, keyToDate, dayKey, toMs } from '../assets/time.js';
+import { TZ, fmtDate, monthKey, yearOf, keyToDate, dayKey, toMs, splitByDay } from '../assets/time.js';
 import { raIcon } from '../assets/ra-icon.js';
 import { gameProps } from '../assets/game-sheet.js';
 
@@ -367,21 +367,49 @@ const TimelineGroup = ({ label, icon, count, children }) => (
     </div>
 );
 
-const YearSummary = ({ items }) => {
+// Hours played in a year come from the play log (data/{ra,steam}/playtime/{YYYY}.json), which starts when the site began
+// syncing: never a finished game's lifetime playtime (Terraria's 506h are years of play). A session over New Year counts
+// on each side by its share. Returns { from: first logged day, years: { YYYY: { 'steam-413150': minutes } } }
+const LOG_FIRST_YEAR = 2026;      // no play log exists before the template did
+async function loadLogged(years) {
+    const out = { from: null, years: {} };
+    const files = years.filter(y => y >= LOG_FIRST_YEAR).flatMap(y => ['ra', 'steam'].map(p => [p, y]));
+    await Promise.all(files.map(([p, y]) => fetch(`../data/${p}/playtime/${y}.json`).then(r => r.ok ? r.json() : null).catch(() => null).then(f => {
+        for (const s of f?.sessions ?? []) {
+            const a = toMs(s.start), b = toMs(s.end), key = `${p}-${s.gameId}`, from = dayKey(a);
+            if (!out.from || from < out.from) out.from = from;
+            const parts = splitByDay(a, b), span = parts.reduce((n, x) => n + x.ms, 0);
+            for (const x of parts) { const yr = (out.years[x.key.slice(0, 4)] ??= {}); yr[key] = (yr[key] ?? 0) + (span ? s.minutes * x.ms / span : s.minutes); }
+        }
+    })));
+    return out;
+}
+// Minutes the year's finished games were played in that year, and from which day the log covers it (null: the whole year)
+const yearHours = (logged, year, items) => {
+    if (!logged?.from || +logged.from.slice(0, 4) > +year) return null;
+    const yr = logged.years[year] ?? {};
+    return { mins: items.reduce((n, i) => n + (yr[`${i.platform}-${i.gameId}`] ?? 0), 0), since: logged.from > `${year}-01-01` ? logged.from : null };
+};
+const sinceLabel = key => keyToDate(key).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+
+const YearSummary = ({ items, year, logged }) => {
     const done = items.filter(isComplete).length;
     const beaten = items.length - done;
-    const mins = items.reduce((sum, i) => sum + (i.playtime || 0), 0);
+    const yh = yearHours(logged, year, items), mins = yh?.mins ?? 0;
     const parts = [];
     // Same marks as a closed year's line: ★ completed (gold), medal beaten (silver), clock played
     if (done) parts.push(<span key="d" className="inline-flex items-center gap-1"><Star size={11} fill="currentColor" className="text-[#e5b143]" /><b className="text-[#e5b143] font-semibold">{done}</b> completed</span>);
     if (beaten) parts.push(<span key="b" className="inline-flex items-center gap-1"><Medal size={12} className="text-[#b8c4ce]" /><b className="text-[#b8c4ce] font-semibold">{beaten}</b> beaten</span>);
-    if (mins >= 60) parts.push(<span key="h" className="inline-flex items-center gap-1"><Clock size={11} /><b className="text-[#c6d4df] font-semibold">{Math.round(mins / 60).toLocaleString()}h</b> played</span>);
-    return <span className="text-[12px] text-[#8f98a0] inline-flex flex-wrap items-center gap-y-0.5">{parts.flatMap((p, i) => i ? [<span key={`s${i}`} className="mx-1.5 text-[#546270]">·</span>, p] : [p])}</span>;
+    if (mins >= 60) parts.push(<span key="h" className="inline-flex items-center gap-1"><Clock size={11} /><b className="text-[#c6d4df] font-semibold">{Math.round(mins / 60).toLocaleString()}h</b>{yh.since ? <span className="cpill ml-1">since {sinceLabel(yh.since)}</span> : ' played'}</span>);
+    // Hours with a scope ("since 17 Nov") don't fit beside the counts at 450px: they take their own line, no dot before it
+    const own = yh?.since && mins >= 60 && parts.length > 1;
+    const dotted = own ? parts.slice(0, -1) : parts;
+    return <span className="text-[12px] text-[#8f98a0] inline-flex flex-wrap items-center gap-y-1">{dotted.flatMap((p, i) => i ? [<span key={`s${i}`} className="mx-1.5 text-[#546270]">·</span>, p] : [p])}{own && <span className="basis-full h-0" />}{own && parts[parts.length - 1]}</span>;
 };
 
 // An open year. Phone: month timeline, highlights and rows in date order. Desktop: completed
 // games three across, then beaten rows three across.
-const YearOpen = ({ year, items, rarest, onToggle, onShare }) => {
+const YearOpen = ({ year, items, rarest, logged, onToggle, onShare }) => {
     const months = groupByMonth(items);
     const done = items.filter(isComplete);
     const beaten = items.filter(i => !isComplete(i));
@@ -392,7 +420,7 @@ const YearOpen = ({ year, items, rarest, onToggle, onShare }) => {
             <div className="flex items-center gap-2">
                 <button onClick={onToggle} className="flex-1 min-w-0 flex items-baseline gap-3 text-left group outline-none">
                     <span className="text-[22px] font-semibold text-white leading-none">{year}</span>
-                    <YearSummary items={items} />
+                    <YearSummary items={items} year={year} logged={logged} />
                 </button>
                 {onShare && (
                     <button className="share-btn shrink-0 anim-fade" onClick={onShare} aria-label={`Share ${year}`} title={`Share ${year}`}><Share2 size={14} /></button>
@@ -538,6 +566,7 @@ const App = () => {
         loadBeaten('xbox').then(setBeatenXboxGames);
         loadBeaten('steam').then(setBeatenSteamGames);
     }, []);
+    const [logged, setLogged] = useState(null);
 
     const pool = useMemo(() => {
         const raTotals     = Object.fromEntries((raProfile?.gameAwardsAndProgress?.results ?? []).map(g => [g.gameId, g.maxPossible]));
@@ -553,6 +582,9 @@ const App = () => {
         return all.sort((a, b) => new Date(b.completedAt) - new Date(a.completedAt));
     }, [raProfile, raArt, steamProfile, beatenSteamGames, xboxProfile, beatenXboxGames, showBeaten, hiddenTags]);
     const completions = useMemo(() => platform === 'all' ? pool : pool.filter(c => c.platform === platform), [pool, platform]);
+    // The play log of every year with a finished game (from LOG_FIRST_YEAR), for hours played in the year
+    const poolYears = useMemo(() => [...new Set(pool.map(c => +dayKey(c.completedAt).slice(0, 4)))].sort().join(), [pool]);
+    useEffect(() => { if (poolYears) loadLogged([...new Set([...poolYears.split(',').map(Number), new Date().getFullYear()])]).then(setLogged); }, [poolYears]);
     const platformCounts = useMemo(() => {
         const n = { all: pool.length, ra: 0, steam: 0, xbox: 0 };
         pool.forEach(c => { n[c.platform] += 1; });
@@ -596,12 +628,13 @@ const App = () => {
         items: completions.map(c => {
             const d = dayKey(c.completedAt), top = isComplete(c), rare = top ? c.rarest ?? rarest[`${c.platform}-${c.gameId}`] : null;
             return { p: c.platform, id: String(c.gameId), top, at: toMs(c.completedAt), y: +d.slice(0, 4), mo: +d.slice(5, 7) - 1, day: +d.slice(8, 10),
-                name: c.gameName, console: c.console ?? null, pt: c.playtime || 0,
+                name: c.gameName, console: c.console ?? null, pt: c.playtime || 0, ym: logged?.years[d.slice(0, 4)]?.[`${c.platform}-${c.gameId}`] ?? 0,
                 fact: top ? (rare ? { n: rare.n, r: rare.r } : null) : c.lastAchName ? { n: c.lastAchName, r: c.lastAchGlobalPct ?? null } : null,
                 icon: c.platform === 'ra' ? c.rawIcon : c.platform === 'xbox' ? c.xIcon : c.iconUrl,
                 shot: c.platform === 'ra' ? c.artUrl : null, headerUrl: c.platform === 'steam' ? c.artUrl : null, hero: c.platform === 'xbox' ? c.xHero : null };
         }),
-    }, [completions, loading, platform, rarest]);
+        loggedFrom: logged?.from ?? null,
+    }, [completions, loading, platform, rarest, logged]);
     const openShareFor = year => shareShelf && import('../assets/share.js').then(m => m.openShare({ kind: 'recap', recap: shareShelf, year }));
 
     return (
@@ -707,7 +740,7 @@ const App = () => {
                             return segs;
                         }, []).map(seg => seg.open ? (
                             <div key={seg.year} className="anim-fade">
-                                <YearOpen year={seg.year} items={seg.items} rarest={rarest} onToggle={() => toggleYear(seg.year)} onShare={shareShelf ? () => openShareFor(+seg.year) : null} />
+                                <YearOpen year={seg.year} items={seg.items} rarest={rarest} logged={logged} onToggle={() => toggleYear(seg.year)} onShare={shareShelf ? () => openShareFor(+seg.year) : null} />
                             </div>
                         ) : (
                             <div key={`closed-${seg.years[0].year}`} className="grid grid-cols-1 md:grid-cols-2 md:gap-x-8 border-b border-[#22344a]">

@@ -32,12 +32,16 @@ const bgUrl = g => !g ? '' : g.p === 'steam' ? (g.headerUrl || S(g.id).head) : g
 const bgs = g => g ? `${im(bgUrl(g), 'bg')}<div class="scrim"></div>` : '';
 
 // ── The model: the page's list cut to a year ──
-// r.items (completions/app.js shareShelf): { p, id, top, at (ms), y, mo, day, name, console, pt, fact, icon, shot, headerUrl, hero }
+// r.items (completions/app.js shareShelf): { p, id, top, at (ms), y, mo, day, name, console, pt (lifetime), ym (minutes in its year,
+// from the play log), fact, icon, shot, headerUrl, hero }; r.loggedFrom: the play log's first day (hours exist only from there)
 export function doneModel(r, year) {
     const all = [...r.items].sort((a, b) => a.at - b.at), items = all.filter(e => year == null || e.y === year), now = new Date();
     const ys = [...new Set(all.map(e => e.y))].sort((a, b) => b - a);
     return { year, plat: r.plat, platName: r.platName, running: year === now.getFullYear(), nowYear: now.getFullYear(), nowMonth: now.getMonth(),
-        top: items.filter(e => e.top).length, beaten: items.filter(e => !e.top).length, minutes: items.reduce((a, e) => a + (e.pt || 0), 0),
+        top: items.filter(e => e.top).length, beaten: items.filter(e => !e.top).length,
+        // Hours played in the year(s), from the play log only; null when the log doesn't reach the year. since: the log began within it
+        minutes: !r.loggedFrom || (year != null && +r.loggedFrom.slice(0, 4) > year) ? null : items.reduce((a, e) => a + (e.ym || 0), 0),
+        since: !r.loggedFrom ? null : year == null ? r.loggedFrom : r.loggedFrom > `${year}-01-01` && +r.loggedFrom.slice(0, 4) === year ? r.loggedFrom : null,
         years: ys.map(y => ({ y, n: all.filter(e => e.y === y).length })), items };
 }
 
@@ -72,12 +76,14 @@ const n = P => P.items.length;
 const newest = P => P.items[P.items.length - 1];
 function head(P) {
     const tw = TOPWORD[P.plat] ?? 'completed', marks = [P.top ? `<span class="g">${STAR} ${P.top} ${tw}</span>` : '', P.beaten ? `<span class="s">${MEDAL} ${P.beaten} beaten</span>` : ''].filter(Boolean).join(' · ');
-    const first = P.years[P.years.length - 1]?.y, hours = P.minutes >= 60 ? `<b>${hm(P.minutes).replace(/ \d+m$/, '')}</b> played` : '';
+    const first = P.years[P.years.length - 1]?.y, hours = P.minutes >= 60 ? `<b>${Math.round(P.minutes / 60).toLocaleString('en-US')}h</b> played${P.since ? ` <u class="sn">since ${sinceOf(P)}</u>` : ''}` : '';
     if (P.year) return `<div class="hd"><div class="num">${P.year}</div><p><b>${n(P)}</b> game${n(P) === 1 ? '' : 's'} finished${P.running ? ' so far' : ''}<br>${marks}${hours ? `<br>${hours}` : ''}</p></div>`;
     return `<div class="hd"><div class="num">${n(P)}</div><p>game${n(P) === 1 ? '' : 's'} finished <b>since ${first}</b><br>${marks}${hours ? `<br>${hours}` : ''}</p></div>`;
 }
 // Groups in the order of the list given: the months of a year, or the years of all time
 const keyOf = (P, e) => P.year ? e.mo : e.y;
+// "17 Nov" within a year, "Nov 2026" on All years
+const sinceOf = P => { const [y, m, d] = P.since.split('-').map(Number), mo = new Date(y, m - 1, d).toLocaleDateString('en-GB', { month: 'short' }); return P.year ? `${d} ${mo}` : `${mo} ${y}`; };
 const groupsOf = (P, list = P.items) => { const out = []; for (const e of list) { const key = keyOf(P, e), g = out[out.length - 1]; if (g && g.key === key) g.items.push(e); else out.push({ key, label: P.year ? MON[e.mo] : String(e.y), items: [e] }); } return out; };
 
 // ── A · Timeline ──
@@ -154,10 +160,10 @@ function layoutB(box, P) {
     box.innerHTML = U.map(u => `<div class="uc${u.items.length ? ' on' : ''}">${u.items.map(e => tile(e, T)).join('')}${u.items.length ? `<span class="n" style="order:99">${u.items.length}</span>` : ''}<i class="${u.items.length ? 'ring' : 'dot'}"></i><span class="lb">${U.length > 12 ? "'" + u.label.slice(2) : u.label}</span></div>`).join('');
 }
 function facts(P) {
-    const U = unitsOf(P), busy = U.reduce((m, u) => (u.items.length > m.items.length ? u : m)), long = P.items.reduce((m, e) => ((e.pt || 0) > (m?.pt ?? 0) ? e : m), null), rare = P.items.filter(e => e.fact?.r != null).sort((a, b) => a.fact.r - b.fact.r)[0];
+    const U = unitsOf(P), busy = U.reduce((m, u) => (u.items.length > m.items.length ? u : m)), long = P.minutes == null ? null : P.items.reduce((m, e) => ((e.ym || 0) >= 60 && (e.ym || 0) > (m?.ym ?? 0) ? e : m), null), rare = P.items.filter(e => e.fact?.r != null).sort((a, b) => a.fact.r - b.fact.r)[0];
     const f = []; if (n(P) > 1 && busy.items.length > 1) f.push([P.year ? 'Busiest month' : 'Busiest year', `${busy.long} · ${busy.items.length} games`]);
-    // The number goes in the label, so a long name is the only thing an ellipsis can cut ("Longest · 87h", then the name)
-    if (long) f.push(n(P) > 1 ? [`Longest · ${hm(long.pt).replace(/ \d+m$/, '')}`, parseT(long.name).base] : ['Played', hm(long.pt)]); else if (rare) f.push([`Rarest finish · ${rr(rare.fact.r)}%`, parseT(rare.name).base]);
+    // The number goes in the label, so a long name is the only thing an ellipsis can cut ("Most played · 12h", then the name)
+    if (long) f.push(n(P) > 1 ? [`Most played · ${hm(long.ym).replace(/ \d+m$/, '')}`, parseT(long.name).base] : ['Played', hm(long.ym)]); else if (rare) f.push([`Rarest finish · ${rr(rare.fact.r)}%`, parseT(rare.name).base]);
     return f.length ? `<div class="f2">${f.map(([l, v]) => `<div><span>${l}</span><b>${esc(v)}</b></div>`).join('')}</div>` : '';
 }
 const monthsCard = P => `<div class="card wide vb" style="--c:${accent(P)}">${bgs(newest(P))}<div class="l">${lab(P)}${head(P)}${facts(P)}<div class="sp"></div>@@ID@@</div><div class="rc"><div class="ax" data-lay="b"></div></div></div>`;

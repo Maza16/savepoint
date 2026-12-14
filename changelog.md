@@ -1,12 +1,26 @@
 # Changelog
 
 ## v26.12.14
-Activity shows each play session of a game when you played it more than once in a day
+Activity shows each play session of a day, and Completions counts only the hours played in that year
+
+### Completions
+
+- fix: **Hours played** count only the play logged in that year
+  The year line and the share cards added up each game's lifetime playtime, so a game played for years showed all of it under the year it was finished. Now it's the time played that year, marked "since" the day logging began when that falls inside the year; years before it show no hours.
+- improved: **Most played** replaces Longest on the Months share card
+  The game with the most hours that year, not the one with the most hours ever.
 
 ### Activity
 
 - new: **Sessions** fold under a game played more than once in a day
   Tap "2 sessions" under the row to see each one: when it ran, how long, and how many achievements it brought. Tapping the row itself still opens the game.
+- fix: **Playing** splits a session past midnight between the two days
+  The weekly strip and days played count each day's share, like the rest of Activity.
+
+### Structure
+
+- fix: **Memory Card** splits a session past midnight between the two days
+  A New Year's Eve session now counts its hours before midnight in the old year. Days played, streaks and the year's day strip get each day's share too.
 
 ## v26.12.13
 Completions can be shared as a timeline, one year at a time, and Memory Card lists finished games as a timeline
