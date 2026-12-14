@@ -1,5 +1,13 @@
 # Changelog
 
+## v26.12.14
+Activity shows each play session of a game when you played it more than once in a day
+
+### Activity
+
+- new: **Sessions** fold under a game played more than once in a day
+  Tap "2 sessions" under the row to see each one: when it ran, how long, and how many achievements it brought. Tapping the row itself still opens the game.
+
 ## v26.12.13
 Completions can be shared as a timeline, one year at a time, and Memory Card lists finished games as a timeline
 

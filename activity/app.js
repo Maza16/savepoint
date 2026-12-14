@@ -495,13 +495,18 @@ const HOUR_TICKS = ['00', '06', '12', '18', '24'];
 
 // One game's play on one day: a 24-hour track with a segment per session (clipped to
 // the day), the day's share of its time and the unlocks those sessions produced
+// A session's time range, with the weekday when it started the day before
+const sessTime = (s, day) => `${dayKey(new Date(s.startMs)) !== day ? new Date(s.startMs).toLocaleDateString('en-GB', { weekday: 'short' }) + ' ' : ''}${fmtTime(new Date(s.startMs))}–${fmtTime(new Date(s.endMs))}`;
+
 const PlayGameRow = ({ game: g, day }) => {
+    const [open, setOpen] = useState(false);
     const n = g.sessions.length;
     const first = g.sessions[0], last = g.sessions[n - 1];
     const startedEarlier = dayKey(new Date(first.startMs)) !== day;
     const from = `${startedEarlier ? new Date(first.startMs).toLocaleDateString('en-GB', { weekday: 'short' }) + ' ' : ''}${fmtTime(new Date(first.startMs))}`;
     const approx = g.sessions.some(s => s.approx);
     return (
+        <div className="pgame">
         <a {...gameProps(g.platform, g.gameId, { title: g.gameName, icon: g.gameIcon })} className="prow">
             {g.gameIcon ? <img src={g.gameIcon} alt="" loading="lazy" /> : <span className="trow-ph" />}
             <div className="prow-main">
@@ -516,7 +521,7 @@ const PlayGameRow = ({ game: g, day }) => {
                     title={approx ? 'Start time estimated: the playtime was reported late (offline play, or a session spanning two updates)' : undefined}>
                     <PlatformTag platform={g.platform} />
                     <span className="shrink">
-                        {approx && '≈ '}{n > 1 ? `${n} sessions · ` : ''}{from} – {fmtTime(new Date(last.endMs))}
+                        {approx && '≈ '}{from} – {fmtTime(new Date(last.endMs))}
                     </span>
                 </span>
             </div>
@@ -527,6 +532,23 @@ const PlayGameRow = ({ game: g, day }) => {
                 )}
             </div>
         </a>
+        {/* More than one session that day: a fold under the row (outside the game link) lists each with its share of the day and its unlocks */}
+        {n > 1 && <>
+            <button className={`psess-tog ${open ? 'open' : ''}`} onClick={() => setOpen(o => !o)} aria-expanded={open}>
+                <span>{n} sessions</span><ChevronDown size={12} />
+            </button>
+            {open && <div className="psess anim-fade">
+                {g.sessions.map((s, i) => (
+                    <div key={i} className="psess-row">
+                        <i style={{ background: PLATFORM_COLOR[g.platform] }} />
+                        <span className="t">{s.approx && '≈ '}{sessTime(s, day)}</span>
+                        <span className="m">{fmtMinutes(Math.round(s.dayMinutes))}</span>
+                        <span className="u">{s.unlocks > 0 && <><Trophy size={10} /> {s.unlocks}</>}</span>
+                    </div>
+                ))}
+            </div>}
+        </>}
+        </div>
     );
 };
 
@@ -542,9 +564,10 @@ const playDayGames = (day, sessions) => {
         const parts = splitByDay(s.startMs, s.endMs);
         const span = parts.reduce((a, p) => a + p.ms, 0);
         const part = parts.find(p => p.key === day);
-        g.minutes += span ? s.minutes * ((part?.ms ?? 0) / span) : s.minutes;
+        const dayMinutes = span ? s.minutes * ((part?.ms ?? 0) / span) : s.minutes;
+        g.minutes += dayMinutes;
         g.unlocks += s.unlocks;
-        g.sessions.push(s);
+        g.sessions.push({ ...s, dayMinutes });
         const a = Math.max(s.startMs, dayStart) - dayStart, b = Math.min(s.endMs, dayStart + dayLen) - dayStart;
         g.segments.push({
             left: a / dayLen * 100, width: Math.max(0, b - a) / dayLen * 100, approx: s.approx,
