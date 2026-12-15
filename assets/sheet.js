@@ -3,6 +3,7 @@
 // when closed (✕, backdrop, Escape, or dragging the header down). From md up it stays a
 // centred dialog that closes at once. Closing always goes through the returned function.
 import { createElement as h, useEffect, useRef, useCallback, useState } from 'react';
+import { spring } from './spring.js';
 
 const PHONE = '(max-width: 767px)';
 const isPhone = () => window.matchMedia(PHONE).matches;
@@ -14,22 +15,32 @@ const CLOSE_FLING  = 0.5;  // px/ms downward speed that closes it from a shorter
 
 // panelRef: the sheet panel; dragRef: the area that drags it (the art header);
 // rootRef: the fixed root, faded out with the panel. Returns close().
+// Opening is CSS (sheet-up in ui.css, on the --sheet-up spring from motion.css)
 export function useSheet({ panelRef, dragRef, rootRef, onClose }) {
   const closing = useRef(false);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
-  const close = useCallback(() => {
+  // Slide down to close; from a drag it starts at the finger's speed (v0, px/ms)
+  const slideDown = (el, v0 = 0) => {
+    el.style.animation = 'none';
+    const dy = new DOMMatrix(getComputedStyle(el).transform).m42 || 0;
+    const sp = v0 > 0 ? spring({ k: 500, v0: Math.max(v0, 0.8), distance: el.offsetHeight - dy, clamp: true, maxMs: 420 })
+      : { easing: 'cubic-bezier(0.4, 0, 1, 1)', ms: CLOSE_MS };
+    el.style.transition = `transform ${sp.ms}ms ${sp.easing}`;
+    el.style.transform = 'translateY(100%)';
+    rootRef?.current?.classList.add('sheet-leaving');
+    setTimeout(() => onCloseRef.current(), sp.ms);
+  };
+
+  const closeWith = useCallback(v0 => {
     if (closing.current) return;
     closing.current = true;
     const el = panelRef.current;
     if (!el || !isPhone() || reducedMotion()) { onCloseRef.current(); return; }
-    el.style.animation = 'none';
-    el.style.transition = `transform ${CLOSE_MS}ms cubic-bezier(0.4, 0, 1, 1)`;
-    el.style.transform = 'translateY(100%)';
-    rootRef?.current?.classList.add('sheet-leaving');
-    setTimeout(() => onCloseRef.current(), CLOSE_MS);
+    slideDown(el, v0);
   }, []);
+  const close = useCallback(() => closeWith(0), []);
 
   // Escape closes; the page behind doesn't scroll. Only <html> is locked: with <body> hidden too,
   // body becomes its own scroll container and the pinned tab bar (position: sticky) jumps back to
@@ -81,8 +92,10 @@ export function useSheet({ panelRef, dragRef, rootRef, onClose }) {
     const up = e => {
       if (startY === null || e.pointerId !== pointer) return;
       startY = null;
-      if (dy > CLOSE_DRAG || (dy > 20 && speed > CLOSE_FLING)) { close(); return; }
-      el.style.transition = 'transform 200ms cubic-bezier(0.2, 0.8, 0.3, 1)';
+      if (dy > CLOSE_DRAG || (dy > 20 && speed > CLOSE_FLING)) { closeWith(Math.max(speed, 0.01)); return; }
+      // Back up on a spring that starts at the finger's upward speed
+      const sp = spring({ k: 700, v0: -speed, distance: dy, clamp: true, maxMs: 400 });
+      el.style.transition = `transform ${sp.ms}ms ${sp.easing}`;
       el.style.transform = '';
     };
     area.addEventListener('pointerdown', down);

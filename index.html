@@ -42,7 +42,12 @@
     #completions-strip, #analytics-strip, #activity-section, #playing-more {
       animation: motion-fade 200ms ease-out backwards;
     }
+    /* A game row or tile answers the finger at once (the sheet follows) */
+    a[data-game] { transition: transform 120ms ease-out, border-color 150ms; -webkit-tap-highlight-color: transparent; }
+    a[data-game]:active { transform: scale(0.98); }
+
     @media (prefers-reduced-motion: reduce) {
+      a[data-game]:active { transform: none; }
       #completions-strip, #analytics-strip, #activity-section, #playing-more { animation: none; }
       #ra-stats > *, #steam-stats > *, #xbox-stats > *, #hub-totals > *,
       #ra-recent > *, #steam-recent > *, #xbox-recent > *,
@@ -1284,6 +1289,11 @@
     const [p, ...rest] = el.dataset.game.split(':');
     import('./assets/game-sheet.js').then(m => m.openGame({ p, id: rest.join(':'), title: el.dataset.gameTitle || undefined, icon: el.dataset.gameIcon || undefined }));
   });
+  // The sheet's code (and React) starts loading the moment a finger lands on a game, not on the click
+  // ~100–300 ms later, and once the page has gone quiet, so the first tap opens at once
+  const preloadSheet = () => import('./assets/game-sheet.js').catch(() => {});
+  document.addEventListener('pointerdown', e => { if (e.target.closest?.('[data-game]')) preloadSheet(); }, { passive: true });
+  (window.requestIdleCallback || (f => setTimeout(f, 2500)))(preloadSheet, { timeout: 4000 });
 
   // Refresh app — clear cached app files (not data) and reload
   document.getElementById('refresh-app-btn').addEventListener('click', async e => {

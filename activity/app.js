@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Activity, ChevronDown, Clock, Flame, Gamepad2, Hourglass, Trophy, Share2 } from 'lucide-react';
 import { PLATFORM_COLOR, TILDE_TAG_COLORS } from './utils/constants.js';
@@ -814,7 +814,37 @@ const App = () => {
         }
         switchView(next);
     }, true, VIEW_PEEKS);
-    const pickView = next => { setSwipeDir(null); switchView(next); };
+    // The switch's lit segment is one thumb that slides to the picked view (.seg-thumb in ui.css);
+    // its first placement doesn't slide. A tap moves it at once, before the new view renders (a big
+    // view takes a moment); a resize (Tailwind's styles arriving, rotation) places it again
+    const [thumb, setThumb] = useState(null);
+    const thumbRef = useRef(null);
+    const boxOf = id => {
+        const b = switchRef.current?.querySelector(`[data-view="${id}"]`);
+        return b && { x: b.offsetLeft, y: b.offsetTop, w: b.offsetWidth, h: b.offsetHeight };
+    };
+    const pickView = next => {
+        const box = boxOf(next), el = thumbRef.current;
+        if (box && el) {
+            el.classList.remove('still');
+            Object.assign(el.style, { transform: `translate(${box.x}px, ${box.y}px)`, width: `${box.w}px`, height: `${box.h}px` });
+            setThumb(t => t && { ...t, still: false });
+        }
+        setSwipeDir(null);
+        React.startTransition(() => switchView(next));   // the view renders in slices, so the thumb moves meanwhile
+    };
+    // A view change slides; the first placement and a resize don't
+    const viewNow = useRef(view);
+    viewNow.current = view;
+    const placeThumb = still => { const box = boxOf(viewNow.current); if (box) setThumb(t => ({ ...box, still: still || !t })); };
+    useLayoutEffect(() => placeThumb(false), [view]);
+    useEffect(() => {
+        const sw = switchRef.current;
+        if (!sw || !window.ResizeObserver) return;
+        const ro = new ResizeObserver(() => placeThumb(true));
+        ro.observe(sw);
+        return () => ro.disconnect();
+    }, []);
 
     useEffect(() => {
         if (view !== 'playing' || playing) return;
@@ -1155,11 +1185,12 @@ const App = () => {
                         </h1>
                         {/* View switch */}
                         {/* Its own full-width row on mobile (three segments don't fit beside the title) */}
-                        <div ref={switchRef} className="grid grid-cols-3 basis-full md:flex md:basis-auto p-[2px] rounded-[3px] border border-[#2a475e] bg-[#101214] md:ml-auto" role="tablist">
+                        <div ref={switchRef} className="relative grid grid-cols-3 basis-full md:flex md:basis-auto p-[2px] rounded-[3px] border border-[#2a475e] bg-[#101214] md:ml-auto" role="tablist">
+                            {thumb && <span ref={thumbRef} aria-hidden="true" className={`seg-thumb ${thumb.still ? 'still' : ''}`} style={{ transform: `translate(${thumb.x}px, ${thumb.y}px)`, width: thumb.w, height: thumb.h }} />}
                             {[['playtime', 'Playtime', Clock], ['achievements', 'Unlocks', Trophy], ['playing', 'Playing', Gamepad2]].map(([id, label, Icon]) => (
-                                <button key={id} role="tab" aria-selected={view === id} onClick={() => pickView(id)}
-                                    className={`flex items-center justify-center gap-1.5 text-[12.5px] font-medium px-3 py-2 md:py-1.5 rounded-[2px] transition-colors ${
-                                        view === id ? 'bg-[#2a475e] text-white' : 'text-[#546270] hover:text-[#c6d4df]'
+                                <button key={id} role="tab" data-view={id} aria-selected={view === id} onClick={() => pickView(id)}
+                                    className={`relative flex items-center justify-center gap-1.5 text-[12.5px] font-medium px-3 py-2 md:py-1.5 rounded-[2px] transition-colors ${
+                                        view === id ? `text-white ${thumb ? '' : 'bg-[#2a475e]'}` : 'text-[#546270] hover:text-[#c6d4df]'
                                     }`}>
                                     <Icon size={12} /> {label}
                                 </button>

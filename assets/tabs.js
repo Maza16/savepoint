@@ -6,6 +6,7 @@
 // Drags that start on something that scrolls sideways (chip rows, heatmaps, cover strips) or
 // on a form control, and mostly vertical drags, are left alone.
 import { createElement as h, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { spring } from './spring.js';
 
 export function TabBar({ tabs, active, onChange, barRef }) {
   const rowRef = useRef(null);
@@ -45,7 +46,6 @@ const LOCK_AT = 8;           // px of movement before the gesture picks an axis
 const LOCK_RATIO = 1.2;      // sideways must beat vertical by this much to count as a swipe
 const COMMIT_SHARE = 0.25;   // share of the width past which a release moves to the next tab
 const COMMIT_SPEED = 0.45;   // px/ms: a quick flick moves on from a shorter drag
-const SLIDE_MS = 220;
 
 // Something under the finger that scrolls sideways by itself, or takes input
 const blocksSwipe = el => {
@@ -123,9 +123,19 @@ export function useSwipeTabs(ref, ids, active, onChange, ready = true, peeks = {
     };
     // Reduced motion: the content still follows the finger (that motion is the user's own), but a
     // release switches or snaps back at once
-    const slideMs = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : SLIDE_MS;
-    const setX = (x, animate) => {
-      el.style.transition = animate && slideMs() ? `transform ${slideMs()}ms cubic-bezier(0.2, 0.8, 0.3, 1)` : 'none';
+    const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // A release travels on a spring that starts at the finger's speed toward where it's going, so a
+    // flick lands fast and a slow drag eases in. Returns how long it takes
+    const glide = (from, to, speed) => {
+      if (reduced()) { setX(to); return 0; }
+      const dist = Math.abs(to - from), v0 = Math.sign(to - from) === Math.sign(speed) ? Math.abs(speed) : 0;
+      const sp = spring({ k: 800, v0, distance: dist, clamp: true, maxMs: 450 });
+      el.style.transition = `transform ${sp.ms}ms ${sp.easing}`;
+      el.style.transform = to ? `translateX(${to}px)` : '';
+      return sp.ms;
+    };
+    const setX = x => {
+      el.style.transition = 'none';
       el.style.transform = x ? `translateX(${x}px)` : '';
     };
 
@@ -151,7 +161,7 @@ export function useSwipeTabs(ref, ids, active, onChange, ready = true, peeks = {
       const i = ids.indexOf(active);
       const target = dx < 0 ? ids[i + 1] : ids[i - 1];
       if (target) placePeek(dx < 0 ? 'next' : 'prev', target); else removePeek();
-      setX(target ? dx : dx * 0.25, false);   // past the first / last tab: a little rubber band
+      setX(target ? dx : dx * 0.25);   // past the first / last tab: a little rubber band
     };
     const end = () => {
       if (!g || g.axis !== 'x') { g = null; return; }
@@ -161,14 +171,15 @@ export function useSwipeTabs(ref, ids, active, onChange, ready = true, peeks = {
       const target = dx < 0 ? ids[i + 1] : ids[i - 1];
       const w = el.offsetWidth;
       const commit = target && (Math.abs(dx) > w * COMMIT_SHARE || (Math.abs(dx) > 30 && Math.abs(speed) > COMMIT_SPEED && Math.sign(speed) === Math.sign(dx)));
-      if (!commit) { setX(0, true); setTimeout(removePeek, slideMs()); return; }
-      setX(dx < 0 ? -(w + GAP) : w + GAP, true);
+      const from = target ? dx : dx * 0.25;
+      if (!commit) { setTimeout(removePeek, glide(from, 0, speed)); return; }
+      const ms = glide(from, dx < 0 ? -(w + GAP) : w + GAP, speed);
       setTimeout(() => {
-        setX(0, false);
+        setX(0);
         removePeek();
         setDir('swipe');
         onChange(target);
-      }, slideMs());
+      }, ms);
     };
 
     el.addEventListener('touchstart', start, { passive: true });

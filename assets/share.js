@@ -174,11 +174,11 @@ async function periodArt(r) {
 const CSS = `
 .shr-root{position:fixed;inset:0;z-index:300;font-family:'Segoe UI',Arial,sans-serif;color:#c6d4df}
 .shr-back{position:absolute;inset:0;background:rgba(0,0,0,.6);animation:shr-fade .2s ease-out backwards}
-.shr{position:absolute;left:0;right:0;bottom:0;max-height:calc(100% - 24px - env(safe-area-inset-top));display:flex;flex-direction:column;background:#1b2838;border-top:1px solid #2a475e;border-radius:14px 14px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.6);animation:shr-up .28s cubic-bezier(.2,.8,.2,1) backwards}
+.shr{position:absolute;left:0;right:0;bottom:0;max-height:calc(100% - 24px - env(safe-area-inset-top));display:flex;flex-direction:column;background:#1b2838;border-top:1px solid #2a475e;border-radius:14px 14px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.6),0 40px 0 0 #1b2838;animation:shr-up var(--sheet-up-ms,.28s) var(--sheet-up,cubic-bezier(.2,.8,.2,1)) backwards}
 .shr.out{transform:translateY(100%);transition:transform .2s ease-in}.shr-root.out .shr-back{opacity:0;transition:opacity .2s}
 .shr-in{overflow-y:auto;overscroll-behavior:contain;padding:0 16px calc(14px + env(safe-area-inset-bottom))}
 @keyframes shr-up{from{transform:translateY(100%)}}@keyframes shr-fade{from{opacity:0}}@keyframes shr-in{from{opacity:0;transform:translateY(4px)}}
-@media (min-width:768px){.shr{left:50%;right:auto;bottom:50%;width:460px;border:1px solid #2a475e;border-radius:6px;transform:translate(-50%,50%);animation:shr-pop .22s ease-out backwards}.shr.out{transform:translate(-50%,50%) scale(.97);opacity:0;transition:transform .15s,opacity .15s}@keyframes shr-pop{from{opacity:0;transform:translate(-50%,50%) scale(.97)}}}
+@media (min-width:768px){.shr{left:50%;right:auto;bottom:50%;width:460px;border:1px solid #2a475e;border-radius:6px;box-shadow:0 -10px 40px rgba(0,0,0,.6);transform:translate(-50%,50%);animation:shr-pop .22s ease-out backwards}.shr.out{transform:translate(-50%,50%) scale(.97);opacity:0;transition:transform .15s,opacity .15s}@keyframes shr-pop{from{opacity:0;transform:translate(-50%,50%) scale(.97)}}}
 @media (prefers-reduced-motion:reduce){.shr,.shr-back,.shr-prev .fr,.shr-toast{animation:none!important;transition:none!important}}
 .shr-grab{display:block;width:40px;height:4px;border-radius:2px;background:rgba(255,255,255,.3);margin:8px auto 2px}
 .shr-head{display:flex;align-items:center;gap:8px;padding:6px 0 10px}

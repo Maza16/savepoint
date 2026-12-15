@@ -1,5 +1,28 @@
 # Changelog
 
+## v26.12.15
+Sheets shoot up and land, and swipes finish at the speed of your finger
+
+### Hub
+
+- improved: **Game rows and tiles** answer the tap at once
+  They press in slightly, and the sheet's code starts loading the moment your finger lands.
+
+### Activity
+
+- improved: **View switch** slides its lit segment to the view you pick
+
+### Structure
+
+- improved: **Sheets** shoot up from the bottom and land with a slight settle
+  Game, series and share sheets leave the bottom fast, as if flicked, then ease into place.
+- improved: **Swipes and drags** finish at the speed you let go
+  Swiping between tabs, or dragging a sheet down, ends on a spring that keeps your finger's speed: a flick lands fast, a slow drag eases in.
+- improved: **Bottom bar** slides its marker to the new tab when you switch pages
+- improved: **Profile menu** grows out of the Profile tab
+- fix: **Loading placeholders** stay still when the phone asks for less motion
+- fix: **Profile menu** shows placeholder rows instead of "Loading…"
+
 ## v26.12.14
 Activity shows each play session of a day, and Completions counts only the hours played in that year
 

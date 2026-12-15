@@ -215,8 +215,9 @@
     .mnav-item.mnav-active .mnav-icon svg {
       stroke: var(--mnav-color, #66c0f4);
     }
-    .mnav-item.mnav-active::before {
-      content: '';
+    /* The active tab's bar: a real element with its own view-transition-name, so on a page switch
+       it glides from the old tab to the new one (assets/motion.css) instead of blinking over */
+    .mnav-ind {
       position: absolute;
       top: 0;
       left: 15%;
@@ -224,6 +225,7 @@
       height: 2px;
       background: var(--mnav-color, #66c0f4);
       border-radius: 0 0 2px 2px;
+      view-transition-name: mnav-ind;
     }
 
     /* Profile tab on a profile page: the platform logo as a silhouette in the tab colour (platformMark) */
@@ -276,12 +278,15 @@
       padding: 6px;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s, transform 0.2s;
+      /* Grows out of the Profile tab (transform-origin set in placePopup) on a spring, folds back quicker */
+      transform: translateX(-50%) translateY(10px) scale(0.86);
+      transition: opacity 0.12s ease-in, transform 0.14s ease-in;
     }
     .mnav-popup.open {
       opacity: 1;
       pointer-events: auto;
-      transform: translateX(-50%) translateY(0);
+      transform: translateX(-50%) translateY(0) scale(1);
+      transition: opacity 0.14s ease-out, transform var(--spring-ms, 0.2s) var(--spring, ease);
     }
     @media (prefers-reduced-motion: reduce) {
       .mnav-popup, .mnav-popup-backdrop { transition: none; }
@@ -344,6 +349,11 @@
       padding: 12px 16px;
       white-space: nowrap;
     }
+    /* Until config.json answers: the menu's rows as quiet placeholders, not "Loading…" */
+    .mnav-popup-sk { display: flex; flex-direction: column; gap: 3px; }
+    .mnav-popup-sk i { display: block; width: 148px; height: 40px; border-radius: 9999px; background: #1b2838; animation: mnav-sk 1.2s ease-in-out infinite alternate; }
+    @keyframes mnav-sk { to { opacity: 0.45; } }
+    @media (prefers-reduced-motion: reduce) { .mnav-popup-sk i { animation: none; } }
   `;
   document.head.appendChild(style);
 
@@ -364,7 +374,7 @@
           ${t.active ? 'aria-current="page"' : ''}
           aria-label="${t.label}"
         >
-          <span class="mnav-icon">${t.icon}</span>
+          ${t.active ? '<i class="mnav-ind" aria-hidden="true"></i>' : ''}<span class="mnav-icon">${t.icon}</span>
           ${t.href === null
             ? `<span class="mnav-lbl"><span class="mnav-label">${t.label}</span><svg class="mnav-caret" viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 5.5 4 3l2.5 2.5"/></svg></span>`
             : `<span class="mnav-label">${t.label}</span>`}
@@ -383,7 +393,7 @@
   popup.className = 'mnav-popup';
   popup.setAttribute('role', 'dialog');
   popup.setAttribute('aria-label', 'Select platform');
-  popup.innerHTML = `<span class="mnav-popup-loading">Loading…</span>`;
+  popup.innerHTML = `<span class="mnav-popup-sk" aria-busy="true"><i></i><i></i><i></i></span>`;
   document.body.appendChild(popup);
 
   // ── Popup open / close ────────────────────────────────────────────────────
@@ -395,6 +405,7 @@
     const b = profileBtn.getBoundingClientRect(), w = popup.offsetWidth, vw = document.documentElement.clientWidth;
     const x = Math.min(Math.max(b.left + b.width / 2, 8 + w / 2), vw - 8 - w / 2);
     popup.style.left = x + 'px';
+    popup.style.transformOrigin = `${b.left + b.width / 2 - (x - w / 2)}px 100%`;
   }
 
   function openPopup() {
@@ -455,13 +466,11 @@
         .map(([key]) => PLATFORM_META[key])
         .filter(Boolean); // skip unknown platforms
 
+      popup.querySelector('.mnav-popup-sk')?.remove();
       if (visible.length === 0) {
-        popup.querySelector('.mnav-popup-loading').textContent = 'No platforms configured.';
+        popup.innerHTML = '<span class="mnav-popup-loading">No platforms configured.</span>';
         return;
       }
-
-      const loadingEl = popup.querySelector('.mnav-popup-loading');
-      if (loadingEl) loadingEl.remove();
 
       visible.forEach(p => {
         const a = document.createElement('a');
@@ -481,7 +490,6 @@
       if (visible.length > 1) profileBtn?.classList.add('mnav-menu');
     })
     .catch(() => {
-      const loadingEl = popup.querySelector('.mnav-popup-loading');
-      if (loadingEl) loadingEl.textContent = 'Could not load platforms.';
+      popup.innerHTML = '<span class="mnav-popup-loading">Could not load platforms.</span>';
     });
 })();
