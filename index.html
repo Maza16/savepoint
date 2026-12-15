@@ -33,25 +33,35 @@
        replays the animation (keyframes in assets/motion.css) */
     #ra-stats > *, #steam-stats > *, #xbox-stats > *, #hub-totals > *,
     #ra-recent > *, #steam-recent > *, #xbox-recent > *,
-    #activity-feed > *, #playing-list > *, #completions-strip-latest > *, #completions-strip-stats > *, #analytics-strip-stats > *, #header-tags > * {
+    #activity-feed > *, #completions-strip-latest > *, #completions-strip-stats > *, #analytics-strip-stats > *, #header-tags > * {
       animation: motion-fade 200ms ease-out backwards;
     }
     .hub-plats { display: inline-flex; align-items: center; }
     .hub-plats img { width: 16px; height: 16px; padding: 2px; object-fit: contain; border-radius: 50%; background: #15202b; border: 1px solid #253a4e; }
     .hub-plats img + img { margin-left: -4px; }
-    #completions-strip, #analytics-strip, #activity-section, #playing-more {
+    #completions-strip, #analytics-strip, #activity-section, #playing-more, #series-more {
       animation: motion-fade 200ms ease-out backwards;
     }
+    /* Playing tiles and Series cards rise in one after another on arrival (--i set per item, 40ms apart,
+       capped at 5); the link bar under each follows once they're in */
+    #playing-list > *, #series-list > * {
+      animation: motion-in 220ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+      animation-delay: calc(min(var(--i, 0), 5) * 40ms);
+    }
+    #playing-more, #series-more { animation-delay: 160ms; }
     /* A game row or tile answers the finger at once (the sheet follows) */
     a[data-game] { transition: transform 120ms ease-out, border-color 150ms; -webkit-tap-highlight-color: transparent; }
     a[data-game]:active { transform: scale(0.98); }
 
     @media (prefers-reduced-motion: reduce) {
       a[data-game]:active { transform: none; }
-      #completions-strip, #analytics-strip, #activity-section, #playing-more { animation: none; }
+      /* fades stay, shorter (motion.css) */
+      #playing-list > *, #series-list > * { animation: motion-fade 150ms ease-out backwards; animation-delay: 0s; }
+      #playing-more, #series-more { animation-delay: 0s; }
+      #completions-strip, #analytics-strip, #activity-section, #playing-more, #series-more,
       #ra-stats > *, #steam-stats > *, #xbox-stats > *, #hub-totals > *,
       #ra-recent > *, #steam-recent > *, #xbox-recent > *,
-      #activity-feed > *, #playing-list > *, #completions-strip-latest > *, #completions-strip-stats > *, #analytics-strip-stats > *, #header-tags > * { animation: none; }
+      #activity-feed > *, #completions-strip-latest > *, #completions-strip-stats > *, #analytics-strip-stats > *, #header-tags > * { animation-duration: 150ms; }
     }
 
     .skeleton {
@@ -168,7 +178,6 @@
     @media (min-width: 768px) { .hub-icons > .md\:hidden { display: none; } }
 
     /* Hub series cards (.scard in assets/ui.css): phone 3 without the icon strip, desktop 4 in two columns */
-    #series-list > * { animation: motion-fade 220ms ease-out backwards; }
     @media (max-width: 767px) {
       .hub-slist .sicons { display: none; }
       .hub-slist .hub-desk { display: none; }
@@ -464,11 +473,34 @@
       if (!['ra', 'steam', 'xbox'].every(p => hubTotals[p])) return;
       const sum = k => Object.values(hubTotals).reduce((n, x) => n + (x[k] || 0), 0);
       const hrs = Math.round(sum('minutes') / 60);
-      document.getElementById('hub-totals').innerHTML = [
-        [hrs >= 10000 ? `${(hrs / 1000).toFixed(1)}k` : hrs.toLocaleString(), 'Hours played', '#66c0f4'],
-        [sum('unlocks').toLocaleString(), 'Unlocks', '#66c0f4'],
-        [sum('completed').toLocaleString(), 'Completed', '#e5b143'],
-      ].map(([v, l, c]) => `<div class="phead-stat"><b style="color:${c}">${v}</b><span>${l}</span></div>`).join('');
+      const fmtH = h => (h = Math.round(h), h >= 10000 ? `${(h / 1000).toFixed(1)}k` : h.toLocaleString());
+      const fmtN = n => Math.round(n).toLocaleString();
+      const stats = [
+        ['hours', hrs, fmtH, 'Hours played', '#66c0f4'],
+        ['unlocks', sum('unlocks'), fmtN, 'Unlocks', '#66c0f4'],
+        ['completed', sum('completed'), fmtN, 'Completed', '#e5b143'],
+      ];
+      const box = document.getElementById('hub-totals');
+      box.innerHTML = stats.map(([, v, f, l, c]) => `<div class="phead-stat"><b style="color:${c}">${f(v)}</b><span>${l}</span></div>`).join('');
+      // A number that grew since the last visit on this device rolls up from the old value
+      box.querySelectorAll('b').forEach((el, i) => {
+        const [id, v, f] = stats[i];
+        let seen = null;
+        try { seen = localStorage.getItem(`sp:seen:hub:${id}`); localStorage.setItem(`sp:seen:hub:${id}`, String(v)); } catch { /* storage blocked */ }
+        if (seen != null && +seen < v) rollNumber(el, +seen, v, f);
+      });
+    }
+    // Same roll as assets/roll.js (an ES module that brings React, which the hub loads only on a tap)
+    function rollNumber(el, from, to, fmt, ms = 700) {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const t0 = performance.now();
+      const step = now => {
+        const k = Math.min(1, (now - t0) / ms);
+        el.textContent = fmt(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+        if (k < 1) requestAnimationFrame(step);
+      };
+      el.textContent = fmt(from);
+      requestAnimationFrame(step);
     }
 
     let headerArtTs = 0;
@@ -1155,7 +1187,7 @@
           .map(g => `<img src="${esc(g.square ?? img(g, 64))}" alt="" loading="lazy" class="${g.total && g.unlocked >= g.total ? 'mastered' : g.unlocked > 0 ? '' : g.total ? 'dim' : 'noach'}" />`).join('');
         const ago = c.lastMs ? (() => { const dd = Math.floor((Date.now() - c.lastMs) / 86400000); return dd < 1 ? 'today' : dd < 7 ? `${dd}d` : dd < 30 ? `${Math.floor(dd / 7)}w` : dd < 365 ? `${Math.floor(dd / 30)}mo` : `${Math.floor(dd / 365)}y`; })() : '';
         return `
-          <a href="./series/?open=${encodeURIComponent(c.s.id)}" class="scard smooth${i >= 3 ? ' hub-desk' : ''}" style="border-left-color:${edge};">
+          <a href="./series/?open=${encodeURIComponent(c.s.id)}" class="scard smooth${i >= 3 ? ' hub-desk' : ''}" style="border-left-color:${edge};--i:${i};">
             ${art}
             <div class="scard-top">
               ${cover}
@@ -1201,7 +1233,7 @@
              <img src="${esc(icon)}" alt="" style="position:absolute;top:11%;left:50%;transform:translateX(-50%);height:78%;width:auto;aspect-ratio:1;object-fit:cover;border-radius:3px;border:1px solid rgba(0,0,0,0.6);box-shadow:0 4px 14px rgba(0,0,0,0.6);" />`
           : '<div style="position:absolute;inset:0;background:#2a475e;"></div>';
 
-        const tile = (g) => {
+        const tile = (g, i) => {
           const rgb = RGB[g.platform];
           const icon = g.icon;
           const wide = g.cover;
@@ -1211,7 +1243,7 @@
           const pct = g.progress?.total ? Math.floor(g.progress.unlocked / g.progress.total * 100) : null;
           const cells = g.weeks.map(v => { const a = alpha(v); return `<i style="height:9px;border-radius:1px;background:${a ? `rgba(${rgb},${a})` : '#243444'};"></i>`; }).join('');
           return `
-            <a href="./profile/${g.platform}/?game=${encodeURIComponent(g.gameId)}" data-game="${g.platform}:${esc(g.gameId)}" data-game-title="${esc(g.name)}" data-game-icon="${esc(icon || '')}" class="flex flex-col min-w-0 bg-[#1b2838] border border-[#2a475e] rounded-[2px] overflow-hidden hover:border-[#4c9be8] transition-colors">
+            <a href="./profile/${g.platform}/?game=${encodeURIComponent(g.gameId)}" data-game="${g.platform}:${esc(g.gameId)}" data-game-title="${esc(g.name)}" data-game-icon="${esc(icon || '')}" style="--i:${i}" class="flex flex-col min-w-0 bg-[#1b2838] border border-[#2a475e] rounded-[2px] overflow-hidden hover:border-[#4c9be8] transition-colors">
               <div style="position:relative;aspect-ratio:460/215;overflow:hidden;background:#101214;">
                 ${wide ? `<img src="${esc(wide)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" onerror="this.outerHTML=this.nextElementSibling.innerHTML" /><template>${iconCover(icon)}</template>` : iconCover(icon)}
                 <span style="position:absolute;top:5px;left:5px;border-radius:2px;background:rgba(16,18,20,0.85);"><span style="${CHIP}color:#66c0f4;background:rgba(102,192,244,0.1);border:1px solid rgba(102,192,244,0.35);">Playing</span></span>

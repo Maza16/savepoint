@@ -196,8 +196,11 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      transition: transform 100ms ease-out;
     }
+    .mnav-item:active .mnav-icon { transform: scale(0.92); }
     .mnav-icon svg { transition: stroke 0.15s; }
+    @media (prefers-reduced-motion: reduce) { .mnav-item:active .mnav-icon { transform: none; } }
 
     .mnav-label {
       font-family: 'Segoe UI', Arial, sans-serif;

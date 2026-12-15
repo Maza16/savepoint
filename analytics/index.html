@@ -141,6 +141,13 @@
         .an-bsub { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 10px; color: #546270; margin-top: 1px; white-space: nowrap; }
         .an-btrack { height: 3px; margin-top: 4px; background: #101214; border-radius: 1px; overflow: hidden; }
         .an-btrack > div { height: 100%; border-radius: 1px; }
+        /* Charts grow in when they appear (a period or filter change remounts them): columns up from the
+           axis, 6ms apart; bar tracks out from the left, 30ms apart for the top five */
+        .an-grow { transform-origin: bottom; animation: an-grow-y 300ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards; animation-delay: calc(min(var(--i, 0), 30) * 6ms); }
+        .an-bfill { transform-origin: left; animation: an-grow-x 280ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards; animation-delay: calc(min(var(--i, 0), 5) * 30ms); }
+        @keyframes an-grow-y { from { transform: scaleY(0); } }
+        @keyframes an-grow-x { from { transform: scaleX(0); } }
+        @media (prefers-reduced-motion: reduce) { .an-grow, .an-bfill { animation: none; } }
         .an-pcell { flex: 1; min-width: 0; aspect-ratio: 1; max-height: 20px; border-radius: 2px; }
         .an-pdot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
 

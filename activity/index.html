@@ -38,7 +38,9 @@
         .paxis i { position: absolute; top: 0; transform: translateX(-50%); font-style: normal; font-size: 9px; line-height: 11px; color: #3d5060; font-variant-numeric: tabular-nums; }
         .paxis i:first-child { transform: none; }
         .paxis i:last-child { transform: translateX(-100%); }
-        .prow { align-items: center; padding: 8px 12px 9px 10px; text-decoration: none; transition: background-color 150ms; }
+        .prow { align-items: center; padding: 8px 12px 9px 10px; text-decoration: none; transition: background-color 150ms, transform 120ms ease-out; -webkit-tap-highlight-color: transparent; }
+        .prow:active { transform: scale(0.985); }
+        @media (prefers-reduced-motion: reduce) { .prow:active { transform: none; } }
         .pgame + .pgame { border-top: 1px solid #1f2d3b; }
         .psess-tog { display: flex; align-items: center; gap: 4px; width: 100%; margin-top: -7px; padding: 4px 12px 10px 52px; font-size: 11.5px; color: #66c0f4; background: none; border: 0; text-align: left; cursor: pointer; }
         .psess-tog svg { transition: transform 180ms; } .psess-tog.open svg { transform: rotate(180deg); }

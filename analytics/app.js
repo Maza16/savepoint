@@ -5,6 +5,7 @@ import { TabBar, useSwipeTabs, scrollToTabs } from '../assets/tabs.js';
 import { TZ, dayKey, todayKey, addDays, keyToDate, splitByDay, fmtDayKey } from '../assets/time.js';
 import { raIcon } from '../assets/ra-icon.js';
 import { gameProps } from '../assets/game-sheet.js';
+import { Roll } from '../assets/roll.js';
 import {
     RA_MEDIA, PLATFORMS, PLATFORM_COLOR, PLATFORM_LABEL, PLATFORM_SHORT, RARITY_TIERS, rarityTier, HEAT_RAMP,
     FARM_PER_HOUR, FARM_MIN_UNLOCKS, TILDE_TAG_COLORS, DAY_PARTS, DROPPED_MAX_MINUTES, DROPPED_IDLE_DAYS,
@@ -221,7 +222,9 @@ const HideMenu = ({ options }) => {
     const toggle = () => {
         if (!open) {
             const r = btnRef.current.getBoundingClientRect();
-            setPos({ top: r.bottom + 6, left: Math.max(12, Math.min(r.left, window.innerWidth - 272)) });
+            const left = Math.max(12, Math.min(r.left, window.innerWidth - 272));
+            // Grows out of the chip: its origin is the chip's centre, relative to the menu
+            setPos({ top: r.bottom + 6, left, ox: Math.round(r.left + r.width / 2 - left) });
         }
         setOpen(!open);
     };
@@ -250,7 +253,7 @@ const HideMenu = ({ options }) => {
                 <ChevronDown size={12} className={`fmenu-caret ${open ? 'open' : ''}`} />
             </button>
             {open && pos && (
-                <div ref={menuRef} role="menu" className="fmenu anim-pop" style={{ top: pos.top, left: pos.left }}>
+                <div ref={menuRef} role="menu" className="fmenu fmenu-in" style={{ top: pos.top, left: pos.left, transformOrigin: `${pos.ox}px 0` }}>
                     {options.map(o => (
                         <button key={o.id} role="menuitemcheckbox" aria-checked={o.on} onClick={o.toggle} className="fmenu-row">
                             <span className={`fmenu-box ${o.on ? 'on' : ''}`}>{o.on && <Check size={11} strokeWidth={3} />}</span>
@@ -418,7 +421,7 @@ const StackedColumns = ({ buckets, series, format, height = 150 }) => {
                         <div key={f} className="absolute left-0 right-0 h-px bg-[#202d39]" style={{ top: `${f * 100}%` }} />
                     ))}
                     <div className="absolute inset-0 flex items-end gap-[2px]">
-                        {buckets.map(b => <Column key={b.key} bucket={b} series={series} max={max} height={height} format={format} />)}
+                        {buckets.map((b, i) => <Column key={b.key} i={i} bucket={b} series={series} max={max} height={height} format={format} />)}
                     </div>
                 </div>
                 <div className="flex gap-[2px] mt-1">
@@ -433,7 +436,7 @@ const StackedColumns = ({ buckets, series, format, height = 150 }) => {
     );
 };
 
-const Column = ({ bucket, series, max, height, format }) => {
+const Column = ({ i, bucket, series, max, height, format }) => {
     const total = series.reduce((a, s) => a + (bucket.values[s] || 0), 0);
     const tip = useTip(() => ({
         title: bucket.label,
@@ -445,7 +448,7 @@ const Column = ({ bucket, series, max, height, format }) => {
     const filled = series.filter(s => bucket.values[s] > 0);
     return (
         <div className="flex-1 min-w-0 h-full flex flex-col justify-end items-center outline-none group" {...tip}>
-            <div className="w-full max-w-[24px] flex flex-col-reverse gap-[2px] group-hover:brightness-125 group-focus:brightness-125">
+            <div className="an-grow w-full max-w-[24px] flex flex-col-reverse gap-[2px] group-hover:brightness-125 group-focus:brightness-125" style={{ '--i': i }}>
                 {filled.map((s, i) => (
                     <div key={s} className={i === filled.length - 1 ? 'rounded-t-[2px]' : ''}
                         style={{ height: Math.max(1, ((bucket.values[s] || 0) / max) * height - 2), background: PLATFORM_COLOR[s] }} />
@@ -477,7 +480,7 @@ const BarList = ({ rows, format, max: fixedMax, empty = 'Nothing in this period.
                         </div>
                         {r.sub && <div className="an-bsub">{r.sub}</div>}
                         <div className="an-btrack">
-                            <div style={{ width: r.value > 0 ? `${Math.max(2, (r.value / max) * 100)}%` : 0, background: r.color }} />
+                            <div className="an-bfill" style={{ width: r.value > 0 ? `${Math.max(2, (r.value / max) * 100)}%` : 0, background: r.color, '--i': i }} />
                         </div>
                     </div>
                 </Row>
@@ -1293,13 +1296,13 @@ const App = () => {
                         {hasPlay && (
                             <button role="tab" aria-selected={metric === 'hours'} className={`an-metric ${metric === 'hours' ? 'on' : ''}`} onClick={() => setMetric('hours')}>
                                 <span className="an-metric-l">Hours played</span>
-                                <span className="an-metric-v">{fmtHours(view.cur.minutes)}</span>
+                                <Roll id="an:minutes" value={view.cur.minutes} fmt={fmtHours} className="an-metric-v" />
                                 <span className="an-metric-s"><Delta v={d('minutes', true)} />{view.playNote && <span>{view.playNote}</span>}</span>
                             </button>
                         )}
                         <button role="tab" aria-selected={metric === 'unlocks'} className={`an-metric ${metric === 'unlocks' ? 'on' : ''}`} onClick={() => setMetric('unlocks')}>
                             <span className="an-metric-l">Unlocks</span>
-                            <span className="an-metric-v">{fmtNum(view.cur.unlocks)}</span>
+                            <Roll id="an:unlocks" value={view.cur.unlocks} fmt={fmtNum} className="an-metric-v" />
                             <span className="an-metric-s"><Delta v={d('unlocks')} /></span>
                         </button>
                     </div>

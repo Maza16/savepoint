@@ -1,6 +1,6 @@
 /* Shared motion for every page (linked from each index.html).
    Short and quiet to match the compact dashboard style: fades with a few pixels
-   of lift, nothing bouncy. Everything is off under prefers-reduced-motion. */
+   of lift, nothing bouncy. Under prefers-reduced-motion only short fades are left. */
 
 /* ── Springs ───────────────────────────────────────────────────────────────────
    Material 3's standard springs (damping 0.9, no visible bounce) as linear() easing, sampled
@@ -57,13 +57,39 @@
 .anim-pop      { animation: motion-pop 180ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards; }
 .anim-backdrop { animation: motion-fade 160ms ease-out backwards; }
 
+/* ── Arrival and press ─────────────────────────────────────────────────────────
+   Stagger on arrival, fade on change: .stagger on a container makes its children rise in one
+   after another (--i by position, or set per child; --o on the container shifts the whole run, so
+   a second column continues the first; the 6th step and later start together at 200ms). Only for a
+   small group replacing its skeleton above the fold, never after a swipe, never on a filter,
+   sort or period change (those keep one .anim-fade on the container).
+   .press: a tappable thing sinks a little under the finger (.wide for full-width rows and cards).
+   Doubled class so it beats Tailwind's transition-* utilities, which load later. */
+.stagger > * { animation: motion-in 220ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards; animation-delay: calc(min(var(--i, 0) + var(--o, 0), 5) * 40ms); }
+/* Default --i by position, so a list needs nothing on its items (an inline --i wins) */
+.stagger > :nth-child(2) { --i: 1; } .stagger > :nth-child(3) { --i: 2; } .stagger > :nth-child(4) { --i: 3; }
+.stagger > :nth-child(5) { --i: 4; } .stagger > :nth-child(n+6) { --i: 5; }
+/* Opacity fades in sequence: list sections that should arrive one after another without moving
+   (Activity's first days). Delay from --i, set only on arrival */
+.anim-fade.seq { animation-delay: calc(min(var(--i, 0), 5) * 40ms); }
+
+.press.press { transition-property: transform, color, background-color, border-color; transition-duration: 120ms, 150ms, 150ms, 150ms; transition-timing-function: ease-out; -webkit-tap-highlight-color: transparent; }
+.press.press:active { transform: scale(0.97); }
+.press.press.wide:active { transform: scale(0.985); }
+
 @keyframes motion-in   { from { opacity: 0; transform: translateY(6px); } }
 @keyframes motion-fade { from { opacity: 0; } }
 @keyframes motion-pop  { from { opacity: 0; transform: translateY(4px) scale(0.97); } }
 
+/* Reduced motion keeps short fades (things still don't pop in) and drops every movement:
+   rises, scales, staggers, presses, rolls (assets/roll.js checks too) and bar grows */
 @media (prefers-reduced-motion: reduce) {
     @view-transition { navigation: none; }
-    .anim-in, .anim-fade, .anim-pop, .anim-backdrop { animation: none; }
+    .anim-in, .anim-pop { animation: motion-fade 150ms ease-out backwards; }
+    .anim-fade, .anim-backdrop { animation-duration: 150ms; }
+    .stagger > * { animation: motion-fade 150ms ease-out backwards; animation-delay: 0s; }
+    .anim-fade.seq { animation-delay: 0s; }
+    .press.press:active, .press.press.wide:active { transform: none; }
     /* Skeletons stay, still: the sweep is decoration (every page's .shimmer, the hub's .skeleton) */
     .shimmer, .skeleton { animation: none !important; background-position: 0 0 !important; }
 }

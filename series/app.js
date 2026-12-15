@@ -255,6 +255,12 @@ const App = () => {
         setOpen(c ? { ...c, __sub: sub >= 0 ? sub : null } : null);
     }, [cards]);
 
+    // The list key the cards first arrived under; any other key (a sort or filter tap) clears it for good
+    const listKey = `${sort}-${filter}`;
+    const introKey = useRef(null);
+    if (data && introKey.current === null) introKey.current = listKey;
+    else if (introKey.current && introKey.current !== listKey) introKey.current = false;
+
     const isStarted = c => c.achEarned > 0;
     const counts = { all: cards.length, started: cards.filter(isStarted).length, notstarted: cards.filter(c => !isStarted(c)).length };
     const shown = cards
@@ -311,7 +317,8 @@ const App = () => {
                         {[...Array(6)].map((_, i) => <div key={i} className="scard" style={{ borderLeftColor: '#2a475e' }}><div className="shimmer h-[48px] w-full rounded-[2px]" /><div className="shimmer h-[26px] w-2/3 rounded-[2px]" /></div>)}
                     </div>
                 ) : (
-                    <div key={`${sort}-${filter}`} className="slist anim-in">
+                    // Cards rise in one after another on the first fill; a sort or filter change fades the list
+                    <div key={listKey} className={`slist ${listKey === introKey.current ? 'stagger' : 'anim-in'}`}>
                         {shown.length === 0 && <div className="text-center py-10 text-[#546270] text-[12px]" style={{ gridColumn: '1 / -1' }}>{cards.length ? 'No series match.' : 'No series yet. Add them in the admin (Shared Series).'}</div>}
                         {shown.map(c => c.subs
                             ? <SubFold key={c.id} subs={c.subs} onOpen={i => setOpen({ ...c, __sub: i })}><SeriesCard c={c} onOpen={setOpen} /></SubFold>

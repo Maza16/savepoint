@@ -4,6 +4,7 @@ import { Star, Gem, ChevronDown, Flame, Feather, Check, Plus, Medal, Clock, Shar
 import { TZ, fmtDate, monthKey, yearOf, keyToDate, dayKey, toMs, splitByDay } from '../assets/time.js';
 import { raIcon } from '../assets/ra-icon.js';
 import { gameProps } from '../assets/game-sheet.js';
+import { Roll } from '../assets/roll.js';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -253,20 +254,22 @@ const RarestCell = ({ item, rare }) => {
 
 // Art banner of a highlight: Steam store banner uncropped; RA screenshot with the icon over
 // it (or the icon zoomed and blurred when there's no screenshot); Xbox hero with its icon
+// Art fades in once it has loaded instead of painting in line by line (.img-in, assets/ui.css)
+const fadeIn = { onLoad: e => e.currentTarget.classList.add('ok'), ref: el => { if (el?.complete && el.naturalWidth) el.classList.add('ok'); } };
 const HighlightArt = ({ item }) => {
     // RA game with wide art (data/ra/art.json): its banner, like a Steam store banner
     if (item.wideUrl) {
-        return <img src={item.wideUrl} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover"
+        return <img src={item.wideUrl} alt="" loading="lazy" {...fadeIn} className="img-in absolute inset-0 w-full h-full object-cover"
             onError={e => { e.target.style.display = 'none'; }} />;
     }
     if (item.platform === 'steam') {
-        return <img src={item.artUrl} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" />;
+        return <img src={item.artUrl} alt="" loading="lazy" {...fadeIn} className="img-in absolute inset-0 w-full h-full object-cover" />;
     }
     const pixel = item.platform === 'ra' ? 'px' : '';
     return (
         <>
             {item.artUrl
-                ? <img src={item.artUrl} alt="" loading="lazy" className={`absolute inset-0 w-full h-full object-cover ${pixel}`} />
+                ? <img src={item.artUrl} alt="" loading="lazy" {...fadeIn} className={`img-in absolute inset-0 w-full h-full object-cover ${pixel}`} />
                 : <img src={item.iconUrl} alt="" loading="lazy" className={`absolute w-[140%] max-w-none h-[220%] left-[-20%] top-[-60%] object-cover blur-[12px] saturate-[1.3] brightness-[0.7] ${pixel}`} />}
             <img src={item.iconUrl} alt="" loading="lazy"
                 className={`absolute left-3 bottom-3 h-[38%] aspect-square rounded-[3px] border-2 border-white/20 shadow-[0_6px_16px_rgba(0,0,0,0.6)] object-cover bg-[#101214] ${pixel}`} />
@@ -278,7 +281,7 @@ const HighlightArt = ({ item }) => {
 // achievements, time played and the rarest achievement
 const Highlight = ({ item, rare }) => (
     <a {...gameProps(item.platform, item.gameId, { title: item.gameName, icon: item.iconUrl })}
-        className="flex flex-col bg-[#1b2838] border border-[#2a475e] border-l-[3px] rounded-[3px] overflow-hidden hover:-translate-y-0.5 transition-transform"
+        className="press flex flex-col bg-[#1b2838] border border-[#2a475e] border-l-[3px] rounded-[3px] overflow-hidden"
         style={{ borderLeftColor: '#e5b143' }}>
         <div className="relative aspect-[460/215] overflow-hidden bg-[#101214]">
             <HighlightArt item={item} />
@@ -398,8 +401,8 @@ const YearSummary = ({ items, year, logged }) => {
     const yh = yearHours(logged, year, items), mins = yh?.mins ?? 0;
     const parts = [];
     // Same marks as a closed year's line: ★ completed (gold), medal beaten (silver), clock played
-    if (done) parts.push(<span key="d" className="inline-flex items-center gap-1"><Star size={11} fill="currentColor" className="text-[#e5b143]" /><b className="text-[#e5b143] font-semibold">{done}</b> completed</span>);
-    if (beaten) parts.push(<span key="b" className="inline-flex items-center gap-1"><Medal size={12} className="text-[#b8c4ce]" /><b className="text-[#b8c4ce] font-semibold">{beaten}</b> beaten</span>);
+    if (done) parts.push(<span key="d" className="inline-flex items-center gap-1"><Star size={11} fill="currentColor" className="text-[#e5b143]" /><Roll id={`cmp:${year}:done`} value={done} className="text-[#e5b143] font-semibold tabular-nums" /> completed</span>);
+    if (beaten) parts.push(<span key="b" className="inline-flex items-center gap-1"><Medal size={12} className="text-[#b8c4ce]" /><Roll id={`cmp:${year}:beaten`} value={beaten} className="text-[#b8c4ce] font-semibold tabular-nums" /> beaten</span>);
     if (mins >= 60) parts.push(<span key="h" className="inline-flex items-center gap-1"><Clock size={11} /><b className="text-[#c6d4df] font-semibold">{Math.round(mins / 60).toLocaleString()}h</b>{yh.since ? <span className="cpill ml-1">since {sinceLabel(yh.since)}</span> : ' played'}</span>);
     // Hours with a scope ("since 17 Nov") don't fit beside the counts at 450px: they take their own line, no dot before it
     const own = yh?.since && mins >= 60 && parts.length > 1;
@@ -658,7 +661,7 @@ const App = () => {
                             <Star size={22} fill="currentColor" className="text-[#e5b143]" /> Completions
                         </h1>
                         {!loading && (
-                            <span className="ml-1 text-[12px] text-[#8f98a0] anim-fade"><span className="text-[#c6d4df] font-semibold">{completions.length}</span> total</span>
+                            <span className="ml-1 text-[12px] text-[#8f98a0] anim-fade"><Roll id="cmp:total" value={completions.length} className="text-[#c6d4df] font-semibold tabular-nums" /> total</span>
                         )}
                         <span className="ml-auto text-[10px] text-[#546270]" title="Dates are shown in your timezone">{TZ}</span>
                         {shareShelf && (

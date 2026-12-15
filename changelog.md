@@ -1,5 +1,59 @@
 # Changelog
 
+## v26.12.16
+Numbers roll to their new values, lists arrive one piece after another, and everything presses in under your finger
+
+### RetroAchievements
+
+- improved: **Header numbers** roll up from where they were on your last visit
+  Points, achievements and mastered count up to today's values when they grew since you last opened the profile.
+- improved: **Overview** arrives block by block on the first load
+
+### Steam
+
+- improved: **Header numbers** roll up from where they were on your last visit
+- improved: **Overview** arrives block by block on the first load
+- improved: **Completions** box grows and shrinks smoothly on Show all
+
+### Xbox
+
+- improved: **Header numbers** roll up from where they were on your last visit
+- improved: **Overview** arrives block by block on the first load
+- improved: **Completions** box grows and shrinks smoothly on Show all
+
+### Hub
+
+- improved: **Totals** roll up from where they were on your last visit
+  Hours, unlocks and completed count up to today's numbers when they grew since you last opened the app.
+- improved: **Playing and Series** cards rise in one after another
+
+### Completions
+
+- improved: **Counts** roll to their new values when you change a filter
+- improved: **Game art** fades in once it has loaded
+- improved: **Cards** press in under your finger
+
+### Activity
+
+- improved: **Summary numbers** roll and the 14-day bars move when you change platform
+  Before, the whole card flashed and redrew. The heatmap's squares now fade to their new colours too.
+- improved: **Playing tiles** rise in one after another when the view first opens
+- improved: **First days** of the timeline fade in one after another
+
+### Analytics
+
+- improved: **Hours played and unlocks** roll to their new values when you change the period
+- improved: **Charts** grow in: columns up from the axis, ranked bars out from the left
+- improved: **Hide menu** grows out of its chip
+
+### Structure
+
+- improved: **Cards, rows and filter chips** press in slightly under your finger
+  Hover lifts are kept for a mouse only; on the phone they used to stick after a tap.
+- improved: **Bottom bar** icons press in when tapped
+- improved: **Less motion** setting keeps short fades instead of none
+  With the phone's reduce-motion setting things no longer pop in: they fade briefly, and nothing slides, scales or rolls.
+
 ## v26.12.15
 Sheets shoot up and land, and swipes finish at the speed of your finger
 

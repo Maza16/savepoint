@@ -10,6 +10,7 @@ import { CompletionsPanel } from '../../assets/completions.js';
 import { TabBar, useSwipeTabs, scrollToTabs } from '../../assets/tabs.js';
 import { computeStreak, useSummaryOpen, ActivitySummary, yearOf, DayHead, RunCard, RunCount, UnlockRow, ActivitySkeleton } from '../../assets/activity-ui.js';
 import { openGame as openSharedGame, tapProps } from '../../assets/game-sheet.js';
+import { Roll } from '../../assets/roll.js';
 // Set by App: opens a game's sheet by id (used by components outside App, e.g. the Activity tab)
 let openGameOut = () => {};
 
@@ -1060,6 +1061,11 @@ const App = () => {
         activity: ['h2', 'heatmap', 'h2', 'timeline'],
     };
     const [swipeDir, setSwipeDir] = useSwipeTabs(tabContentRef, tabIds, activeTab, setTab, !loading, tabPeeks);
+    // The first tab shown rises in block by block (Overview's columns, `.stagger`); from the first tab
+    // change on, tabs fade or slide in as a whole. Set during render, so the new tab's render already knows
+    const firstTab = useRef(activeTab), tabMoved = useRef(false);
+    if (activeTab !== firstTab.current) tabMoved.current = true;
+    const intro = !tabMoved.current;
     const pickTab = id => { setSwipeDir(null); setTab(id); };
 
     // Beaten games: the win conditions picked in the admin, worked out at deploy (scripts/build-beaten.js)
@@ -1273,9 +1279,9 @@ const App = () => {
 
                     <div className="phead-side">
                         <div className="phead-stats">
-                            <div className="phead-stat"><b className="text-[#e5b143]">{stats.gamerscore.toLocaleString()}</b><span>Gamerscore</span></div>
-                            <div className="phead-stat"><b className="text-[#c6d4df]">{stats.totalGames.toLocaleString()}</b><span>Games</span></div>
-                            <div className="phead-stat"><b className="text-[#66c0f4]">{stats.unlockedAchievements.toLocaleString()}</b><span>Achievements</span></div>
+                            <div className="phead-stat"><b className="text-[#e5b143]"><Roll id="xbox:gamerscore" seen value={stats.gamerscore} /></b><span>Gamerscore</span></div>
+                            <div className="phead-stat"><b className="text-[#c6d4df]"><Roll id="xbox:games" seen value={stats.totalGames} /></b><span>Games</span></div>
+                            <div className="phead-stat"><b className="text-[#66c0f4]"><Roll id="xbox:unlocked" seen value={stats.unlockedAchievements} /></b><span>Achievements</span></div>
                         </div>
                         <div className="phead-meta">Last change <b>{formatDate(metadata.extractionTimestamp)}</b></div>
                     </div>
@@ -1298,13 +1304,13 @@ const App = () => {
                 {/* ── Tab content ── (re-keyed per tab so each tab fades in; the swipe listener sits on the
                     stable wrapper, the keyed child is replaced on every tab change) */}
                 <div ref={tabContentRef}>
-                <div key={activeTab} className={`flex flex-col gap-3 ${swipeDir === 'swipe' ? '' : 'anim-in'}`}>
+                <div key={activeTab} className={`flex flex-col gap-3 ${swipeDir === 'swipe' || (intro && activeTab === 'overview') ? '' : 'anim-in'}`}>
 
                     {activeTab === 'overview' && (
                     <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-6 lg:gap-8">
 
                         {/* Left column */}
-                        <div className="flex flex-col gap-6">
+                        <div className={`flex flex-col gap-6 ${intro ? 'stagger' : ''}`}>
 
                             {/* Last played: the same row as Recent / Progress (tap opens the sheet), with that game's latest unlock inside it */}
                             <div>
@@ -1387,7 +1393,7 @@ const App = () => {
                         </div>
 
                         {/* Rail (wide screens): user stats, then completions. Phone: below the left column, same order */}
-                        <div className="prail flex flex-col gap-5">
+                        <div className={`prail flex flex-col gap-5 ${intro ? 'stagger' : ''}`} style={{ '--o': 2 }}>
                             {/* User Stats: tiles, value over label; the header already shows the headline numbers */}
                             <div>
                                 <h2 className="text-[13px] text-white tracking-wide uppercase font-medium border-b border-[#2a475e] pb-1.5 flex items-center gap-2 mb-3">

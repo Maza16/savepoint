@@ -6,6 +6,7 @@
 // (picture, name, console or fact, tier and date).
 import { createElement as h, useState, useMemo, useRef, useLayoutEffect, useEffect } from 'react';
 import { toMs, fmtDate } from './time.js';
+import { useAnimatedHeight } from './sheet.js';
 
 const ICON = {
   star:   [['path', { d: 'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z', fill: 'currentColor', stroke: 'none' }]],
@@ -91,8 +92,10 @@ export function CompletionsPanel({ title, labels, items, shape, loading, empty =
   const [open, setOpen] = useState(false);
   const [view, setViewState] = useState(readView);
   const setView = (v) => { setViewState(v); setOpen(false); try { localStorage.setItem(VIEW_KEY, v); } catch { /* storage unavailable */ } };
-  const boxRef = useRef(null);
+  const boxRef = useRef(null), secRef = useRef(null);
   const [boxH, setBoxH] = useState(null);
+  // Show all / Show less (and the skeleton giving way) grow and shrink the section instead of jumping
+  useAnimatedHeight(secRef);
   const [atEnd, setAtEnd] = useState(false);
   const [atTop, setAtTop] = useState(true);
 
@@ -122,7 +125,7 @@ export function CompletionsPanel({ title, labels, items, shape, loading, empty =
     setOpen(!open);
   };
 
-  return h('section', { className: 'cmp' },
+  return h('section', { ref: secRef, className: 'cmp' },
     h('h2', { className: 'cmp-h' },
       h('span', { className: 'cmp-h-bar' }), h('span', { className: 'cmp-h-t' }, title),
       !loading && items.length > 1 && h('span', { className: 'vtoggle', role: 'group', 'aria-label': 'View' },

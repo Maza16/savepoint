@@ -8,6 +8,7 @@ import { TZ, toMs, dayKey, todayKey, addDays, keyToDate, buildHeatmap, splitByDa
 import { loadPlaying, PLAYING_GROUPS } from '../assets/playing.js';
 import { SummarySkeleton, TimelineSkeleton } from '../assets/activity-ui.js';
 import { raIcon } from '../assets/ra-icon.js';
+import { Roll } from '../assets/roll.js';
 import { gameProps } from '../assets/game-sheet.js';
 import { useSwipeTabs } from '../assets/tabs.js';
 
@@ -148,6 +149,7 @@ const Heatmap = ({ heatmapData, filter, selectedDay, onSelectDay, describe }) =>
                                             height: '12px',
                                             borderRadius: '2px',
                                             background: getColor(key),
+                                            transition: 'background-color 250ms',   // a filter change recolours instead of snapping
                                             cursor: heatmapData[key] ? 'pointer' : 'default',
                                             outline: selectedDay === key ? '1.5px solid #c6d4df' : 'none',
                                             outlineOffset: '1px',
@@ -274,7 +276,7 @@ const RecentDays = ({ streakInfo, heatmapData, cellLabel, describe, selectedDay,
                         onClick={() => onSelectDay(selectedDay === d.key ? null : d.key)}
                         className={`rday ${cls} ${selectedDay === d.key ? 'sel' : ''} ${d.isToday ? 'today' : ''}`}>
                         {!slim && <span className="rday-v">{v ? cellLabel(d.key) : ''}</span>}
-                        <span className="rday-bar"><i style={{ height: v ? `${Math.max(10, v / max * 100)}%` : 0 }} /></span>
+                        <span className="rday-bar"><i style={{ height: v ? `${Math.max(10, v / max * 100)}%` : 0, '--i': i }} /></span>
                         {!slim && <span className="rday-l">{d.label.slice(0, 2)}</span>}
                     </button>
                 );
@@ -348,7 +350,7 @@ const SummaryCard = ({ open, onToggle, headline, stats, split, filter, streakInf
                     </span>
                     <span className="astat">
                         <b>{headline.games}</b>
-                        <span>Game{headline.games !== 1 ? 's' : ''}</span>
+                        <span>Game{headline.gamesN !== 1 ? 's' : ''}</span>
                     </span>
                     <span className="astat afold-year hidden sm:flex">
                         <b>{headline.year}</b>
@@ -658,14 +660,46 @@ const TileCover = ({ game: g }) => {
     );
 };
 
-const PlayingTile = ({ game: g }) => {
+// The Playing view's groups. Tiles rise in one after another the first time the view fills; after
+// that (a filter tap remounts this) the whole block only fades. Read once per mount: flipping the
+// classes on a mounted block would start its fade again
+let playingIntroDone = false;
+const PlayingGroups = ({ games }) => {
+    const [intro] = useState(() => !playingIntroDone);
+    useEffect(() => { playingIntroDone = true; }, []);
+    let n = 0;
+    return (
+        <div className={`flex flex-col gap-5 ${intro ? '' : 'anim-fade'}`}>
+            {PLAYING_GROUPS.map(grp => {
+                const list = games.filter(g => g.group === grp.id);
+                if (!list.length) return null;
+                return (
+                    <section key={grp.id} className="flex flex-col gap-2">
+                        <div className="flex items-center gap-2">
+                            <span className="w-2 h-2 rounded-full shrink-0" style={{ background: GROUP_COLOR[grp.id] }} />
+                            <span className="text-[10px] font-semibold uppercase tracking-[0.08em]" style={{ color: GROUP_COLOR[grp.id] }}>{grp.label}</span>
+                            <span className="text-[10px] text-[#546270] tabular-nums">{list.length}</span>
+                            <span className="flex-1 h-px bg-[#2a475e] opacity-40" />
+                            {GROUP_RULES[grp.id]}
+                        </div>
+                        <div className={`grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-2.5 ${intro ? 'stagger' : ''}`}>
+                            {list.map(g => <PlayingTile key={g.key} game={g} i={intro ? n++ : undefined} />)}
+                        </div>
+                    </section>
+                );
+            })}
+        </div>
+    );
+};
+
+const PlayingTile = ({ game: g, i }) => {
     const isRA = g.platform === 'ra';
     const { baseTitle, isSubset, tags } = isRA ? parseTitle(g.name) : { baseTitle: g.name };
     const pct = g.progress?.total ? Math.floor(g.progress.unlocked / g.progress.total * 100) : null;
     const rgb = PLATFORM_RGB[g.platform];
     return (
-        <a {...gameProps(g.platform, g.gameId, { title: g.name, icon: g.icon })}
-            className="group flex flex-col min-w-0 bg-[#1b2838] border border-[#2a475e] rounded-[2px] overflow-hidden hover:border-[#4c9be8] transition-colors">
+        <a {...gameProps(g.platform, g.gameId, { title: g.name, icon: g.icon })} style={i != null ? { '--i': i } : undefined}
+            className="press group flex flex-col min-w-0 bg-[#1b2838] border border-[#2a475e] rounded-[2px] overflow-hidden hover:border-[#4c9be8] transition-colors">
             {/* Steam header art is 460×215: the box matches it so nothing is cropped */}
             <div className="relative aspect-[460/215] overflow-hidden grid place-items-center bg-[#101214]">
                 <TileCover game={g} />
@@ -778,6 +812,10 @@ const App = () => {
     // Playtime view: sessions for this UTC year and last (covers the 365-day heatmap)
     const [playtime,    setPlaytime]    = useState(null);   // { ra: [...sessions], steam: [...] }
     const [visibleDays, setVisibleDays] = useState(30);
+    // The first days of a timeline fade in one after another when it first fills (`.seq`, motion.css);
+    // later renders (filters, more days) give no delay, which leaves a finished fade alone
+    const timelineIntro = useRef(true);
+    const seq = i => ({ '--i': timelineIntro.current && i < 4 ? i : 0 });
     const [filter,      setFilter]      = useState('all');
     const [selectedDay, setSelectedDay] = useState(null);
     const [showScrollTop, setShowScrollTop] = useState(false);
@@ -1000,14 +1038,16 @@ const App = () => {
             if (!best || d.count > best.count) best = { key: k, count: d.count };
         }
         const bestDay = { l: 'Best day', sub: best ? fmtDay(best.key, { day: '2-digit', month: 'short' }) : null };
+        // The numbers roll to their new values when the platform filter changes (assets/roll.js)
+        const r = (id, n, fmt) => <Roll id={`act:${view}:${id}`} value={n} fmt={fmt} />;
         return view === 'playtime' ? [
-            { v: fmtTotal(total), l: 'Played', color: '#66c0f4' },
-            { v: active, l: 'Days played' },
-            { ...bestDay, v: best ? fmtMinutes(best.count) : '–' },
+            { v: r('total', total, fmtTotal), l: 'Played', color: '#66c0f4' },
+            { v: r('active', active), l: 'Days played' },
+            { ...bestDay, v: best ? r('best', best.count, fmtMinutes) : '–' },
         ] : [
-            { v: total.toLocaleString(), l: 'Unlocks', color: '#66c0f4' },
-            { v: active, l: 'Active days' },
-            { ...bestDay, v: best ? best.count : '–' },
+            { v: r('total', total), l: 'Unlocks', color: '#66c0f4' },
+            { v: r('active', active), l: 'Active days' },
+            { ...bestDay, v: best ? r('best', best.count) : '–' },
         ];
     }, [heatmapData, view]);
     const recentTotal = useMemo(
@@ -1129,6 +1169,8 @@ const App = () => {
 
     // Scroll sentinel — reveal the next chunk (achievements) or 30 more days (playtime)
     const hasMore = view === 'playtime' ? visibleDays < playGroups.length : nextChunk <= 4;
+    const timelineShown = !loading && (view === 'playtime' ? !!playtime && playGroups.length > 0 : groups.length > 0);
+    useEffect(() => { if (timelineShown) timelineIntro.current = false; }, [timelineShown]);
     useEffect(() => {
         if (!sentinelRef.current || !hasMore || loadingMore) return;
         const observer = new IntersectionObserver(
@@ -1244,28 +1286,7 @@ const App = () => {
                                 <div key={filter} className="text-[#8f98a0] text-[11px] py-4 italic text-center anim-fade">No games in rotation.</div>
                             ) : (
                                 // One section per group; a group with no games is left out (its count stays in the header pills)
-                                <div key={filter} className="flex flex-col gap-5 anim-fade">
-                                    {PLAYING_GROUPS.map(grp => {
-                                        const list = playingShown.filter(g => g.group === grp.id);
-                                        if (!list.length) return null;
-                                        return (
-                                            <section key={grp.id} className="flex flex-col gap-2">
-                                                <div className="flex flex-col gap-0.5">
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="w-2 h-2 rounded-full shrink-0" style={{ background: GROUP_COLOR[grp.id] }} />
-                                                        <span className="text-[10px] font-semibold uppercase tracking-[0.08em]" style={{ color: GROUP_COLOR[grp.id] }}>{grp.label}</span>
-                                                        <span className="text-[10px] text-[#546270] tabular-nums">{list.length}</span>
-                                                        <span className="flex-1 h-px bg-[#2a475e] opacity-40" />
-                                                        {GROUP_RULES[grp.id]}
-                                                    </div>
-                                                </div>
-                                                <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-2.5">
-                                                    {list.map(g => <PlayingTile key={g.key} game={g} />)}
-                                                </div>
-                                            </section>
-                                        );
-                                    })}
-                                </div>
+                                <PlayingGroups key={filter} games={playingShown} />
                             )
                         )}
                     </div>
@@ -1286,12 +1307,13 @@ const App = () => {
                             )}
                         </div>
 
+                        {/* Not re-keyed on the filter: its numbers roll and its bars move to the new values instead */}
                         {loading || (view === 'playtime' && !playtime) ? <SummarySkeleton /> : (
-                            <div key={filter} className="anim-fade">
+                            <div className="anim-fade">
                                 <SummaryCard
                                     open={summaryOpen}
                                     onToggle={toggleSummary}
-                                    headline={{ recent: view === 'playtime' ? fmtTotal(recentTotal) : recentTotal, l: view === 'playtime' ? 'Played' : 'Unlocks', year: summaryStats[0].v, games: recentGames }}
+                                    headline={{ recent: <Roll id={`act:${view}:recent`} value={recentTotal} fmt={view === 'playtime' ? fmtTotal : undefined} />, l: view === 'playtime' ? 'Played' : 'Unlocks', year: summaryStats[0].v, games: <Roll id={`act:${view}:games`} value={recentGames} />, gamesN: recentGames }}
                                     stats={summaryStats}
                                     split={splitParts}
                                     filter={filter}
@@ -1323,8 +1345,8 @@ const App = () => {
                                 <div key={`${filter}-${selectedDay}`} className="text-[#8f98a0] text-[11px] py-4 italic text-center anim-fade">No play sessions found.</div>
                             ) : (
                                 <div key={`${filter}-${selectedDay}`} className="flex flex-col gap-4">
-                                    {playGroups.slice(0, selectedDay ? undefined : visibleDays).map(({ day, minutes, sessions: daySessions }) => (
-                                        <section key={day} className="anim-fade">
+                                    {playGroups.slice(0, selectedDay ? undefined : visibleDays).map(({ day, minutes, sessions: daySessions }, i) => (
+                                        <section key={day} className="anim-fade seq" style={seq(i)}>
                                             <DayHead day={day}>
                                                 <b>{fmtMinutes(minutes)}</b> · {new Set(daySessions.map(s => `${s.platform}-${s.gameId}`)).size} game{new Set(daySessions.map(s => `${s.platform}-${s.gameId}`)).size !== 1 ? 's' : ''}
                                             </DayHead>
@@ -1337,10 +1359,10 @@ const App = () => {
                             <div key={`${filter}-${selectedDay}`} className="text-[#8f98a0] text-[11px] py-4 italic text-center anim-fade">No achievements found.</div>
                         ) : (
                             <div key={`${filter}-${selectedDay}`} className="flex flex-col gap-4">
-                                {groups.map(({ day, achCount, sessions }) => {
+                                {groups.map(({ day, achCount, sessions }, i) => {
                                     const games = new Set(sessions.map(s => `${s.platform}-${s.gameId}`)).size;
                                     return (
-                                        <section key={day} className="anim-fade">
+                                        <section key={day} className="anim-fade seq" style={seq(i)}>
                                             <DayHead day={day}>
                                                 <b>{achCount}</b> unlock{achCount !== 1 ? 's' : ''}{games > 1 ? ` · ${games} games` : ''}
                                             </DayHead>

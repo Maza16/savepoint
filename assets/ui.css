@@ -184,7 +184,6 @@ button.grow:hover { background: #253444; }
   border: 1px solid #323f4c; border-bottom-width: 3px; border-radius: 3px; overflow: hidden;
   transition: transform 150ms;
 }
-button.gtile:hover { transform: translateY(-2px); }
 .gtile-art { position: relative; aspect-ratio: 460 / 215; overflow: hidden; background: #101214; }
 .gtile-art .bg { position: absolute; top: -12px; left: -12px; width: calc(100% + 24px); height: calc(100% + 24px); max-width: none; object-fit: cover; filter: blur(6px) saturate(1.2) brightness(0.75); }
 .gtile-art .bg.art-icon { filter: blur(10px) saturate(1.3) brightness(0.7); transform: scale(1.4); }
@@ -510,6 +509,10 @@ button.gtile:hover { transform: translateY(-2px); }
   position: fixed; z-index: 220; width: 260px; padding: 4px; display: flex; flex-direction: column; gap: 2px;
   background: #1b2838; border: 1px solid #2a475e; border-radius: 3px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
 }
+/* Grows out of its chip (transform-origin set inline at the chip's centre) */
+.fmenu-in { animation: fmenu-in 150ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+@keyframes fmenu-in { from { opacity: 0; transform: scale(0.95); } }
+@media (prefers-reduced-motion: reduce) { .fmenu-in { animation: motion-fade 150ms ease-out backwards; } }
 .fmenu-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 10px; border-radius: 2px; text-align: left; width: 100%; }
 .fmenu-row:hover { background: #202d39; }
 .fmenu-row:focus-visible { outline: 2px solid #66c0f4; outline-offset: -2px; }
@@ -553,6 +556,25 @@ button.gtile:hover { transform: translateY(-2px); }
 .fbar .vtoggle button { width: 36px; height: 32px; }
 .fbar .vtoggle svg { width: 15px; height: 15px; }
 
+/* Art that fades in once loaded (the page adds .ok on load): no line-by-line paint over a card */
+img.img-in { opacity: 0; transition: opacity 250ms ease-out; }
+img.img-in.ok { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { img.img-in { transition: none; } }
+
+/* ── Press feedback and hover lifts ──────────────────────────────────────────────────
+   Tappable rows, cards, tiles and chips sink a little under the finger (motion.css .press is
+   the same for markup that opts in). The hover lifts only on a real pointer: on a phone a tap
+   left the tile lifted until the next tap elsewhere */
+.scard, .grow, .tcard-head, .urow, .subrow, .cmp-row { transition: background-color 150ms, transform 120ms ease-out; }
+.fchip { transition: color 150ms, border-color 150ms, background-color 150ms, transform 120ms ease-out; }
+.scard, .grow, .tcard-head, .urow, .subrow, .cmp-row, .fchip, .gtile, .cmp-item { -webkit-tap-highlight-color: transparent; }
+:is(.scard, .grow, .tcard-head, .urow, .subrow, .cmp-row):active { transform: scale(0.985); }
+:is(.fchip, button.gtile):active, .cmp-item:active .cmp-tile { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  button.gtile:hover { transform: translateY(-2px); }
+  .cmp-item:hover .cmp-tile { transform: translateY(-2px); }
+}
+
 /* Segmented control's lit segment as one thumb that slides to the picked option (Activity's view
    switch): placed by the page from the picked button's box, on the shared spring */
 .seg-thumb { position: absolute; left: 0; top: 0; border-radius: 2px; background: #2a475e; pointer-events: none;
@@ -561,6 +583,8 @@ button.gtile:hover { transform: translateY(-2px); }
 
 @media (prefers-reduced-motion: reduce) {
   .seg-thumb { transition: none; }
+  .rday-bar i { animation: none; transition: none; }
+  :is(.scard, .grow, .tcard-head, .urow, .subrow, .cmp-row, .fchip, button.gtile):active, .cmp-item:active .cmp-tile { transform: none; }
   .sheet-panel { animation: none; }
   .ptabs-ind { transition: none; }
   .sheet-backdrop, .art-bg img { transition: none; }
@@ -640,7 +664,10 @@ a.crit:hover { color: #fff; border-color: #3d6a8a; }
 .rday:disabled { cursor: default; }
 .rday-v { height: 12px; font-size: 9px; line-height: 12px; text-align: center; color: #546270; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
 .rday-bar { position: relative; height: 46px; background: #151f2a; border-radius: 2px; overflow: hidden; }
-.rday-bar i { position: absolute; left: 0; right: 0; bottom: 0; background: #2a475e; border-radius: 2px 2px 0 0; transition: height 300ms; }
+.rday-bar i { position: absolute; left: 0; right: 0; bottom: 0; background: #2a475e; border-radius: 2px 2px 0 0; transition: height 300ms cubic-bezier(0.2, 0.7, 0.3, 1), background-color 200ms;
+  transform-origin: bottom; animation: bar-grow 260ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards; animation-delay: calc(var(--i, 0) * 12ms); }
+/* Bars grow up from the bottom when they first appear (a filter change moves them instead: height transition) */
+@keyframes bar-grow { from { transform: scaleY(0); } }
 .rday.on .rday-bar i { background: #3d7fb0; }
 .rday.streak .rday-bar i { background: linear-gradient(180deg, #e5b143, #9a7020); }
 .rday.streak .rday-v { color: #e5b143; }
@@ -785,7 +812,6 @@ img.art-icon {
 .cmp-grid.open.fade-t { --ft: transparent; } .cmp-grid.open.fade-b { --fb: transparent; }
 .cmp-item { display: flex; flex-direction: column; min-width: 0; text-align: left; }
 .cmp-tile { position: relative; display: block; overflow: hidden; background: #000; border: 2px solid transparent; border-radius: 3px; transition: transform 150ms; }
-.cmp-item:hover .cmp-tile { transform: translateY(-2px); }
 .cmp-tile.sq { aspect-ratio: 1; } .cmp-tile.wd { aspect-ratio: 460 / 215; } .cmp-tile.pt { aspect-ratio: 2 / 3; }
 .cmp-tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .cmp-tile.pixel img, .cmp-cov.pixel { image-rendering: pixelated; }

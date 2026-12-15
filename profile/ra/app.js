@@ -15,6 +15,7 @@ import { openGame as openSharedGame, tapProps } from '../../assets/game-sheet.js
 // Set by App: opens a game's sheet by id (used by components outside App, e.g. the Activity tab)
 let openGameById = () => {};
 import { TZ, toMs, dayKey, addDays, keyToDate, fmtDate, fmtClock, buildHeatmap } from '../../assets/time.js';
+import { Roll } from '../../assets/roll.js';
 
 // --- JSX Helpers ---
 const renderTildeTags = (tags) => {
@@ -1404,6 +1405,11 @@ export default function App() {
     backlog:  ['fbar', 'chips', 'wlist'],
   };
   const [swipeDir, setSwipeDir] = useSwipeTabs(tabContentRef, tabIds, activeTab, setTab, !loadingProfile && !!PROFILE_DATA, tabPeeks);
+  // The first tab shown rises in block by block (Overview's columns, `.stagger`); from the first tab
+  // change on, tabs fade or slide in as a whole. Set during render, so the new tab's render already knows
+  const firstTab = useRef(activeTab), tabMoved = useRef(false);
+  if (activeTab !== firstTab.current) tabMoved.current = true;
+  const intro = !tabMoved.current;
   const pickTab = id => { setSwipeDir(null); setTab(id); };
 
   if (loadingProfile) return <ProfileLoadingSkeleton />;
@@ -1493,9 +1499,9 @@ export default function App() {
 
           <div className="phead-side">
             <div className="phead-stats">
-              <div className="phead-stat"><b className="text-[#e5b143]">{PROFILE_DATA.totalPoints.toLocaleString()}</b><span>Points</span></div>
-              <div className="phead-stat"><b className="text-[#66c0f4]">{PROFILE_DATA.totalUnlocked.toLocaleString()}</b><span>Achievements</span></div>
-              <div className="phead-stat"><b className="text-[#e5b143]">{ALL_GAMES.filter(g => g.isMastered).length}</b><span>Mastered</span></div>
+              <div className="phead-stat"><b className="text-[#e5b143]"><Roll id="ra:points" seen value={PROFILE_DATA.totalPoints} /></b><span>Points</span></div>
+              <div className="phead-stat"><b className="text-[#66c0f4]"><Roll id="ra:unlocked" seen value={PROFILE_DATA.totalUnlocked} /></b><span>Achievements</span></div>
+              <div className="phead-stat"><b className="text-[#e5b143]"><Roll id="ra:mastered" seen value={ALL_GAMES.filter(g => g.isMastered).length} /></b><span>Mastered</span></div>
             </div>
             <div className="phead-meta">Member since <b>{PROFILE_DATA.memberSince}</b></div>
           </div>
@@ -1518,11 +1524,11 @@ export default function App() {
         {/* Re-keyed per tab so each tab's content fades in */}
         {/* The swipe listener sits on this stable wrapper; the keyed child is replaced on every tab change */}
         <div ref={tabContentRef}>
-        <div key={activeTab} className={`flex flex-col gap-3 ${swipeDir === 'swipe' ? '' : 'anim-in'}`}>
+        <div key={activeTab} className={`flex flex-col gap-3 ${swipeDir === 'swipe' || (intro && activeTab === 'overview') ? '' : 'anim-in'}`}>
           {activeTab === 'overview' ? (
             <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-6 lg:gap-8">
           
-              <div className="flex flex-col gap-6">
+              <div className={`flex flex-col gap-6 ${intro ? 'stagger' : ''}`}>
             
                 {/* Last played: the same row as Recent / Progress (tap opens the sheet), with the rich presence inside it */}
                 <div>
@@ -1600,7 +1606,7 @@ export default function App() {
               </div>
 
               {/* Rail (wide screens): user stats, then game awards. Phone: below the left column, same order */}
-              <div className="prail flex flex-col gap-5">
+              <div className={`prail flex flex-col gap-5 ${intro ? 'stagger' : ''}`} style={{ '--o': 2 }}>
                 <div>
                   <h2 className="text-[13px] text-white tracking-wide uppercase font-medium border-b border-[#2a475e] pb-1.5 flex items-center gap-2 mb-2">
                     <span className="w-[3px] h-[14px] bg-[#66c0f4] rounded-[1px] shrink-0"></span>
