@@ -511,7 +511,7 @@ const ActivityTab = ({ achievements, heatmapData, gameIcons, gameArt, loading, h
                                         return (
                                             <RunCard key={`${session.appId}-${sorted[0].unlockedAt}`}
                                                 accent="#66c0f4" link={tapProps('steam', String(session.appId), openGameOut)} icon={gameIcons?.[session.appId]}
-                                                art={[`https://cdn.akamai.steamstatic.com/steam/apps/${session.appId}/library_hero.jpg`, `https://cdn.akamai.steamstatic.com/steam/apps/${session.appId}/header.jpg`]}
+                                                art={[heroUrl(session.appId), headerUrl(session.appId)]}
                                                 title={<span className="truncate">{session.gameName}</span>}
                                                 sub={<>
                                                     <span>{t0 === t1 ? t0 : `${t0}–${t1}`}</span>

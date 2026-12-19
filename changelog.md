@@ -10,6 +10,7 @@ Game sheets show what's left, how a finished game went and every play session; H
 
 ### Steam
 
+- fix: **Activity tab** shows the banner of games whose store art moved
 - new: **Year vs year** on the Overview: unlocks, games and finished so far vs the same date last year
   Hours join once last year has a play log, from 2027.
 - improved: **Rarity** uses the five tiers everywhere: ultra rare, very rare, rare, uncommon, common
@@ -26,6 +27,20 @@ Game sheets show what's left, how a finished game went and every play session; H
   Up to three years, the biggest day first. Tap a row to open the game.
 - new: **Highlight tags** in Recent activity
   "8 unlocks in one session" and the longest session of the week.
+
+### Activity
+
+- fix: **Unlock cards** show the banner of games whose store art moved
+  Newer games like Drunken Goddess Reflux keep their banner at a different address, so the card showed the library mosaic instead.
+
+### Analytics
+
+- fix: **Top game** art shows for games whose store banner moved
+
+### Pipelines
+
+- fix: **Steam unlocks** carry a renamed game's current name
+  Recent unlocks still listed Drunken Goddess Reflux as "PUKEY GODDESS SHOT TRICK"; the next sync corrects it.
 
 ### Structure
 

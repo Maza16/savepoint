@@ -550,6 +550,9 @@ function serializeLocally(payload, achievementProgress, sentinelCache, owned) {
     const oneYearAgo = new Date(payload.metadata.extractionTimestamp);
     oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
     const recentAchievements = [];
+    // The store's current name, as in enrichedProgress below: the cached game keeps the schema's name,
+    // which is the old one for a renamed game (the chunks still said "PUKEY GODDESS SHOT TRICK")
+    const currentNames = new Map((owned || []).filter(g => g.name).map(g => [g.appid, g.name]));
     for (const [appId, game] of Object.entries(achievementProgress)) {
         if (!game.hasAchievements || !game.achievements) continue;
         for (const ach of game.achievements) {
@@ -557,7 +560,7 @@ function serializeLocally(payload, achievementProgress, sentinelCache, owned) {
             if (new Date(ach.unlockedAt) < oneYearAgo) continue;
             recentAchievements.push({
                 appId:       Number(appId),
-                gameName:    game.gameName,
+                gameName:    currentNames.get(Number(appId)) ?? game.gameName,
                 apiName:     ach.apiName,
                 displayName: ach.displayName,
                 description: ach.description,

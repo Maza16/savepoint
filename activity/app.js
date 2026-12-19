@@ -446,7 +446,7 @@ const StripArt = ({ sources, icon }) => {
 const SESSION_FOLD = 5;
 
 // One run of consecutive unlocks in one game: the game, then its unlocks newest first
-const GameSession = ({ session, raArt }) => {
+const GameSession = ({ session, raArt, steamHeaders }) => {
     const [open, setOpen] = useState(false);
     const sorted = [...session.achs].sort((a, b) => toMs(b.unlockedAt) - toMs(a.unlockedAt));
     const startT = fmtTime(sorted[sorted.length - 1].unlockedAt);
@@ -458,7 +458,8 @@ const GameSession = ({ session, raArt }) => {
     // picked in the admin (data/ra/art.json) then its banner
     const ra = session.platform === 'ra' ? raArt?.[session.gameId] : null;
     const wideArt = session.platform === 'steam'
-        ? [`${STEAM_CDN}/${session.gameId}/library_hero.jpg`, `${STEAM_CDN}/${session.gameId}/header.jpg`]
+        // a moved store banner (the games index's headerUrl) 404s at the fixed address
+        ? [`${STEAM_CDN}/${session.gameId}/library_hero.jpg`, steamHeaders?.[session.gameId] ?? `${STEAM_CDN}/${session.gameId}/header.jpg`]
         : [ra?.hero?.thumb, ra?.grid?.thumb].filter(Boolean);
     return (
         <div className="tcard" style={{ borderLeftColor: PLATFORM_COLOR[session.platform] }}>
@@ -797,6 +798,7 @@ const App = () => {
     // reveals one chunk at a time (nextChunk - 1 = chunks shown).
     const [chunks,        setChunks]        = useState(null);   // { ra, steam, xbox: [c1, c2, c3, c4] }
     const [steamGameIcons, setSteamGameIcons] = useState({});
+    const [steamHeaders,  setSteamHeaders]  = useState({});   // moved store banners (headerUrl)
     const [raArt,         setRaArt]         = useState({});   // RA wide art picked in the admin
     const [xboxGameIcons, setXboxGameIcons] = useState({});
     const [loading,       setLoading]       = useState(true);
@@ -917,9 +919,11 @@ const App = () => {
 
         fetch('../data/steam/games/index.json')
             .then(r => r.json())
-            .then(d => setSteamGameIcons(Object.fromEntries(
-                Object.entries(d.achievementProgress ?? {}).map(([id, g]) => [id, g.iconUrl ?? g.headerUrl]).filter(([, u]) => u)
-            )))
+            .then(d => {
+                const games = Object.entries(d.achievementProgress ?? {});
+                setSteamGameIcons(Object.fromEntries(games.map(([id, g]) => [id, g.iconUrl ?? g.headerUrl]).filter(([, u]) => u)));
+                setSteamHeaders(Object.fromEntries(games.filter(([, g]) => g.headerUrl).map(([id, g]) => [id, g.headerUrl])));
+            })
             .catch(() => {});
 
         const year = new Date().getUTCFullYear();
@@ -1367,7 +1371,7 @@ const App = () => {
                                                 <b>{achCount}</b> unlock{achCount !== 1 ? 's' : ''}{games > 1 ? ` · ${games} games` : ''}
                                             </DayHead>
                                             <div className="flex flex-col gap-2">
-                                                {sessions.map(session => <GameSession key={session.achs[0].id} session={session} raArt={raArt} />)}
+                                                {sessions.map(session => <GameSession key={session.achs[0].id} session={session} raArt={raArt} steamHeaders={steamHeaders} />)}
                                             </div>
                                         </section>
                                     );
