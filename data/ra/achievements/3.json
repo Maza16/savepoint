@@ -1,0 +1,23 @@
+{
+    "recentAchievements": [
+        {
+            "date": "2026-06-14 14:14:07",
+            "hardcoreMode": false,
+            "achievementId": 279203,
+            "title": "Shelled",
+            "description": "Defeat Tros",
+            "badgeName": "308732",
+            "points": 5,
+            "trueRatio": 5,
+            "type": "progression",
+            "author": "SnowPin",
+            "authorUlid": "019TVEANZS2MMVS809D58X76W6",
+            "gameTitle": "Final Fantasy X: International",
+            "gameIcon": "/Images/125350.png",
+            "gameId": 2778,
+            "consoleName": "PlayStation 2",
+            "badgeUrl": "/Badge/308732.png",
+            "gameUrl": "/game/2778"
+        }
+    ]
+}

@@ -1,0 +1,290 @@
+{
+    "appId": 3224770,
+    "hasAchievements": true,
+    "total": 20,
+    "unlocked": 20,
+    "gameName": "Umamusume: Pretty Derby",
+    "achievements": [
+        {
+            "apiName": "CgkIhYPDs_QDEAIQAg",
+            "unlocked": true,
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "displayName": "Play through 10 trainees' Careers",
+            "description": "Complete a Career playthrough for 10 trainees",
+            "iconUrl": "0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "iconGrayUrl": "e198c2cca167ba121cde44f629158240a9a8e39d.jpg",
+            "hidden": false,
+            "globalPct": 37.1
+        },
+        {
+            "apiName": "CgkIhYPDs_QDEAIQAw",
+            "unlocked": true,
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "displayName": "Play through 30 trainees' Careers",
+            "description": "Complete a Career playthrough for 30 trainees",
+            "iconUrl": "0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "iconGrayUrl": "e198c2cca167ba121cde44f629158240a9a8e39d.jpg",
+            "hidden": false,
+            "globalPct": 27.1
+        },
+        {
+            "apiName": "CgkIhYPDs_QDEAIQBA",
+            "unlocked": true,
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "displayName": "Play through 50 trainees' Careers",
+            "description": "Complete a Career playthrough for 50 trainees",
+            "iconUrl": "0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "iconGrayUrl": "e198c2cca167ba121cde44f629158240a9a8e39d.jpg",
+            "hidden": false,
+            "globalPct": 22
+        },
+        {
+            "apiName": "CgkIhYPDs_QDEAIQBQ",
+            "unlocked": true,
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "displayName": "Reach a good ending in Career",
+            "description": "Reach the good ending for a trainee",
+            "iconUrl": "0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "iconGrayUrl": "e198c2cca167ba121cde44f629158240a9a8e39d.jpg",
+            "hidden": false,
+            "globalPct": 39.2
+        },
+        {
+            "apiName": "CgkIhYPDs_QDEAIQCA",
+            "unlocked": true,
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "displayName": "Reach 3 good endings in Career",
+            "description": "Reach the good ending for 3 trainees",
+            "iconUrl": "0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "iconGrayUrl": "e198c2cca167ba121cde44f629158240a9a8e39d.jpg",
+            "hidden": false,
+            "globalPct": 31.7
+        },
+        {
+            "apiName": "CgkIhYPDs_QDEAIQCg",
+            "unlocked": true,
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "displayName": "Collect 20 trophies",
+            "description": "Collect 20 trophies in Career",
+            "iconUrl": "0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "iconGrayUrl": "e198c2cca167ba121cde44f629158240a9a8e39d.jpg",
+            "hidden": false,
+            "globalPct": 36.8
+        },
+        {
+            "apiName": "CgkIhYPDs_QDEAIQCQ",
+            "unlocked": true,
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "displayName": "Reach 5 good endings in Career",
+            "description": "Reach the good ending for 5 trainees",
+            "iconUrl": "0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "iconGrayUrl": "e198c2cca167ba121cde44f629158240a9a8e39d.jpg",
+            "hidden": false,
+            "globalPct": 28
+        },
+        {
+            "apiName": "CgkIhYPDs_QDEAIQCw",
+            "unlocked": true,
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "displayName": "Collect 40 trophies",
+            "description": "Collect 40 trophies in Career",
+            "iconUrl": "0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "iconGrayUrl": "e198c2cca167ba121cde44f629158240a9a8e39d.jpg",
+            "hidden": false,
+            "globalPct": 28.9
+        },
+        {
+            "apiName": "CgkIhYPDs_QDEAIQDg",
+            "unlocked": true,
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "displayName": "Collect 60 trophies",
+            "description": "Collect 60 trophies in Career",
+            "iconUrl": "0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "iconGrayUrl": "e198c2cca167ba121cde44f629158240a9a8e39d.jpg",
+            "hidden": false,
+            "globalPct": 21.4
+        },
+        {
+            "apiName": "CgkIhYPDs_QDEAIQEA",
+            "unlocked": true,
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "displayName": "Play Team Trials 50 times",
+            "description": "Race other players in Team Trials 50 times",
+            "iconUrl": "0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "iconGrayUrl": "e198c2cca167ba121cde44f629158240a9a8e39d.jpg",
+            "hidden": false,
+            "globalPct": 22.7
+        },
+        {
+            "apiName": "CgkIhYPDs_QDEAIQFg",
+            "unlocked": true,
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "displayName": "Play Team Trials 500 times",
+            "description": "Race other players in Team Trials 500 times",
+            "iconUrl": "0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "iconGrayUrl": "e198c2cca167ba121cde44f629158240a9a8e39d.jpg",
+            "hidden": false,
+            "globalPct": 7.8
+        },
+        {
+            "apiName": "CgkIhYPDs_QDEAIQFQ",
+            "unlocked": true,
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "displayName": "Play Team Trials 100 times",
+            "description": "Race other players in Team Trials 100 times",
+            "iconUrl": "0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "iconGrayUrl": "e198c2cca167ba121cde44f629158240a9a8e39d.jpg",
+            "hidden": false,
+            "globalPct": 18.1
+        },
+        {
+            "apiName": "CgkIhYPDs_QDEAIQFw",
+            "unlocked": true,
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "displayName": "Raise Bond Levels 10 times",
+            "description": "Raise your Bond Level with trainees 10 times",
+            "iconUrl": "0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "iconGrayUrl": "e198c2cca167ba121cde44f629158240a9a8e39d.jpg",
+            "hidden": false,
+            "globalPct": 38.6
+        },
+        {
+            "apiName": "CgkIhYPDs_QDEAIQGA",
+            "unlocked": true,
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "displayName": "Raise Bond Levels 30 times",
+            "description": "Raise your Bond Level with trainees 30 times",
+            "iconUrl": "0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "iconGrayUrl": "e198c2cca167ba121cde44f629158240a9a8e39d.jpg",
+            "hidden": false,
+            "globalPct": 29.7
+        },
+        {
+            "apiName": "CgkIhYPDs_QDEAIQGg",
+            "unlocked": true,
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "displayName": "Raise Potential Level 5 times",
+            "description": "Raise your trainees' Potential Level 5 times",
+            "iconUrl": "0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "iconGrayUrl": "e198c2cca167ba121cde44f629158240a9a8e39d.jpg",
+            "hidden": false,
+            "globalPct": 33.6
+        },
+        {
+            "apiName": "CgkIhYPDs_QDEAIQGQ",
+            "unlocked": true,
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "displayName": "Raise Bond Levels 50 times",
+            "description": "Raise your Bond Level with trainees 50 times",
+            "iconUrl": "0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "iconGrayUrl": "e198c2cca167ba121cde44f629158240a9a8e39d.jpg",
+            "hidden": false,
+            "globalPct": 25.1
+        },
+        {
+            "apiName": "CgkIhYPDs_QDEAIQGw",
+            "unlocked": true,
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "displayName": "Raise Potential Level 10 times",
+            "description": "Raise your trainees' Potential Level 10 times",
+            "iconUrl": "0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "iconGrayUrl": "e198c2cca167ba121cde44f629158240a9a8e39d.jpg",
+            "hidden": false,
+            "globalPct": 28.2
+        },
+        {
+            "apiName": "CgkIhYPDs_QDEAIQHA",
+            "unlocked": true,
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "displayName": "Raise Potential Level 20 times",
+            "description": "Raise your trainees' Potential Level 20 times",
+            "iconUrl": "0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "iconGrayUrl": "e198c2cca167ba121cde44f629158240a9a8e39d.jpg",
+            "hidden": false,
+            "globalPct": 21.2
+        },
+        {
+            "apiName": "CgkIhYPDs_QDEAIQHg",
+            "unlocked": true,
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "displayName": "Acquire 50 Support Cards",
+            "description": "Acquire a total of 50 different Support Cards",
+            "iconUrl": "0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "iconGrayUrl": "e198c2cca167ba121cde44f629158240a9a8e39d.jpg",
+            "hidden": false,
+            "globalPct": 43.2
+        },
+        {
+            "apiName": "CgkIhYPDs_QDEAIQHQ",
+            "unlocked": true,
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "displayName": "Acquire 15 Trainees",
+            "description": "Acquire a total of 15 Trainee Umamusume",
+            "iconUrl": "0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "iconGrayUrl": "e198c2cca167ba121cde44f629158240a9a8e39d.jpg",
+            "hidden": false,
+            "globalPct": 56
+        }
+    ],
+    "playtimeForever": 250,
+    "lastPlayedTs": "2026-12-09T08:17:59.000Z",
+    "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/e6ef0ead88a3ef46988b7aa75e83a8c97c5e48d1.jpg",
+    "lastUnlockedAt": "2026-12-09T07:57:47.000Z",
+    "lastUnlockName": "Play through 10 trainees' Careers",
+    "preview": [
+        {
+            "apiName": "CgkIhYPDs_QDEAIQAg",
+            "displayName": "Play through 10 trainees' Careers",
+            "unlocked": true,
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "iconUrl": "0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "iconGrayUrl": "e198c2cca167ba121cde44f629158240a9a8e39d.jpg",
+            "globalPct": 37.1
+        },
+        {
+            "apiName": "CgkIhYPDs_QDEAIQAw",
+            "displayName": "Play through 30 trainees' Careers",
+            "unlocked": true,
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "iconUrl": "0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "iconGrayUrl": "e198c2cca167ba121cde44f629158240a9a8e39d.jpg",
+            "globalPct": 27.1
+        },
+        {
+            "apiName": "CgkIhYPDs_QDEAIQBA",
+            "displayName": "Play through 50 trainees' Careers",
+            "unlocked": true,
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "iconUrl": "0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "iconGrayUrl": "e198c2cca167ba121cde44f629158240a9a8e39d.jpg",
+            "globalPct": 22
+        },
+        {
+            "apiName": "CgkIhYPDs_QDEAIQBQ",
+            "displayName": "Reach a good ending in Career",
+            "unlocked": true,
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "iconUrl": "0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "iconGrayUrl": "e198c2cca167ba121cde44f629158240a9a8e39d.jpg",
+            "globalPct": 39.2
+        },
+        {
+            "apiName": "CgkIhYPDs_QDEAIQCA",
+            "displayName": "Reach 3 good endings in Career",
+            "unlocked": true,
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "iconUrl": "0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "iconGrayUrl": "e198c2cca167ba121cde44f629158240a9a8e39d.jpg",
+            "globalPct": 31.7
+        },
+        {
+            "apiName": "CgkIhYPDs_QDEAIQCg",
+            "displayName": "Collect 20 trophies",
+            "unlocked": true,
+            "unlockedAt": "2026-12-09T07:57:47.000Z",
+            "iconUrl": "0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "iconGrayUrl": "e198c2cca167ba121cde44f629158240a9a8e39d.jpg",
+            "globalPct": 36.8
+        }
+    ]
+}

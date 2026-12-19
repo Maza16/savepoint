@@ -1,0 +1,42 @@
+{
+    "recentAchievements": [
+        {
+            "date": "2026-11-14 23:13:59",
+            "hardcoreMode": true,
+            "achievementId": 338335,
+            "title": "Bonding Beyond Borders",
+            "description": "Meet Omega-Xis for the first time",
+            "badgeName": "476351",
+            "points": 1,
+            "trueRatio": 1,
+            "type": "progression",
+            "author": "Yurana",
+            "authorUlid": "01GZC69PK12HNRTHY3ARWH4QHT",
+            "gameTitle": "~Hack~ Mega Man Star Force DX",
+            "gameIcon": "/Images/126519.png",
+            "gameId": 23701,
+            "consoleName": "Nintendo DS",
+            "badgeUrl": "/Badge/476351.png",
+            "gameUrl": "/game/23701"
+        },
+        {
+            "date": "2026-12-18 10:46:23",
+            "hardcoreMode": true,
+            "achievementId": 2031,
+            "title": "A New Quest",
+            "description": "Obtain the Broken Picori Blade",
+            "badgeName": "155797",
+            "points": 5,
+            "trueRatio": 5,
+            "type": "progression",
+            "author": "Brian",
+            "authorUlid": "017ZWVKCTBRWRVZK7WNGRKGEM5",
+            "gameTitle": "The Legend of Zelda: The Minish Cap",
+            "gameIcon": "/Images/113471.png",
+            "gameId": 559,
+            "consoleName": "Game Boy Advance",
+            "badgeUrl": "/Badge/155797.png",
+            "gameUrl": "/game/559"
+        }
+    ]
+}
