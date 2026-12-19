@@ -813,8 +813,8 @@
             "total": 49,
             "unlocked": 22,
             "gameName": "Stardew Valley",
-            "playtimeForever": 4705,
-            "lastPlayedTs": "2026-12-13T13:08:33.000Z",
+            "playtimeForever": 4735,
+            "lastPlayedTs": "2026-12-19T13:19:54.000Z",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/35d1377200084a4034238c05b0c8930451e2fb40.jpg",
             "lastUnlockedAt": "2026-12-04T06:05:00.000Z",
             "lastUnlockName": "Networking",
@@ -1837,7 +1837,7 @@
                     "unlockedAt": "2026-12-14T09:23:26.000Z",
                     "iconUrl": "edffacb67167123c22a9594b8ce8cb38607ebff5.jpg",
                     "iconGrayUrl": "00a1133f2a2a46b31dcfb9bea76b509be972c49f.jpg",
-                    "globalPct": 53.5
+                    "globalPct": 53.4
                 },
                 {
                     "apiName": "B_04",
@@ -1846,7 +1846,7 @@
                     "unlockedAt": "2026-12-12T23:04:54.000Z",
                     "iconUrl": "edffacb67167123c22a9594b8ce8cb38607ebff5.jpg",
                     "iconGrayUrl": "00a1133f2a2a46b31dcfb9bea76b509be972c49f.jpg",
-                    "globalPct": 69.9
+                    "globalPct": 69.8
                 },
                 {
                     "apiName": "B_30",
@@ -1855,7 +1855,7 @@
                     "unlockedAt": "2026-12-12T23:01:36.000Z",
                     "iconUrl": "edffacb67167123c22a9594b8ce8cb38607ebff5.jpg",
                     "iconGrayUrl": "00a1133f2a2a46b31dcfb9bea76b509be972c49f.jpg",
-                    "globalPct": 69.8
+                    "globalPct": 69.7
                 },
                 {
                     "apiName": "B_16",
@@ -1864,7 +1864,7 @@
                     "unlockedAt": "2026-12-12T22:50:24.000Z",
                     "iconUrl": "edffacb67167123c22a9594b8ce8cb38607ebff5.jpg",
                     "iconGrayUrl": "57c910c9b9ac00720a2f440b4b2377f1468a915b.jpg",
-                    "globalPct": 73
+                    "globalPct": 72.9
                 },
                 {
                     "apiName": "B_23",
@@ -1873,7 +1873,7 @@
                     "unlockedAt": "2026-12-12T22:39:05.000Z",
                     "iconUrl": "edffacb67167123c22a9594b8ce8cb38607ebff5.jpg",
                     "iconGrayUrl": "00a1133f2a2a46b31dcfb9bea76b509be972c49f.jpg",
-                    "globalPct": 74.5
+                    "globalPct": 74.4
                 },
                 {
                     "apiName": "B_15",
@@ -2133,7 +2133,7 @@
                     "unlockedAt": null,
                     "iconUrl": "bcad793430df4d06f9378f5b88cf90a58635ef79.jpg",
                     "iconGrayUrl": "0aced15ff0cc750185ee49e8cd0fbc2c78c715fe.jpg",
-                    "globalPct": 40.8
+                    "globalPct": 40.9
                 },
                 {
                     "apiName": "shrine03",
@@ -2174,7 +2174,7 @@
                     "unlockedAt": "2026-12-08T12:18:10.000Z",
                     "iconUrl": "",
                     "iconGrayUrl": "",
-                    "globalPct": 46.7
+                    "globalPct": 48.2
                 },
                 {
                     "apiName": "DS_ACH_MISSION_WIN_NO_DEATH",
@@ -2183,7 +2183,7 @@
                     "unlockedAt": "2026-12-08T12:18:10.000Z",
                     "iconUrl": "",
                     "iconGrayUrl": "",
-                    "globalPct": 41.3
+                    "globalPct": 42.8
                 },
                 {
                     "apiName": "DS_ACH_MISSION_WIN_NO_TEAM_DEATHS",
@@ -2192,7 +2192,7 @@
                     "unlockedAt": "2026-12-08T12:18:10.000Z",
                     "iconUrl": "",
                     "iconGrayUrl": "",
-                    "globalPct": 36.5
+                    "globalPct": 38
                 },
                 {
                     "apiName": "DS_ACH_THREE_CONSECUTIVE_QUICK_RELOAD_FAILS",
@@ -2201,7 +2201,7 @@
                     "unlockedAt": "2026-12-08T12:07:44.000Z",
                     "iconUrl": "",
                     "iconGrayUrl": "",
-                    "globalPct": 47.4
+                    "globalPct": 48.8
                 },
                 {
                     "apiName": "DS_ACH_FIRST_ENEMY_KILL",
@@ -2210,7 +2210,7 @@
                     "unlockedAt": "2026-12-08T12:01:34.000Z",
                     "iconUrl": "",
                     "iconGrayUrl": "",
-                    "globalPct": 54.3
+                    "globalPct": 55.8
                 },
                 {
                     "apiName": "DS_ACH_TENDRAAL_UNLOCKED",
@@ -2219,7 +2219,7 @@
                     "unlockedAt": "2026-12-08T11:59:50.000Z",
                     "iconUrl": "",
                     "iconGrayUrl": "",
-                    "globalPct": 54.1
+                    "globalPct": 54.3
                 }
             ]
         },
@@ -2402,7 +2402,7 @@
                     "unlockedAt": "2026-12-09T07:57:47.000Z",
                     "iconUrl": "0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
                     "iconGrayUrl": "e198c2cca167ba121cde44f629158240a9a8e39d.jpg",
-                    "globalPct": 39.2
+                    "globalPct": 39.1
                 },
                 {
                     "apiName": "CgkIhYPDs_QDEAIQCA",
@@ -2542,7 +2542,7 @@
                     "unlockedAt": "2026-12-16T12:59:54.000Z",
                     "iconUrl": "8b8ec5975c1db36b9ee8faffb8497e07e59fa22b.jpg",
                     "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
-                    "globalPct": 47.1
+                    "globalPct": 47
                 },
                 {
                     "apiName": "A20_Boss4",
@@ -2585,7 +2585,7 @@
                     "unlockedAt": "2026-12-14T07:58:52.000Z",
                     "iconUrl": "fa7caae7c9f4611b9186f45caf8bcdcf2ea9b17c.jpg",
                     "iconGrayUrl": "152082c369eb61d6d418902f21d6b91f2e41b423.jpg",
-                    "globalPct": 80
+                    "globalPct": 80.3
                 },
                 {
                     "apiName": "TROPHY_30",
@@ -2594,7 +2594,7 @@
                     "unlockedAt": "2026-12-11T09:10:50.000Z",
                     "iconUrl": "36c7b2dfbd848dcf977f87be5c4ae8ff751cdafa.jpg",
                     "iconGrayUrl": "a8345742e5ac95c8000055d7fc7e4b7d92ff2681.jpg",
-                    "globalPct": 66.4
+                    "globalPct": 66.6
                 },
                 {
                     "apiName": "TROPHY_33",
@@ -2603,7 +2603,7 @@
                     "unlockedAt": "2026-12-11T09:00:15.000Z",
                     "iconUrl": "97e7b7b448597fbe288419cefeb42a5f24b914b3.jpg",
                     "iconGrayUrl": "0939739f84e03ecfe502c305f6682c3256d403ab.jpg",
-                    "globalPct": 72.2
+                    "globalPct": 72.4
                 },
                 {
                     "apiName": "TROPHY_22",
@@ -2612,7 +2612,7 @@
                     "unlockedAt": "2026-12-11T09:00:04.000Z",
                     "iconUrl": "0b55ebb1e3457ddc81d433293bb2f55469cc625c.jpg",
                     "iconGrayUrl": "466f7820de40eaa128c49ba22f4065cb802ac367.jpg",
-                    "globalPct": 75.5
+                    "globalPct": 75.8
                 },
                 {
                     "apiName": "TROPHY_04",
@@ -2621,7 +2621,7 @@
                     "unlockedAt": "2026-12-10T11:16:31.000Z",
                     "iconUrl": "86f4be4bf84ff28915756a1eb5c3e8e06d6ad415.jpg",
                     "iconGrayUrl": "5e538154eab5a6beb25eceb92406f52dc4afdbad.jpg",
-                    "globalPct": 85
+                    "globalPct": 85.2
                 },
                 {
                     "apiName": "TROPHY_15",
@@ -2630,7 +2630,7 @@
                     "unlockedAt": "2026-12-10T11:14:31.000Z",
                     "iconUrl": "0adb8bbd6c033cef96326da2733d7b37e9e8edc2.jpg",
                     "iconGrayUrl": "945d52ab946ea694eff837fb35b1930e2a682270.jpg",
-                    "globalPct": 81.8
+                    "globalPct": 82
                 }
             ]
         }

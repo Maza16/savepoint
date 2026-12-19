@@ -1,6 +1,6 @@
 {
     "metadata": {
-        "generatedAt": "2026-12-16T18:02:16Z",
+        "generatedAt": "2026-12-19T13:19:54Z",
         "year": 2026
     },
     "games": {
@@ -441,6 +441,13 @@
             "end": "2026-12-16T18:02:16Z",
             "gameId": 4001890,
             "minutes": 206,
+            "approx": true
+        },
+        {
+            "start": "2026-12-19T12:49:54Z",
+            "end": "2026-12-19T13:19:54Z",
+            "gameId": 413150,
+            "minutes": 30,
             "approx": true
         }
     ]

@@ -25,7 +25,7 @@
             "iconUrl": "b6595a889f04c3b8c639cf9ebe54d2841ecc822e.jpg",
             "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
             "hidden": false,
-            "globalPct": 83.1
+            "globalPct": 83
         },
         {
             "apiName": "A03_Boss1",
@@ -47,7 +47,7 @@
             "iconUrl": "02285b1970ee67fc8e26dc0b5f048f1ce4578e7d.jpg",
             "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
             "hidden": false,
-            "globalPct": 84.4
+            "globalPct": 84.3
         },
         {
             "apiName": "A05_DripCreature",
@@ -91,7 +91,7 @@
             "iconUrl": "dac3b88201a5d24704692af43b62f29a4a639843.jpg",
             "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
             "hidden": false,
-            "globalPct": 81.1
+            "globalPct": 81
         },
         {
             "apiName": "A09_BurntCreature",
@@ -124,7 +124,7 @@
             "iconUrl": "5e68e833d65a5892b8a75e42a4d4e3dfc4fe991a.jpg",
             "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
             "hidden": false,
-            "globalPct": 83
+            "globalPct": 82.9
         },
         {
             "apiName": "A12_360Noscope",
@@ -146,7 +146,7 @@
             "iconUrl": "97f20b60e492d66ed5658a8b38a27aef46a6bb91.jpg",
             "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
             "hidden": false,
-            "globalPct": 70.8
+            "globalPct": 70.7
         },
         {
             "apiName": "A14_GrillMaster",
@@ -212,7 +212,7 @@
             "iconUrl": "588da3b50c3fa6eb15a43e0a74d7531fc88373e0.jpg",
             "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
             "hidden": false,
-            "globalPct": 61.2
+            "globalPct": 61.1
         },
         {
             "apiName": "A20_Boss4",
@@ -234,7 +234,7 @@
             "iconUrl": "8b8ec5975c1db36b9ee8faffb8497e07e59fa22b.jpg",
             "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
             "hidden": false,
-            "globalPct": 47.1
+            "globalPct": 47
         },
         {
             "apiName": "A22_SeagullDynamite",
@@ -267,7 +267,7 @@
             "iconUrl": "669f3fd0b5a8952445dc00cfe0d423ab8cd9ab60.jpg",
             "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
             "hidden": false,
-            "globalPct": 64.6
+            "globalPct": 64.5
         },
         {
             "apiName": "A25_FinishGame",
@@ -311,7 +311,7 @@
             "iconUrl": "9f978a5ee40c390d66605ee42333628186ccd337.jpg",
             "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
             "hidden": false,
-            "globalPct": 4.3
+            "globalPct": 4.2
         },
         {
             "apiName": "A29_FirstEuro",
@@ -322,7 +322,7 @@
             "iconUrl": "ec4cf0382f82ce1b2a603c436c6e388316bd02ce.jpg",
             "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
             "hidden": false,
-            "globalPct": 24.1
+            "globalPct": 24.2
         },
         {
             "apiName": "A30_EquipBow",
@@ -333,7 +333,7 @@
             "iconUrl": "57d3cc31607d6c7532174c784e5be3ee7c51687b.jpg",
             "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
             "hidden": false,
-            "globalPct": 9.5
+            "globalPct": 9.6
         },
         {
             "apiName": "A31_MoneyInABottle",
@@ -344,7 +344,7 @@
             "iconUrl": "05b417a939ac2c4e6ddcece2a3e694b59b4e7a45.jpg",
             "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
             "hidden": false,
-            "globalPct": 20.1
+            "globalPct": 20.3
         }
     ],
     "headerUrl": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4001890/45c4ddff4901e32c4b8b643e1b97d0d01898d299/header.jpg",
@@ -389,7 +389,7 @@
             "unlockedAt": "2026-12-16T12:59:54.000Z",
             "iconUrl": "8b8ec5975c1db36b9ee8faffb8497e07e59fa22b.jpg",
             "iconGrayUrl": "3727baefa751dda2084dae0a78e725c1f18d1b79.jpg",
-            "globalPct": 47.1
+            "globalPct": 47
         },
         {
             "apiName": "A20_Boss4",

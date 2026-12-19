@@ -1,13 +1,13 @@
 {
     "metadata": {
-        "extractionTimestamp": "2026-12-19T04:54:49.396Z"
+        "extractionTimestamp": "2026-12-19T13:19:28.318Z"
     },
     "profile": {
         "steamId": "76561199053767945",
         "displayName": "Maza",
         "avatar": "https://avatars.steamstatic.com/4ba4f41d017e7d21e7e59c76b97bdd952dbbf27a_full.jpg",
         "profileUrl": "https://steamcommunity.com/profiles/76561199053767945/",
-        "status": 0,
+        "status": 1,
         "lastOnline": "2026-12-18T11:46:12.000Z",
         "countryCode": "ID"
     },
@@ -24,6 +24,17 @@
         "avgPlaytimeMin": 1152
     },
     "recentlyPlayed": [
+        {
+            "appId": 413150,
+            "name": "Stardew Valley",
+            "playtime2Weeks": 514,
+            "playtimeForever": 4735,
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/35d1377200084a4034238c05b0c8930451e2fb40.jpg",
+            "storeUrl": "https://store.steampowered.com/app/413150",
+            "lastPlayedTs": "2026-12-19T13:19:54.000Z",
+            "achUnlocked": 22,
+            "achTotal": 49
+        },
         {
             "appId": 4001890,
             "name": "How to Fish",
@@ -56,17 +67,6 @@
             "lastPlayedTs": "2026-12-14T09:29:44.000Z",
             "achUnlocked": 8,
             "achTotal": 32
-        },
-        {
-            "appId": 413150,
-            "name": "Stardew Valley",
-            "playtime2Weeks": 650,
-            "playtimeForever": 4705,
-            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/35d1377200084a4034238c05b0c8930451e2fb40.jpg",
-            "storeUrl": "https://store.steampowered.com/app/413150",
-            "lastPlayedTs": "2026-12-13T13:08:33.000Z",
-            "achUnlocked": 22,
-            "achTotal": 49
         },
         {
             "appId": 582010,
@@ -147,13 +147,13 @@
         }
     ],
     "mostRecentGame": {
-        "appId": 4001890,
-        "name": "How to Fish",
-        "playtime2Weeks": 604,
-        "playtimeForever": 604,
-        "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/5c598fcb05447d87a6c67b5b9224103d7d93c16d.jpg",
-        "storeUrl": "https://store.steampowered.com/app/4001890",
-        "lastPlayedTs": "2026-12-16T18:02:16.000Z"
+        "appId": 413150,
+        "name": "Stardew Valley",
+        "playtime2Weeks": 514,
+        "playtimeForever": 4735,
+        "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/35d1377200084a4034238c05b0c8930451e2fb40.jpg",
+        "storeUrl": "https://store.steampowered.com/app/413150",
+        "lastPlayedTs": "2026-12-19T13:19:54.000Z"
     },
     "mostRecentUnlock": {
         "appId": 1608230,

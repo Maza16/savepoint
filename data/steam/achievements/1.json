@@ -58,7 +58,7 @@
             "description": "Help the military defeat the big creature they located",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/8b8ec5975c1db36b9ee8faffb8497e07e59fa22b.jpg",
             "unlockedAt": "2026-12-16T12:59:54.000Z",
-            "globalPct": 47.1
+            "globalPct": 47
         },
         {
             "appId": 899440,
@@ -68,7 +68,7 @@
             "description": "Upgrade equipment for the first time.",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/899440/edffacb67167123c22a9594b8ce8cb38607ebff5.jpg",
             "unlockedAt": "2026-12-14T09:23:26.000Z",
-            "globalPct": 53.5
+            "globalPct": 53.4
         },
         {
             "appId": 4150720,
@@ -78,7 +78,7 @@
             "description": "",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/fa7caae7c9f4611b9186f45caf8bcdcf2ea9b17c.jpg",
             "unlockedAt": "2026-12-14T07:58:52.000Z",
-            "globalPct": 80
+            "globalPct": 80.3
         },
         {
             "appId": 4001890,
@@ -98,7 +98,7 @@
             "description": "",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/899440/edffacb67167123c22a9594b8ce8cb38607ebff5.jpg",
             "unlockedAt": "2026-12-12T23:04:54.000Z",
-            "globalPct": 69.9
+            "globalPct": 69.8
         },
         {
             "appId": 899440,
@@ -108,7 +108,7 @@
             "description": "Break your first enemy bond.",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/899440/edffacb67167123c22a9594b8ce8cb38607ebff5.jpg",
             "unlockedAt": "2026-12-12T23:01:36.000Z",
-            "globalPct": 69.8
+            "globalPct": 69.7
         },
         {
             "appId": 899440,
@@ -118,7 +118,7 @@
             "description": "",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/899440/edffacb67167123c22a9594b8ce8cb38607ebff5.jpg",
             "unlockedAt": "2026-12-12T22:50:24.000Z",
-            "globalPct": 73
+            "globalPct": 72.9
         },
         {
             "appId": 899440,
@@ -128,7 +128,7 @@
             "description": "Unleash your first Burst Art.",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/899440/edffacb67167123c22a9594b8ce8cb38607ebff5.jpg",
             "unlockedAt": "2026-12-12T22:39:05.000Z",
-            "globalPct": 74.5
+            "globalPct": 74.4
         },
         {
             "appId": 899440,
@@ -148,7 +148,7 @@
             "description": "Gain strength by devouring an Aragami.",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/899440/28dea4cd6b50af298fdec15aea0ba2493ba43c36.jpg",
             "unlockedAt": "2026-12-12T14:42:42.000Z",
-            "globalPct": 80.8
+            "globalPct": 80.7
         },
         {
             "appId": 899440,
@@ -198,7 +198,7 @@
             "description": "Get a kill with no kill score multiplier",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/02285b1970ee67fc8e26dc0b5f048f1ce4578e7d.jpg",
             "unlockedAt": "2026-12-12T13:11:40.000Z",
-            "globalPct": 84.4
+            "globalPct": 84.3
         },
         {
             "appId": 4001890,
@@ -218,7 +218,7 @@
             "description": "Buy the best engine for the boat",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/669f3fd0b5a8952445dc00cfe0d423ab8cd9ab60.jpg",
             "unlockedAt": "2026-12-12T12:51:46.000Z",
-            "globalPct": 64.6
+            "globalPct": 64.5
         },
         {
             "appId": 4001890,
@@ -228,7 +228,7 @@
             "description": "Help the tourist swim on his vacation",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/97f20b60e492d66ed5658a8b38a27aef46a6bb91.jpg",
             "unlockedAt": "2026-12-12T12:32:39.000Z",
-            "globalPct": 70.8
+            "globalPct": 70.7
         },
         {
             "appId": 4001890,
@@ -248,7 +248,7 @@
             "description": "Find money in a bottle",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/05b417a939ac2c4e6ddcece2a3e694b59b4e7a45.jpg",
             "unlockedAt": "2026-12-12T12:15:04.000Z",
-            "globalPct": 20.1
+            "globalPct": 20.3
         },
         {
             "appId": 4001890,
@@ -278,7 +278,7 @@
             "description": "Apply all attachments to a single weapon",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/588da3b50c3fa6eb15a43e0a74d7531fc88373e0.jpg",
             "unlockedAt": "2026-12-11T15:01:52.000Z",
-            "globalPct": 61.2
+            "globalPct": 61.1
         },
         {
             "appId": 4001890,
@@ -288,7 +288,7 @@
             "description": "Catch dinner for the lady in the forest",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/dac3b88201a5d24704692af43b62f29a4a639843.jpg",
             "unlockedAt": "2026-12-11T13:46:29.000Z",
-            "globalPct": 81.1
+            "globalPct": 81
         },
         {
             "appId": 4001890,
@@ -298,7 +298,7 @@
             "description": "Get a 5x killscore multiplier",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/5e68e833d65a5892b8a75e42a4d4e3dfc4fe991a.jpg",
             "unlockedAt": "2026-12-11T13:31:49.000Z",
-            "globalPct": 83
+            "globalPct": 82.9
         },
         {
             "appId": 4001890,
@@ -328,7 +328,7 @@
             "description": "Earn your first euro",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/ec4cf0382f82ce1b2a603c436c6e388316bd02ce.jpg",
             "unlockedAt": "2026-12-11T12:59:56.000Z",
-            "globalPct": 24.1
+            "globalPct": 24.2
         },
         {
             "appId": 4001890,
@@ -348,7 +348,7 @@
             "description": "Get picked up by a seagull",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/b6595a889f04c3b8c639cf9ebe54d2841ecc822e.jpg",
             "unlockedAt": "2026-12-11T12:44:51.000Z",
-            "globalPct": 83.1
+            "globalPct": 83
         },
         {
             "appId": 4001890,
@@ -368,7 +368,7 @@
             "description": "",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/36c7b2dfbd848dcf977f87be5c4ae8ff751cdafa.jpg",
             "unlockedAt": "2026-12-11T09:10:50.000Z",
-            "globalPct": 66.4
+            "globalPct": 66.6
         },
         {
             "appId": 4150720,
@@ -378,7 +378,7 @@
             "description": "Puke it all out.",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/97e7b7b448597fbe288419cefeb42a5f24b914b3.jpg",
             "unlockedAt": "2026-12-11T09:00:15.000Z",
-            "globalPct": 72.2
+            "globalPct": 72.4
         },
         {
             "appId": 4150720,
@@ -388,7 +388,7 @@
             "description": "Hehe... I just can't wait to finish you off.",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/0b55ebb1e3457ddc81d433293bb2f55469cc625c.jpg",
             "unlockedAt": "2026-12-11T09:00:04.000Z",
-            "globalPct": 75.5
+            "globalPct": 75.8
         },
         {
             "appId": 4001890,
@@ -408,7 +408,7 @@
             "description": "There's nothing written on it!\nDarling, this one's a dud!",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/86f4be4bf84ff28915756a1eb5c3e8e06d6ad415.jpg",
             "unlockedAt": "2026-12-10T11:16:31.000Z",
-            "globalPct": 85
+            "globalPct": 85.2
         },
         {
             "appId": 4150720,
@@ -418,7 +418,7 @@
             "description": "Heaven or Hell, it's all up to you, Darling.",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/0adb8bbd6c033cef96326da2733d7b37e9e8edc2.jpg",
             "unlockedAt": "2026-12-10T11:14:31.000Z",
-            "globalPct": 81.8
+            "globalPct": 82
         },
         {
             "appId": 4150720,
@@ -428,7 +428,7 @@
             "description": "Darling, you can take all your frustration out on me.",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/9d8cdda04d6ca26fd9159a2e15fcc36ee4ae9f94.jpg",
             "unlockedAt": "2026-12-10T11:03:12.000Z",
-            "globalPct": 82.1
+            "globalPct": 82.3
         },
         {
             "appId": 4150720,
@@ -438,7 +438,7 @@
             "description": "",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/8ed6c2108c44cd8e572219b28921da167c6c4324.jpg",
             "unlockedAt": "2026-12-10T11:00:12.000Z",
-            "globalPct": 87.7
+            "globalPct": 88
         },
         {
             "appId": 4150720,
@@ -448,7 +448,7 @@
             "description": "You can leave aaall of it to me, okay?",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/e398ad2229890d5e45f5424451ab56ff55114081.jpg",
             "unlockedAt": "2026-12-10T10:50:56.000Z",
-            "globalPct": 78.1
+            "globalPct": 78.4
         },
         {
             "appId": 4150720,
@@ -458,7 +458,7 @@
             "description": "Now your body just can't settle for normal anymore, huh?",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/672a2d6087d1964ef6795ec4d0c01f240bd4550c.jpg",
             "unlockedAt": "2026-12-10T10:47:15.000Z",
-            "globalPct": 75.6
+            "globalPct": 75.9
         },
         {
             "appId": 4150720,
@@ -468,7 +468,7 @@
             "description": "I'll allow any kind of play.",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/8ff89469008456e2e264af16515cf47dca4afe4c.jpg",
             "unlockedAt": "2026-12-10T10:46:26.000Z",
-            "globalPct": 97.3
+            "globalPct": 97.6
         },
         {
             "appId": 4150720,
@@ -478,7 +478,7 @@
             "description": "",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/2f102de792bfc3edcb37006e7bb926a86b552312.jpg",
             "unlockedAt": "2026-12-10T10:44:42.000Z",
-            "globalPct": 87.7
+            "globalPct": 87.9
         },
         {
             "appId": 4150720,
@@ -488,7 +488,7 @@
             "description": "Bleeeurgh...",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/ce7bf23e0b11f7dbf5aaab25c8c91f73c9ee2275.jpg",
             "unlockedAt": "2026-12-10T10:42:30.000Z",
-            "globalPct": 97.8
+            "globalPct": 98.1
         },
         {
             "appId": 4150720,
@@ -498,7 +498,7 @@
             "description": "I took your first time, Darling.",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/29de09d6e677ee6bea9629688549e37fac774c73.jpg",
             "unlockedAt": "2026-12-10T10:40:16.000Z",
-            "globalPct": 97.3
+            "globalPct": 97.6
         },
         {
             "appId": 3224770,
@@ -538,7 +538,7 @@
             "description": "Reach the good ending for a trainee",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
             "unlockedAt": "2026-12-09T07:57:47.000Z",
-            "globalPct": 39.2
+            "globalPct": 39.1
         },
         {
             "appId": 3224770,
@@ -708,7 +708,7 @@
             "description": "First mission completed",
             "iconUrl": null,
             "unlockedAt": "2026-12-08T12:18:10.000Z",
-            "globalPct": 46.7
+            "globalPct": 48.2
         },
         {
             "appId": 2617420,
@@ -718,7 +718,7 @@
             "description": "",
             "iconUrl": null,
             "unlockedAt": "2026-12-08T12:18:10.000Z",
-            "globalPct": 41.3
+            "globalPct": 42.8
         },
         {
             "appId": 2617420,
@@ -728,7 +728,7 @@
             "description": "",
             "iconUrl": null,
             "unlockedAt": "2026-12-08T12:18:10.000Z",
-            "globalPct": 36.5
+            "globalPct": 38
         },
         {
             "appId": 2617420,
@@ -738,7 +738,7 @@
             "description": "",
             "iconUrl": null,
             "unlockedAt": "2026-12-08T12:07:44.000Z",
-            "globalPct": 47.4
+            "globalPct": 48.8
         },
         {
             "appId": 2617420,
@@ -748,7 +748,7 @@
             "description": "First enemy kill",
             "iconUrl": null,
             "unlockedAt": "2026-12-08T12:01:34.000Z",
-            "globalPct": 54.3
+            "globalPct": 55.8
         },
         {
             "appId": 2617420,
@@ -758,7 +758,7 @@
             "description": "Tendraal unlocked",
             "iconUrl": null,
             "unlockedAt": "2026-12-08T11:59:50.000Z",
-            "globalPct": 54.1
+            "globalPct": 54.3
         },
         {
             "appId": 582010,
