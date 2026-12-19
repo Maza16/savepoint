@@ -10,7 +10,9 @@ import { CompletionsPanel } from '../../assets/completions.js';
 import { TabBar, useSwipeTabs, scrollToTabs } from '../../assets/tabs.js';
 import { computeStreak, useSummaryOpen, ActivitySummary, yearOf, DayHead, RunCard, RunCount, UnlockRow, ActivitySkeleton } from '../../assets/activity-ui.js';
 import { openGame as openSharedGame, tapProps } from '../../assets/game-sheet.js';
+import { useSheetExtras, moreStats, SeriesRow, SheetList, Mark, TierPct, tierText, pctLabel as pctText } from '../../assets/sheet-extras.js';
 import { Roll } from '../../assets/roll.js';
+import { YearVsYear } from '../../assets/year-vs-year.js';
 // Set by App: opens a game's sheet by id (used by components outside App, e.g. the Activity tab)
 let openGameOut = () => {};
 
@@ -151,6 +153,9 @@ const ModalListSkeleton = () => (
 
 // Opens straight away; while `loading` (the game's file is being fetched) the header uses the
 // card's summary and the list is a skeleton, then the panel grows to the real list.
+// Achievements in sheet-extras' shape (assets/sheet-extras.js); 360 placeholders have no date or rarity
+const normAch = a => ({ key: a.apiName, name: a.displayName, unlocked: !!a.unlocked, at: toMs(a.unlockedAt), pct: a.globalPct ?? null });
+
 const AchievementModal = ({ game, achievementData, onClose, beatenInfo, loading = false, onBack = null, backLabel = '' }) => {
     const [lockFilter, setLockFilter] = useState('all');
     const panelRef = useRef(null);
@@ -162,21 +167,15 @@ const AchievementModal = ({ game, achievementData, onClose, beatenInfo, loading 
         : null;
     const isPerfect = pct !== null && pct >= 100;
     const lastAgo = shortAgo(game.lastPlayedTs ? Date.parse(game.lastPlayedTs) : 0);
+    // How it went, rarity, what's left, the marks (assets/sheet-extras.js; Xbox has no play sessions)
+    const x = useSheetExtras({ p: 'xbox', id: game.titleId, achs, norm: normAch, done: isPerfect,
+        beaten: beatenInfo ? { at: toMs(beatenInfo.beatenAt) || null, name: beatenInfo.winConditionName ?? null } : null });
 
     const achCounts = useMemo(() => {
         const unlocked = achs.filter(a => a.unlocked).length;
         return { all: achs.length, unlocked, locked: achs.length - unlocked };
     }, [achs]);
 
-    const filteredAchs = useMemo(() => {
-        const unl = achs
-            .filter(a => a.unlocked)
-            .sort((a, b) => new Date(b.unlockedAt || 0) - new Date(a.unlockedAt || 0));
-        const lck = achs.filter(a => !a.unlocked);
-        if (lockFilter === 'unlocked') return unl;
-        if (lockFilter === 'locked')   return lck;
-        return [...unl, ...lck];
-    }, [achs, lockFilter]);
 
     // Sheet on phone, dialog from md (assets/sheet.js): Escape, scroll lock, drag to close
     const rootRef = useRef(null);
@@ -215,6 +214,7 @@ const AchievementModal = ({ game, achievementData, onClose, beatenInfo, loading 
                     ].filter(Boolean)}
                     bar={pct !== null ? { pct, color: isPerfect ? '#e5b143' : '#66c0f4' } : null}
                 />
+                <SeriesRow p="xbox" id={game.titleId} />
 
                 {loading ? <ModalListSkeleton /> : (<>
                 {/* Filter */}
@@ -233,21 +233,19 @@ const AchievementModal = ({ game, achievementData, onClose, beatenInfo, loading 
 
                 {/* Achievement list (re-keyed so a filter change fades the new list in) */}
                 <div key={lockFilter} className="sheet-scroll overflow-y-auto overscroll-contain flex-1 min-h-0 px-4 pt-3 space-y-1.5 anim-fade">
-                    {filteredAchs.map(ach => (
+                    <SheetList x={x} filter={lockFilter} doneWord="Completed" renderRow={(ach, { mark, left, tier }) => (
                         <div
                             key={ach.apiName}
                             className={`flex items-center gap-3 p-2 rounded-[2px] border border-transparent border-l-[3px] transition-colors ${
-                                ach.unlocked
-                                    ? 'bg-[#202d39] hover:bg-[#253444]'
-                                    : 'bg-[#171a21] opacity-75 border-l-[#323f4c]'
+                                ach.unlocked ? 'bg-[#202d39] hover:bg-[#253444]' : `bg-[#171a21] border-l-[#323f4c] ${ach.placeholder ? 'opacity-75' : ''}`
                             }`}
-                            style={ach.unlocked ? { borderLeftColor: rarityBorderColor(ach.globalPct) } : undefined}
+                            style={ach.unlocked ? { borderLeftColor: mark === 'beaten' ? '#b8c4ce' : tier?.color ?? '#546270' } : undefined}
                         >
                             <div className="relative shrink-0 w-10 h-10 rounded-[2px] border border-[#101214] overflow-hidden bg-black">
                                 {ach.iconUrl
                                     ? <img
                                         src={xboxImg(ach.iconUrl, 128)}
-                                        alt={ach.displayName}
+                                        alt={ach.displayName} loading="lazy"
                                         className={`w-full h-full object-cover ${!ach.unlocked ? 'grayscale brightness-40' : ''}`}
                                       />
                                     : <div className="w-full h-full bg-[#2a475e]" />
@@ -258,24 +256,27 @@ const AchievementModal = ({ game, achievementData, onClose, beatenInfo, loading 
                             </div>
                             <div className="flex-1 min-w-0 flex flex-col justify-center">
                                 <div className="flex items-center gap-2 mb-1 min-w-0">
-                                    <div className={`text-[12px] font-medium tracking-wide leading-tight truncate ${ach.unlocked ? 'text-[#e5b143]' : 'text-[#8f98a0]'}`}>
+                                    <div className={`text-[12px] font-medium tracking-wide leading-tight truncate min-w-0 ${ach.unlocked ? 'text-[#e5b143]' : 'text-[#8f98a0]'}`}>
                                         {ach.displayName}
                                     </div>
                                     {ach.gamerscore > 0 && (
                                         <span className={`text-[9px] font-semibold shrink-0 ${ach.unlocked ? 'text-[#c6d4df]' : 'text-[#546270]'}`}>{ach.gamerscore}G</span>
                                     )}
+                                    {mark && <Mark kind={mark} />}
                                 </div>
                                 <p className="text-[10px] text-[#8f98a0] leading-snug mb-1.5">{ach.description || ach.displayName}</p>
                                 {ach.globalPct != null && (
                                     <div className="flex items-center justify-between gap-2">
                                         <div className="flex flex-col gap-0.5 flex-1 min-w-0">
                                             <div className="relative h-1.5 bg-[#101214] rounded-full overflow-hidden w-full max-w-[180px]">
-                                                <div className="absolute top-0 left-0 h-full rounded-full" style={{ width: `${Math.min(100, ach.globalPct)}%`, background: ach.unlocked ? rarityBorderColor(ach.globalPct) : '#323f4c' }} />
+                                                <div className="absolute top-0 left-0 h-full rounded-full" style={{ width: `${Math.min(100, ach.globalPct)}%`, background: tier?.color ?? '#323f4c', opacity: ach.unlocked ? 1 : 0.7 }} />
                                             </div>
-                                            <div className="flex items-center gap-1 text-[8px] font-medium" style={{ color: ach.unlocked ? rarityBorderColor(ach.globalPct) : '#546270' }}>
-                                                <Gem size={7} />
-                                                {ach.unlocked ? `${rarityLabel(ach.globalPct)} · ${ach.globalPct}%` : `${ach.globalPct}%`}
-                                            </div>
+                                            {ach.unlocked && (
+                                                <div className="flex items-center gap-1 text-[8px] font-medium" style={{ color: tierText(tier) }}>
+                                                    <Gem size={7} />
+                                                    {tier?.label} · {pctText(ach.globalPct)}%
+                                                </div>
+                                            )}
                                         </div>
                                         {ach.unlocked && ach.unlockedAt && (
                                             <p className="text-[9px] text-[#66c0f4] shrink-0">Unlocked: {formatDate(ach.unlockedAt)}</p>
@@ -286,8 +287,9 @@ const AchievementModal = ({ game, achievementData, onClose, beatenInfo, loading 
                                     <p className="text-[9px] text-[#66c0f4]">Unlocked: {formatDate(ach.unlockedAt)}</p>
                                 )}
                             </div>
+                            {left && <TierPct pct={ach.globalPct} />}
                         </div>
-                    ))}
+                    )} />
                 </div>
                 </>)}
             </div>
@@ -1402,6 +1404,8 @@ const App = () => {
                                 </h2>
                                 <StatTiles items={[...statsLeft, ...statsRight].filter(st => !['Total games', 'Gamerscore'].includes(st.label))} />
                             </div>
+                            {/* This year so far vs last year to the same date (assets/year-vs-year.js; hidden while neither year has anything) */}
+                            <YearVsYear p="xbox" finished={completionItems} ready={beatenLoaded} />
                             <CompletionsPanel title="Completions" labels={{ gold: 'Completed', silver: 'Beaten' }} shape="pt" items={completionItems} loading={!beatenLoaded || !gamesData} />
                         </div>
 

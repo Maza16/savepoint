@@ -92,6 +92,10 @@ jobs:
           node scripts/build-series.js _site
           # Beaten Steam / Xbox games, from the win conditions and the per-game files
           node scripts/build-beaten.js _site
+          # Hub: Next up (sets close to done, this year's finished count) and On this day (earlier years' unlocks
+          # on the coming days), small files so a phone never loads the games indexes or the unlock history
+          node scripts/build-next-up.js _site
+          node scripts/build-on-this-day.js _site
           # Memory Card: one page per year from memory-card/page.html, then each year's share pictures
           node scripts/build-recap.js _site
           rm -f _site/memory-card/page.html

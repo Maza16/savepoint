@@ -320,8 +320,10 @@ const PLATFORM_META = {
 // Hub sections that can be switched off (config.json `<id>.visible`, read by loadHubProfile() in index.html)
 const HUB_SECTIONS = [
     { id: 'playing',     label: 'Playing',         hint: 'Games in rotation, first on the hub',      where: 'all' },
+    { id: 'nextup',      label: 'Next up',         hint: 'Sets 60%+ done, the year\'s record chase',  where: 'all' },
     { id: 'series',      label: 'Series',          hint: 'Shared series cards',                      where: 'all' },
     { id: 'activity',    label: 'Recent activity', hint: 'The feed of play and unlocks per day',     where: 'all' },
+    { id: 'onthisday',   label: 'On this day',     hint: 'Unlocks from earlier years on today\'s date', where: 'all' },
     { id: 'completions', label: 'Completions',     hint: 'Totals and the latest completion',         where: 'desktop' },
     { id: 'analytics',   label: 'Analytics',       hint: '30 days of play, unlocks and top game',    where: 'desktop' },
 ];

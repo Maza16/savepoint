@@ -334,7 +334,7 @@ const App = () => {
             </footer>
 
             {open && <SeriesSheet c={open} onClose={() => setOpen(null)} onScope={i => setOpen(o => o && { ...o, __sub: i })} onOpenGame={g => { setGame({ g, from: open }); setOpen(null); }} />}
-            {game && <GameSheet g={game.g} backLabel={game.from.name} onBack={() => { setOpen(game.from); setGame(null); }} onClose={() => setGame(null)} />}
+            {game && <GameSheet g={game.g} seriesRow={false} backLabel={game.from.name} onBack={() => { setOpen(game.from); setGame(null); }} onClose={() => setGame(null)} />}
         </div>
     );
 };

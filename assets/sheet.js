@@ -245,7 +245,10 @@ export const statusPills = ({ done = 0, doneLabel = 'completed', beaten = 0, sta
 const lit = bar => !!bar && Math.floor(bar.pct) > 0;
 const Fill = ({ bar }) => lit(bar) && h('i', { style: { width: `max(${Math.min(100, bar.pct)}%, 8px)`, '--c': bar.color } });
 
-export function SheetHead({ dragRef, back, art, cover, title, sub, meta = [], tags = [], stats = [], bar, steps, games }) {
+// more   [{ value, label, color? }]          a second row of small numbers in the card (sessions, average
+//                                             session, pace, days idle: moreStats() in sheet-extras.js),
+//                                             added once the sheet has opened, so it fades in after the slide
+export function SheetHead({ dragRef, back, art, cover, title, sub, meta = [], tags = [], stats = [], bar, steps, games, more = [] }) {
   // Values fade in only when they replace a shimmer; on a normal open they're simply there
   const hadPending = useRef(false);
   if (stats.some(st => st.value == null) || steps?.pending) hadPending.current = true;
@@ -275,6 +278,8 @@ export function SheetHead({ dragRef, back, art, cover, title, sub, meta = [], ta
             h('div', { className: 'shd-l' }, st.label))))),
       hasSteps && h(Steps, { steps, fade }),
       games?.items.length > 0 && h(Games, { games }),
+      more.length > 0 && h('div', { className: 'shd-more anim-fade' },
+        more.map((m, i) => h('div', { key: i }, h('b', { style: m.color ? { color: m.color } : null }, m.value), m.label))),
       bar && h('span', { className: 'shd-track' }, h(Fill, { bar }))));
 }
 

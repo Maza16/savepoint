@@ -44,11 +44,12 @@
     }
     /* Playing tiles and Series cards rise in one after another on arrival (--i set per item, 40ms apart,
        capped at 5); the link bar under each follows once they're in */
-    #playing-list > *, #series-list > * {
+    #playing-list > *, #series-list > *, #nextup-list > *, #otd-list > * {
       animation: motion-in 220ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
       animation-delay: calc(min(var(--i, 0), 5) * 40ms);
     }
     #playing-more, #series-more { animation-delay: 160ms; }
+    #nextup-foot > * { animation: motion-fade 200ms ease-out 120ms backwards; }
     /* A game row or tile answers the finger at once (the sheet follows) */
     a[data-game] { transition: transform 120ms ease-out, border-color 150ms; -webkit-tap-highlight-color: transparent; }
     a[data-game]:active { transform: scale(0.98); }
@@ -56,8 +57,9 @@
     @media (prefers-reduced-motion: reduce) {
       a[data-game]:active { transform: none; }
       /* fades stay, shorter (motion.css) */
-      #playing-list > *, #series-list > * { animation: motion-fade 150ms ease-out backwards; animation-delay: 0s; }
-      #playing-more, #series-more { animation-delay: 0s; }
+      #playing-list > *, #series-list > *, #nextup-list > *, #otd-list > * { animation: motion-fade 150ms ease-out backwards; animation-delay: 0s; }
+      #playing-more, #series-more, #nextup-foot > * { animation-delay: 0s; }
+      #nextup-foot > * { animation-duration: 150ms; }
       #completions-strip, #analytics-strip, #activity-section, #playing-more, #series-more,
       #ra-stats > *, #steam-stats > *, #xbox-stats > *, #hub-totals > *,
       #ra-recent > *, #steam-recent > *, #xbox-recent > *,
@@ -209,8 +211,68 @@
     .am-wide { display: none; }
     @media (min-width: 768px) { .am-wide { display: inline; } }
 
+    /* Highlights on Recent activity rows: a short fact as a chip under the numbers, only where it's true */
+    .ahl { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 1px; }
+    .ahl .crit { height: 19px; font-size: 10.5px; white-space: nowrap; }
+
+    /* Next up (data/hub/next-up.json): sets 60%+ done, newest unlock first, rows like the feed's with what's left
+       and a progress bar; under them the record chase (finished this year vs the best year, one cell a game) and
+       the unlocks milestone (one segment per 1,000 up to the next thousand, the one in progress lit partly).
+       Phone: a section between Playing and Series. Desktop: a card in the rail (moved there by placeRailCards()) */
+    .nu-list { background: #1b2838; border: 1px solid #2a475e; border-radius: 2px; overflow: hidden; }
+    .nu-left { margin-left: auto; padding-left: 8px; flex-shrink: 0; font-size: 11px; color: #8f98a0; white-space: nowrap; }
+    .nu-left b { font-size: 15px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; margin-right: 3px; }
+    .nu-bar { display: block; height: 4px; margin-top: 3px; background: #101214; border-radius: 2px; overflow: hidden; }
+    .nu-bar i { display: block; height: 100%; background: #66c0f4; border-radius: 2px; }
+    .nu-foot { margin-top: 8px; background: #172333; border: 1px solid #2a475e; border-radius: 2px; }
+    .nu-line { display: flex; align-items: center; gap: 10px; padding: 8px 12px; font-size: 11px; color: #546270; text-decoration: none; }
+    .nu-line + .nu-line { border-top: 1px solid #22344a; }
+    a.nu-line:hover { background: #1b2838; }
+    .nu-line b { color: #c6d4df; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .nu-line b.g { color: #e5b143; } .nu-line b.bl { color: #66c0f4; }
+    .nu-meter { display: flex; gap: 2px; flex-shrink: 0; }
+    .nu-meter i { width: 7px; height: 10px; border-radius: 1px; background: #e5b143; }
+    .nu-meter i.next { background: transparent; box-shadow: inset 0 0 0 1px #e5b143; }
+    .nu-meter.long { width: 96px; height: 10px; border-radius: 1px; box-shadow: inset 0 0 0 1px #e5b143; }
+    .nu-meter.long i { width: auto; }
+    .nu-mile { display: flex; gap: 2px; flex-shrink: 0; width: 102px; }
+    .nu-mile i { flex: 1; height: 10px; border-radius: 1px; background: #66c0f4; position: relative; overflow: hidden; }
+    .nu-mile i.cur { background: rgba(102, 192, 244, 0.16); box-shadow: inset 0 0 0 1px rgba(102, 192, 244, 0.55); }
+    .nu-mile i.cur::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--p); min-width: 2px; background: #66c0f4; }
+    .nu-mile i.cur.zero::before { display: none; }
+    .nu-txt { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nu-ico, .nu-pill { display: none; }
+    /* On this day: per earlier year a day-label bar ("2017 · 9 years ago") over one feed row; in the rail the year
+       sits in the row instead and the strip keeps 6 badges */
+    .otd-y { display: flex; align-items: baseline; gap: 8px; }
+    .otd-y b { color: #c6d4df; font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .otd-y span { color: #546270; font-weight: 400; }
+    .otd-yr, .otd-ago, .astrip .more.m6 { display: none; }
+    .aicon.sm { image-rendering: auto; }
+
     /* Wide screens: main column + rail */
     @media (min-width: 1024px) {
+      /* Next up and On this day as rail cards, like Completions and Analytics: icon, small title, pill, lines */
+      .hub-rail #nextup-section, .hub-rail #otd-section { margin: 12px 0 0; padding: 12px 14px; background: #1b2838; border: 1px solid #2a475e; border-radius: 2px; }
+      .hub-rail .nu-head { gap: 12px; margin: 0; padding: 0; border: 0; }
+      .hub-rail .nu-mark, .hub-rail .nu-chip, .hub-rail .otd-y, .hub-rail .nu-line .hub-go { display: none; }
+      .hub-rail .nu-ico { display: block; flex-shrink: 0; }
+      .hub-rail .nu-pill { display: inline-block; margin-left: auto; }
+      .hub-rail .nu-title { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #8f98a0; }
+      .hub-rail .nu-list { background: none; border: 0; border-radius: 0; overflow: visible; }
+      .hub-rail .nu-list .arow { border-left: 0; padding: 10px 0 2px; }
+      .hub-rail .nu-list .arow + .arow { border-top: 0; }
+      .hub-rail .nu-list .arow:hover { background: none; }
+      .hub-rail .nu-list .arow:hover .t { color: #66c0f4; }
+      .hub-rail .nu-foot { margin-top: 12px; background: none; border: 0; border-top: 1px solid #22344a; border-radius: 0; }
+      .hub-rail .nu-line { padding: 10px 0 0; }
+      .hub-rail .nu-line + .nu-line { border-top: 0; padding-top: 9px; }
+      .hub-rail a.nu-line:hover { background: none; color: #8f98a0; }
+      .hub-rail .otd-yr { display: inline; margin-left: auto; padding-left: 6px; flex-shrink: 0; font-size: 12px; font-weight: 600; color: #c6d4df; font-variant-numeric: tabular-nums; }
+      .hub-rail .otd-ago { display: inline; margin-left: auto; color: #546270; }
+      .hub-rail #otd-list .astrip img { width: 20px; height: 20px; }
+      .hub-rail #otd-list .astrip img:nth-of-type(n+7), .hub-rail #otd-list .astrip .more.m10 { display: none; }
+      .hub-rail #otd-list .astrip .more.m6 { display: inline; }
       .hub-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto auto 1fr; column-gap: 28px; }
       #playing-section { grid-column: 1; grid-row: 1; }
       #series-section { grid-column: 1; grid-row: 2; }
@@ -327,6 +389,29 @@
     <a id="playing-more" href="./activity/?view=playing" style="display:none;"
       class="flex items-center gap-2 mt-2 px-3 py-2 text-[10px] text-[#546270] bg-[#172333] border border-[#2a475e] rounded-[2px] hover:text-[#66c0f4] transition-colors"></a>
     </div><!-- /playing-section -->
+
+    <!-- Next up: sets 60%+ done with an unlock in the last 6 months (data/hub/next-up.json, scripts/build-next-up.js),
+         the record chase and the unlocks milestone. Here on a phone; a card in the rail on desktop (placeRailCards) -->
+    <div id="nextup-section" class="mb-8">
+    <div class="nu-head flex items-center gap-2 border-b border-[#2a475e] pb-[7px] mb-4">
+      <span class="nu-mark w-[3px] h-[14px] bg-[#66c0f4] rounded-[1px] flex-shrink-0"></span>
+      <svg class="nu-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#66c0f4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+      <span class="nu-title text-[13px] text-white uppercase tracking-[0.1em] font-semibold">Next up</span>
+      <span class="nu-chip crit" style="margin-left:auto">Sets <b>60%+</b> done</span>
+      <span class="nu-pill cpill">60%+ done · 6 months</span>
+    </div>
+    <div id="nextup-list" class="nu-list">
+      <span><div class="arow" style="border-left-color:#2a475e;">
+        <div class="skeleton aicon"></div>
+        <div class="amain"><div class="skeleton h-3 rounded" style="width:60%"></div><div class="skeleton h-2.5 rounded" style="width:38%"></div><div class="skeleton rounded" style="height:4px;margin-top:3px"></div></div>
+      </div>
+      <div class="arow" style="border-left-color:#2a475e;">
+        <div class="skeleton aicon"></div>
+        <div class="amain"><div class="skeleton h-3 rounded" style="width:50%"></div><div class="skeleton h-2.5 rounded" style="width:34%"></div><div class="skeleton rounded" style="height:4px;margin-top:3px"></div></div>
+      </div></span>
+    </div>
+    <div id="nextup-foot" class="nu-foot"><span><span class="nu-line"><span class="skeleton rounded" style="width:117px;height:10px"></span><span class="skeleton rounded" style="width:150px;height:10px"></span></span><span class="nu-line" style="border-top:1px solid #22344a"><span class="skeleton rounded" style="width:102px;height:10px"></span><span class="skeleton rounded" style="width:140px;height:10px"></span></span></span></div>
+    </div><!-- /nextup-section -->
 
     <!-- Series across platforms (data/hub/series.json, admin Shared Series): the most recently active ones;
          one column on a phone (no icon strip), two on desktop. Each card opens its sheet on series/ -->
@@ -445,6 +530,24 @@
     </div>
     <a id="activity-more" href="./activity/" aria-label="All activity"></a>
     </div><!-- /activity-section -->
+
+    <!-- On this day: unlocks from earlier years on today's date (data/hub/on-this-day.json, scripts/build-on-this-day.js),
+         up to 3 years, most unlocks first. Last on a phone; a card in the rail under Next up on desktop (placeRailCards) -->
+    <div id="otd-section" class="mt-8">
+    <div class="nu-head flex items-center gap-2 border-b border-[#2a475e] pb-[7px] mb-4">
+      <span class="nu-mark w-[3px] h-[14px] bg-[#66c0f4] rounded-[1px] flex-shrink-0"></span>
+      <svg class="nu-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#66c0f4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+      <span class="nu-title text-[13px] text-white uppercase tracking-[0.1em] font-semibold">On this day</span>
+      <span id="otd-date" class="cpill" style="margin-left:auto"></span>
+    </div>
+    <div id="otd-list" class="nu-list">
+      <span><span class="aday otd-y" style="display:block;"><span class="skeleton inline-block h-2.5 w-16 rounded"></span></span>
+      <div class="arow" style="border-left-color:#2a475e;">
+        <div class="skeleton aicon"></div>
+        <div class="amain"><div class="skeleton h-3 rounded" style="width:58%"></div><div class="skeleton h-2.5 rounded" style="width:30%"></div><div class="skeleton h-[22px] rounded" style="width:45%"></div></div>
+      </div></span>
+    </div>
+    </div><!-- /otd-section -->
     </div><!-- /hub-grid -->
 
   </main>
@@ -468,10 +571,14 @@
     // Header totals: each platform loader reports { minutes, unlocks, completed }; the strip fills in
     // once all three have answered (a failed platform reports zeros, so the totals still show)
     const hubTotals = {};
+    // Resolves with the summed totals once all three are in (Next up's milestone line uses the same Unlocks)
+    let resolveHubTotals;
+    const hubTotalsReady = new Promise(r => { resolveHubTotals = r; });
     function reportHubTotals(platform, t) {
       hubTotals[platform] = t;
       if (!['ra', 'steam', 'xbox'].every(p => hubTotals[p])) return;
       const sum = k => Object.values(hubTotals).reduce((n, x) => n + (x[k] || 0), 0);
+      resolveHubTotals({ minutes: sum('minutes'), unlocks: sum('unlocks'), completed: sum('completed') });
       const hrs = Math.round(sum('minutes') / 60);
       const fmtH = h => (h = Math.round(h), h >= 10000 ? `${(h / 1000).toFixed(1)}k` : h.toLocaleString());
       const fmtN = n => Math.round(n).toLocaleString();
@@ -611,6 +718,8 @@
         // switched off in the admin, they're hidden again here
         if (p.playing?.visible === false) document.getElementById('playing-section').style.display = 'none';
         if (p.series?.visible === false) document.getElementById('series-section').style.display = 'none';
+        if (p.nextup?.visible === false) document.getElementById('nextup-section').style.display = 'none';
+        if (p.onthisday?.visible === false) document.getElementById('otd-section').style.display = 'none';
       } catch (e) {
         console.warn('Could not load hub profile:', e);
       }
@@ -821,10 +930,20 @@
         };
         // A session past local midnight counts on each day by the share played on it, like Activity
         // (splitByDay in assets/time.js): before, all of it went to the day it ended
+        const sess = [];   // the sessions themselves, for the highlights
         for (const { p, f } of playFiles) for (const s of f?.sessions ?? []) {
           const endMs = Date.parse(s.end);
           if (!(now - endMs < 91 * 86400000)) continue;
           const st = Date.parse(s.start), startMs = st < endMs ? st : endMs, span = endMs - startMs;
+          // the local day holding most of it
+          let major = localKey(endMs), most = -1;
+          for (let t = startMs; ;) {
+            const d = new Date(t), next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime(), b = Math.min(next, endMs);
+            if (b - t > most) { most = b - t; major = localKey(t); }
+            if (next >= endMs) break;
+            t = next;
+          }
+          sess.push({ key: `${p}:${s.gameId}`, startMs, endMs, minutes: s.minutes, major, first: localKey(startMs), last: localKey(endMs) });
           for (let t = startMs; ;) {
             const d = new Date(t), next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime();
             if (next >= endMs) { group(p, String(s.gameId), endMs).minutes += span ? s.minutes * (endMs - t) / span : s.minutes; break; }
@@ -869,6 +988,24 @@
 
         const rows = [...groups.values()].sort((a, b) => b.lastMs - a.lastMs).slice(0, ROWS);
         const todayKey = localKey(Date.now());
+        const week = Array.from({ length: 7 }, (_, i) => localKey(Date.now() - (6 - i) * 86400000));
+
+        // Highlights, only where true: the most unlocks inside one play session of the game that day (5+; an unlock
+        // up to 2 minutes either side of the session counts), and the longest session of the last 7 days (30 min+,
+        // idle games left out) on the row of the day that holds most of it. RA and Steam: Xbox has no sessions
+        const idle = new Set((await fetchJsonOnce('./data/hub/idle-games.json'))?.games ?? []);
+        const longest = sess.filter(s => week.includes(s.major) && !idle.has(s.key)).reduce((m, s) => (!m || s.minutes > m.minutes ? s : m), null);
+        const longestRow = longest?.minutes >= 30 ? `${longest.key}:${longest.major}` : null;
+        const ZAP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>';
+        const CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>';
+        const highlights = (r) => {
+          const key = `${r.platform}:${r.gameId}`, chips = [];
+          const inOne = Math.max(0, ...sess.filter(s => s.key === key && s.first <= r.day && s.last >= r.day)
+            .map(s => r.unlocks.filter(u => u.ms >= s.startMs - 120000 && u.ms <= s.endMs + 120000).length));
+          if (inOne >= 5) chips.push(`<span class="crit">${ZAP}<b>${inOne}</b> unlocks in one session</span>`);
+          if (longestRow === `${key}:${r.day}`) chips.push(`<span class="crit">${CLOCK}Longest <span class="am-wide">session </span>this week · <b>${fmtMin(longest.minutes)}</b></span>`);
+          return chips.length ? `<div class="ahl">${chips.join('')}</div>` : '';
+        };
         let html = '', lastDay = null;
         rows.forEach((r, idx) => {
           const extra = idx >= PHONE_ROWS ? ' data-activity-extra="1"' : '';
@@ -897,6 +1034,7 @@
               <div class="amain">
                 <div class="atitle"><span class="t">${title}</span>${tags}<span class="when">${r.day === todayKey ? timeAgo(new Date(r.lastMs).toISOString()) : r.atMidnight ? '24:00' : clock(r.lastMs)}</span></div>
                 <div class="asub"><img src="${P.icon}" alt="">${facts}</div>
+                ${highlights(r)}
                 ${strip}
               </div>
             </a>`;
@@ -906,7 +1044,6 @@
           '<div style="padding:16px;text-align:center;font-size:11px;color:#546270;">No recent activity</div>';
 
         // Bar to Activity: the last 7 local days (lit when you played or unlocked something), hours and unlocks
-        const week = Array.from({ length: 7 }, (_, i) => localKey(Date.now() - (6 - i) * 86400000));
         const inWeek = [...groups.values()].filter(g => week.includes(g.day));
         const active = new Set(inWeek.filter(g => g.minutes > 0 || g.unlocks.length).map(g => g.day));
         const weekMin = inWeek.reduce((n, g) => n + g.minutes, 0), weekUnl = inWeek.reduce((n, g) => n + g.unlocks.length, 0);
@@ -1297,6 +1434,136 @@
       link.style.display = '';
     }
 
+    // Next up and On this day sit in the page's flow on a phone and tablet (after Playing; after Recent activity),
+    // and in the rail on desktop, between the Completions and Analytics strips. The rail is one grid cell, so the
+    // two cards are moved into it (and back when the window narrows) rather than placed by the grid
+    function placeRailCards() {
+      const wide = window.matchMedia('(min-width: 1024px)');
+      const nextup = document.getElementById('nextup-section'), otd = document.getElementById('otd-section');
+      const place = () => {
+        if (wide.matches) document.getElementById('analytics-strip').before(nextup, otd);
+        else { document.getElementById('series-section').before(nextup); document.getElementById('activity-section').after(otd); }
+      };
+      place();
+      wide.addEventListener('change', place);
+    }
+
+    const ARROW = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+    const PLATFORM_ICON = { ra: './assets/icon-ra.png', steam: './assets/icon-steam.png', xbox: './assets/icon-xbox.png' };
+    const PLATFORM_COLOR = { ra: '#e5b143', steam: '#66c0f4', xbox: '#52b043' };
+    const escHtml = (t) => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    // A game's title for a row: RA's base name with its subset (gold) or tilde tags, like the feed
+    const rowTitle = (p, title) => {
+      if (p !== 'ra') return `<span class="t">${escHtml(title)}</span>`;
+      const t = _parseTitle(title ?? '');
+      return `<span class="t">${escHtml(t.baseTitle)}</span>` + (t.isSubset ? `<span class="asubset">${escHtml(t.subsetName ?? 'Subset')}</span>` : _tildeBadgesHtml(t.tags));
+    };
+    const gameIcon = (p, url) => (p === 'xbox' ? xboxImg(url, 128) : url) || '';
+
+    // Next up: sets 60%+ done with an unlock in the last 183 days (picked at deploy by scripts/build-next-up.js from the
+    // games indexes, which are too big for a phone), newest unlock first, 3 rows; hidden when none qualify. Under them
+    // the record chase (memory-card/years.json, already loaded for the header link) and the unlocks milestone (the
+    // header's own Unlocks total). Drawn once all three are in, so the card fills in one go
+    async function loadNextUp() {
+      const section = document.getElementById('nextup-section');
+      try {
+        const [d, years, totals] = await Promise.all([
+          fetchJsonOnce('./data/hub/next-up.json'), fetchJsonOnce('./memory-card/years.json'), hubTotalsReady,
+        ]);
+        const now = Date.now();
+        const games = (d?.games ?? []).filter(g => g.n > 0 && g.e < g.n && now - Date.parse(g.last) <= 183 * 86400000).slice(0, 3);
+        if (!games.length) { section.style.display = 'none'; return; }
+
+        const ago = (iso) => {
+          const days = daysAgo(iso);
+          return days <= 0 ? 'today' : days === 1 ? 'yesterday' : days < 31 ? `${days}d ago` : `${Math.round(days / 30.4)}mo ago`;
+        };
+        document.getElementById('nextup-list').innerHTML = games.map((g, i) => {
+          const icon = gameIcon(g.p, g.icon);
+          return `
+            <a class="arow" style="border-left-color:${PLATFORM_COLOR[g.p]};--i:${i}" href="./profile/${g.p}/?game=${encodeURIComponent(g.id)}" data-game="${g.p}:${escHtml(g.id)}" data-game-title="${escHtml(g.title)}" data-game-icon="${escHtml(icon)}">
+              <img class="aicon${g.p === 'ra' ? '' : ' sm'}" src="${escHtml(icon)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+              <div class="amain">
+                <div class="atitle">${rowTitle(g.p, g.title)}<span class="nu-left"><b>${g.n - g.e}</b>left</span></div>
+                <div class="asub"><img src="${PLATFORM_ICON[g.p]}" alt=""><span>${g.e} / ${g.n}</span><i>·</i><span>${Math.floor(g.e / g.n * 100)}%</span><i>·</i><span>${ago(g.last)}</span></div>
+                <span class="nu-bar"><i style="width:${(g.e / g.n * 100).toFixed(1)}%"></i></span>
+              </div>
+            </a>`;
+        }).join('');
+
+        const lines = [];
+        // Record chase: finished this year (Memory Card's count: its year list from October, else the deploy's own
+        // count) against the best earlier year, one cell a game up to one past the record
+        const year = new Date().getFullYear(), list = years?.list ?? [];
+        const finished = list.find(y => y.year === year)?.finished ?? (d.chase?.year === year ? d.chase.finished : null);
+        const earlier = list.filter(y => y.year < year);
+        if (finished != null && earlier.length) {
+          const best = Math.max(...earlier.map(y => y.finished ?? 0));
+          const bestYear = earlier.filter(y => (y.finished ?? 0) === best).at(-1).year;
+          const count = Math.max(best + 1, finished);
+          const meter = count <= 16
+            ? `<span class="nu-meter" aria-hidden="true">${Array.from({ length: count }, (_, i) => `<i class="${i < finished ? '' : 'next'}"></i>`).join('')}</span>`
+            : `<span class="nu-meter long" aria-hidden="true"><i style="width:${Math.min(finished / (best + 1), 1) * 100}%"></i></span>`;
+          const txt = finished > best
+            ? `<b class="g">${finished}</b> finished in ${year} · new record`
+            : `<b class="g">${finished}</b> finished · <b>${best + 1 - finished}</b> more beats <b>${bestYear}</b>`;
+          lines.push(`<a class="nu-line press wide" href="./completions/" title="Games finished in ${year}: completed and beaten">${meter}<span class="nu-txt">${txt}</span><span class="hub-go">Done${ARROW}</span></a>`);
+        }
+        // Milestone: the header's Unlocks (hidden games left out) as steps up to the next round number
+        const total = totals.unlocks;
+        if (total > 0) {
+          const step = total < 1000 ? 100 : total < 10000 ? 1000 : total < 50000 ? 5000 : 10000;
+          const done = Math.floor(total / step), next = (done + 1) * step, part = (total - done * step) / step;
+          const segs = Array.from({ length: done + 1 }, (_, i) => i < done ? '<i></i>' : `<i class="cur${part ? '' : ' zero'}" style="--p:${Math.round(part * 100)}%"></i>`).join('');
+          lines.push(`<div class="nu-line"><span class="nu-mile" aria-hidden="true">${segs}</span><span class="nu-txt"><b class="bl">${total.toLocaleString()}</b> unlocks · <b>${(next - total).toLocaleString()}</b> to <b>${next.toLocaleString()}</b></span></div>`);
+        }
+        const foot = document.getElementById('nextup-foot');
+        if (lines.length) foot.innerHTML = lines.join('');
+        else foot.remove();
+      } catch (e) {
+        section.style.display = 'none';
+      }
+    }
+
+    // On this day: the viewer's local date looked up in data/hub/on-this-day.json (built at deploy by
+    // scripts/build-on-this-day.js, keyed in the owner's timezone): up to 3 earlier years, most unlocks first,
+    // each its top game of that day. Hidden when today has nothing
+    async function loadOnThisDay() {
+      const section = document.getElementById('otd-section');
+      const today = new Date(), year = today.getFullYear();
+      document.getElementById('otd-date').textContent = today.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+      try {
+        const d = await fetchJsonOnce('./data/hub/on-this-day.json');
+        const key = `${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        const rows = (d?.days?.[key] ?? []).filter(r => r.y < year).sort((a, b) => b.n - a.n || b.y - a.y).slice(0, 3);
+        if (!rows.length) { section.style.display = 'none'; return; }
+        const RA_MEDIA = 'https://media.retroachievements.org';
+        const STEAM_ICONS = 'https://shared.akamai.steamstatic.com/community_assets/images/apps';
+        // Badges are stored short: RA the badge name, Steam the icon hash, Xbox the full address
+        const badge = (r, b) => !b ? '' : r.p === 'xbox' ? xboxImg(b, 64) : /^https?:/.test(b) ? b : r.p === 'ra' ? `${RA_MEDIA}/Badge/${b}.png` : `${STEAM_ICONS}/${r.id}/${b}`;
+        const yearsAgo = (y) => { const n = year - y; return `${n} year${n === 1 ? '' : 's'} ago`; };
+        document.getElementById('otd-list').innerHTML = rows.map((r, i) => {
+          const icon = gameIcon(r.p, r.i);
+          const more = (max) => r.n > max ? `<span class="more m${max}">+${r.n - max}</span>` : '';
+          return `
+            <div class="aday otd-y" style="--i:${i}"><b>${r.y}</b><span>${yearsAgo(r.y)}</span></div>
+            <a class="arow" style="border-left-color:${PLATFORM_COLOR[r.p]};--i:${i}" href="./profile/${r.p}/?game=${encodeURIComponent(r.id)}" data-game="${r.p}:${escHtml(r.id)}" data-game-title="${escHtml(r.t ?? '')}" data-game-icon="${escHtml(icon)}">
+              <img class="aicon${r.p === 'ra' ? '' : ' sm'}" src="${escHtml(icon)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+              <div class="amain">
+                <div class="atitle">${rowTitle(r.p, r.t ?? 'Unknown game')}<span class="otd-yr">${r.y}</span></div>
+                <div class="asub"><img src="${PLATFORM_ICON[r.p]}" alt=""><span class="n">${r.n} unlock${r.n === 1 ? '' : 's'}</span>${r.g ? `<i>·</i><span>+${r.g} more game${r.g === 1 ? '' : 's'}</span>` : ''}<span class="otd-ago">${yearsAgo(r.y)}</span></div>
+                <div class="astrip">${(r.b ?? []).map(b => `<img src="${escHtml(badge(r, b))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`).join('')}${more(10)}${more(6)}<span class="last">${escHtml(r.l)}</span></div>
+              </div>
+            </a>`;
+        }).join('');
+      } catch (e) {
+        section.style.display = 'none';
+      }
+    }
+
+    placeRailCards();
+    loadNextUp();
+    loadOnThisDay();
     loadMemcardLink();
     loadPlayingSection();
     loadSeriesSection();

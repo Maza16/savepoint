@@ -61,16 +61,23 @@ export const bannerError = (appId) => (e) => {
 export const libraryPortraitUrl = (appId) =>
     `https://cdn.akamai.steamstatic.com/steam/apps/${appId}/library_600x900.jpg`;
 
+// The five rarity tiers used everywhere (assets/sheet-extras.js TIERS, analytics/utils.js RARITY_TIERS)
 export const rarityLabel = (globalPct) => {
-    if (globalPct != null && globalPct < 10) return 'Very Rare';
-    if (globalPct != null && globalPct < 30) return 'Rare';
+    if (globalPct == null) return 'Common';
+    if (globalPct < 5)  return 'Ultra rare';
+    if (globalPct < 10) return 'Very rare';
+    if (globalPct < 25) return 'Rare';
+    if (globalPct < 50) return 'Uncommon';
     return 'Common';
 };
 
 export const rarityBorderColor = (globalPct) => {
-    if (globalPct != null && globalPct < 10) return '#e5b143'; // Very Rare — gold
-    if (globalPct != null && globalPct < 30) return '#66c0f4'; // Rare      — blue
-    return '#8f98a0';                                           // Common    — gray
+    if (globalPct == null) return '#546270';
+    if (globalPct < 5)  return '#e5b143'; // Ultra rare — gold
+    if (globalPct < 10) return '#c8901a'; // Very rare  — dark gold
+    if (globalPct < 25) return '#66c0f4'; // Rare       — blue
+    if (globalPct < 50) return '#8f98a0'; // Uncommon   — grey
+    return '#546270';                     // Common     — muted
 };
 
 // Store hero art (wide, no logo); not every game has one, so fall back to headerUrl

@@ -12,10 +12,12 @@ import { SubFold, SubStrip, SubChips, subsMatch } from '../../assets/subseries.j
 import { TabBar, useSwipeTabs, scrollToTabs } from '../../assets/tabs.js';
 import { computeStreak, useSummaryOpen, ActivitySummary, yearOf, DayHead, RunCard, RunCount, UnlockRow, ActivitySkeleton } from '../../assets/activity-ui.js';
 import { openGame as openSharedGame, tapProps } from '../../assets/game-sheet.js';
+import { useSheetExtras, moreStats, SeriesRow, SheetList, Mark, TierPct } from '../../assets/sheet-extras.js';
 // Set by App: opens a game's sheet by id (used by components outside App, e.g. the Activity tab)
 let openGameById = () => {};
 import { TZ, toMs, dayKey, addDays, keyToDate, fmtDate, fmtClock, buildHeatmap } from '../../assets/time.js';
 import { Roll } from '../../assets/roll.js';
+import { YearVsYear } from '../../assets/year-vs-year.js';
 
 // --- JSX Helpers ---
 const renderTildeTags = (tags) => {
@@ -276,7 +278,8 @@ const ModalListSkeleton = () => (
   </div>
 );
 
-const RAchievementModal = ({ game, onClose, onBack = null, backLabel = '', loading = false }) => {
+// `award`: the game's Mastery / Beaten award (PROFILE_DATA.gameAwards), for the beaten date and win condition
+const RAchievementModal = ({ game, award = null, onClose, onBack = null, backLabel = '', loading = false }) => {
   const [lockFilter, setLockFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all');
   const panelRef = useRef(null);
@@ -286,16 +289,15 @@ const RAchievementModal = ({ game, onClose, onBack = null, backLabel = '', loadi
   const showTip = (e, content) => setTooltip({ content, rect: e.currentTarget.getBoundingClientRect() });
   const hideTip = () => setTooltip(null);
 
-  const filteredAchs = useMemo(() => {
-    if (!game.achievements) return [];
-    return game.achievements.filter(ach => {
-      if (lockFilter === 'unlocked' && !ach.isUnlocked) return false;
-      if (lockFilter === 'locked'   &&  ach.isUnlocked) return false;
-      if (typeFilter === 'progression' && ach.type !== 'progression' && ach.type !== 'win_condition') return false;
-      if (typeFilter === 'missable'    && ach.type !== 'missable') return false;
-      return true;
-    });
-  }, [game.achievements, lockFilter, typeFilter]);
+  // Rarity: share of the set's players with it (casual), as on RA
+  const raPct = ach => game.totalPlayers > 1 ? Math.min(100, (ach.numAwardedCasual / game.totalPlayers) * 100) : null;
+  // Sessions, How it went, rarity, what's left, the marks (assets/sheet-extras.js)
+  const x = useSheetExtras({ p: 'ra', id: game.id, achs: game.achievements, done: !!game.isMastered,
+    norm: ach => ({ key: ach.id, name: ach.title, unlocked: ach.isUnlocked, at: toMs(ach.unlockDate), pct: raPct(ach), type: ach.type }),
+    beaten: game.isBeaten ? { at: award?.type === 'Game Beaten' ? toMs(award.awardedAt) || null : null, name: award?.winCondition?.name ?? null } : null });
+  const typeMatch = ach => typeFilter === 'progression' ? ach.type === 'progression' || ach.type === 'win_condition'
+    : typeFilter === 'missable' ? ach.type === 'missable' : true;
+  const lifetime = (m => m ? +m[1] * 60 + +m[2] : 0)(/^(\d+)h (\d+)m$/.exec(game.playtime ?? ''));
 
   // Chip counts, each over the whole set (not narrowed by the other filter)
   const achCounts = useMemo(() => {
@@ -374,7 +376,9 @@ const RAchievementModal = ({ game, onClose, onBack = null, backLabel = '', loadi
           ].filter(Boolean)}
           bar={game.achievementsTotal > 0 ? { pct: game.rawProgress, color: game.isMastered ? '#e5b143' : '#66c0f4' } : null}
           steps={progTotal > 0 ? { done: progUnlocked, total: progTotal, icon: <Trophy size={11} /> } : pending ? { pending: true, icon: <Trophy size={11} /> } : null}
+          more={loading ? [] : moreStats(x, { idle: !!(game.playtime && game.playtime !== 'Unknown') })}
         />
+        <SeriesRow p="ra" id={game.id} />
 
         {loading && <ModalListSkeleton />}
 
@@ -404,58 +408,60 @@ const RAchievementModal = ({ game, onClose, onBack = null, backLabel = '', loadi
         {/* Achievement list */}
         {/* Re-keyed so a filter change fades the new list in (the panel height animates too) */}
         <div key={`${lockFilter}-${typeFilter}`} className="sheet-scroll overflow-y-auto overscroll-contain flex-1 min-h-0 px-4 pt-3 space-y-1.5 anim-fade">
-          {filteredAchs.length > 0 ? filteredAchs.map(ach => {
-            const casualPct   = game.totalPlayers   > 1 ? Math.min(100, (ach.numAwardedCasual   / game.totalPlayers)   * 100).toFixed(2) : null;
-            const hardcorePct = game.totalPlayersHC > 1 ? Math.min(100, (ach.numAwardedHardcore / game.totalPlayersHC) * 100).toFixed(2) : null;
-            return (
-              <div key={ach.id}
-                className={`flex items-center gap-3 p-2 rounded-[2px] border border-transparent border-l-[3px] transition-colors ${ach.isUnlocked ? 'bg-[#202d39] hover:bg-[#253444]' : 'bg-[#171a21] opacity-75 border-l-[#323f4c]'} ${ach.isHardcore ? 'border-l-[#e5b143]' : ach.isUnlocked ? 'border-l-[#8f98a0]' : ''}`}
-              >
-                <a href={`${SITE_URL}/achievement/${ach.id}`} target="_blank" rel="noreferrer"
-                  className="relative shrink-0 w-10 h-10 rounded-[2px] border border-[#101214] overflow-hidden bg-black hover:scale-105 transition-transform block">
-                  <img src={`${MEDIA_URL}/Badge/${ach.badgeName || '00001'}.png`} alt={ach.title}
-                    className={`w-full h-full object-cover ${!ach.isUnlocked ? 'grayscale brightness-40' : ''}`} />
-                  {!ach.isUnlocked && <Lock size={14} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-white/50" />}
-                </a>
+          <SheetList x={x} filter={lockFilter} match={typeMatch} extras={typeFilter === 'all'} lifetime={lifetime} doneWord="Mastered"
+            empty={<div className="text-center py-8 text-[#546270] text-[11px]">No achievements match the current filters.</div>}
+            renderRow={(ach, { mark, left }) => {
+              const casualPct   = game.totalPlayers   > 1 ? Math.min(100, (ach.numAwardedCasual   / game.totalPlayers)   * 100).toFixed(2) : null;
+              const hardcorePct = game.totalPlayersHC > 1 ? Math.min(100, (ach.numAwardedHardcore / game.totalPlayersHC) * 100).toFixed(2) : null;
+              return (
+                <div key={ach.id}
+                  className={`flex items-center gap-3 p-2 rounded-[2px] border border-transparent border-l-[3px] transition-colors ${ach.isUnlocked ? 'bg-[#202d39] hover:bg-[#253444]' : 'bg-[#171a21] border-l-[#323f4c]'} ${ach.isHardcore ? 'border-l-[#e5b143]' : ach.isUnlocked ? 'border-l-[#8f98a0]' : ''}`}
+                >
+                  <a href={`${SITE_URL}/achievement/${ach.id}`} target="_blank" rel="noreferrer"
+                    className="relative shrink-0 w-10 h-10 rounded-[2px] border border-[#101214] overflow-hidden bg-black hover:scale-105 transition-transform block">
+                    <img src={`${MEDIA_URL}/Badge/${ach.badgeName || '00001'}.png`} alt={ach.title}
+                      className={`w-full h-full object-cover ${!ach.isUnlocked ? 'grayscale brightness-40' : ''}`} />
+                    {!ach.isUnlocked && <Lock size={14} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-white/50" />}
+                  </a>
 
-                <div className="flex-1 min-w-0 flex flex-col justify-center">
-                  <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <a href={`${SITE_URL}/achievement/${ach.id}`} target="_blank" rel="noreferrer"
-                      className={`text-[12px] font-medium tracking-wide leading-tight hover:underline ${ach.isUnlocked ? 'text-[#e5b143]' : 'text-[#8f98a0]'}`}>
-                      {ach.title}
-                    </a>
-                    <span className="text-[9px] font-bold text-[#66c0f4] bg-[#101214] border border-[#323f4c] px-1.5 py-[1px] rounded-sm shrink-0">{ach.points} pts</span>
-                    {ach.trueRatio > 0 && ach.points > 0 && (
-                      <span className={`text-[9px] shrink-0 ${!ach.isUnlocked ? 'opacity-40' : ''}`} style={{ color: (() => { const r = ach.trueRatio / ach.points; return r >= 30 ? '#ff6b6b' : r >= 20 ? '#e5b143' : r >= 10 ? '#66c0f4' : '#8f98a0'; })() }}>×{(ach.trueRatio / ach.points).toFixed(1)}</span>
-                    )}
-                    {ach.type === 'progression' && <span className="shrink-0 cursor-help inline-flex items-center" onMouseEnter={e => showTip(e, <><div className="pop-name" style={{color:'#e5b143'}}>Progression</div><div className="pop-sub">Required to complete the game</div></>)} onMouseLeave={hideTip}><Trophy size={11} className="text-[#e5b143]" /></span>}
-                    {ach.type === 'win_condition' && <span className="shrink-0 cursor-help inline-flex items-center" onMouseEnter={e => showTip(e, <><div className="pop-name" style={{color:'#ff6b6b'}}>Win Condition</div><div className="pop-sub">Triggers game completion</div></>)} onMouseLeave={hideTip}><Crown size={11} className="text-[#ff6b6b]" /></span>}
-                    {ach.type === 'missable' && <span className="shrink-0 cursor-help inline-flex items-center" onMouseEnter={e => showTip(e, <><div className="pop-name" style={{color:'#ff9800'}}>Missable</div><div className="pop-sub">Can be permanently missed</div></>)} onMouseLeave={hideTip}><AlertTriangle size={11} className="text-[#ff9800]" /></span>}
-                  </div>
-
-                  <p className="text-[10px] text-[#8f98a0] leading-snug mb-1.5">{ach.description}</p>
-
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex flex-col gap-0.5 flex-1 min-w-0">
-                      <div className="relative h-1.5 bg-[#101214] rounded-full overflow-hidden w-full max-w-[180px]">
-                        {casualPct !== null && <div className="absolute top-0 left-0 h-full bg-[#546270]" style={{ width: `${casualPct}%` }} />}
-                        {hardcorePct !== null && <div className="absolute top-0 left-0 h-full bg-[#ff6b6b]" style={{ width: `${hardcorePct}%` }} />}
-                      </div>
-                      <div className="flex justify-between text-[8px] font-medium w-full max-w-[180px]">
-                        {hardcorePct !== null && <span className="flex items-center gap-0.5 text-[#ff6b6b]"><Flame size={8} />{hardcorePct}%</span>}
-                        {casualPct !== null && <span className="flex items-center gap-0.5 text-[#546270]"><Feather size={8} />{casualPct}%</span>}
-                      </div>
+                  <div className="flex-1 min-w-0 flex flex-col justify-center">
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
+                      <a href={`${SITE_URL}/achievement/${ach.id}`} target="_blank" rel="noreferrer"
+                        className={`text-[12px] font-medium tracking-wide leading-tight hover:underline ${ach.isUnlocked ? 'text-[#e5b143]' : 'text-[#8f98a0]'}`}>
+                        {ach.title}
+                      </a>
+                      {mark && <Mark kind={mark} />}
+                      <span className="text-[9px] font-bold text-[#66c0f4] bg-[#101214] border border-[#323f4c] px-1.5 py-[1px] rounded-sm shrink-0">{ach.points} pts</span>
+                      {ach.trueRatio > 0 && ach.points > 0 && (
+                        <span className={`text-[9px] shrink-0 ${!ach.isUnlocked ? 'opacity-40' : ''}`} style={{ color: (() => { const r = ach.trueRatio / ach.points; return r >= 30 ? '#ff6b6b' : r >= 20 ? '#e5b143' : r >= 10 ? '#66c0f4' : '#8f98a0'; })() }}>×{(ach.trueRatio / ach.points).toFixed(1)}</span>
+                      )}
+                      {ach.type === 'progression' && <span className="shrink-0 cursor-help inline-flex items-center" onMouseEnter={e => showTip(e, <><div className="pop-name" style={{color:'#e5b143'}}>Progression</div><div className="pop-sub">Required to complete the game</div></>)} onMouseLeave={hideTip}><Trophy size={11} className="text-[#e5b143]" /></span>}
+                      {ach.type === 'win_condition' && <span className="shrink-0 cursor-help inline-flex items-center" onMouseEnter={e => showTip(e, <><div className="pop-name" style={{color:'#ff6b6b'}}>Win Condition</div><div className="pop-sub">Triggers game completion</div></>)} onMouseLeave={hideTip}><Crown size={11} className="text-[#ff6b6b]" /></span>}
+                      {ach.type === 'missable' && <span className="shrink-0 cursor-help inline-flex items-center" onMouseEnter={e => showTip(e, <><div className="pop-name" style={{color:'#ff9800'}}>Missable</div><div className="pop-sub">Can be permanently missed</div></>)} onMouseLeave={hideTip}><AlertTriangle size={11} className="text-[#ff9800]" /></span>}
                     </div>
-                    {ach.isUnlocked && (
-                      <p className="text-[9px] text-[#66c0f4] shrink-0">Unlocked: {fmtDate(ach.unlockDate)}</p>
-                    )}
+
+                    <p className="text-[10px] text-[#8f98a0] leading-snug mb-1.5">{ach.description}</p>
+
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-col gap-0.5 flex-1 min-w-0">
+                        <div className="relative h-1.5 bg-[#101214] rounded-full overflow-hidden w-full max-w-[180px]">
+                          {casualPct !== null && <div className="absolute top-0 left-0 h-full bg-[#546270]" style={{ width: `${casualPct}%` }} />}
+                          {hardcorePct !== null && <div className="absolute top-0 left-0 h-full bg-[#ff6b6b]" style={{ width: `${hardcorePct}%` }} />}
+                        </div>
+                        <div className="flex justify-between text-[8px] font-medium w-full max-w-[180px]">
+                          {hardcorePct !== null && <span className="flex items-center gap-0.5 text-[#ff6b6b]"><Flame size={8} />{hardcorePct}%</span>}
+                          {casualPct !== null && <span className="flex items-center gap-0.5 text-[#546270]"><Feather size={8} />{casualPct}%</span>}
+                        </div>
+                      </div>
+                      {ach.isUnlocked && (
+                        <p className="text-[9px] text-[#66c0f4] shrink-0">Unlocked: {fmtDate(ach.unlockDate)}</p>
+                      )}
+                    </div>
                   </div>
+                  {left && <TierPct pct={raPct(ach)} />}
                 </div>
-              </div>
-            );
-          }) : (
-            <div className="text-center py-8 text-[#546270] text-[11px]">No achievements match the current filters.</div>
-          )}
+              );
+            }} />
         </div>
         </>}
       </div>
@@ -1622,6 +1628,9 @@ export default function App() {
                   </button>
                 </div>
 
+                {/* This year so far vs last year to the same date (assets/year-vs-year.js) */}
+                <YearVsYear p="ra" finished={awardItems} />
+
                 <CompletionsPanel title="Game awards" labels={{ gold: 'Mastered', silver: 'Beaten' }} shape="sq" items={awardItems} />
 
               </div>
@@ -2027,7 +2036,7 @@ export default function App() {
 
       {selectedGame && (() => {
         const shown = ALL_GAMES.find(x => x.id === selectedGame.id) || selectedGame;
-        return <RAchievementModal game={shown}
+        return <RAchievementModal game={shown} award={(PROFILE_DATA?.gameAwards ?? []).find(a => String(a.gameId) === String(shown.id)) ?? null}
         loading={!shown.achievements?.length && (shown.achievementsTotal ?? 0) > 0 && !(gameFiles[selectedGame.id] === false && (gamesData || gamesFailed))}
         onClose={() => { setSelectedGame(null); setSeriesBack(null); }}
         onBack={seriesBack ? () => { setSelectedGame(null); setSelectedSeries(seriesBack); setSeriesBack(null); } : null}

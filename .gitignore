@@ -27,6 +27,8 @@ node_modules/
 data/hub/series-games.json
 data/steam/beaten.json
 data/xbox/beaten.json
+data/hub/next-up.json
+data/hub/on-this-day.json
 data/hub/recap-colours.json
 # Memory Card: built from memory-card/page.html by scripts/build-recap.js and render-recap.js
 /memory-card/index.html

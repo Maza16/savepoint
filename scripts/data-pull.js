@@ -29,5 +29,8 @@ console.log(`data/ updated from the data branch (${ref})`);
 execFileSync('node', [path.join(__dirname, 'build-series.js')], { cwd: ROOT, stdio: 'inherit' });
 // Beaten Steam / Xbox games (deploy.yml builds it for the site too)
 execFileSync('node', [path.join(__dirname, 'build-beaten.js')], { cwd: ROOT, stdio: 'inherit' });
+// The hub's Next up and On this day files (deploy.yml builds them for the site too)
+execFileSync('node', [path.join(__dirname, 'build-next-up.js')], { cwd: ROOT, stdio: 'inherit' });
+execFileSync('node', [path.join(__dirname, 'build-on-this-day.js')], { cwd: ROOT, stdio: 'inherit' });
 // Memory Card pages too (their share pictures need Chrome: node scripts/render-recap.js)
 execFileSync('node', [path.join(__dirname, 'build-recap.js')], { cwd: ROOT, stdio: 'inherit' });

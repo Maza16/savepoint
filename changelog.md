@@ -1,5 +1,45 @@
 # Changelog
 
+## v26.12.19
+
+Game sheets show what's left, how a finished game went and every play session; Home adds Next up and On this day; profiles compare this year with last
+
+### RetroAchievements
+
+- new: **Year vs year** on the Overview: unlocks, games and finished so far vs the same date last year
+
+### Steam
+
+- new: **Year vs year** on the Overview: unlocks, games and finished so far vs the same date last year
+  Hours join once last year has a play log, from 2027.
+- improved: **Rarity** uses the five tiers everywhere: ultra rare, very rare, rare, uncommon, common
+
+### Xbox
+
+- improved: **Rarity** uses the five tiers everywhere: ultra rare, very rare, rare, uncommon, common
+
+### Hub
+
+- new: **Next up**: the sets you're close to finishing
+  Sets 60% or more done with an unlock in the last 6 months, top 3, with how many finished games beat your best year and the distance to the next thousand unlocks.
+- new: **On this day**: what you unlocked on today's date in earlier years
+  Up to three years, the biggest day first. Tap a row to open the game.
+- new: **Highlight tags** in Recent activity
+  "8 unlocks in one session" and the longest session of the week.
+
+### Structure
+
+- new: **What's left** in every game sheet: locked achievements, easiest first
+  Ten at first, then Show all.
+- new: **Sessions** in game sheets: each play session with the unlocks it brought
+  Folded under one line with the count and hours; the session where you beat the game has the medal.
+- new: **How it went** for finished games: start to finish, hours and the closing achievement
+  A line from the first unlock to the finish with a tick for every day with unlocks.
+- new: **Rarity bar** in game sheets: the whole set by tier, earned and left
+- new: **Series row** in game sheets, with the sub-series' counts when the game is in one
+- improved: **Game sheet header** adds sessions, average session, time per unlock and days idle
+- improved: **First unlock and Beaten** marked in the achievement list
+
 ## v26.12.16
 Numbers roll to their new values, lists arrive one piece after another, and everything presses in under your finger
 
