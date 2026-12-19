@@ -44,6 +44,8 @@ Game sheets show what's left, how a finished game went and every play session; H
 
 ### Structure
 
+- fix: **Bento share card** fits 100% inside its tile
+  The percent sign was cut off on finished games.
 - new: **What's left** in every game sheet: locked achievements, easiest first
   Ten at first, then Show all.
 - new: **Sessions** in game sheets: each play session with the unlocks it brought

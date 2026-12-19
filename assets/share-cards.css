@@ -148,7 +148,7 @@ h1 { font-weight: 800; letter-spacing: -.02em; line-height: 1.02; text-wrap: bal
 .bento .a::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 30%, rgba(5,7,11,.94) 92%); }
 .bento .a > :not(img) { position: relative; z-index: 1; } .bento .a h1 { font-size: 72px; margin-top: 10px; } .bento .a .lab { font-size: 24px; }
 .bento .b { grid-column: span 2; grid-row: span 2; background: var(--c); color: #06111c; justify-content: space-between; }
-.bento .b .num { font-size: 250px; letter-spacing: -.04em; } .bento .b .num small { font-size: 110px; } .bento .b p { font-size: 34px; font-weight: 600; } .bento .b .bar { background: rgba(6,17,28,.2); height: 16px; margin-top: 18px; } .bento .b .bar b { background: #06111c; }
+.bento .b .num { font-size: 250px; letter-spacing: -.04em; } .bento .b .num small { font-size: 110px; } .bento .b p { font-size: 34px; font-weight: 600; } .bento .b .bar { background: rgba(6,17,28,.2); height: 16px; margin-top: 18px; } .bento .b .bar b { background: #06111c; } .bento .b .num.w3 { font-size: 204px; } .bento .b .num.w3 small { font-size: 90px; } /* 100 is a digit wider than the tile at 250px */
 .bento .t { grid-column: span 2; justify-content: space-between; } .bento .t .lab { font-size: 22px; color: var(--ink3); }
 .bento .t .num { font-size: 96px; } .bento .t .u { display: flex; gap: 20px; align-items: center; font-size: 34px; font-weight: 600; line-height: 1.15; } .bento .t .u img { width: 96px; height: 96px; border-radius: 14px; }
 .bento .t .ic { display: flex; gap: 10px; } .bento .t .ic img { width: 64px; height: 64px; border-radius: 10px; }

@@ -208,7 +208,7 @@ const game = (g, ctx) => {
         { id: 'p2', name: 'Bento', kind: 'post', html: `
         <div class="card post p2" style="--c:${c}"><div class="bento">
           <div class="a">${im(g.art.hero, px(g))}${head('64,40,2', 192)}</div>
-          <div class="b"><div class="num">${P}<small>%</small></div><div><p>${g.unlocked} of ${g.total} achievements</p><div class="bar"><b style="width:${W}%"></b></div></div></div>
+          <div class="b"><div class="num${String(P).length > 2 ? ' w3' : ''}">${P}<small>%</small></div><div><p>${g.unlocked} of ${g.total} achievements</p><div class="bar"><b style="width:${W}%"></b></div></div></div>
           <div class="t"><div class="lab">${g.minutes ? 'Played' : 'Gamerscore'}</div><div class="num">${g.minutes ? hm(g.minutes) : (g.gs ?? 0).toLocaleString('en')}</div></div>
           <div class="t">${U ? `<div class="lab">${Uk} · ${dm(U.t)}</div><div class="u">${badge(U)}${esc(U.n)}</div><div class="ic">${recent.map(a => badge(a)).join('')}</div>` : '<div class="lab">No unlocks yet</div>'}</div>
           <div class="f">${ident(ctx)}<div class="lab">${dmy(when)}</div></div></div></div>` },
