@@ -412,8 +412,29 @@ const YearSummary = ({ items, year, logged }) => {
 
 // An open year. Phone: month timeline, highlights and rows in date order. Desktop: completed
 // games three across, then beaten rows three across.
+// Phone timeline of a big year: the newest whole months up to FOLD_AT games, then "Show all N" (never cut a
+// month in two, never fold away fewer than FOLD_MIN_HIDDEN games). 10 games in 2026 were three phone screens.
+const FOLD_AT = 6, FOLD_MIN_HIDDEN = 3;
+const foldMonths = months => {
+    let n = 0, cut = months.length;
+    for (let i = 0; i < months.length; i++) { n += months[i][1].length; if (n >= FOLD_AT) { cut = i + 1; break; } }
+    const hidden = months.slice(cut).reduce((a, [, l]) => a + l.length, 0);
+    return hidden >= FOLD_MIN_HIDDEN ? cut : months.length;
+};
+
 const YearOpen = ({ year, items, rarest, logged, onToggle, onShare }) => {
     const months = groupByMonth(items);
+    const [unfolded, setUnfolded] = useState(false);
+    const cut = foldMonths(months);
+    const month = ([key, list], cls = '') => (
+        <TimelineGroup key={key} label={keyToDate(`${key}-01`).toLocaleDateString('en-GB', { month: 'long' })} count={list.length}>
+            <div className={`flex flex-col gap-2.5 ${cls}`}>
+                {list.map((item, i) => isComplete(item)
+                    ? <Highlight key={`${item.platform}-${item.gameId}-${i}`} item={item} rare={rare(item)} />
+                    : <BeatenRow key={`${item.platform}-${item.gameId}-${i}`} item={item} />)}
+            </div>
+        </TimelineGroup>
+    );
     const done = items.filter(isComplete);
     const beaten = items.filter(i => !isComplete(i));
     const rare = item => item.rarest ?? rarest[`${item.platform}-${item.gameId}`];
@@ -434,15 +455,13 @@ const YearOpen = ({ year, items, rarest, logged, onToggle, onShare }) => {
             </div>
 
             <div className="flex flex-col gap-5 md:hidden">
-                {months.map(([key, list]) => (
-                    <TimelineGroup key={key} label={keyToDate(`${key}-01`).toLocaleDateString('en-GB', { month: 'long' })} count={list.length}>
-                        <div className="flex flex-col gap-2.5">
-                            {list.map((item, i) => isComplete(item)
-                                ? <Highlight key={`${item.platform}-${item.gameId}-${i}`} item={item} rare={rare(item)} />
-                                : <BeatenRow key={`${item.platform}-${item.gameId}-${i}`} item={item} />)}
-                        </div>
-                    </TimelineGroup>
-                ))}
+                {months.slice(0, cut).map(m => month(m))}
+                {cut < months.length && !unfolded && (
+                    <button className="sx-all" onClick={() => setUnfolded(true)}>
+                        Show all {items.length}<span className="text-[#546270] ml-1">· {months.length - cut} more {months.length - cut === 1 ? 'month' : 'months'}</span><ChevronDown size={13} />
+                    </button>
+                )}
+                {unfolded && cut < months.length && <div className="flex flex-col gap-5 anim-fade">{months.slice(cut).map(m => month(m))}</div>}
             </div>
 
             <div className="hidden md:flex flex-col gap-5">
@@ -548,12 +567,21 @@ const App = () => {
     const [platform,         setPlatform]         = useState('all');
     const [showBeaten,       setShowBeaten]       = useState(true);
     const [hiddenTags,       setHiddenTags]       = useState(new Set(['Hack', 'Homebrew', 'Prototype']));
-    const [expandedYears,    setExpandedYears]    = useState(new Set([currentYear]));
+    // Open years are remembered on this device (gh:cmpYears) for the running year; a new year starts over
+    // with only itself open
+    const [expandedYears,    setExpandedYears]    = useState(() => {
+        try {
+            const v = JSON.parse(localStorage.getItem('gh:cmpYears') || 'null');
+            if (v && v.y === currentYear && Array.isArray(v.open)) return new Set(v.open);
+        } catch { /* default */ }
+        return new Set([currentYear]);
+    });
 
     const toggleYear = year =>
         setExpandedYears(prev => {
             const next = new Set(prev);
             next.has(year) ? next.delete(year) : next.add(year);
+            try { localStorage.setItem('gh:cmpYears', JSON.stringify({ y: currentYear, open: [...next] })); } catch { /* private mode */ }
             return next;
         });
 

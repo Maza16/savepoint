@@ -196,6 +196,19 @@
     #memcard-link b { font: 700 13px/1 Oxanium, 'Segoe UI', Arial, sans-serif; letter-spacing: .04em; }
     .hub-meta .crit { padding: 0 6px; } .hub-meta .crit span { display: none; }
     @media (prefers-reduced-motion: reduce) { #memcard-link { animation: none; } }
+    /* The hook under the header row: "On this day · 2017 · Game ›", scrolls down to the section (phone and tablet) */
+    .hub-hook { display: flex; align-items: center; gap: 6px; padding: 2px 0; font-size: 12px; line-height: 1.3; color: #66c0f4; white-space: nowrap; min-width: 0; -webkit-tap-highlight-color: transparent; transition: transform 120ms ease-out; }
+    .hub-hook:active { transform: scale(0.985); }
+    .hub-hook b { font-weight: 600; flex-shrink: 0; }
+    .hub-hook #otd-hook-t { color: #8f98a0; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+    .hub-hook #otd-hook-t.in { animation: motion-fade 200ms ease-out backwards; }
+    .hub-hook svg { flex-shrink: 0; }
+    #otd-section { scroll-margin-top: 16px; }
+    @media (min-width: 1024px) { .hub-hook { display: none !important; } }
+    @media (prefers-reduced-motion: reduce) { .hub-hook:active { transform: none; } }
+    /* Phone and tablet order: Playing, Next up, Recent activity, On this day, Series, Platforms. Series follows
+       On this day, which has only a top margin */
+    @media (max-width: 1023px) { #series-section { margin-top: 2rem; } }
     .hub-go { margin-left: auto; flex-shrink: 0; display: flex; align-items: center; gap: 3px; color: #66c0f4; font-weight: 600; white-space: nowrap; transition: color 0.15s; }
     a:hover > .hub-go { color: #c6d4df; }
     /* A bar under the feed to the Activity page, like Playing's and Series': the last 7 days as cells, their
@@ -218,7 +231,7 @@
     /* Next up (data/hub/next-up.json): sets 60%+ done, newest unlock first, rows like the feed's with what's left
        and a progress bar; under them the record chase (finished this year vs the best year, one cell a game) and
        the unlocks milestone (one segment per 1,000 up to the next thousand, the one in progress lit partly).
-       Phone: a section between Playing and Series. Desktop: a card in the rail (moved there by placeRailCards()) */
+       Phone: a section between Playing and Recent activity. Desktop: a card in the rail (moved there by placeRailCards()) */
     .nu-list { background: #1b2838; border: 1px solid #2a475e; border-radius: 2px; overflow: hidden; }
     .nu-left { margin-left: auto; padding-left: 8px; flex-shrink: 0; font-size: 11px; color: #8f98a0; white-space: nowrap; }
     .nu-left b { font-size: 15px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; margin-right: 3px; }
@@ -349,6 +362,9 @@
           <a id="memcard-link" href="./memory-card/" style="display:none;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg><b id="memcard-year"></b>Memory Card<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
           <span class="crits"><span class="crit" title="RetroAchievements"><img src="./assets/icon-ra.png" alt="RetroAchievements"><span>RetroAchievements</span></span><span class="crit" title="Steam"><img src="./assets/icon-steam.png" alt="Steam"><span>Steam</span></span><span class="crit" title="Xbox"><img src="./assets/icon-xbox.png" alt="Xbox"><span>Xbox</span></span></span>
         </div>
+        <!-- Phone and tablet: a hook to On this day, far down the page (the rail shows it on desktop). Holds its
+             line from the start (skeleton) and goes only when today has nothing, so the sections under the header don't jump -->
+        <a id="otd-hook" class="hub-hook" href="#otd-section"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#66c0f4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><b>On this day</b><span id="otd-hook-t"><span class="skeleton" style="display:inline-block;width:150px;height:10px;vertical-align:middle"></span></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#66c0f4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
       </div>
     </div>
   </header>
@@ -412,6 +428,64 @@
     </div>
     <div id="nextup-foot" class="nu-foot"><span><span class="nu-line"><span class="skeleton rounded" style="width:117px;height:10px"></span><span class="skeleton rounded" style="width:150px;height:10px"></span></span><span class="nu-line" style="border-top:1px solid #22344a"><span class="skeleton rounded" style="width:102px;height:10px"></span><span class="skeleton rounded" style="width:140px;height:10px"></span></span></span></div>
     </div><!-- /nextup-section -->
+
+    <!-- Recent Activity: third on a phone (it changes every day), under Playing and Next up; the main column's last row on desktop.
+         Shown from the start with its skeleton (hidden again when switched off), so nothing below jumps -->
+    <div id="activity-section">
+    <div class="flex items-center gap-2 border-b border-[#2a475e] pb-[7px] mb-4 mt-8">
+      <span class="w-[3px] h-[14px] bg-[#66c0f4] rounded-[1px] flex-shrink-0"></span>
+      <span class="text-[13px] text-white uppercase tracking-[0.1em] font-semibold">Recent Activity</span>
+      <a href="./activity/" class="activity-view-all ml-auto flex p-1 -m-1 text-[#546270] hover:text-[#66c0f4] transition-colors" aria-label="View all activity" title="View all activity"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+    </div>
+    <div id="activity-feed" class="bg-[#1b2838] border border-[#2a475e] rounded-[2px] overflow-hidden" style="border-bottom-left-radius:0;border-bottom-right-radius:0;">
+      <!-- skeleton -->
+      <span><span class="aday" style="display:block;"><span class="skeleton inline-block h-2.5 w-12 rounded"></span></span>
+      <div class="arow" style="border-left-color:#2a475e;">
+        <div class="skeleton aicon"></div>
+        <div class="amain">
+          <div class="skeleton h-3 rounded" style="width:55%"></div>
+          <div class="skeleton h-2.5 rounded" style="width:35%"></div>
+          <div class="skeleton h-[22px] rounded" style="width:45%"></div>
+        </div>
+      </div>
+      <div class="arow" style="border-left-color:#2a475e;">
+        <div class="skeleton aicon"></div>
+        <div class="amain">
+          <div class="skeleton h-3 rounded" style="width:65%"></div>
+          <div class="skeleton h-2.5 rounded" style="width:40%"></div>
+          <div class="skeleton h-[22px] rounded" style="width:60%"></div>
+        </div>
+      </div>
+      <div class="arow" style="border-left-color:#2a475e;">
+        <div class="skeleton aicon"></div>
+        <div class="amain">
+          <div class="skeleton h-3 rounded" style="width:48%"></div>
+          <div class="skeleton h-2.5 rounded" style="width:30%"></div>
+          <div class="skeleton h-[22px] rounded" style="width:25%"></div>
+        </div>
+      </div>
+      </span>
+    </div>
+    <a id="activity-more" href="./activity/" aria-label="All activity"></a>
+    </div><!-- /activity-section -->
+
+    <!-- On this day: unlocks from earlier years on today's date (data/hub/on-this-day.json, scripts/build-on-this-day.js),
+         up to 3 years, most unlocks first. After Recent activity on a phone; a card in the rail under Next up on desktop (placeRailCards) -->
+    <div id="otd-section" class="mt-8">
+    <div class="nu-head flex items-center gap-2 border-b border-[#2a475e] pb-[7px] mb-4">
+      <span class="nu-mark w-[3px] h-[14px] bg-[#66c0f4] rounded-[1px] flex-shrink-0"></span>
+      <svg class="nu-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#66c0f4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+      <span class="nu-title text-[13px] text-white uppercase tracking-[0.1em] font-semibold">On this day</span>
+      <span id="otd-date" class="cpill" style="margin-left:auto"></span>
+    </div>
+    <div id="otd-list" class="nu-list">
+      <span><span class="aday otd-y" style="display:block;"><span class="skeleton inline-block h-2.5 w-16 rounded"></span></span>
+      <div class="arow" style="border-left-color:#2a475e;">
+        <div class="skeleton aicon"></div>
+        <div class="amain"><div class="skeleton h-3 rounded" style="width:58%"></div><div class="skeleton h-2.5 rounded" style="width:30%"></div><div class="skeleton h-[22px] rounded" style="width:45%"></div></div>
+      </div></span>
+    </div>
+    </div><!-- /otd-section -->
 
     <!-- Series across platforms (data/hub/series.json, admin Shared Series): the most recently active ones;
          one column on a phone (no icon strip), two on desktop. Each card opens its sheet on series/ -->
@@ -492,62 +566,7 @@
 
     </div><!-- /hub-rail -->
 
-    <!-- Recent Activity -->
-    <div id="activity-section" style="display:none;">
-    <div class="flex items-center gap-2 border-b border-[#2a475e] pb-[7px] mb-4 mt-8">
-      <span class="w-[3px] h-[14px] bg-[#66c0f4] rounded-[1px] flex-shrink-0"></span>
-      <span class="text-[13px] text-white uppercase tracking-[0.1em] font-semibold">Recent Activity</span>
-      <a href="./activity/" class="activity-view-all ml-auto flex p-1 -m-1 text-[#546270] hover:text-[#66c0f4] transition-colors" aria-label="View all activity" title="View all activity"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
-    </div>
-    <div id="activity-feed" class="bg-[#1b2838] border border-[#2a475e] rounded-[2px] overflow-hidden" style="border-bottom-left-radius:0;border-bottom-right-radius:0;">
-      <!-- skeleton -->
-      <span><span class="aday" style="display:block;"><span class="skeleton inline-block h-2.5 w-12 rounded"></span></span>
-      <div class="arow" style="border-left-color:#2a475e;">
-        <div class="skeleton aicon"></div>
-        <div class="amain">
-          <div class="skeleton h-3 rounded" style="width:55%"></div>
-          <div class="skeleton h-2.5 rounded" style="width:35%"></div>
-          <div class="skeleton h-[22px] rounded" style="width:45%"></div>
-        </div>
-      </div>
-      <div class="arow" style="border-left-color:#2a475e;">
-        <div class="skeleton aicon"></div>
-        <div class="amain">
-          <div class="skeleton h-3 rounded" style="width:65%"></div>
-          <div class="skeleton h-2.5 rounded" style="width:40%"></div>
-          <div class="skeleton h-[22px] rounded" style="width:60%"></div>
-        </div>
-      </div>
-      <div class="arow" style="border-left-color:#2a475e;">
-        <div class="skeleton aicon"></div>
-        <div class="amain">
-          <div class="skeleton h-3 rounded" style="width:48%"></div>
-          <div class="skeleton h-2.5 rounded" style="width:30%"></div>
-          <div class="skeleton h-[22px] rounded" style="width:25%"></div>
-        </div>
-      </div>
-      </span>
-    </div>
-    <a id="activity-more" href="./activity/" aria-label="All activity"></a>
-    </div><!-- /activity-section -->
 
-    <!-- On this day: unlocks from earlier years on today's date (data/hub/on-this-day.json, scripts/build-on-this-day.js),
-         up to 3 years, most unlocks first. Last on a phone; a card in the rail under Next up on desktop (placeRailCards) -->
-    <div id="otd-section" class="mt-8">
-    <div class="nu-head flex items-center gap-2 border-b border-[#2a475e] pb-[7px] mb-4">
-      <span class="nu-mark w-[3px] h-[14px] bg-[#66c0f4] rounded-[1px] flex-shrink-0"></span>
-      <svg class="nu-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#66c0f4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
-      <span class="nu-title text-[13px] text-white uppercase tracking-[0.1em] font-semibold">On this day</span>
-      <span id="otd-date" class="cpill" style="margin-left:auto"></span>
-    </div>
-    <div id="otd-list" class="nu-list">
-      <span><span class="aday otd-y" style="display:block;"><span class="skeleton inline-block h-2.5 w-16 rounded"></span></span>
-      <div class="arow" style="border-left-color:#2a475e;">
-        <div class="skeleton aicon"></div>
-        <div class="amain"><div class="skeleton h-3 rounded" style="width:58%"></div><div class="skeleton h-2.5 rounded" style="width:30%"></div><div class="skeleton h-[22px] rounded" style="width:45%"></div></div>
-      </div></span>
-    </div>
-    </div><!-- /otd-section -->
     </div><!-- /hub-grid -->
 
   </main>
@@ -697,10 +716,8 @@
         setText('footer-site-url', p.siteUrl || (location.host + location.pathname).replace(/index\.html$/, '').replace(/\/$/, ''));
 
         // Activity section
-        if (p.activity?.visible !== false) {
-          document.getElementById('activity-section').style.display = '';
-          loadActivityFeed();
-        }
+        if (p.activity?.visible !== false) loadActivityFeed();
+        else document.getElementById('activity-section').style.display = 'none';
 
         // Completions strip
         // Both strips show at once with skeletons (so nothing below jumps when they fill) and
@@ -719,7 +736,7 @@
         if (p.playing?.visible === false) document.getElementById('playing-section').style.display = 'none';
         if (p.series?.visible === false) document.getElementById('series-section').style.display = 'none';
         if (p.nextup?.visible === false) document.getElementById('nextup-section').style.display = 'none';
-        if (p.onthisday?.visible === false) document.getElementById('otd-section').style.display = 'none';
+        if (p.onthisday?.visible === false) { document.getElementById('otd-section').style.display = 'none'; hideOtdHook(); }
       } catch (e) {
         console.warn('Could not load hub profile:', e);
       }
@@ -1442,7 +1459,7 @@
       const nextup = document.getElementById('nextup-section'), otd = document.getElementById('otd-section');
       const place = () => {
         if (wide.matches) document.getElementById('analytics-strip').before(nextup, otd);
-        else { document.getElementById('series-section').before(nextup); document.getElementById('activity-section').after(otd); }
+        else { document.getElementById('playing-section').after(nextup); document.getElementById('activity-section').after(otd); }
       };
       place();
       wide.addEventListener('change', place);
@@ -1536,7 +1553,10 @@
         const d = await fetchJsonOnce('./data/hub/on-this-day.json');
         const key = `${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
         const rows = (d?.days?.[key] ?? []).filter(r => r.y < year).sort((a, b) => b.n - a.n || b.y - a.y).slice(0, 3);
-        if (!rows.length) { section.style.display = 'none'; return; }
+        if (!rows.length) { section.style.display = 'none'; hideOtdHook(); return; }
+        const top = rows[0], hookT = document.getElementById('otd-hook-t');
+        hookT.textContent = `· ${top.y} · ${top.p === 'ra' ? _parseTitle(top.t ?? '').baseTitle : (top.t ?? '')}`;
+        hookT.classList.add('in');
         const RA_MEDIA = 'https://media.retroachievements.org';
         const STEAM_ICONS = 'https://shared.akamai.steamstatic.com/community_assets/images/apps';
         // Badges are stored short: RA the badge name, Steam the icon hash, Xbox the full address
@@ -1558,8 +1578,16 @@
         }).join('');
       } catch (e) {
         section.style.display = 'none';
+        hideOtdHook();
       }
     }
+    function hideOtdHook() { document.getElementById('otd-hook').style.display = 'none'; }
+    // The hook scrolls (smoothly unless reduced motion) instead of jumping and adding #otd-section to the address
+    document.getElementById('otd-hook').addEventListener('click', (e) => {
+      e.preventDefault();
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.getElementById('otd-section').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+    });
 
     placeRailCards();
     loadNextUp();

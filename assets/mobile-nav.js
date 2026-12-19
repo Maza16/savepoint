@@ -454,6 +454,20 @@
     a.addEventListener('click', closePopup);
   });
 
+  // Tapping the tab you're on scrolls the page back to the top instead of reloading it (as in phone apps).
+  // Already at the top, it follows the link as before, which resets the page (drops ?view=, ?tab=).
+  // Series sits under Home but isn't the hub: Home there still goes to the hub.
+  const activeLink = nav.querySelector('a.mnav-item.mnav-active');
+  if (activeLink && !(activeLink.dataset.id === 'home' && path.includes('/series'))) {
+    activeLink.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      if (window.scrollY < 4) return;
+      e.preventDefault();
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+    });
+  }
+
   // ── Fetch config + populate popup ─────────────────────────────────────────
   fetch(BASE + '/data/hub/config.json')
     .then(r => r.ok ? r.json() : Promise.reject())

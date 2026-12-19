@@ -13,6 +13,7 @@ import { openGame as openSharedGame, tapProps } from '../../assets/game-sheet.js
 import { useSheetExtras, moreStats, SeriesRow, SheetList, Mark, TierPct, tierText, pctLabel as pctText } from '../../assets/sheet-extras.js';
 import { Roll } from '../../assets/roll.js';
 import { YearVsYear } from '../../assets/year-vs-year.js';
+import { useBatch, batchCls, BatchMeter } from '../../assets/batch.js';
 // Set by App: opens a game's sheet by id (used by components outside App, e.g. the Activity tab)
 let openGameOut = () => {};
 
@@ -65,14 +66,14 @@ const GameBar = ({ pct, done }) => (
 
 // One compact row: icon, title, gamerscore · last played, count and bar (Xbox reports no
 // playtime). Tap opens the achievement sheet.
-const GameListRow = ({ game, achievementData, onViewDetails, beatenInfo, extra = null }) => {
+const GameListRow = ({ game, achievementData, onViewDetails, beatenInfo, extra = null, cls = '' }) => {
     const { hasAch, pct, done, color } = gameStatus(achievementData, beatenInfo);
     const ago = shortAgo(game.lastPlayedTs ? Date.parse(game.lastPlayedTs) : 0);
     const hero = achievementData?.heroUrl || game.heroUrl;
     const Tag = hasAch ? 'button' : 'div';
     const gs = hasAch ? `${(achievementData.gamerscore ?? 0).toLocaleString()} / ${(achievementData.totalGamerscore ?? 0).toLocaleString()} G` : null;
     return (
-        <Tag onClick={hasAch ? () => onViewDetails({ game, achievementData, beatenInfo }) : undefined} className="grow" style={{ borderLeftColor: color }}>
+        <Tag onClick={hasAch ? () => onViewDetails({ game, achievementData, beatenInfo }) : undefined} className={`grow ${cls}`} style={{ borderLeftColor: color }}>
             {hero && <div className="grow-art"><img src={xboxImg(hero, 640)} alt="" loading="lazy" onError={e => { e.target.style.display = 'none'; }} /></div>}
             <img src={xboxImg(achievementData?.iconUrl || game.iconUrl, 128)} alt="" loading="lazy" className="grow-icon" onError={e => { e.target.style.visibility = 'hidden'; }} />
             <div className="grow-main">
@@ -94,14 +95,14 @@ const GameListRow = ({ game, achievementData, onViewDetails, beatenInfo, extra =
 
 // Tile: icon over the blurred hero art, last played, title, one bar, count and gamerscore;
 // status colour on the bottom edge
-const GameTile = ({ game, achievementData, onViewDetails, beatenInfo }) => {
+const GameTile = ({ game, achievementData, onViewDetails, beatenInfo, cls = '' }) => {
     const { hasAch, pct, done, color } = gameStatus(achievementData, beatenInfo);
     const ago = shortAgo(game.lastPlayedTs ? Date.parse(game.lastPlayedTs) : 0);
     const hero = achievementData?.heroUrl || game.heroUrl;
     const icon = xboxImg(achievementData?.iconUrl || game.iconUrl, 128);
     const Tag = hasAch ? 'button' : 'div';
     return (
-        <Tag onClick={hasAch ? () => onViewDetails({ game, achievementData, beatenInfo }) : undefined} className="gtile" style={{ borderBottomColor: color }}>
+        <Tag onClick={hasAch ? () => onViewDetails({ game, achievementData, beatenInfo }) : undefined} className={`gtile ${cls}`} style={{ borderBottomColor: color }}>
             <div className="gtile-art">
                 <img src={hero ? xboxImg(hero, 640) : icon} alt="" loading="lazy" className={`bg ${hero ? '' : 'art-icon'}`} onError={e => { e.target.style.display = 'none'; }} />
                 <img src={icon} alt="" loading="lazy" className="icon" onError={e => { e.target.style.visibility = 'hidden'; }} />
@@ -639,6 +640,9 @@ const ProgressTab = ({ achievementProgress, onViewDetails, beatenMap, gameView, 
     const [showCompleted, setShowCompleted] = useState(false);
     const [view,          setView]          = useState('all');
     const [search,        setSearch]        = useState('');
+    // In batches as you scroll (assets/batch.js), like Steam's
+    const BATCH = 40;
+    const [limit, more] = useBatch(`${sort}-${view}-${showCompleted}-${gameView}-${search}`, BATCH);
 
     const [games, counts] = useMemo(() => {
         const list = Object.values(achievementProgress)
@@ -687,9 +691,9 @@ const ProgressTab = ({ achievementProgress, onViewDetails, beatenMap, gameView, 
                         {search ? 'No games match your search.' : view !== 'all' ? 'No games in this view.' : 'No achievement progress tracked yet.'}
                     </div>
                 )}
-                {games.map(g => (
+                {games.slice(0, limit).map((g, i) => (
                     <GameCardFor view={gameView}
-                        key={g.titleId}
+                        key={g.titleId} cls={batchCls(i, BATCH)}
                         game={{
                             titleId:      g.titleId,
                             name:         g.gameName,
@@ -703,6 +707,7 @@ const ProgressTab = ({ achievementProgress, onViewDetails, beatenMap, gameView, 
                         beatenInfo={beatenMap?.get(g.titleId) ?? null}
                     />
                 ))}
+                <BatchMeter shown={Math.min(limit, games.length)} total={games.length} onMore={more} />
             </div>
         </div>
     );

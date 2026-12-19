@@ -18,6 +18,7 @@ let openGameById = () => {};
 import { TZ, toMs, dayKey, addDays, keyToDate, fmtDate, fmtClock, buildHeatmap } from '../../assets/time.js';
 import { Roll } from '../../assets/roll.js';
 import { YearVsYear } from '../../assets/year-vs-year.js';
+import { useBatch, batchCls, BatchMeter } from '../../assets/batch.js';
 
 // --- JSX Helpers ---
 const renderTildeTags = (tags) => {
@@ -167,12 +168,12 @@ const WideBanner = ({ game, cls }) => {
 
 // One compact row: icon, title, console + mode + tags, playtime · last played, count and bar.
 // Tap opens the achievement sheet (badges and the progression bar live there).
-const GameListRow = ({ game, onViewDetails, extra = null, compact = false }) => {
+const GameListRow = ({ game, onViewDetails, extra = null, compact = false, cls = '' }) => {
   const hasAch = game.achievementsTotal > 0;
   const ago = shortAgo(raDateMs(game.lastPlayedStr));
   const Tag = hasAch ? 'button' : 'div';
   return (
-    <Tag onClick={hasAch ? () => onViewDetails(game) : undefined} className={`grow ${compact ? 'compact' : ''}`} style={{ borderLeftColor: gameStatusColor(game) }}>
+    <Tag onClick={hasAch ? () => onViewDetails(game) : undefined} className={`grow ${compact ? 'compact' : ''} ${cls}`} style={{ borderLeftColor: gameStatusColor(game) }}>
       {game.wide
         ? <div className="grow-art"><img src={game.wide.art} alt="" loading="lazy" onError={e => { e.target.style.display = 'none'; }} /></div>
         : game.background && <div className="grow-art"><img src={game.background} alt="" loading="lazy" className={`px ${game.artIsIcon ? 'art-icon' : ''}`} /></div>}
@@ -198,12 +199,12 @@ const GameListRow = ({ game, onViewDetails, extra = null, compact = false }) => 
 
 // Tile: icon over its blurred screenshot (or its own zoomed icon), last played, mode, title,
 // console, one bar, count and playtime; status colour on the bottom edge
-const GameTile = ({ game, onViewDetails }) => {
+const GameTile = ({ game, onViewDetails, cls = '' }) => {
   const hasAch = game.achievementsTotal > 0;
   const ago = shortAgo(raDateMs(game.lastPlayedStr));
   const Tag = hasAch ? 'button' : 'div';
   return (
-    <Tag onClick={hasAch ? () => onViewDetails(game) : undefined} className="gtile" style={{ borderBottomColor: gameStatusColor(game) }}>
+    <Tag onClick={hasAch ? () => onViewDetails(game) : undefined} className={`gtile ${cls}`} style={{ borderBottomColor: gameStatusColor(game) }}>
       <div className="gtile-art">
         {game.wide ? <WideBanner game={game} cls="banner" /> : <>
           <img src={game.background || game.icon} alt="" loading="lazy" className={`bg px ${game.artIsIcon || !game.background ? 'art-icon' : ''}`} />
@@ -1212,6 +1213,10 @@ export default function App() {
   const [watchlistStatusFilter, setWatchlistStatusFilter] = useState('all');
   const [watchlistGrouping, setWatchlistGrouping] = useState('none');
   const [collapsedGroups, setCollapsedGroups] = useState(new Set());
+  // Long lists in batches (assets/batch.js): back to the first batch whenever what they show changes
+  const PROG_BATCH = 40, WATCH_BATCH = 40;
+  const [progLimit, progMore] = useBatch(`${progressSort}-${progressView}-${showMastered}-${progressSearch}-${gameView}`, PROG_BATCH);
+  const [watchLimit, watchMore] = useBatch(`${watchlistSearch}-${watchlistStatusFilter}-${watchlistGrouping}`, WATCH_BATCH);
   const [selectedGame, setSelectedGame] = useState(null);
   const [selectedSeries, setSelectedSeries] = useState(null);   // series sheet
   const [seriesBack, setSeriesBack] = useState(null);           // series to return to from a game opened in it
@@ -1734,7 +1739,7 @@ export default function App() {
 
               // One watchlist row (styles in assets/ui.css). Rows are render functions, not components: they
               // live inside App's render, so as components every re-render (e.g. on scroll) remounted them all: status once, on the right; colour on the left edge
-              const gameRow = game => {
+              const gameRow = (game, cls = '') => {
                 const status = getStatus(game);
                 const isMastered   = status === 'mastered';
                 const isInProgress = status === 'inprogress';
@@ -1742,7 +1747,7 @@ export default function App() {
                 const stripe = stripeOf(game);
                 const pct = game.achievementsTotal > 0 ? (game.numAwarded / game.achievementsTotal) * 100 : 0;
                 return (
-                  <a key={game.id} {...tapProps('ra', game.id, openGameById)} className={`wrow ${hasNoAch ? 'dim' : ''}`} style={{ borderLeftColor: stripe }}>
+                  <a key={game.id} {...tapProps('ra', game.id, openGameById)} className={`wrow ${hasNoAch ? 'dim' : ''} ${cls}`} style={{ borderLeftColor: stripe }}>
                     <img src={game.icon} alt="" loading="lazy" className="wrow-icon" />
                     <div className="wrow-main">
                       <div className="wrow-title">
@@ -1821,8 +1826,8 @@ export default function App() {
                 );
               };
               // A game with subsets: name and console once on top, then the base set and each subset
-              const stackCard = (game, subsets) => (
-                <div key={game.id} className="wstack">
+              const stackCard = (game, subsets, cls = '') => (
+                <div key={game.id} className={`wstack ${cls}`}>
                   <a {...tapProps('ra', game.id, openGameById)} className="whead">
                     <span className="t"><span>{game.baseTitle || game.title}</span>{renderTildeTags(game.tags)}</span>
                     {watchlistGrouping !== 'console' && <span className="c">{game.console}</span>}
@@ -1834,6 +1839,11 @@ export default function App() {
               const rows = games => stackSubsets(games).map(({ game, subsets }) => subsets.length
                 ? stackCard(game, subsets)
                 : gameRow(game));
+              // No grouping: one long list (977 games), so it comes in batches of cards as you scroll; the
+              // meter counts games, a stacked card being its base game and each subset
+              const flat = watchlistGrouping === 'none' ? stackSubsets(filtered) : [];
+              const flatShown = flat.slice(0, watchLimit);
+              const flatGames = flatShown.reduce((n, e) => n + 1 + e.subsets.length, 0);
 
               return (
                 <>
@@ -1886,7 +1896,12 @@ export default function App() {
                     {filtered.length === 0 ? (
                       <div className="text-center py-6 text-[#546270] text-[12px]" style={{ gridColumn: '1 / -1' }}>No games match the current filters.</div>
                     ) : watchlistGrouping === 'none' ? (
-                      rows(filtered)
+                      <>
+                        {flatShown.map(({ game, subsets }, i) => subsets.length
+                          ? stackCard(game, subsets, batchCls(i, WATCH_BATCH))
+                          : gameRow(game, batchCls(i, WATCH_BATCH)))}
+                        <BatchMeter shown={flatShown.length < flat.length ? flatGames : filtered.length} total={filtered.length} onMore={watchMore} />
+                      </>
                     ) : (
                       groups.map(group => {
                         const isOpen = collapsedGroups.has(group.key)
@@ -1950,9 +1965,12 @@ export default function App() {
                   </div>
                 )}
                 <div className={gameView === 'tiles' ? 'gtiles' : 'glist'}>
-                  {displayedGames.map(game => gameView === 'tiles'
-                    ? <GameTile key={game.id} game={game} onViewDetails={openGame} />
-                    : <GameListRow key={game.id} game={game} onViewDetails={openGame} />)}
+                  {/* Progress shows its games in batches as you scroll; Recent is capped at 15 / 50 already */}
+                  {(activeTab === 'progress' ? displayedGames.slice(0, progLimit) : displayedGames).map((game, i) => (
+                    gameView === 'tiles'
+                      ? <GameTile key={game.id} game={game} onViewDetails={openGame} cls={activeTab === 'progress' ? batchCls(i, PROG_BATCH) : ''} />
+                      : <GameListRow key={game.id} game={game} onViewDetails={openGame} cls={activeTab === 'progress' ? batchCls(i, PROG_BATCH) : ''} />))}
+                  {activeTab === 'progress' && <BatchMeter shown={Math.min(progLimit, displayedGames.length)} total={displayedGames.length} onMore={progMore} />}
                 </div>
               </div>
             </>

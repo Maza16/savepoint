@@ -44,9 +44,9 @@ export const SubRow = ({ s, onClick }) => h('button', { className: 'subrow', onC
     h('span', { className: 'gbar' }, h('i', { style: { width: `${s.pct}%`, background: '#e5b143' } }))));
 
 // List: the series card (children), then the folded bar; opened, a row per sub-series. onOpen(index)
-export function SubFold({ subs, onOpen, children }) {
+export function SubFold({ subs, onOpen, children, className = '' }) {
   const [open, setOpen] = useState(false);
-  return h('div', { className: `subfold${open ? ' open' : ''}` },
+  return h('div', { className: `subfold${open ? ' open' : ''}${className ? ' ' + className : ''}` },
     children,
     h('button', { className: 'subbar', onClick: () => setOpen(o => !o), 'aria-expanded': open },
       h(Icon, { name: 'layers', className: 'text-[#66c0f4]' }),

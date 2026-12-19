@@ -2,11 +2,14 @@
 
 ## v26.12.19
 
-Game sheets show what's left, how a finished game went and every play session; Home adds Next up and On this day; profiles compare this year with last
+Game sheets show what's left, how a finished game went and every play session; Home adds Next up and On this day; profiles compare this year with last; long lists come in batches, so phone pages are far shorter
 
 ### RetroAchievements
 
 - new: **Year vs year** on the Overview: unlocks, games and finished so far vs the same date last year
+- improved: **Watchlist** shows 40 games at a time, more as you scroll
+  A meter under the list says how many of the 977 are on the page. The page was 65 phone screens long; now it starts at under 4.
+- improved: **Progress** shows 40 games at a time, more as you scroll
 
 ### Steam
 
@@ -14,19 +17,32 @@ Game sheets show what's left, how a finished game went and every play session; H
 - new: **Year vs year** on the Overview: unlocks, games and finished so far vs the same date last year
   Hours join once last year has a play log, from 2027.
 - improved: **Rarity** uses the five tiers everywhere: ultra rare, very rare, rare, uncommon, common
+- improved: **Progress** shows 40 games at a time, more as you scroll
+  All held every game with an unlock, 12 phone screens; a meter under the list counts what's on the page.
 
 ### Xbox
 
 - improved: **Rarity** uses the five tiers everywhere: ultra rare, very rare, rare, uncommon, common
+- improved: **Progress** shows 40 games at a time, more as you scroll
 
 ### Hub
 
+- improved: **Recent activity and On this day** come right after Next up on phones
+  What changes every day sits higher; Series and the platforms move to the end. On this day was three screens down, now it's on the second.
+- new: **On this day line** under the header on phones
+  The year and game of today's biggest day in earlier years; tap it to jump down to the section.
+- improved: **Series page** shows 12 series at a time, more as you scroll
 - new: **Next up**: the sets you're close to finishing
   Sets 60% or more done with an unlock in the last 6 months, top 3, with how many finished games beat your best year and the distance to the next thousand unlocks.
 - new: **On this day**: what you unlocked on today's date in earlier years
   Up to three years, the biggest day first. Tap a row to open the game.
 - new: **Highlight tags** in Recent activity
   "8 unlocks in one session" and the longest session of the week.
+
+### Completions
+
+- improved: **This year** folds after the newest months on phones, with Show all
+  It never cuts a month in two. Open years are remembered until the new year.
 
 ### Activity
 
@@ -56,6 +72,10 @@ Game sheets show what's left, how a finished game went and every play session; H
 - new: **Series row** in game sheets, with the sub-series' counts when the game is in one
 - improved: **Game sheet header** adds sessions, average session, time per unlock and days idle
 - improved: **First unlock and Beaten** marked in the achievement list
+- improved: **Unlocked** in game sheets shows the newest 10, then Show all
+  The Unlocked filter still lists every one.
+- new: **Tap the tab you're on** in the bottom bar to scroll back to the top
+  It used to reload the page. At the top already, it still resets the page as before.
 
 ## v26.12.16
 Numbers roll to their new values, lists arrive one piece after another, and everything presses in under your finger

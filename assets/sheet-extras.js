@@ -25,6 +25,7 @@ const LOG_FIRST_YEAR = 2026;
 const GOLD = '#e5b143', SILVER = '#b8c4ce', BLUE = '#66c0f4';
 const LEFT_SHOWN = 10;      // What's left: the easiest 10, then "Show all"
 const SESSIONS_SHOWN = 8;   // Sessions: the newest 8, then "Show all"
+const UNL_SHOWN = 10;       // Unlocked (All filter): the newest 10, then "Show all"; the Unlocked filter shows every one
 const WEEKS = 13;
 const SLACK = 2 * 60000;    // an unlock this close to a session's ends counts in it
 
@@ -355,11 +356,13 @@ const GroupHead = ({ n, word, sort }) => h('div', { className: 'sx-gh' },
 // (RA's Progression / Missable), extras only when none is on. renderRow(src, { mark, left, tier })
 export function SheetList({ x, filter, match, extras = true, renderRow, lifetime, doneWord, empty }) {
     const [all, setAll] = useState(false);
+    const [allUnl, setAllUnl] = useState(false);
     const shown = match ? x.list.filter(a => match(a.src)) : x.list;
     const unl = shown.filter(a => a.unlocked).sort((a, b) => (b.at || 0) - (a.at || 0));
     const lck = shown.filter(a => !a.unlocked).sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1));
     // On All the easiest LEFT_SHOWN, the rest behind Show all (they fade in as one group)
     const capped = filter === 'all', lckFirst = capped ? lck.slice(0, LEFT_SHOWN) : lck, lckRest = capped ? lck.slice(LEFT_SHOWN) : [];
+    const unlFirst = capped ? unl.slice(0, UNL_SHOWN) : unl, unlRest = capped ? unl.slice(UNL_SHOWN) : [];
     const row = a => renderRow(a.src, {
         mark: a.key === x.facts.beat?.key ? 'beaten' : a.key === x.facts.first?.key ? 'first' : null,
         left: !a.unlocked, tier: tierOf(a.pct),
@@ -375,6 +378,9 @@ export function SheetList({ x, filter, match, extras = true, renderRow, lifetime
             ? h('div', { key: 'rest', className: 'sx-rest anim-fade' }, lckRest.map(row))
             : h('button', { key: 'all', className: 'sx-all', onClick: () => setAll(true) }, `Show all ${lck.length}`, h(Icon, { name: 'chev', size: 13, sw: 2 }))),
         showUnl && h(GroupHead, { key: 'gu', n: unl.length, word: 'unlocked', sort: 'Newest first' }),
-        showUnl && unl.map(row),
+        showUnl && unlFirst.map(row),
+        showUnl && unlRest.length > 0 && (allUnl
+            ? h('div', { key: 'urest', className: 'sx-rest anim-fade' }, unlRest.map(row))
+            : h('button', { key: 'uall', className: 'sx-all', onClick: () => setAllUnl(true) }, `Show all ${unl.length}`, h(Icon, { name: 'chev', size: 13, sw: 2 }))),
         !showLeft && !showUnl && empty);
 }

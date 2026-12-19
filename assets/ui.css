@@ -1054,3 +1054,13 @@ img.art-icon {
 .sx-rest { display: flex; flex-direction: column; gap: 6px; }
 .gach-name .sx-tag { margin-left: 6px; vertical-align: 1px; }
 @media (prefers-reduced-motion: reduce) { .sx-weeks i { animation: none; } .sx-foldh .chev { transition: none; } }
+
+/* ── Long lists in batches (assets/batch.js) ────────────────────────────────
+   The meter under a list shown in batches: how much of it is on the page, and the sentinel that loads the
+   next batch. Spans every column of a grid list (.wlist, .gtiles, .slist on desktop). */
+.bmeter { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 0 10px; animation: motion-fade 220ms ease-out backwards; }
+.bmeter .bar { width: 132px; height: 4px; border-radius: 2px; background: #22344a; overflow: hidden; }
+.bmeter .bar i { display: block; height: 100%; background: #66c0f4; border-radius: 2px; transition: width 450ms cubic-bezier(0.2, 0, 0, 1); }
+.bmeter span { font-size: 10.5px; color: #8f98a0; font-variant-numeric: tabular-nums; }
+.bmeter b { color: #c6d4df; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .bmeter .bar i { transition: none; } }

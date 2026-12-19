@@ -5,6 +5,7 @@ import { useSheet, useArtSrc, useAnimatedHeight, SheetHead, seriesTags, statusPi
 import { shortAgo } from '../assets/game-view.js';
 import { SubFold, SubStrip, SubChips, subsMatch } from '../assets/subseries.js';
 import { GameSheet } from '../assets/game-sheet.js';
+import { useBatch, batchCls, BatchMeter } from '../assets/batch.js';
 
 // ── Shared series (every platform) ─────────────────────────────────────────────
 // data/hub/series.json is made by hand in the admin (Shared Series); scripts/build-series.js turns
@@ -104,10 +105,10 @@ const Cover = ({ g, cls }) => g?.icon
     ? <img src={g.icon} alt="" loading="lazy" className={`${cls} ${g.p === 'steam' ? 'banner' : ''}`} onError={e => { e.target.style.visibility = 'hidden'; }} />
     : <span className={cls} />;
 
-const SeriesCard = ({ c, onOpen }) => {
+const SeriesCard = ({ c, onOpen, cls = '' }) => {
     const icons = iconOrder(c.games);
     return (
-        <button onClick={() => onOpen(c)} className="scard smooth" style={{ borderLeftColor: edgeOf(c) }}>
+        <button onClick={() => onOpen(c)} className={`scard smooth ${cls}`} style={{ borderLeftColor: edgeOf(c) }}>
             {/* The cover's art, else the library mosaic (.art-icon) for a cover with only an icon */}
             {c.cover?.art
                 ? <div className="scard-art"><img src={c.cover.art} alt="" loading="lazy" onError={e => { if (c.cover.p === 'steam' && !e.target.src.endsWith('header.jpg') && c.cover.icon) { e.target.src = c.cover.icon; e.target.classList.add('art-icon'); } else e.target.style.display = 'none'; }} /></div>
@@ -257,6 +258,9 @@ const App = () => {
 
     // The list key the cards first arrived under; any other key (a sort or filter tap) clears it for good
     const listKey = `${sort}-${filter}`;
+    // 37 cards were six phone screens: 12 at a time as you scroll (assets/batch.js)
+    const BATCH = 12;
+    const [limit, more] = useBatch(`${listKey}-${search}`, BATCH);
     const introKey = useRef(null);
     if (data && introKey.current === null) introKey.current = listKey;
     else if (introKey.current && introKey.current !== listKey) introKey.current = false;
@@ -320,9 +324,10 @@ const App = () => {
                     // Cards rise in one after another on the first fill; a sort or filter change fades the list
                     <div key={listKey} className={`slist ${listKey === introKey.current ? 'stagger' : 'anim-in'}`}>
                         {shown.length === 0 && <div className="text-center py-10 text-[#546270] text-[12px]" style={{ gridColumn: '1 / -1' }}>{cards.length ? 'No series match.' : 'No series yet. Add them in the admin (Shared Series).'}</div>}
-                        {shown.map(c => c.subs
-                            ? <SubFold key={c.id} subs={c.subs} onOpen={i => setOpen({ ...c, __sub: i })}><SeriesCard c={c} onOpen={setOpen} /></SubFold>
-                            : <SeriesCard key={c.id} c={c} onOpen={setOpen} />)}
+                        {shown.slice(0, limit).map((c, i) => c.subs
+                            ? <SubFold key={c.id} subs={c.subs} className={batchCls(i, BATCH)} onOpen={j => setOpen({ ...c, __sub: j })}><SeriesCard c={c} onOpen={setOpen} /></SubFold>
+                            : <SeriesCard key={c.id} c={c} onOpen={setOpen} cls={batchCls(i, BATCH)} />)}
+                        <BatchMeter shown={Math.min(limit, shown.length)} total={shown.length} onMore={more} />
                     </div>
                 )}
             </main>

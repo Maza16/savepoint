@@ -14,6 +14,7 @@ import { openGame as openSharedGame, tapProps } from '../../assets/game-sheet.js
 import { useSheetExtras, moreStats, SeriesRow, SheetList, Mark, TierPct, tierText, pctLabel as pctText } from '../../assets/sheet-extras.js';
 import { Roll } from '../../assets/roll.js';
 import { YearVsYear } from '../../assets/year-vs-year.js';
+import { useBatch, batchCls, BatchMeter } from '../../assets/batch.js';
 const fmtHrs = n => `${Math.round(n).toLocaleString()}h`;
 // Set by App: opens a game's sheet by id (used by components outside App, e.g. the Activity tab)
 let openGameOut = () => {};
@@ -57,12 +58,12 @@ const heroFallback = appId => e => {
 
 // One compact row: full store banner, title, playtime · last played, count and bar.
 // Tap opens the achievement sheet.
-const GameListRow = ({ game, achievementData, onViewDetails, beatenInfo, extra = null }) => {
+const GameListRow = ({ game, achievementData, onViewDetails, beatenInfo, extra = null, cls = '' }) => {
     const { hasAch, pct, done, color } = gameStatus(achievementData, beatenInfo);
     const ago = shortAgo(game.lastPlayedTs ? Date.parse(game.lastPlayedTs) : 0);
     const Tag = hasAch ? 'button' : 'div';
     return (
-        <Tag onClick={hasAch ? () => onViewDetails({ game, achievementData, beatenInfo }) : undefined} className="grow" style={{ borderLeftColor: color }}>
+        <Tag onClick={hasAch ? () => onViewDetails({ game, achievementData, beatenInfo }) : undefined} className={`grow ${cls}`} style={{ borderLeftColor: color }}>
             <div className="grow-art"><img src={heroUrl(game.appId)} alt="" loading="lazy" onError={heroFallback(game.appId)} /></div>
             <img src={headerUrl(game.appId)} alt="" loading="lazy" className="grow-banner" onError={bannerError(game.appId)} />
             <div className="grow-main">
@@ -84,12 +85,12 @@ const GameListRow = ({ game, achievementData, onViewDetails, beatenInfo, extra =
 
 // Tile: the store banner uncropped on top, last played, title, one bar, count and playtime;
 // status colour on the bottom edge
-const GameTile = ({ game, achievementData, onViewDetails, beatenInfo }) => {
+const GameTile = ({ game, achievementData, onViewDetails, beatenInfo, cls = '' }) => {
     const { hasAch, pct, done, color } = gameStatus(achievementData, beatenInfo);
     const ago = shortAgo(game.lastPlayedTs ? Date.parse(game.lastPlayedTs) : 0);
     const Tag = hasAch ? 'button' : 'div';
     return (
-        <Tag onClick={hasAch ? () => onViewDetails({ game, achievementData, beatenInfo }) : undefined} className="gtile" style={{ borderBottomColor: color }}>
+        <Tag onClick={hasAch ? () => onViewDetails({ game, achievementData, beatenInfo }) : undefined} className={`gtile ${cls}`} style={{ borderBottomColor: color }}>
             <div className="gtile-art">
                 <img src={headerUrl(game.appId)} alt="" loading="lazy" className="banner" onError={bannerError(game.appId)} />
                 {ago && <span className="gtile-ago">{ago}</span>}
@@ -626,6 +627,9 @@ const ProgressTab = ({ achievementProgress, recentlyPlayed, onViewDetails, beate
     const [showPerfect, setShowPerfect] = useState(false);
     const [view,        setView]        = useState('all');
     const [search,      setSearch]      = useState('');
+    // In batches as you scroll (assets/batch.js): All holds every game with an unlock (159), 12 screens
+    const BATCH = 40;
+    const [limit, more] = useBatch(`${sort}-${view}-${showPerfect}-${gameView}-${search}`, BATCH);
 
     const playtimeMap = useMemo(() => {
         const m = {};
@@ -701,9 +705,9 @@ const ProgressTab = ({ achievementProgress, recentlyPlayed, onViewDetails, beate
                         {search ? 'No games match your search.' : view !== 'all' ? 'No games in this view.' : 'No achievement progress tracked yet.'}
                     </div>
                 )}
-                {games.map(g => (
+                {games.slice(0, limit).map((g, i) => (
                     <GameCardFor view={gameView}
-                        key={g.appId}
+                        key={g.appId} cls={batchCls(i, BATCH)}
                         game={{
                             appId:           g.appId,
                             name:            g.gameName,
@@ -717,6 +721,7 @@ const ProgressTab = ({ achievementProgress, recentlyPlayed, onViewDetails, beate
                         beatenInfo={beatenMap?.get(g.appId) ?? null}
                     />
                 ))}
+                <BatchMeter shown={Math.min(limit, games.length)} total={games.length} onMore={more} />
             </div>
         </div>
     );
