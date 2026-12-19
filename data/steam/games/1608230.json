@@ -113,7 +113,7 @@
             "iconUrl": "13deb4fc4a1cd2d77d06f07a95310488c046f3c0.jpg",
             "iconGrayUrl": "afabbabc901abba2017331ff60688618fe101703.jpg",
             "hidden": true,
-            "globalPct": 14.7
+            "globalPct": 14.6
         },
         {
             "apiName": "allshrines",
@@ -168,7 +168,7 @@
             "iconUrl": "85cbcd7469e8d6c22518e73ad97422c4f6c3c8ff.jpg",
             "iconGrayUrl": "2377b2cb12795c5d91a8ed59cb25a391cf3050f3.jpg",
             "hidden": true,
-            "globalPct": 37.3
+            "globalPct": 37.2
         },
         {
             "apiName": "amulet",
@@ -190,7 +190,7 @@
             "iconUrl": "773057afea01e5573ad6ed094a95dca8f273bebf.jpg",
             "iconGrayUrl": "138f37a73770ece230c84cdbab83ab486ea52a7f.jpg",
             "hidden": true,
-            "globalPct": 47.8
+            "globalPct": 47.7
         },
         {
             "apiName": "bracelet",
@@ -201,7 +201,7 @@
             "iconUrl": "e351b35aea783954c8e467e23d4d9b3ec7b34e44.jpg",
             "iconGrayUrl": "b65640b4da78b2b13f96bdceb1f8fed39dbd3f2e.jpg",
             "hidden": true,
-            "globalPct": 46.4
+            "globalPct": 46.3
         },
         {
             "apiName": "motherbase",
@@ -223,7 +223,7 @@
             "iconUrl": "ff316ce9165f906041b98efe8327818a73224e7a.jpg",
             "iconGrayUrl": "a461c6d1a010b1279fe93fdf1f76712e0679f3e5.jpg",
             "hidden": true,
-            "globalPct": 37.6
+            "globalPct": 37.5
         },
         {
             "apiName": "freemui",
@@ -256,7 +256,7 @@
             "iconUrl": "d47392f87431ff2deeec964a926c9b4e93a3854a.jpg",
             "iconGrayUrl": "af20397dc317c61a2f36431e9149bbca9371b2d9.jpg",
             "hidden": true,
-            "globalPct": 36.7
+            "globalPct": 36.6
         },
         {
             "apiName": "flawless",

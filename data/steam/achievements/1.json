@@ -1,6 +1,16 @@
 {
     "recentAchievements": [
         {
+            "appId": 413150,
+            "gameName": "Stardew Valley",
+            "apiName": "19",
+            "displayName": "Living Large",
+            "description": "Upgrade your house to the maximum size.",
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/62714a3e361e1def16aac1dcd1e482dcf2fc3ce0.jpg",
+            "unlockedAt": "2026-12-19T15:04:25.000Z",
+            "globalPct": 27
+        },
+        {
             "appId": 1608230,
             "gameName": "Planet of Lana",
             "apiName": "journey",
@@ -68,7 +78,7 @@
             "description": "Upgrade equipment for the first time.",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/899440/edffacb67167123c22a9594b8ce8cb38607ebff5.jpg",
             "unlockedAt": "2026-12-14T09:23:26.000Z",
-            "globalPct": 53.4
+            "globalPct": 53.5
         },
         {
             "appId": 4150720,
@@ -98,7 +108,7 @@
             "description": "",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/899440/edffacb67167123c22a9594b8ce8cb38607ebff5.jpg",
             "unlockedAt": "2026-12-12T23:04:54.000Z",
-            "globalPct": 69.8
+            "globalPct": 69.9
         },
         {
             "appId": 899440,
@@ -118,7 +128,7 @@
             "description": "",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/899440/edffacb67167123c22a9594b8ce8cb38607ebff5.jpg",
             "unlockedAt": "2026-12-12T22:50:24.000Z",
-            "globalPct": 72.9
+            "globalPct": 73
         },
         {
             "appId": 899440,
@@ -128,7 +138,7 @@
             "description": "Unleash your first Burst Art.",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/899440/edffacb67167123c22a9594b8ce8cb38607ebff5.jpg",
             "unlockedAt": "2026-12-12T22:39:05.000Z",
-            "globalPct": 74.4
+            "globalPct": 74.5
         },
         {
             "appId": 899440,
@@ -148,7 +158,7 @@
             "description": "Gain strength by devouring an Aragami.",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/899440/28dea4cd6b50af298fdec15aea0ba2493ba43c36.jpg",
             "unlockedAt": "2026-12-12T14:42:42.000Z",
-            "globalPct": 80.7
+            "globalPct": 80.8
         },
         {
             "appId": 899440,
@@ -368,7 +378,7 @@
             "description": "",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/36c7b2dfbd848dcf977f87be5c4ae8ff751cdafa.jpg",
             "unlockedAt": "2026-12-11T09:10:50.000Z",
-            "globalPct": 66.6
+            "globalPct": 66.7
         },
         {
             "appId": 4150720,
@@ -428,7 +438,7 @@
             "description": "Darling, you can take all your frustration out on me.",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/9d8cdda04d6ca26fd9159a2e15fcc36ee4ae9f94.jpg",
             "unlockedAt": "2026-12-10T11:03:12.000Z",
-            "globalPct": 82.3
+            "globalPct": 82.4
         },
         {
             "appId": 4150720,
@@ -698,7 +708,7 @@
             "description": "Acquire a total of 15 Trainee Umamusume",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
             "unlockedAt": "2026-12-09T07:57:47.000Z",
-            "globalPct": 56
+            "globalPct": 55.9
         },
         {
             "appId": 2617420,
@@ -708,7 +718,7 @@
             "description": "First mission completed",
             "iconUrl": null,
             "unlockedAt": "2026-12-08T12:18:10.000Z",
-            "globalPct": 48.2
+            "globalPct": 46.6
         },
         {
             "appId": 2617420,
@@ -718,7 +728,7 @@
             "description": "",
             "iconUrl": null,
             "unlockedAt": "2026-12-08T12:18:10.000Z",
-            "globalPct": 42.8
+            "globalPct": 41.2
         },
         {
             "appId": 2617420,
@@ -728,7 +738,7 @@
             "description": "",
             "iconUrl": null,
             "unlockedAt": "2026-12-08T12:18:10.000Z",
-            "globalPct": 38
+            "globalPct": 36.4
         },
         {
             "appId": 2617420,
@@ -738,7 +748,7 @@
             "description": "",
             "iconUrl": null,
             "unlockedAt": "2026-12-08T12:07:44.000Z",
-            "globalPct": 48.8
+            "globalPct": 47.4
         },
         {
             "appId": 2617420,
@@ -748,7 +758,7 @@
             "description": "First enemy kill",
             "iconUrl": null,
             "unlockedAt": "2026-12-08T12:01:34.000Z",
-            "globalPct": 55.8
+            "globalPct": 54.2
         },
         {
             "appId": 2617420,
@@ -758,7 +768,7 @@
             "description": "Tendraal unlocked",
             "iconUrl": null,
             "unlockedAt": "2026-12-08T11:59:50.000Z",
-            "globalPct": 54.3
+            "globalPct": 54
         },
         {
             "appId": 582010,
@@ -798,7 +808,7 @@
             "description": "Craft 30 different items.",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/b20a49e94c49ef54d009da987d56b0f9b74447ae.jpg",
             "unlockedAt": "2026-12-04T06:05:00.000Z",
-            "globalPct": 22.9
+            "globalPct": 22.8
         },
         {
             "appId": 413150,
@@ -1608,7 +1618,7 @@
             "description": "Earn 250,000g",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/b81de530e1de874a4add0b690d372df3ffc44ea2.jpg",
             "unlockedAt": "2026-10-24T14:16:31.000Z",
-            "globalPct": 44.5
+            "globalPct": 44.4
         },
         {
             "appId": 548430,

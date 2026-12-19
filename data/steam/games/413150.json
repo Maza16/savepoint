@@ -2,7 +2,7 @@
     "appId": 413150,
     "hasAchievements": true,
     "total": 49,
-    "unlocked": 22,
+    "unlocked": 23,
     "gameName": "Stardew Valley",
     "achievements": [
         {
@@ -36,7 +36,7 @@
             "iconUrl": "b81de530e1de874a4add0b690d372df3ffc44ea2.jpg",
             "iconGrayUrl": "54b8d609ae49a3bfc55ba518622f7eeb155863df.jpg",
             "hidden": false,
-            "globalPct": 44.5
+            "globalPct": 44.4
         },
         {
             "apiName": "3",
@@ -183,8 +183,8 @@
         },
         {
             "apiName": "19",
-            "unlocked": false,
-            "unlockedAt": null,
+            "unlocked": true,
+            "unlockedAt": "2026-12-19T15:04:25.000Z",
             "displayName": "Living Large",
             "description": "Upgrade your house to the maximum size.",
             "iconUrl": "62714a3e361e1def16aac1dcd1e482dcf2fc3ce0.jpg",
@@ -212,7 +212,7 @@
             "iconUrl": "b20a49e94c49ef54d009da987d56b0f9b74447ae.jpg",
             "iconGrayUrl": "7f64b911651503b56dab7043f6c080d1a2039a4a.jpg",
             "hidden": false,
-            "globalPct": 22.9
+            "globalPct": 22.8
         },
         {
             "apiName": "22",
@@ -545,12 +545,21 @@
             "globalPct": 17.7
         }
     ],
-    "playtimeForever": 4735,
-    "lastPlayedTs": "2026-12-19T13:19:54.000Z",
+    "playtimeForever": 4873,
+    "lastPlayedTs": "2026-12-19T18:31:16.000Z",
     "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/35d1377200084a4034238c05b0c8930451e2fb40.jpg",
-    "lastUnlockedAt": "2026-12-04T06:05:00.000Z",
-    "lastUnlockName": "Networking",
+    "lastUnlockedAt": "2026-12-19T15:04:25.000Z",
+    "lastUnlockName": "Living Large",
     "preview": [
+        {
+            "apiName": "19",
+            "displayName": "Living Large",
+            "unlocked": true,
+            "unlockedAt": "2026-12-19T15:04:25.000Z",
+            "iconUrl": "62714a3e361e1def16aac1dcd1e482dcf2fc3ce0.jpg",
+            "iconGrayUrl": "68b279f8824f4dd6ef2b757e166fd182fecd8766.jpg",
+            "globalPct": 27
+        },
         {
             "apiName": "12",
             "displayName": "Networking",
@@ -576,7 +585,7 @@
             "unlockedAt": "2026-12-04T06:05:00.000Z",
             "iconUrl": "b20a49e94c49ef54d009da987d56b0f9b74447ae.jpg",
             "iconGrayUrl": "7f64b911651503b56dab7043f6c080d1a2039a4a.jpg",
-            "globalPct": 22.9
+            "globalPct": 22.8
         },
         {
             "apiName": "30",
@@ -595,15 +604,6 @@
             "iconUrl": "204eb62019fa81c54d4dafa83c05c8e16fe7fde1.jpg",
             "iconGrayUrl": "b56991cd861dca1a1258e95fe2f6d64d09f07406.jpg",
             "globalPct": 33.3
-        },
-        {
-            "apiName": "3",
-            "displayName": "Millionaire",
-            "unlocked": true,
-            "unlockedAt": "2026-11-28T07:42:52.000Z",
-            "iconUrl": "f96dbf78eebf05e027d1ca2fb25296a7db8f2036.jpg",
-            "iconGrayUrl": "836d9237fd8fea1556e1697a6186a50c5be26d02.jpg",
-            "globalPct": 32.5
         }
     ]
 }

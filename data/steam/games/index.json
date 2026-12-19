@@ -811,14 +811,23 @@
             "appId": 413150,
             "hasAchievements": true,
             "total": 49,
-            "unlocked": 22,
+            "unlocked": 23,
             "gameName": "Stardew Valley",
-            "playtimeForever": 4735,
-            "lastPlayedTs": "2026-12-19T13:19:54.000Z",
+            "playtimeForever": 4873,
+            "lastPlayedTs": "2026-12-19T18:31:16.000Z",
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/35d1377200084a4034238c05b0c8930451e2fb40.jpg",
-            "lastUnlockedAt": "2026-12-04T06:05:00.000Z",
-            "lastUnlockName": "Networking",
+            "lastUnlockedAt": "2026-12-19T15:04:25.000Z",
+            "lastUnlockName": "Living Large",
             "preview": [
+                {
+                    "apiName": "19",
+                    "displayName": "Living Large",
+                    "unlocked": true,
+                    "unlockedAt": "2026-12-19T15:04:25.000Z",
+                    "iconUrl": "62714a3e361e1def16aac1dcd1e482dcf2fc3ce0.jpg",
+                    "iconGrayUrl": "68b279f8824f4dd6ef2b757e166fd182fecd8766.jpg",
+                    "globalPct": 27
+                },
                 {
                     "apiName": "12",
                     "displayName": "Networking",
@@ -844,7 +853,7 @@
                     "unlockedAt": "2026-12-04T06:05:00.000Z",
                     "iconUrl": "b20a49e94c49ef54d009da987d56b0f9b74447ae.jpg",
                     "iconGrayUrl": "7f64b911651503b56dab7043f6c080d1a2039a4a.jpg",
-                    "globalPct": 22.9
+                    "globalPct": 22.8
                 },
                 {
                     "apiName": "30",
@@ -863,15 +872,6 @@
                     "iconUrl": "204eb62019fa81c54d4dafa83c05c8e16fe7fde1.jpg",
                     "iconGrayUrl": "b56991cd861dca1a1258e95fe2f6d64d09f07406.jpg",
                     "globalPct": 33.3
-                },
-                {
-                    "apiName": "3",
-                    "displayName": "Millionaire",
-                    "unlocked": true,
-                    "unlockedAt": "2026-11-28T07:42:52.000Z",
-                    "iconUrl": "f96dbf78eebf05e027d1ca2fb25296a7db8f2036.jpg",
-                    "iconGrayUrl": "836d9237fd8fea1556e1697a6186a50c5be26d02.jpg",
-                    "globalPct": 32.5
                 }
             ]
         },
@@ -1837,7 +1837,7 @@
                     "unlockedAt": "2026-12-14T09:23:26.000Z",
                     "iconUrl": "edffacb67167123c22a9594b8ce8cb38607ebff5.jpg",
                     "iconGrayUrl": "00a1133f2a2a46b31dcfb9bea76b509be972c49f.jpg",
-                    "globalPct": 53.4
+                    "globalPct": 53.5
                 },
                 {
                     "apiName": "B_04",
@@ -1846,7 +1846,7 @@
                     "unlockedAt": "2026-12-12T23:04:54.000Z",
                     "iconUrl": "edffacb67167123c22a9594b8ce8cb38607ebff5.jpg",
                     "iconGrayUrl": "00a1133f2a2a46b31dcfb9bea76b509be972c49f.jpg",
-                    "globalPct": 69.8
+                    "globalPct": 69.9
                 },
                 {
                     "apiName": "B_30",
@@ -1864,7 +1864,7 @@
                     "unlockedAt": "2026-12-12T22:50:24.000Z",
                     "iconUrl": "edffacb67167123c22a9594b8ce8cb38607ebff5.jpg",
                     "iconGrayUrl": "57c910c9b9ac00720a2f440b4b2377f1468a915b.jpg",
-                    "globalPct": 72.9
+                    "globalPct": 73
                 },
                 {
                     "apiName": "B_23",
@@ -1873,7 +1873,7 @@
                     "unlockedAt": "2026-12-12T22:39:05.000Z",
                     "iconUrl": "edffacb67167123c22a9594b8ce8cb38607ebff5.jpg",
                     "iconGrayUrl": "00a1133f2a2a46b31dcfb9bea76b509be972c49f.jpg",
-                    "globalPct": 74.4
+                    "globalPct": 74.5
                 },
                 {
                     "apiName": "B_15",
@@ -2174,7 +2174,7 @@
                     "unlockedAt": "2026-12-08T12:18:10.000Z",
                     "iconUrl": "",
                     "iconGrayUrl": "",
-                    "globalPct": 48.2
+                    "globalPct": 46.6
                 },
                 {
                     "apiName": "DS_ACH_MISSION_WIN_NO_DEATH",
@@ -2183,7 +2183,7 @@
                     "unlockedAt": "2026-12-08T12:18:10.000Z",
                     "iconUrl": "",
                     "iconGrayUrl": "",
-                    "globalPct": 42.8
+                    "globalPct": 41.2
                 },
                 {
                     "apiName": "DS_ACH_MISSION_WIN_NO_TEAM_DEATHS",
@@ -2192,7 +2192,7 @@
                     "unlockedAt": "2026-12-08T12:18:10.000Z",
                     "iconUrl": "",
                     "iconGrayUrl": "",
-                    "globalPct": 38
+                    "globalPct": 36.4
                 },
                 {
                     "apiName": "DS_ACH_THREE_CONSECUTIVE_QUICK_RELOAD_FAILS",
@@ -2201,7 +2201,7 @@
                     "unlockedAt": "2026-12-08T12:07:44.000Z",
                     "iconUrl": "",
                     "iconGrayUrl": "",
-                    "globalPct": 48.8
+                    "globalPct": 47.4
                 },
                 {
                     "apiName": "DS_ACH_FIRST_ENEMY_KILL",
@@ -2210,7 +2210,7 @@
                     "unlockedAt": "2026-12-08T12:01:34.000Z",
                     "iconUrl": "",
                     "iconGrayUrl": "",
-                    "globalPct": 55.8
+                    "globalPct": 54.2
                 },
                 {
                     "apiName": "DS_ACH_TENDRAAL_UNLOCKED",
@@ -2219,7 +2219,7 @@
                     "unlockedAt": "2026-12-08T11:59:50.000Z",
                     "iconUrl": "",
                     "iconGrayUrl": "",
-                    "globalPct": 54.3
+                    "globalPct": 54
                 }
             ]
         },
@@ -2594,7 +2594,7 @@
                     "unlockedAt": "2026-12-11T09:10:50.000Z",
                     "iconUrl": "36c7b2dfbd848dcf977f87be5c4ae8ff751cdafa.jpg",
                     "iconGrayUrl": "a8345742e5ac95c8000055d7fc7e4b7d92ff2681.jpg",
-                    "globalPct": 66.6
+                    "globalPct": 66.7
                 },
                 {
                     "apiName": "TROPHY_33",

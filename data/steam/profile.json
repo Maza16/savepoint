@@ -1,14 +1,14 @@
 {
     "metadata": {
-        "extractionTimestamp": "2026-12-19T13:19:28.318Z"
+        "extractionTimestamp": "2026-12-19T18:30:50.879Z"
     },
     "profile": {
         "steamId": "76561199053767945",
         "displayName": "Maza",
         "avatar": "https://avatars.steamstatic.com/4ba4f41d017e7d21e7e59c76b97bdd952dbbf27a_full.jpg",
         "profileUrl": "https://steamcommunity.com/profiles/76561199053767945/",
-        "status": 1,
-        "lastOnline": "2026-12-18T11:46:12.000Z",
+        "status": 0,
+        "lastOnline": "2026-12-19T15:31:59.000Z",
         "countryCode": "ID"
     },
     "stats": {
@@ -17,7 +17,7 @@
         "totalPlaytimeHrs": 615,
         "gamesWithPlaytime": 32,
         "totalAchievements": 2105,
-        "unlockedAchievements": 637,
+        "unlockedAchievements": 638,
         "gamesWithAchievements": 33,
         "perfectCount": 2,
         "completionPct": 30,
@@ -27,12 +27,12 @@
         {
             "appId": 413150,
             "name": "Stardew Valley",
-            "playtime2Weeks": 514,
-            "playtimeForever": 4735,
+            "playtime2Weeks": 652,
+            "playtimeForever": 4873,
             "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/35d1377200084a4034238c05b0c8930451e2fb40.jpg",
             "storeUrl": "https://store.steampowered.com/app/413150",
-            "lastPlayedTs": "2026-12-19T13:19:54.000Z",
-            "achUnlocked": 22,
+            "lastPlayedTs": "2026-12-19T18:31:16.000Z",
+            "achUnlocked": 23,
             "achTotal": 49
         },
         {
@@ -149,21 +149,21 @@
     "mostRecentGame": {
         "appId": 413150,
         "name": "Stardew Valley",
-        "playtime2Weeks": 514,
-        "playtimeForever": 4735,
+        "playtime2Weeks": 652,
+        "playtimeForever": 4873,
         "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/35d1377200084a4034238c05b0c8930451e2fb40.jpg",
         "storeUrl": "https://store.steampowered.com/app/413150",
-        "lastPlayedTs": "2026-12-19T13:19:54.000Z"
+        "lastPlayedTs": "2026-12-19T18:31:16.000Z"
     },
     "mostRecentUnlock": {
-        "appId": 1608230,
-        "gameName": "Planet of Lana",
-        "apiName": "journey",
-        "displayName": "The journey begins",
-        "description": "",
-        "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/1608230/2d93cb5d121d263c17c56ee0b130b96b3732e575.jpg",
-        "unlockedAt": "2026-12-17T11:27:53.000Z",
-        "globalPct": 85
+        "appId": 413150,
+        "gameName": "Stardew Valley",
+        "apiName": "19",
+        "displayName": "Living Large",
+        "description": "Upgrade your house to the maximum size.",
+        "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/62714a3e361e1def16aac1dcd1e482dcf2fc3ce0.jpg",
+        "unlockedAt": "2026-12-19T15:04:25.000Z",
+        "globalPct": 27
     },
     "perfectGames": [
         {

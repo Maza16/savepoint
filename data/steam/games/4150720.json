@@ -80,7 +80,7 @@
             "iconUrl": "95e917667c11015ee99f2b2f2db11ba19a3d83ef.jpg",
             "iconGrayUrl": "d40e9ba6733777ca42620bec0cea808f0b7e47d5.jpg",
             "hidden": true,
-            "globalPct": 39.7
+            "globalPct": 39.8
         },
         {
             "apiName": "TROPHY_08",
@@ -91,7 +91,7 @@
             "iconUrl": "0a0e27fdc3bfd980a5617b6ee4986b44192727d7.jpg",
             "iconGrayUrl": "dd0466de9201f69c0f705396919c19904cae241e.jpg",
             "hidden": true,
-            "globalPct": 5.1
+            "globalPct": 5.2
         },
         {
             "apiName": "TROPHY_09",
@@ -102,7 +102,7 @@
             "iconUrl": "dd113b6c520873a4ec563d5ad45b4d31d665ef22.jpg",
             "iconGrayUrl": "7770543ca5a53fa555e07629b602a8f83e1c01da.jpg",
             "hidden": true,
-            "globalPct": 8.5
+            "globalPct": 8.6
         },
         {
             "apiName": "TROPHY_10",
@@ -124,7 +124,7 @@
             "iconUrl": "acb3ef7ec06c25c9bc4ee0c1245da2851c439a4c.jpg",
             "iconGrayUrl": "f69a6983b53e847a91d04d5b1933e69c1aa8f6f8.jpg",
             "hidden": true,
-            "globalPct": 13.2
+            "globalPct": 13.3
         },
         {
             "apiName": "TROPHY_12",
@@ -135,7 +135,7 @@
             "iconUrl": "1eaf5a07b17c0326e3648e48753163e0f84fb68c.jpg",
             "iconGrayUrl": "fe8157f823f67f93f2ae3fbfd92b37dca6eb9663.jpg",
             "hidden": true,
-            "globalPct": 30.9
+            "globalPct": 31
         },
         {
             "apiName": "TROPHY_13",
@@ -146,7 +146,7 @@
             "iconUrl": "0505a3998894de0cbf73a5c05951c7b76d2e3bf9.jpg",
             "iconGrayUrl": "ac9b1de8dac7fdc068a98179754bee63bd189e7c.jpg",
             "hidden": true,
-            "globalPct": 14.2
+            "globalPct": 14.3
         },
         {
             "apiName": "TROPHY_14",
@@ -157,7 +157,7 @@
             "iconUrl": "33566b092a15861bf4508d5244edcde80fd13c42.jpg",
             "iconGrayUrl": "a3fad37f041561dbde7e547d31343f0db1ebcf05.jpg",
             "hidden": true,
-            "globalPct": 16.9
+            "globalPct": 17
         },
         {
             "apiName": "TROPHY_15",
@@ -190,7 +190,7 @@
             "iconUrl": "2824bf155e899f7f26235b728850b84bf5261481.jpg",
             "iconGrayUrl": "6ef885d3a66592ee59e043c1133c60d292ecc913.jpg",
             "hidden": false,
-            "globalPct": 30
+            "globalPct": 30.1
         },
         {
             "apiName": "TROPHY_18",
@@ -201,7 +201,7 @@
             "iconUrl": "8507c7183afd340db73725fcb4e4704cf8c0fd77.jpg",
             "iconGrayUrl": "d2f8c636a1f32ae9840065792c73516f4c5d6106.jpg",
             "hidden": false,
-            "globalPct": 47
+            "globalPct": 47.1
         },
         {
             "apiName": "TROPHY_19",
@@ -223,7 +223,7 @@
             "iconUrl": "9d8cdda04d6ca26fd9159a2e15fcc36ee4ae9f94.jpg",
             "iconGrayUrl": "f07442cec3edf398812c1f6283d0c68a3d4b731c.jpg",
             "hidden": false,
-            "globalPct": 82.3
+            "globalPct": 82.4
         },
         {
             "apiName": "TROPHY_21",
@@ -289,7 +289,7 @@
             "iconUrl": "31d8f6ebbb3de20de8267c10a04f72ceee821216.jpg",
             "iconGrayUrl": "b9503d4e3d470218f4108d4267b87c5980d1b3a5.jpg",
             "hidden": false,
-            "globalPct": 27.1
+            "globalPct": 27.2
         },
         {
             "apiName": "TROPHY_27",
@@ -300,7 +300,7 @@
             "iconUrl": "8e645c7a78b278b6812b0c242d0a1d0ab0738b50.jpg",
             "iconGrayUrl": "ab42db28a210319fd0c0c6badae5770af7f0f38b.jpg",
             "hidden": false,
-            "globalPct": 38
+            "globalPct": 38.1
         },
         {
             "apiName": "TROPHY_28",
@@ -333,7 +333,7 @@
             "iconUrl": "36c7b2dfbd848dcf977f87be5c4ae8ff751cdafa.jpg",
             "iconGrayUrl": "a8345742e5ac95c8000055d7fc7e4b7d92ff2681.jpg",
             "hidden": true,
-            "globalPct": 66.6
+            "globalPct": 66.7
         },
         {
             "apiName": "TROPHY_31",
@@ -344,7 +344,7 @@
             "iconUrl": "977d4f41dc80417b1c46b1914485ff5def42f749.jpg",
             "iconGrayUrl": "322b064013e113295859998860f66e0df640ae50.jpg",
             "hidden": true,
-            "globalPct": 25.9
+            "globalPct": 26
         },
         {
             "apiName": "TROPHY_32",
@@ -415,7 +415,7 @@
             "unlockedAt": "2026-12-11T09:10:50.000Z",
             "iconUrl": "36c7b2dfbd848dcf977f87be5c4ae8ff751cdafa.jpg",
             "iconGrayUrl": "a8345742e5ac95c8000055d7fc7e4b7d92ff2681.jpg",
-            "globalPct": 66.6
+            "globalPct": 66.7
         },
         {
             "apiName": "TROPHY_33",
