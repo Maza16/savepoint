@@ -186,26 +186,32 @@
     }
 
     /* The link label at the end of the section bars (Playing, Series, Activity): blue, so the bar reads as a link */
-    /* Under the totals: the Memory Card link (memory-card/, the year in its card colour) and the platforms.
-       The platform chips are icons only (names in the tooltip), so both fit one line under the three numbers */
-    .hub-meta { display: flex !important; align-items: center; justify-content: space-between; gap: 10px; }
-    .hub-meta .crits { flex-wrap: nowrap; margin-left: auto; }
-    #memcard-link { --mc: 102, 192, 244; display: inline-flex; align-items: center; gap: 6px; padding: 5px 0; font-size: 11.5px; font-weight: 600; color: #66c0f4; white-space: nowrap; animation: motion-fade 200ms ease-out backwards; }
-    #memcard-link:hover { color: #c6d4df; }
-    #memcard-link svg:first-child, #memcard-link b { color: rgb(var(--mc)); }
-    #memcard-link b { font: 700 13px/1 Oxanium, 'Segoe UI', Arial, sans-serif; letter-spacing: .04em; }
-    .hub-meta .crit { padding: 0 6px; } .hub-meta .crit span { display: none; }
-    @media (prefers-reduced-motion: reduce) { #memcard-link { animation: none; } }
-    /* The hook under the header row: "On this day · 2017 · Game ›", scrolls down to the section (phone and tablet) */
-    .hub-hook { display: flex; align-items: center; gap: 6px; padding: 2px 0; font-size: 12px; line-height: 1.3; color: #66c0f4; white-space: nowrap; min-width: 0; -webkit-tap-highlight-color: transparent; transition: transform 120ms ease-out; }
-    .hub-hook:active { transform: scale(0.985); }
-    .hub-hook b { font-weight: 600; flex-shrink: 0; }
-    .hub-hook #otd-hook-t { color: #8f98a0; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
-    .hub-hook #otd-hook-t.in { animation: motion-fade 200ms ease-out backwards; }
-    .hub-hook svg { flex-shrink: 0; }
+    /* The platforms beside the name: icons only (names in the tooltip); a long name is cut before them */
+    .phead-name .hub-plats { display: flex; gap: 6px; margin-left: auto; flex-shrink: 0; }
+    .hub-plats .crit { padding: 0 6px; } .hub-plats .crit span { display: none; }
+    /* Under the totals, a strip in the totals' style with two link rows: Memory Card (memory-card/, the year in
+       its card colour and its title) and On this day (phone and tablet: scrolls down to the section; the rail
+       shows it on desktop). Each row holds its line with a skeleton from the start and goes only when it has
+       nothing (has-mc / has-otd), so the sections under the header don't jump; no row left = no strip */
+    .hub-links { display: none; background: rgba(16, 18, 20, 0.6); border: 1px solid #2a475e; border-radius: 2px; }
+    .hub-links.has-mc, .hub-links.has-otd { display: block; }
+    .hub-links:not(.has-mc) #memcard-link, .hub-links:not(.has-otd) #otd-hook { display: none; }
+    .hub-links.has-mc #otd-hook { border-top: 1px solid #22344a; }
+    .hub-links > a { display: flex; align-items: center; gap: 8px; padding: 9px 12px; min-width: 0; font-size: 12px; line-height: 1.3; color: #66c0f4; white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: transform 120ms ease-out, background-color 150ms; }
+    .hub-links > a:active { transform: scale(0.985); }
+    @media (hover: hover) and (pointer: fine) { .hub-links > a:hover { background: rgba(102, 192, 244, 0.06); } }
+    .hub-links > a > svg { flex-shrink: 0; }
+    .hub-links > a > svg:last-child { margin-left: auto; }
+    .hub-links strong { font-weight: 600; flex-shrink: 0; }
+    .hub-links .g { color: #8f98a0; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+    .hub-links .g.in { animation: motion-fade 200ms ease-out backwards; }
+    #memcard-link { --mc: 102, 192, 244; }
+    #memcard-link > svg:first-child, #memcard-year { color: rgb(var(--mc)); transition: color 200ms; }
+    #memcard-year { flex-shrink: 0; font: 700 13px/1 Oxanium, 'Segoe UI', Arial, sans-serif; letter-spacing: .04em; }
+    #memcard-year:empty { display: none; }
     #otd-section { scroll-margin-top: 16px; }
-    @media (min-width: 1024px) { .hub-hook { display: none !important; } }
-    @media (prefers-reduced-motion: reduce) { .hub-hook:active { transform: none; } }
+    @media (min-width: 1024px) { #otd-hook { display: none !important; } .hub-links:not(.has-mc) { display: none; } }
+    @media (prefers-reduced-motion: reduce) { .hub-links > a:active { transform: none; } }
     /* Phone and tablet order: Playing, Next up, Recent activity, On this day, Series, Platforms. Series follows
        On this day, which has only a top margin */
     @media (max-width: 1023px) { #series-section { margin-top: 2rem; } }
@@ -335,7 +341,7 @@
         <div class="phead-top">
           <div class="phead-av"><img id="avatar-img" src="./assets/avatar.png" alt="" /></div>
           <div class="phead-id">
-            <div class="phead-name"><h1 id="header-username"><span class="skeleton" style="width:150px;height:22px"></span></h1></div>
+            <div class="phead-name"><h1 id="header-username"><span class="skeleton" style="width:150px;height:22px"></span></h1><span class="hub-plats"><span class="crit" title="RetroAchievements"><img src="./assets/icon-ra.png" alt="RetroAchievements"><span>RetroAchievements</span></span><span class="crit" title="Steam"><img src="./assets/icon-steam.png" alt="Steam"><span>Steam</span></span><span class="crit" title="Xbox"><img src="./assets/icon-xbox.png" alt="Xbox"><span>Xbox</span></span></span></div>
             <div class="phead-sub hub-sub"><span>Last change <b id="hub-updated" class="text-[#c6d4df]"><span class="skeleton align-middle" style="width:72px;height:10px"></span></b></span>
               <!-- The changelog has no bottom-nav tab, and the footer is hidden on mobile -->
               <!-- Icon buttons: Changelog (phone only, the footer has it on desktop) and Refresh app (fetches
@@ -358,13 +364,11 @@
           <div class="phead-stat"><b><span class="skeleton" style="width:48px;height:18px"></span></b><span>Unlocks</span></div>
           <div class="phead-stat"><b><span class="skeleton" style="width:28px;height:18px"></span></b><span>Completed</span></div>
         </div>
-        <div class="phead-meta hub-meta">
-          <a id="memcard-link" href="./memory-card/" style="display:none;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg><b id="memcard-year"></b>Memory Card<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
-          <span class="crits"><span class="crit" title="RetroAchievements"><img src="./assets/icon-ra.png" alt="RetroAchievements"><span>RetroAchievements</span></span><span class="crit" title="Steam"><img src="./assets/icon-steam.png" alt="Steam"><span>Steam</span></span><span class="crit" title="Xbox"><img src="./assets/icon-xbox.png" alt="Xbox"><span>Xbox</span></span></span>
+        <!-- Memory Card and On this day, one row each (see .hub-links) -->
+        <div id="hub-links" class="hub-links has-mc has-otd">
+          <a id="memcard-link" href="./memory-card/"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg><b id="memcard-year"></b><strong>Memory Card</strong><span id="memcard-t" class="g"><span class="skeleton" style="display:inline-block;width:90px;height:10px;vertical-align:middle"></span></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+          <a id="otd-hook" href="#otd-section"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><strong>On this day</strong><span id="otd-hook-t" class="g"><span class="skeleton" style="display:inline-block;width:150px;height:10px;vertical-align:middle"></span></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
         </div>
-        <!-- Phone and tablet: a hook to On this day, far down the page (the rail shows it on desktop). Holds its
-             line from the start (skeleton) and goes only when today has nothing, so the sections under the header don't jump -->
-        <a id="otd-hook" class="hub-hook" href="#otd-section"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#66c0f4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><b>On this day</b><span id="otd-hook-t"><span class="skeleton" style="display:inline-block;width:150px;height:10px;vertical-align:middle"></span></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#66c0f4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
       </div>
     </div>
   </header>
@@ -1442,13 +1446,14 @@
     // Memory Card link under the totals: the latest year in that year's card colour (from years.json, set by
     // build-recap.js). Stays hidden when the pages aren't built
     async function loadMemcardLink() {
-      const latest = (await fetchJsonOnce('./memory-card/years.json'))?.latest;
-      if (!latest) return;
-      const link = document.getElementById('memcard-link');
+      const latest = await fetchJsonOnce('./memory-card/years.json').then(d => d?.latest, () => null);
+      if (!latest) { document.getElementById('hub-links').classList.remove('has-mc'); return; }
+      const link = document.getElementById('memcard-link'), t = document.getElementById('memcard-t');
       link.style.setProperty('--mc', latest.colour ?? '63, 224, 197');
       link.title = `Memory Card: ${latest.year} in games, ${latest.title}`;
       document.getElementById('memcard-year').textContent = latest.year;
-      link.style.display = '';
+      t.textContent = latest.title ? `· ${latest.title}` : '';
+      t.classList.add('in');
     }
 
     // Next up and On this day sit in the page's flow on a phone and tablet (after Playing; after Recent activity),
@@ -1581,7 +1586,7 @@
         hideOtdHook();
       }
     }
-    function hideOtdHook() { document.getElementById('otd-hook').style.display = 'none'; }
+    function hideOtdHook() { document.getElementById('hub-links').classList.remove('has-otd'); }
     // The hook scrolls (smoothly unless reduced motion) instead of jumping and adding #otd-section to the address
     document.getElementById('otd-hook').addEventListener('click', (e) => {
       e.preventDefault();

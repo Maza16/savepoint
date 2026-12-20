@@ -2,7 +2,12 @@
 
 ## v26.12.20
 
-Profile and other pages open faster on the phone
+Profile and other pages open faster on the phone; Memory Card and On this day get their own strip on Home
+
+### Hub
+
+- improved: **Memory Card** and **On this day** get their own strip under the totals
+  One row each in the same box style as the totals, with the year's Memory Card title. The platform icons moved up beside your name.
 
 ### Structure
 
