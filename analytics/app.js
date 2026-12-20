@@ -25,13 +25,27 @@ const fetchJson = (url) => fetch(url).then(r => (r.ok ? r.json() : null)).catch(
 // ── Periods ───────────────────────────────────────────────────────────────────
 // All ranges are local day keys (inclusive), so every metric uses the viewer's days.
 
+// Calendar periods first (this month, this year), then the rolling ones. 30 days stays the default
 const PERIODS = [
-    { id: '30d',  label: '30 days' },
-    { id: '3m',   label: '3 months' },
-    { id: '12m',  label: '12 months' },
-    { id: 'year', label: 'This year' },
-    { id: 'all',  label: 'All time' },
+    { id: 'month', label: 'This month', group: 'Calendar' },
+    { id: 'year',  label: 'This year',  group: 'Calendar' },
+    { id: '30d',   label: '30 days',    group: 'Rolling' },
+    { id: '3m',    label: '3 months',   group: 'Rolling' },
+    { id: '12m',   label: '12 months',  group: 'Rolling' },
+    { id: 'all',   label: 'All time',   group: 'Everything' },
 ];
+const PERIOD_GROUPS = ['Calendar', 'Rolling', 'Everything'];
+
+// Two day keys as short words: "1 – 21 Dec", "22 Nov – 21 Dec", "1 Apr 2025 – 21 Mar"; `year` adds the end's year
+// when both are in the same one ("1 – 21 Dec 2026", the title row). A span crossing a year names both years
+const fmtSpan = (a, b, year = false) => {
+    const da = keyToDate(a), db = keyToDate(b), sameY = da.getFullYear() === db.getFullYear();
+    const dm = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    const y = (d) => ` ${d.getFullYear()}`;
+    if (!sameY) return `${dm(da)}${y(da)} – ${dm(db)}${year ? y(db) : ''}`;
+    const left = da.getMonth() === db.getMonth() ? String(da.getDate()) : dm(da);
+    return `${left} – ${dm(db)}${year ? y(db) : ''}`;
+};
 
 const monthStartKey = (key, back = 0) => {
     const d = keyToDate(key);
@@ -44,6 +58,13 @@ const buildRange = (period, firstKey) => {
     if (period === '30d') {
         const startKey = addDays(today, -29);
         return { startKey, endKey: today, prevStartKey: addDays(today, -59), prevEndKey: addDays(today, -30), unit: 'day', prevLabel: 'previous 30 days' };
+    }
+    if (period === 'month') {
+        // The 1st to today against the same days of last month (the 31st falls back to its last day)
+        const startKey = monthStartKey(today), prevStartKey = monthStartKey(today, 1);
+        const prevLast = addDays(startKey, -1), prevEndKey = `${prevStartKey.slice(0, 8)}${today.slice(8)}` > prevLast ? prevLast : `${prevStartKey.slice(0, 8)}${today.slice(8)}`;
+        const prevName = keyToDate(prevStartKey).toLocaleDateString('en-GB', { month: 'long' });
+        return { startKey, endKey: today, prevStartKey, prevEndKey, unit: 'day', prevLabel: `same days of ${prevName}` };
     }
     if (period === '3m') {
         // This month and the two before it, like 12 months
@@ -215,14 +236,16 @@ const ChartCard = ({ title, subtitle, pill, rules, legend, table, right, classNa
 // fixed to the screen because the chip row scrolls sideways and would clip it. Each option names its
 // first HIDE_NAMES games (the caller orders them by playtime in the period) and counts the rest
 const HIDE_NAMES = 3;
-const HideMenu = ({ options }) => {
+// A menu under a filter chip (Hide, the period picker below 1024px): placed under the chip, kept on screen,
+// closed by a tap outside, Escape, scrolling or resizing
+const useChipMenu = (width = 260) => {
     const [open, setOpen] = useState(false);
     const [pos, setPos] = useState(null);
     const btnRef = useRef(null), menuRef = useRef(null);
     const toggle = () => {
         if (!open) {
             const r = btnRef.current.getBoundingClientRect();
-            const left = Math.max(12, Math.min(r.left, window.innerWidth - 272));
+            const left = Math.max(12, Math.min(r.left, window.innerWidth - width - 12));
             // Grows out of the chip: its origin is the chip's centre, relative to the menu
             setPos({ top: r.bottom + 6, left, ox: Math.round(r.left + r.width / 2 - left) });
         }
@@ -244,6 +267,10 @@ const HideMenu = ({ options }) => {
             window.removeEventListener('resize', away);
         };
     }, [open]);
+    return { open, setOpen, pos, toggle, btnRef, menuRef };
+};
+const HideMenu = ({ options }) => {
+    const { open, pos, toggle, btnRef, menuRef } = useChipMenu();
     const hidden = options.filter(o => o.on).reduce((n, o) => n + (o.count ?? 0), 0);
     const anyOn = options.some(o => o.on);
     return (
@@ -273,6 +300,45 @@ const HideMenu = ({ options }) => {
         </>
     );
 };
+
+// Period below 1024px: one chip naming the period, opening the periods in their groups, each with its dates
+const PeriodMenu = ({ period, spans, onPick }) => {
+    const { open, setOpen, pos, toggle, btnRef, menuRef } = useChipMenu(280);
+    const cur = PERIODS.find(p => p.id === period);
+    return (
+        <>
+            <button ref={btnRef} onClick={toggle} aria-haspopup="true" aria-expanded={open} aria-label={`Period: ${cur.label}`} className="fchip on lg:hidden">
+                <CalendarDays size={13} />{cur.label}<ChevronDown size={12} className={`fmenu-caret ${open ? 'open' : ''}`} />
+            </button>
+            {open && pos && (
+                <div ref={menuRef} role="menu" className="fmenu pmenu fmenu-in" style={{ top: pos.top, left: pos.left, transformOrigin: `${pos.ox}px 0` }}>
+                    {PERIOD_GROUPS.map(g => (
+                        <div key={g} className="pmenu-g">
+                            <div className="pmenu-h">{g}</div>
+                            {PERIODS.filter(p => p.group === g).map(p => (
+                                <button key={p.id} role="menuitemradio" aria-checked={period === p.id} className={`pmenu-row ${period === p.id ? 'on' : ''}`}
+                                    onClick={() => { onPick(p.id); setOpen(false); }}>
+                                    {p.label}<span>{spans[p.id]}</span>
+                                </button>
+                            ))}
+                        </div>
+                    ))}
+                </div>
+            )}
+        </>
+    );
+};
+// Period from 1024px: every period inline, the groups split by a line; the dates in each one's tooltip
+const PeriodSeg = ({ period, spans, onPick }) => (
+    <div className="pseg hidden lg:flex" role="group" aria-label="Period">
+        {PERIODS.map((p, i) => (
+            <React.Fragment key={p.id}>
+                {i > 0 && p.group !== PERIODS[i - 1].group && <i />}
+                <button aria-pressed={period === p.id} className={period === p.id ? 'on' : ''} title={spans[p.id]} onClick={() => onPick(p.id)}>{p.label}</button>
+            </React.Fragment>
+        ))}
+    </div>
+);
 
 const Seg = ({ items, value, onChange }) => (
     <div className="an-seg" role="tablist">
@@ -886,6 +952,12 @@ const App = () => {
     }, [data]);
 
     const range = useMemo(() => buildRange(period, base?.firstUnlockKey), [period, base]);
+    // Each period's dates for the picker: "1 – 21 Dec"; All time "since 2015"
+    const spans = useMemo(() => Object.fromEntries(PERIODS.map(p => {
+        if (p.id === 'all') return [p.id, base?.firstUnlockKey ? `since ${base.firstUnlockKey.slice(0, 4)}` : ''];
+        const r = buildRange(p.id, base?.firstUnlockKey);
+        return [p.id, fmtSpan(r.startKey, r.endKey)];
+    })), [base]);
 
     // Hide menu: farms and idle games named by how much they'd move this period's numbers
     // (playtime, then unlocks: Xbox has no playtime), so the few names shown are the ones that matter
@@ -1197,7 +1269,11 @@ const App = () => {
             const base = { kind: period, label: period === '30d' ? 'Last 30 days' : label, from: startKey, to: endKey, ...all, sessions: cur.sessions, dMin,
                 platform, since, rhythm, played: { count: played.length, top }, rare: { list: rareList, tiers, rated: rated.length } };
             if (period === 'all') return base;
-            if (period === '30d') return { ...base, bars: keys.map(k => ({ k, m: Math.round(dayMin[k] || 0), u: dayUn[k] || 0 })) };
+            const bars = () => keys.map(k => ({ k, m: Math.round(dayMin[k] || 0), u: dayUn[k] || 0 }));
+            if (period === '30d') return { ...base, bars: bars() };
+            // This month: the Thirty card with the month's days and its own words
+            if (period === 'month') { const d = keyToDate(endKey), last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() === d.getDate();
+                return { ...base, bars: bars(), lab: `${d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}${last ? '' : ' so far'}`, vs: range.prevLabel }; }
             if (period === '3m') {
                 const months = [0, 1, 2].map(i => { const a = monthStartKey(startKey, -i), ks = keys.filter(k => k.slice(0, 7) === a.slice(0, 7));
                     return { name: keyToDate(a).toLocaleDateString('en-GB', { month: 'long' }), partial: i === 2, ...span(ks) }; });
@@ -1587,7 +1663,7 @@ const App = () => {
                             <BarChart3 size={22} className="text-[#66c0f4]" /> Analytics
                         </h1>
                         <span className="ml-auto an-range" title={`Days and hours are shown in your timezone (${TZ})`}>
-                            <CalendarDays size={12} /> {fmtDayKey(range.startKey)} – {fmtDayKey(range.endKey)}
+                            <CalendarDays size={12} /> {fmtSpan(range.startKey, range.endKey, true)}
                         </span>
                         {view?.shareRecap && (
                             <button className="share-btn anim-fade" aria-label="Share this period" title="Share this period"
@@ -1596,25 +1672,24 @@ const App = () => {
                             </button>
                         )}
                     </div>
-                    <div className="flex flex-col gap-2">
-                        <div className="frow" role="group" aria-label="Period">
-                            {PERIODS.map(p => (
-                                <button key={p.id} onClick={() => choosePeriod(p.id)} aria-pressed={period === p.id}
-                                    className={`fchip ${period === p.id ? 'on' : ''}`}>{p.label}</button>
+                    {/* One row: the period (a picker below 1024px, inline from there), the platforms as logos, Hide */}
+                    <div className="frow">
+                        <PeriodMenu period={period} spans={spans} onPick={choosePeriod} />
+                        <PeriodSeg period={period} spans={spans} onPick={choosePeriod} />
+                        <span className="fsep" />
+                        <span className="contents" role="group" aria-label="Platform">
+                            <button onClick={() => choosePlatform('all')} aria-pressed={platform === 'all'} className={`fchip ${platform === 'all' ? 'on' : ''}`}>All</button>
+                            {PLATFORMS.map(p => (
+                                <button key={p} onClick={() => choosePlatform(p)} aria-pressed={platform === p} aria-label={PLATFORM_SHORT[p]} title={PLATFORM_SHORT[p]}
+                                    className={`fchip plat ${platform === p ? 'on' : ''}`}><img src={`../assets/icon-${p}.png`} alt="" /></button>
                             ))}
-                        </div>
-                        <div className="frow" role="group" aria-label="Platform">
-                            {[['all', 'All'], ...PLATFORMS.map(p => [p, PLATFORM_SHORT[p]])].map(([id, label]) => (
-                                <button key={id} onClick={() => choosePlatform(id)} aria-pressed={platform === id}
-                                    className={`fchip ${platform === id ? 'on' : ''}`}>{label}</button>
-                            ))}
-                            <span className="fsep" />
+                        </span>
+                        <span className="fsep" />
                             <HideMenu options={[
                                 { id: 'farms', label: 'Achievement farms', on: hideFarms, toggle: toggleFarms, count: data?.farms.size, names: hideNames?.farms },
                                 { id: 'idle',  label: 'Idle games’ playtime', on: hideIdle,  toggle: toggleIdle,  count: data?.idle.size,  names: hideNames?.idle },
                                 { id: 'hidden', label: 'Hidden games',     on: hideHidden, toggle: toggleHidden, count: data?.hidden.size, names: hideNames?.hidden },
                             ]} />
-                        </div>
                     </div>
                 </div>
             </header>

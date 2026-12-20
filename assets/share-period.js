@@ -28,13 +28,13 @@ const S = id => ({ hero: `${CDN}/${id}/library_hero.jpg`, cap: `${CDN}/${id}/cap
 const bgUrl = g => g.p === 'steam' ? (g.headerUrl || S(g.id).head) : g.p === 'xbox' ? xboxImg(g.hero || g.icon, 640) : g.shot || g.icon;
 const bgs = g => g ? `${im(bgUrl(g), 'bg')}<div class="scrim"></div>` : '';
 
-// The period as words: "Last 30 days", "Oct to Dec 2026", "2026 so far", "All time". Playtime cards say where tracking began
+// The period as words: "Last 30 days", "December 2026 so far", "Oct to Dec 2026", "2026 so far", "All time". Playtime cards say where tracking began
 // when the period starts before it ("2026 · since 26 Mar", "Since 26 Mar 2026")
 const kd = k => new Date(k + 'T12:00:00');
 const mon = k => kd(k).toLocaleDateString('en-GB', { month: 'short' });
 function label(R) {
     const y = kd(R.to).getFullYear();
-    return R.kind === '30d' ? 'Last 30 days' : R.kind === '3m' ? `${mon(R.from)} to ${mon(R.to)} ${y}` : R.kind === '12m' ? 'Last 12 months'
+    return R.kind === '30d' ? 'Last 30 days' : R.kind === 'month' ? R.lab : R.kind === '3m' ? `${mon(R.from)} to ${mon(R.to)} ${y}` : R.kind === '12m' ? 'Last 12 months'
         : R.kind === 'year' ? `${y}${R.to.endsWith('-12-31') ? '' : ' so far'}` : 'All time';
 }
 const per = (R, play) => play && R.since ? (R.kind === 'all' ? `Since ${R.since}` : `${label(R).replace(' so far', '')} · since ${R.since}`) : label(R);

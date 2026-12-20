@@ -45,6 +45,23 @@
         @media (min-width: 768px) { .an-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .an-span { grid-column: 1 / -1; } }
         .an-range { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: #8f98a0; white-space: nowrap; }
         .an-range svg { color: #546270; }
+        /* Period: the picker's menu below 1024px (groups, each period with its dates) and the inline control from 1024px */
+        .pmenu { width: 280px; padding: 4px 6px 6px; }
+        .pmenu-h { font-size: 10px; color: #546270; text-transform: uppercase; letter-spacing: .07em; padding: 8px 6px 4px; }
+        .pmenu-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border-radius: 2px; font-size: 13px; color: #c6d4df; text-align: left; transition: background-color 150ms; }
+        .pmenu-row span { margin-left: auto; font-size: 11.5px; color: #8f98a0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .pmenu-row:hover { background: #202d39; }
+        .pmenu-row:focus-visible { outline: 2px solid #66c0f4; outline-offset: -2px; }
+        .pmenu-row.on { background: rgba(102, 192, 244, .12); color: #fff; box-shadow: inset 3px 0 0 #66c0f4; }
+        .pmenu-row.on span { color: #66c0f4; }
+        .pseg { flex-shrink: 0; gap: 2px; padding: 2px; background: #101214; border: 1px solid #2a475e; border-radius: 3px; }
+        .pseg button { height: 24px; padding: 0 12px; font-size: 12px; color: #8f98a0; border-radius: 2px; white-space: nowrap; transition: color 150ms, background-color 150ms; }
+        .pseg button:hover { color: #c6d4df; }
+        .pseg button.on { background: rgba(102, 192, 244, .16); color: #fff; box-shadow: inset 0 0 0 1px rgba(102, 192, 244, .45); }
+        .pseg button:focus-visible { outline: 2px solid #66c0f4; outline-offset: -2px; }
+        .pseg i { flex: none; width: 1px; margin: 4px 3px; background: #2a475e; }
+        .fchip.plat { padding: 0 7px; }
+        .fchip.plat img { width: 14px; height: 14px; object-fit: contain; }
 
         /* Recap: the two numbers switch the chart */
         .an-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

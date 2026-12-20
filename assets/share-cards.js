@@ -288,19 +288,21 @@ const thirty = (R, ctx) => {
     const ax = `<div class="ax"><span>${dk(T.from)}</span>${turn > 3 && turn < n - 7 ? `<span class="m" style="left:${100 * turn / n}%">${new Date(T.bars[turn].k + 'T12:00').toLocaleDateString('en-GB', { month: 'short' })}</span>` : ''}<span class="e">${dk(T.to)}</span></div>`;
     const key = `<div class="key"><i style="background:var(--c)"></i>time played<i style="background:var(--gold)"></i>unlocks that day</div>`;
     const facts = `played on <b>${T.active} days</b> · <u>${T.unlocks} unlocks</u>`;
-    const chg = T.dMin == null ? '' : T.dMin >= 0 ? `<b>▲ ${T.dMin}%</b> on the 30 days before` : `<b>▼ ${-T.dMin}%</b> on the 30 days before`;
+    // This month passes its own words (lab, vs); 30 days uses these
+    const lab = T.lab ?? 'Last 30 days', vs = T.vs ?? 'the 30 days before';
+    const chg = T.dMin == null ? '' : T.dMin >= 0 ? `<b>▲ ${T.dMin}%</b> on ${vs}` : `<b>▼ ${-T.dMin}%</b> on ${vs}`;
     const hero = T.top[0]?.art;
     return [
         { id: 's11', name: 'Thirty', kind: 'story', html: `
         <div class="card story s11">${hero ? im(hero.hero, `bg blur ${hero.px ? 'px' : ''}`) : ''}
-          <div class="safe"><div class="lab c">Last 30 days</div><div class="num hero">${hmBig(T.minutes)}</div>
+          <div class="safe"><div class="lab c">${lab}</div><div class="num hero">${hmBig(T.minutes)}</div>
             <div class="sub">${facts}${chg ? `<br>${chg}` : ''}</div>${d30}${ax}${key}${topRows(T.top, 3)}<div class="sp"></div>${ident(ctx)}</div></div>` },
         { id: 'p11', name: 'Thirty', kind: 'post', html: `
-        <div class="card post p11"><div class="safe"><div class="lab c">Last 30 days · ${dk(T.from)} to ${dk(T.to)}</div><div class="num hero">${hmBig(T.minutes)}</div>
+        <div class="card post p11"><div class="safe"><div class="lab c">${lab} · ${dk(T.from)} to ${dk(T.to)}</div><div class="num hero">${hmBig(T.minutes)}</div>
             <div class="sub">${facts}${chg ? ` · ${chg}` : ''}</div>${d30}${ax}${key}${topRows(T.top, 3)}<div class="sp"></div>${ident(ctx)}</div></div>` },
         { id: 'w11', name: 'Thirty', kind: 'wide', html: `
         <div class="card wide w11">${hero ? im(hero.hero, `bg blur ${hero.px ? 'px' : ''}`, 'filter:blur(36px) brightness(.3) saturate(1.2)') : ''}
-          <div class="l"><div class="lab c">Last 30 days</div><div class="num hero">${hmBig(T.minutes)}</div>
+          <div class="l"><div class="lab c">${lab}</div><div class="num hero">${hmBig(T.minutes)}</div>
             <div class="sub">${facts}${chg ? `<br>${chg}` : ''}</div>${topRows(T.top, 2)}<div class="sp"></div>${ident(ctx)}</div>
           <div class="r">${d30}${ax}</div></div>` },
     ];
@@ -408,7 +410,7 @@ export function designsFor(s, ctx) {
         // Finished games: the timeline cards (share-done.js: Timeline, Months), then the Shelf from 4 games
         : s.r.kind === 'shelf' ? [...doneDesigns(s.r.P, ctx), ...(s.r.items.length >= 4 ? shelf(s.r, ctx) : [])] : s.r.kind === 'week' ? week(s.r, ctx)
         // A period: its own card (none for All time), then the period cards (share-period.js: Clock, Week, Lead, Bands, Rarest)
-        : [...(s.r.kind === '30d' ? thirty(s.r, ctx) : s.r.kind === '3m' ? season(s.r, ctx) : s.r.kind === 'all' ? [] : year(s.r, ctx)), ...periodDesigns(s.r, ctx)];
+        : [...(s.r.kind === '30d' || s.r.kind === 'month' ? thirty(s.r, ctx) : s.r.kind === '3m' ? season(s.r, ctx) : s.r.kind === 'all' ? [] : year(s.r, ctx)), ...periodDesigns(s.r, ctx)];
     return list.map(d => ({ ...d, w: d.w ?? SIZES[d.kind][0], h: d.h ?? SIZES[d.kind][1] }));
 }
 
