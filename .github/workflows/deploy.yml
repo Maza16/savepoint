@@ -88,6 +88,11 @@ jobs:
           EOF
           if [ -d _data/data ]; then cp -R _data/data/. _site/data/; fi
           for f in $(node -p "require('./scripts/data-paths.json').private.join(' ')"); do rm -f "_site/$f"; done
+          # JSX compiled here instead of on every phone load: the Babel version the pages pin, installed
+          # outside the repo so its own dependencies aren't; a page that would break without Babel fails the deploy
+          export BABEL_DIR="$RUNNER_TEMP/babel"
+          npm install --prefix "$BABEL_DIR" --no-save --no-package-lock --no-audit --no-fund "@babel/standalone@$(node scripts/build-jsx.js --version _site)"
+          node scripts/build-jsx.js _site
           # Shared series progress, from the hand-made data/hub/series.json and the platform data
           node scripts/build-series.js _site
           # Beaten Steam / Xbox games, from the win conditions and the per-game files

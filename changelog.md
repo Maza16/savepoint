@@ -1,5 +1,16 @@
 # Changelog
 
+## v26.12.20
+
+Profile and other pages open faster on the phone
+
+### Structure
+
+- improved: **Pages open faster**, nothing to translate on your phone any more
+  The pages' code is prepared when the site is published, so the phone skips a 550 KB download and the work of translating it on every visit. The RA profile shows up in about half the time.
+- fix: **Outside libraries** are fixed to one version
+  Two were always the newest release, so an update elsewhere could have broken every page at once.
+
 ## v26.12.19
 
 Game sheets show what's left, how a finished game went and every play session; Home adds Next up and On this day; profiles compare this year with last; long lists come in batches, so phone pages are far shorter
