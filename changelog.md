@@ -1,13 +1,8 @@
 # Changelog
 
-## v26.12.20
+## v26.12.21
 
-Profile and other pages open faster on the phone; Memory Card and On this day get their own strip on Home; Analytics adds This month
-
-### Hub
-
-- improved: **Memory Card** and **On this day** get their own strip under the totals
-  One row each in the same box style as the totals, with the year's Memory Card title. The platform icons moved up beside your name.
+Analytics adds This month, and its filters fit one row with a period picker
 
 ### Analytics
 
@@ -15,6 +10,17 @@ Profile and other pages open faster on the phone; Memory Card and On this day ge
   Compared with the same days of last month. The periods now read This month, This year, then 30 days, 3 months, 12 months and All time; 30 days is still the default.
 - improved: **Filters** fit one row: a period picker, platform logos and Hide
   On the phone the period opens a list with each period's dates, so 3 months shows it starts on 1 October. On a computer every period sits in the row.
+- fix: **Period menu** shows on the phone with a longer period picked
+  With This year the filter row overflowed and hid the menu; the menus now sit above the row, and Hide shows just its icon and count on phones so the row fits.
+
+## v26.12.20
+
+Profile and other pages open faster on the phone; Memory Card and On this day get their own strip on Home
+
+### Hub
+
+- improved: **Memory Card** and **On this day** get their own strip under the totals
+  One row each in the same box style as the totals, with the year's Memory Card title. The platform icons moved up beside your name.
 
 ### Structure
 

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useContext, createContext, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
+import { createPortal } from 'react-dom';
 import { BarChart3, ChevronDown, ChevronRight, Table, Check, Plus, EyeOff, CalendarDays, ListChecks, Star, Trophy, Users, Gamepad2, LayoutDashboard, Clock, Sparkles, Gem, CalendarCheck, RotateCcw, Timer, Moon, Share2 } from 'lucide-react';
 import { TabBar, useSwipeTabs, scrollToTabs } from '../assets/tabs.js';
 import { TZ, dayKey, todayKey, addDays, keyToDate, splitByDay, fmtDayKey } from '../assets/time.js';
@@ -237,7 +238,9 @@ const ChartCard = ({ title, subtitle, pill, rules, legend, table, right, classNa
 // first HIDE_NAMES games (the caller orders them by playtime in the period) and counts the rest
 const HIDE_NAMES = 3;
 // A menu under a filter chip (Hide, the period picker below 1024px): placed under the chip, kept on screen,
-// closed by a tap outside, Escape, scrolling or resizing
+// closed by a tap outside, Escape, scrolling or resizing. Menus are portalled to <body> (ChipMenu): .frow fades its
+// right edge with a mask while it can scroll, and a mask hides everything inside it, fixed menus too: the period
+// menu vanished on the phone once "This year" made the row overflow (2026-12-21)
 const useChipMenu = (width = 260) => {
     const [open, setOpen] = useState(false);
     const [pos, setPos] = useState(null);
@@ -269,18 +272,21 @@ const useChipMenu = (width = 260) => {
     }, [open]);
     return { open, setOpen, pos, toggle, btnRef, menuRef };
 };
+const ChipMenu = ({ menuRef, pos, className, children }) => createPortal(
+    <div ref={menuRef} role="menu" className={`fmenu fmenu-in ${className ?? ''}`} style={{ top: pos.top, left: pos.left, transformOrigin: `${pos.ox}px 0` }}>{children}</div>,
+    document.body);
 const HideMenu = ({ options }) => {
     const { open, pos, toggle, btnRef, menuRef } = useChipMenu();
     const hidden = options.filter(o => o.on).reduce((n, o) => n + (o.count ?? 0), 0);
     const anyOn = options.some(o => o.on);
     return (
         <>
-            <button ref={btnRef} onClick={toggle} aria-haspopup="true" aria-expanded={open} className={`fchip ${anyOn ? 'on' : ''}`}>
-                <EyeOff size={13} />Hide{options.every(o => o.count != null) && <span className="n anim-fade">{hidden}</span>}
+            <button ref={btnRef} onClick={toggle} aria-haspopup="true" aria-expanded={open} aria-label="Hide games" title="Hide games" className={`fchip ${anyOn ? 'on' : ''}`}>
+                <EyeOff size={13} /><span className="hidden sm:inline">Hide</span>{options.every(o => o.count != null) && <span className="n anim-fade">{hidden}</span>}
                 <ChevronDown size={12} className={`fmenu-caret ${open ? 'open' : ''}`} />
             </button>
             {open && pos && (
-                <div ref={menuRef} role="menu" className="fmenu fmenu-in" style={{ top: pos.top, left: pos.left, transformOrigin: `${pos.ox}px 0` }}>
+                <ChipMenu menuRef={menuRef} pos={pos}>
                     {options.map(o => (
                         <button key={o.id} role="menuitemcheckbox" aria-checked={o.on} onClick={o.toggle} className="fmenu-row">
                             <span className={`fmenu-box ${o.on ? 'on' : ''}`}>{o.on && <Check size={11} strokeWidth={3} />}</span>
@@ -295,7 +301,7 @@ const HideMenu = ({ options }) => {
                             </span>
                         </button>
                     ))}
-                </div>
+                </ChipMenu>
             )}
         </>
     );
@@ -311,7 +317,7 @@ const PeriodMenu = ({ period, spans, onPick }) => {
                 <CalendarDays size={13} />{cur.label}<ChevronDown size={12} className={`fmenu-caret ${open ? 'open' : ''}`} />
             </button>
             {open && pos && (
-                <div ref={menuRef} role="menu" className="fmenu pmenu fmenu-in" style={{ top: pos.top, left: pos.left, transformOrigin: `${pos.ox}px 0` }}>
+                <ChipMenu menuRef={menuRef} pos={pos} className="pmenu">
                     {PERIOD_GROUPS.map(g => (
                         <div key={g} className="pmenu-g">
                             <div className="pmenu-h">{g}</div>
@@ -323,7 +329,7 @@ const PeriodMenu = ({ period, spans, onPick }) => {
                             ))}
                         </div>
                     ))}
-                </div>
+                </ChipMenu>
             )}
         </>
     );
