@@ -132,7 +132,7 @@ import {
     Settings, KeyRound, Play, FileDiff, Layers, Hourglass, Sprout, Image as ImageIcon, Trophy, Save, RotateCw, Power,
     Search, X, Plus, Star, Eye, EyeOff, Lock, ExternalLink, ChevronLeft, Lightbulb, Inbox, Check, Terminal, RefreshCw,
     Download, Bug, ListPlus, FileJson, Clock, Github, Smartphone, Monitor, DownloadCloud, Pause, Loader2, XCircle, CheckCircle2, MinusCircle, Maximize2, Trash2, Pencil, Tag, Globe, LayoutGrid, Server, Square, CircleSlash, Bookmark, Gamepad2,
-    UploadCloud, GitCommit, CalendarClock, AlertTriangle, ChevronUp, ChevronDown, FolderTree, Wand2,
+    UploadCloud, GitCommit, CalendarClock, AlertTriangle, ChevronUp, ChevronDown, FolderTree, Wand2, ListOrdered,
 } from 'lucide-react';
 
 const API       = '/api';   // same server that serves this page (npm run admin)
@@ -961,6 +961,109 @@ function SeriesModule({ cfg }) {
                         </div>
                     </>
                 )}
+            </div>
+        </div>
+    );
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// MODULE: Steam Backlog
+// The games to play next, in order: the Steam profile's Backlog tab and the hub's Backlog row read
+// data/steam/backlog.json: { games: [{ appId, name, note?, hours? }] }. Picked from the owned games never
+// played (data/steam/unplayed.json, written by the Steam pipeline) and played games not finished yet
+// (the games index). A finished game leaves the tab and the hub by itself; it stays here until removed.
+// ═══════════════════════════════════════════════════════════════════════════════
+
+const STEAM_ICON = (appId, hash) => hash ? `https://shared.akamai.steamstatic.com/community_assets/images/apps/${appId}/${hash}.jpg` : null;
+
+function SteamBacklogModule() {
+    const { data, load, update, dirty, saving, saved, save } = useSaver('data/steam/backlog.json');
+    const [pool, setPool] = useState(null);
+    const [search, setSearch] = useState('');
+    const [kind, setKind] = useState('all');
+    const [drag, setDrag] = useState(null);
+
+    useEffect(() => {
+        apiData('data/steam/backlog.json').catch(() => null).then(d => load({ games: d?.games ?? [] }));
+        Promise.all([
+            apiData('data/steam/unplayed.json').catch(() => null),
+            apiData('data/steam/games/index.json').catch(() => null),
+        ]).then(([u, idx]) => setPool([
+            ...(u?.games ?? []).map(g => ({ id: g.appId, title: g.name, icon: STEAM_ICON(g.appId, g.icon), kind: 'new', consoleName: g.stats ? 'Never played · achievements' : 'Never played' })),
+            ...Object.values(idx?.achievementProgress ?? {})
+                .filter(g => !(g.hasAchievements && g.total > 0 && g.unlocked >= g.total))
+                .map(g => ({ id: g.appId, title: g.gameName ?? `App ${g.appId}`, icon: g.iconUrl, kind: 'played',
+                    consoleName: `${Math.round((g.playtimeForever ?? 0) / 60)}h played${g.hasAchievements ? ` · ${g.unlocked} / ${g.total}` : ''}` })),
+        ].sort((a, b) => a.title.localeCompare(b.title))));
+    }, []);
+
+    if (!data || !pool) return <SkPage />;
+    const byId = Object.fromEntries(pool.map(g => [String(g.id), g]));
+    const inList = new Set(data.games.map(g => String(g.appId)));
+    const set = games => update({ ...data, games });
+    const toggle = g => set(inList.has(String(g.id)) ? data.games.filter(x => String(x.appId) !== String(g.id)) : [...data.games, { appId: Number(g.id), name: g.title }]);
+    const edit = (i, k, v) => set(data.games.map((g, j) => {
+        if (j !== i) return g;
+        const n = { ...g, [k]: v };
+        if (v === '' || v == null || Number.isNaN(v)) delete n[k];
+        return n;
+    }));
+    const move = (from, to) => {
+        if (to < 0 || to >= data.games.length || from === to) return;
+        const next = [...data.games]; const [g] = next.splice(from, 1); next.splice(to, 0, g); set(next);
+    };
+    const q = search.trim().toLowerCase();
+    const found = pool.filter(g => (kind === 'all' || g.kind === kind) && (!q || g.title.toLowerCase().includes(q))).slice(0, 80);
+    const counts = { all: pool.length, new: pool.filter(g => g.kind === 'new').length, played: pool.filter(g => g.kind === 'played').length };
+
+    return (
+        <div className="h-full overflow-y-auto">
+            <SaveBar dirty={dirty} saving={saving} saved={saved} onSave={save} />
+            <div className="p-6 grid gap-4 max-w-[1200px] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start">
+                <Card icon={ListOrdered} title="Backlog" note={<span className="chip">{data.games.length}</span>}>
+                    <p className="text-[12px] text-[#8f98a0] -mt-1">Top to bottom: the <b className="text-[#c6d4df] font-medium">first</b> is the big card on the Steam profile and the one the hub names. Drag or use the arrows. A game you finish leaves the site's list by itself.</p>
+                    <div className="flex flex-col -mx-4 -mb-4 border-t border-[#1f2f3d]">
+                        {data.games.length === 0 && <Empty icon={ListOrdered} title="Nothing picked" hint="Add games from the right" />}
+                        {data.games.map((g, i) => {
+                            const info = byId[String(g.appId)];
+                            return (
+                                <div key={g.appId} draggable onDragStart={() => setDrag(i)} onDragEnd={() => setDrag(null)}
+                                    onDragOver={e => e.preventDefault()} onDrop={() => { if (drag != null) move(drag, i); setDrag(null); }}
+                                    className={`flex items-start gap-2.5 px-3 py-2.5 border-b border-[#1f2f3d] ${drag === i ? 'opacity-40' : ''} ${i === 0 ? 'bg-[rgba(102,192,244,0.06)]' : ''}`}>
+                                    <span className="w-5 pt-1.5 text-center text-[13px] font-bold text-[#546270] cursor-grab select-none">{i + 1}</span>
+                                    <img src={`https://cdn.akamai.steamstatic.com/steam/apps/${g.appId}/header.jpg`} alt="" className="w-[92px] h-[43px] object-cover rounded-[2px] border border-[#101214] bg-[#101214] shrink-0" onError={e => { e.currentTarget.style.visibility = 'hidden'; }} />
+                                    <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+                                        <div className="flex items-baseline gap-2 min-w-0">
+                                            <span className="text-[13px] text-white truncate">{g.name}</span>
+                                            <span className="text-[11px] text-[#546270] shrink-0">{info ? info.consoleName : 'Not in your library data'}</span>
+                                        </div>
+                                        <div className="flex gap-1.5">
+                                            <input className="input !h-7" value={g.note ?? ''} placeholder="Note (optional)" onChange={e => edit(i, 'note', e.target.value)} />
+                                            <input className="input !h-7 !w-[76px] shrink-0" type="number" min="0" value={g.hours ?? ''} placeholder="Hours" title="Rough length in hours (optional)" onChange={e => edit(i, 'hours', e.target.value === '' ? '' : Number(e.target.value))} />
+                                        </div>
+                                    </div>
+                                    <div className="flex flex-col shrink-0">
+                                        <button className="icon-btn !h-6" title="Move up" disabled={i === 0} onClick={() => move(i, i - 1)}><ChevronUp size={14} /></button>
+                                        <button className="icon-btn !h-6" title="Move down" disabled={i === data.games.length - 1} onClick={() => move(i, i + 1)}><ChevronDown size={14} /></button>
+                                    </div>
+                                    <button className="icon-btn" title="Remove" onClick={() => set(data.games.filter((_, j) => j !== i))}><Trash2 size={14} /></button>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </Card>
+                <Card icon={Search} title="Add a game" note={<span className="hint">{counts.new} never played · {counts.played} started</span>}>
+                    <SearchInput value={search} onChange={setSearch} placeholder="Search your Steam games" />
+                    <div className="seg mt-2.5">
+                        {[['all', 'All'], ['new', 'Never played'], ['played', 'Started']].map(([v, l]) => (
+                            <button key={v} className={kind === v ? 'on' : ''} onClick={() => setKind(v)}>{l} <span className="text-[#546270]">{counts[v]}</span></button>
+                        ))}
+                    </div>
+                    <div key={`${q}-${kind}`} className="flex flex-col -mx-4 -mb-4 mt-3 border-t border-[#1f2f3d] anim-fade">
+                        {found.length === 0 && <Empty icon={Search} title="No match" />}
+                        {found.map(g => <GameFlagRow key={g.id} g={g} on={inList.has(String(g.id))} label={inList.has(String(g.id)) ? 'Added' : 'Add'} onClick={() => toggle(g)} />)}
+                    </div>
+                </Card>
             </div>
         </div>
     );
@@ -2623,6 +2726,8 @@ const MODULES = [
       desc: 'The achievements that mean a Steam game is beaten', file: 'data/steam/win-conditions.json' },
     { id: 'steam-series',         label: 'Series',         icon: Layers,    group: 'Steam', component: SteamSeriesModule,
       desc: 'Series on the Steam profile', file: 'data/steam/series.json' },
+    { id: 'steam-backlog',        label: 'Backlog',        icon: ListOrdered, group: 'Steam', component: SteamBacklogModule,
+      desc: 'Games to play next, in order: the Steam profile\'s Backlog tab and the hub\'s Backlog row', file: 'data/steam/backlog.json' },
     { id: 'xbox-win-conditions',  label: 'Win Conditions', icon: Trophy,    group: 'Xbox', component: XboxWinConditionsModule,
       desc: 'The achievements that mean an Xbox game is beaten', file: 'data/xbox/win-conditions.json' },
     { id: 'xbox-series',          label: 'Series',         icon: Layers,    group: 'Xbox', component: XboxSeriesModule,

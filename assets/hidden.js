@@ -134,7 +134,7 @@
             if (map && !Array.isArray(map)) for (const id of ids(set, m[1])) delete map[id];
             return d;
         }
-        if ((m = path.match(/^(steam|xbox)\/beaten\.json$/))) {
+        if ((m = path.match(/^(steam|xbox)\/(beaten|unplayed|backlog)\.json$/))) {
             if (Array.isArray(d?.games)) d.games = d.games.filter(g => !has(m[1], g.appId ?? g.titleId));
             return d;
         }

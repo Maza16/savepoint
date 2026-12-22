@@ -29,6 +29,8 @@ const ALLOWED = [
     'data/xbox/games/index.json',
     'data/xbox/win-conditions.json',
     'data/steam/win-conditions.json',
+    'data/steam/backlog.json',
+    'data/steam/unplayed.json',
 ];
 
 // Pipeline definitions — maps a run mode to the script + args

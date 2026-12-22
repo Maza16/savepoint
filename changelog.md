@@ -1,5 +1,31 @@
 # Changelog
 
+## v26.12.22
+
+A Steam Backlog: your own order of games to play next, with every game you own but never started
+
+### Steam
+
+- new: **Backlog** tab with the games you picked to play next, in your order
+  The first one gets a big art card with your note, its length and its series; the rest are numbered rows. A game you finish leaves the list by itself.
+- new: **Never played** list under it: every game you own but never started
+  Search it or keep only games with achievements; tap one for its store page.
+
+### Hub
+
+- new: **Backlog** row under the totals names your next game
+  It links to the Backlog tab and shows how many more are lined up.
+
+### Pipelines
+
+- new: **Steam** keeps a list of the owned games you never played
+  Refreshed on every run, so a new purchase shows up on the next update.
+
+### Admin
+
+- new: **Backlog** page to pick, order and note the games to play next
+  Add from never-played or unfinished games, drag them into order, and add a note and rough hours.
+
 ## v26.12.21
 
 Analytics adds This month, and its filters fit one row with a period picker

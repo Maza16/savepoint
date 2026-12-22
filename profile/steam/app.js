@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Trophy, BarChart2, Activity, ChevronDown, Lock, Unlock, Star, Gem, Clock, X, Medal, List, LayoutGrid, Search, Check, Plus, User, Layers, ArrowDown, Hourglass, ChevronLeft } from 'lucide-react';
+import { Trophy, BarChart2, Activity, ChevronDown, Lock, Unlock, Star, Gem, Clock, X, Medal, List, ListOrdered, LayoutGrid, Search, Check, Plus, User, Layers, ArrowDown, Hourglass, ChevronLeft } from 'lucide-react';
 import { STEAM_STATUS, PROGRESS_SORTS } from './utils/constants.js';
 import { formatPlaytime, formatDate, formatTimeAgo, fmtDay, fmtTime, achIconUrl, capsuleUrl, headerUrl, heroUrl, setMovedHeaders, bannerError, libraryPortraitUrl, rarityLabel, rarityBorderColor } from './utils/helpers.js';
 import { TZ, toMs, dayKey, todayKey, addDays, keyToDate, buildHeatmap } from '../../assets/time.js';
@@ -1033,6 +1033,136 @@ const SeriesSheet = ({ card: series, onOpenGame, onClose, onScope }) => {
     );
 };
 
+// ── Backlog tab ──────────────────────────────────────────────────────────────
+// The owner's queue of games to play next, in their order (data/steam/backlog.json, edited in the admin:
+// Steam → Backlog; { games: [{ appId, name, note?, hours? }] }), then the pool it is picked from: owned games
+// never played (data/steam/unplayed.json, written by the Steam pipeline). A queued game that gets finished
+// (every achievement, or its win condition) leaves the queue by itself; one that's started shows its time
+const BL_POOL = 30;
+const blHours = h => `~${Math.round(h).toLocaleString()}h`;
+
+const BacklogHead = ({ title, children }) => (
+    <h2 className="text-[13px] text-white tracking-wide uppercase font-medium border-b border-[#2a475e] pb-1.5 flex items-center gap-2 mb-3">
+        <span className="w-[3px] h-[14px] bg-[#66c0f4] rounded-[1px] shrink-0" />
+        {title}
+        {children && <span className="crits bl-crits">{children}</span>}
+    </h2>
+);
+
+const BacklogLine = ({ q }) => (
+    <>
+        {q.minutes > 0 && <span className="bl-s blue">{formatPlaytime(q.minutes)} played{q.n > 0 && <> · {q.e} / {q.n}</>}</span>}
+        {q.note ? <span className="bl-s">{q.note}</span> : q.minutes > 0 ? null : <span className="bl-s">Not started</span>}
+    </>
+);
+
+const BacklogTab = ({ data, achProgress, beatenMap, seriesData, openGame }) => {
+    const [search, setSearch] = useState('');
+    const [withAch, setWithAch] = useState(false);
+    const queue = useMemo(() => (data.games ?? []).map(b => {
+        const d = achProgress[b.appId];
+        if (d && ((d.hasAchievements && d.total > 0 && d.unlocked >= d.total) || beatenMap.has(Number(b.appId)))) return null;
+        const series = seriesData.find(x => (x.gameIds ?? []).some(id => String(id) === String(b.appId)))?.name ?? null;
+        return { ...b, name: d?.gameName ?? b.name ?? `App ${b.appId}`, minutes: d?.playtimeForever ?? 0,
+            e: d?.unlocked ?? 0, n: d?.hasAchievements ? d.total ?? 0 : 0, series };
+    }).filter(Boolean), [data, achProgress, beatenMap, seriesData]);
+    const rank = useMemo(() => new Map(queue.map((q, i) => [String(q.appId), i + 1])), [queue]);
+    const hours = queue.reduce((n, q) => n + (q.hours ?? 0), 0);
+    const pool = useMemo(() => {
+        const f = fold(search.trim());
+        return data.unplayed.filter(g => (!withAch || g.stats) && (!f || fold(g.name).includes(f)));
+    }, [data, search, withAch]);
+    const [limit, more] = useBatch(`${search}-${withAch}`, BL_POOL);
+    const [top, ...rest] = queue;
+    const link = id => tapProps('steam', id, openGame);
+    return (
+        <div className="flex flex-col gap-6">
+            <section>
+                <BacklogHead title="Backlog">
+                    {queue.length > 0 && <span className="crit"><b>{queue.length}</b> {queue.length === 1 ? 'game' : 'games'}</span>}
+                    {hours > 0 && <span className="crit"><Clock /><b>{blHours(hours)}</b></span>}
+                </BacklogHead>
+                {!top ? (
+                    <div className="bl-empty">None picked yet: add games in the admin, Steam › Backlog</div>
+                ) : (
+                    <div className={`bl-top ${rest.length ? '' : 'solo'}`}>
+                        <a {...link(top.appId)} className="bl-hero press wide">
+                            <img src={heroUrl(top.appId)} alt="" onError={e => { const i = e.currentTarget; if (!i.dataset.f) { i.dataset.f = 1; i.src = headerUrl(top.appId); } else i.style.visibility = 'hidden'; }} />
+                            <div className="bl-hero-in">
+                                <span className="bl-hero-t">{top.name}</span>
+                                {(top.note || top.minutes > 0) && <span className="bl-hero-s">
+                                    {top.minutes > 0 && <b>{formatPlaytime(top.minutes)} played{top.n > 0 && <> · {top.e} / {top.n}</>}</b>}
+                                    {top.minutes > 0 && top.note && ' · '}{top.note}
+                                </span>}
+                                <span className="crits">
+                                    {top.hours > 0 && <span className="crit"><Clock /><b>{blHours(top.hours)}</b></span>}
+                                    {!top.minutes && <span className="crit">Not started</span>}
+                                    {top.series && <span className="crit blue"><Layers />{top.series}</span>}
+                                </span>
+                            </div>
+                            {top.n > 0 && top.e > 0 && <span className="bl-pb"><i style={{ width: `${(top.e / top.n) * 100}%` }} /></span>}
+                        </a>
+                        {rest.length > 0 && <div className="bl-rows stagger">
+                            {rest.map((q, i) => (
+                                <a key={q.appId} {...link(q.appId)} className="bl-row" style={{ '--i': i + 1 }}>
+                                    <span className="bl-rk">{i + 2}</span>
+                                    <img src={headerUrl(q.appId)} alt="" loading="lazy" onError={bannerError(q.appId)} />
+                                    <span className="bl-m">
+                                        <span className="bl-t">{q.name}</span>
+                                        <BacklogLine q={q} />
+                                    </span>
+                                    {q.hours > 0 && <span className="bl-len">{blHours(q.hours)}</span>}
+                                    {q.n > 0 && q.e > 0 && <span className="bl-pb"><i style={{ width: `${(q.e / q.n) * 100}%` }} /></span>}
+                                </a>
+                            ))}
+                        </div>}
+                    </div>
+                )}
+            </section>
+
+            {data.unplayed.length > 0 && <section>
+                <BacklogHead title="Never played">
+                    <span className="crit"><b>{data.unplayed.length.toLocaleString()}</b>{data.owned ? <> of {data.owned.toLocaleString()} owned</> : ' games'}</span>
+                </BacklogHead>
+                <div className="fbar mb-3">
+                    <div className="fsearch">
+                        <Search size={14} />
+                        <input type="text" inputMode="search" value={search} onChange={e => setSearch(e.target.value)} placeholder={`Search ${data.unplayed.length.toLocaleString()} games`} aria-label="Search never played games" />
+                        {search && <button onClick={() => setSearch('')} aria-label="Clear search"><X size={13} /></button>}
+                    </div>
+                    <button onClick={() => setWithAch(v => !v)} aria-pressed={withAch} title="Only games with achievements" className={`fchip ${withAch ? 'on' : ''}`}>
+                        {withAch ? <Check size={12} /> : <Plus size={12} />}Achievements
+                    </button>
+                </div>
+                <div key={`${search}-${withAch}`} className="bl-pool anim-fade">
+                    {pool.length === 0 && <div className="bl-empty">No game matches</div>}
+                    {pool.slice(0, limit).map((g, i) => {
+                        const r = rank.get(String(g.appId));
+                        return (
+                            <a key={g.appId} {...link(g.appId)} className={`bl-tile press ${batchCls(i, BL_POOL)}`}>
+                                <span className="bl-tile-art">
+                                    <img src={headerUrl(g.appId)} alt="" loading="lazy" onError={bannerError(g.appId)} />
+                                    {r && <span className="bl-tile-rk">#{r}</span>}
+                                </span>
+                                <span className="bl-tile-t">{g.name}</span>
+                            </a>
+                        );
+                    })}
+                    <BatchMeter shown={Math.min(limit, pool.length)} total={pool.length} onMore={more} />
+                </div>
+            </section>}
+        </div>
+    );
+};
+
+const BacklogSkeleton = () => (
+    <div className="flex flex-col gap-3">
+        <div className="shimmer h-4 w-1/3 rounded" />
+        <div className="shimmer h-[188px] rounded-[3px]" />
+        {[0, 1, 2].map(i => <div key={i} className="shimmer h-[62px] rounded-[2px]" />)}
+    </div>
+);
+
 const App = () => {
     const [profileData,       setProfileData]       = useState(null);
     const [gamesData,         setGamesData]         = useState(null);
@@ -1051,7 +1181,7 @@ const App = () => {
     const [seriesData,        setSeriesData]        = useState([]);
     const [selectedSeries,    setSelectedSeries]    = useState(null);   // series sheet
     const [seriesBack,        setSeriesBack]        = useState(null);   // series to return to from a game opened in it
-    const VALID_TABS = ['overview', 'recent', 'progress', 'series', 'activity'];
+    const VALID_TABS = ['overview', 'recent', 'progress', 'backlog', 'series', 'activity'];
     const initialTab = (() => {
         const p = new URLSearchParams(window.location.search).get('tab');
         return VALID_TABS.includes(p) ? p : 'overview';
@@ -1097,13 +1227,14 @@ const App = () => {
     const hasSeries = seriesCards.length > 0;
 
     // Swipe between tabs on phones (assets/tabs.js); the order follows the tab bar
-    const tabIds = ['overview', 'recent', 'progress', ...(hasSeries ? ['series'] : []), 'activity'];
+    const tabIds = ['overview', 'recent', 'progress', 'backlog', ...(hasSeries ? ['series'] : []), 'activity'];
     // Skeleton shape of each tab while it slides in (assets/tabs.js PEEK_PARTS)
     const peekList = gameView === 'tiles' ? 'tiles' : 'list';
     const tabPeeks = {
         overview: ['h2', 'row', 'h2', 'unlock', 'h2', 'stats'],
         recent:   ['fbar', peekList],
         progress: ['chips', 'fbar', peekList],
+        backlog:  ['h2', 'list', 'h2', 'fbar', 'tiles'],
         series:   ['fbar', 'chips', 'cards'],
         activity: ['h2', 'heatmap', 'h2', 'timeline'],
     };
@@ -1147,6 +1278,15 @@ const App = () => {
 
     const loadNextChunk = () => setShownChunks(n => Math.min(n + 1, achievementChunks.length));
 
+    // Backlog tab: the queue (admin-made) and the never-played pool, loaded when the tab first opens
+    const [backlogData, setBacklogData] = useState(null);
+    useEffect(() => {
+        if (activeTab !== 'backlog' || backlogData) return;
+        const get = f => fetch(`../../data/steam/${f}`).then(r => r.ok ? r.json() : null).catch(() => null);
+        Promise.all([get('backlog.json'), get('unplayed.json')]).then(([b, u]) =>
+            setBacklogData({ games: b?.games ?? [], unplayed: u?.games ?? [], owned: u?.owned ?? null }));
+    }, [activeTab]);
+
     // Load all chunks when Activity tab opens
     useEffect(() => {
         if (activeTab !== 'activity') return;
@@ -1155,7 +1295,7 @@ const App = () => {
 
     // Load games/index.json for every tab (Overview's Last played shows progress; Recent was the old default and loaded it too)
     useEffect(() => {
-        if (['overview', 'recent', 'progress', 'series', 'activity'].includes(activeTab) && profileData && !gamesData) {
+        if (['overview', 'recent', 'progress', 'backlog', 'series', 'activity'].includes(activeTab) && profileData && !gamesData) {
             fetch('../../data/steam/games/index.json')
                 .then(r => r.json())
                 .then(d => { setMovedHeaders(d.achievementProgress); setGamesData(d); })
@@ -1341,6 +1481,7 @@ const App = () => {
                     { id: 'overview', label: 'Overview', icon: <User size={15} />,      color: '#66c0f4' },
                     { id: 'recent',   label: 'Recent',   icon: <Clock size={15} />,     color: '#66c0f4' },
                     { id: 'progress', label: 'Progress', icon: <BarChart2 size={15} />, color: '#66c0f4' },
+                    { id: 'backlog',  label: 'Backlog',  icon: <ListOrdered size={15} />, color: '#66c0f4' },
                     ...(hasSeries || activeTab === 'series' ? [{ id: 'series', label: 'Series', icon: <Layers size={15} />, color: '#66c0f4' }] : []),
                     { id: 'activity', label: 'Activity', icon: <Activity size={15} />,  color: '#66c0f4' },
                 ]} />
@@ -1481,6 +1622,12 @@ const App = () => {
                         gamesData
                             ? <ProgressTab achievementProgress={achProgress} recentlyPlayed={recentlyPlayed} onViewDetails={handleViewDetails} beatenMap={beatenMap} gameView={gameView} onGameView={setGameView} />
                             : <GameViewSkeleton view={gameView} />
+                    )}
+
+                    {activeTab === 'backlog' && (
+                        gamesData && backlogData && beatenLoaded
+                            ? <BacklogTab data={backlogData} achProgress={achProgress} beatenMap={beatenMap} seriesData={seriesData} openGame={openGameById} />
+                            : <BacklogSkeleton />
                     )}
 
                     {activeTab === 'series' && (

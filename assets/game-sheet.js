@@ -2,7 +2,8 @@
 // Every game outside the profile pages opens here, so the links to RetroAchievements / Steam / Xbox live
 // only in the sheet. openGame({ p, id, title?, icon?, … }) mounts it on top of the page; whatever the caller
 // passes shows at once, the rest comes from the game's own file (data/{ra,steam,xbox}/games/{id}.json),
-// and for an RA want-to-play game with no file, from data/ra/watchlist.json.
+// for an RA want-to-play game with no file, from data/ra/watchlist.json, and for a Steam game never played,
+// from data/steam/unplayed.json.
 // Beaten: RA's Game Beaten award (data/ra/profile.json), Steam / Xbox win conditions ({p}/beaten.json, built at deploy).
 // The profile pages keep their own, fuller sheets; "Full details" opens the game there (?game=).
 import React, { useState, useEffect, useMemo, useRef } from 'react';
@@ -98,6 +99,13 @@ async function loadGame(p, id) {
             beatenAt: toMs(award('Game Beaten')?.awardedAt), winName: award('Game Beaten')?.winCondition?.name ?? null,
         };
     }
+    if (!d && p === 'steam') {
+        // Never played (data/steam/unplayed.json, the Backlog's pool): header and store link only
+        const u = (await getJson('data/steam/unplayed.json'))?.games?.find(x => String(x.appId) === String(id));
+        if (!u) return { missing: true };
+        return { want: true, wantTag: 'Never played', title: u.name, console: PLATFORMS.steam.name,
+            icon: steamHeader(id), art: steamHero(id), artFallback: steamHeader(id), wide: true };
+    }
     if (!d) return { missing: true };
     const beatenList = (await getJson(`data/${p}/beaten.json`))?.games ?? [];
     const raw = d.achievements ?? [];
@@ -188,7 +196,7 @@ export function GameSheet({ g: hint, backLabel, onBack, onClose, profileLink = t
                 tags: [
                     g.done && h('span', { key: 'd', className: `${tagCls} text-[#101214] bg-[#e5b143]` }, h(Trophy, { size: 9 }), ' ', DONE[g.p]),
                     !g.done && g.beaten && h('span', { key: 'b', className: tagCls, style: { background: '#2a3440', color: '#c6d4df', border: '1px solid rgba(184,196,206,0.3)' } }, h(Medal, { size: 9 }), ' Beaten'),
-                    g.want && h('span', { key: 'w', className: tagCls, style: { color: '#8f98a0', border: '1px solid #323f4c' } }, 'Want to play'),
+                    g.want && h('span', { key: 'w', className: tagCls, style: { color: '#8f98a0', border: '1px solid #323f4c' } }, g.wantTag ?? 'Want to play'),
                     // RA title syntax, as on the RA profile: a Subset tag (its name is the gold line under the title) and the ~tags~
                     ...[T.sub && 'Subset', ...T.tags].filter(Boolean).map(x => { const c = x === 'Subset' ? SUBSET : TAGS[x] ?? TAGS.Prototype;
                         return h('span', { key: 't' + x, className: tagCls, style: { color: `rgb(${c})`, border: `1px solid rgba(${c},0.3)`, background: `rgba(${c},0.1)` } }, x); }),

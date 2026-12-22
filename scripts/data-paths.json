@@ -13,6 +13,7 @@
         "data/steam/achievements",
         "data/steam/playtime",
         "data/steam/history",
+        "data/steam/unplayed.json",
         "data/xbox/profile.json",
         "data/xbox/games",
         "data/xbox/achievements",

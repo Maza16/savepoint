@@ -864,10 +864,31 @@ function logHistory(achievementProgress) {
 // Phase 4: ETL Orchestration
 // =========================================================
 
+// unplayed.json: owned games never started (no playtime), the pool the Backlog is picked from (admin, the
+// Steam profile's Backlog tab); the games index only holds played games. Written on every run, even one with
+// no activity, so a new purchase shows on the next deploy, but only when it changes. `icon` is the icon hash
+// (COMMUNITY_IMG/<appId>/<icon>.jpg); `stats` = Steam shows stats for the game (nearly always achievements).
+// An empty owned list (private profile, API hiccup) writes nothing.
+function writeUnplayed(owned) {
+    if (!owned.length || DEBUG) return;
+    const file = path.join(__dirname, '..', 'data', 'steam', 'unplayed.json');
+    const games = owned.filter(g => !g.playtime_forever)
+        .map(g => ({ appId: g.appid, name: (g.name ?? `App ${g.appid}`).trim(),
+            ...(g.img_icon_url ? { icon: g.img_icon_url } : {}),
+            ...(g.has_community_visible_stats ? { stats: true } : {}) }))
+        .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+    const data = { metadata: { extractionTimestamp: new Date().toISOString() }, owned: owned.length, games };
+    if (sameIgnoringMetadata(file, data)) return;
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, JSON.stringify(data, null, 1), 'utf8');
+    log.ok(`unplayed.json            ${games.length} of ${owned.length} owned games never played`);
+}
+
 async function runPipeline() {
     try {
         moveOldIconHosts();
         const { payload, owned, borrowed } = await executeProfileExtraction();
+        writeUnplayed(owned);
         const { achievementProgress, sentinelCache } = await executeGameExtraction(payload.recentlyPlayed, owned);
 
         // Regular runs only write when you did something; everything else

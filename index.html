@@ -189,14 +189,15 @@
     /* The platforms beside the name: icons only (names in the tooltip); a long name is cut before them */
     .phead-name .hub-plats { display: flex; gap: 6px; margin-left: auto; flex-shrink: 0; }
     .hub-plats .crit { padding: 0 6px; } .hub-plats .crit span { display: none; }
-    /* Under the totals, a strip in the totals' style with two link rows: Memory Card (memory-card/, the year in
-       its card colour and its title) and On this day (phone and tablet: scrolls down to the section; the rail
-       shows it on desktop). Each row holds its line with a skeleton from the start and goes only when it has
-       nothing (has-mc / has-otd), so the sections under the header don't jump; no row left = no strip */
+    /* Under the totals, a strip in the totals' style with three link rows: Memory Card (memory-card/, the year in
+       its card colour and its title), On this day (phone and tablet: scrolls down to the section; the rail
+       shows it on desktop) and Backlog (the Steam profile's Backlog tab, its first game). Each row holds its line
+       with a skeleton from the start and goes only when it has nothing (has-mc / has-otd / has-bl), so the
+       sections under the header don't jump; no row left = no strip */
     .hub-links { display: none; background: rgba(16, 18, 20, 0.6); border: 1px solid #2a475e; border-radius: 2px; }
-    .hub-links.has-mc, .hub-links.has-otd { display: block; }
-    .hub-links:not(.has-mc) #memcard-link, .hub-links:not(.has-otd) #otd-hook { display: none; }
-    .hub-links.has-mc #otd-hook { border-top: 1px solid #22344a; }
+    .hub-links.has-mc, .hub-links.has-otd, .hub-links.has-bl { display: block; }
+    .hub-links:not(.has-mc) #memcard-link, .hub-links:not(.has-otd) #otd-hook, .hub-links:not(.has-bl) #bl-link { display: none; }
+    .hub-links.has-mc #otd-hook, .hub-links.has-mc #bl-link, .hub-links.has-otd #bl-link { border-top: 1px solid #22344a; }
     .hub-links > a { display: flex; align-items: center; gap: 8px; padding: 9px 12px; min-width: 0; font-size: 12px; line-height: 1.3; color: #66c0f4; white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: transform 120ms ease-out, background-color 150ms; }
     .hub-links > a:active { transform: scale(0.985); }
     @media (hover: hover) and (pointer: fine) { .hub-links > a:hover { background: rgba(102, 192, 244, 0.06); } }
@@ -210,7 +211,7 @@
     #memcard-year { flex-shrink: 0; font: 700 13px/1 Oxanium, 'Segoe UI', Arial, sans-serif; letter-spacing: .04em; }
     #memcard-year:empty { display: none; }
     #otd-section { scroll-margin-top: 16px; }
-    @media (min-width: 1024px) { #otd-hook { display: none !important; } .hub-links:not(.has-mc) { display: none; } }
+    @media (min-width: 1024px) { #otd-hook { display: none !important; } .hub-links:not(.has-mc):not(.has-bl) { display: none; } .hub-links:not(.has-mc) #bl-link { border-top: 0; } }
     @media (prefers-reduced-motion: reduce) { .hub-links > a:active { transform: none; } }
     /* Phone and tablet order: Playing, Next up, Recent activity, On this day, Series, Platforms. Series follows
        On this day, which has only a top margin */
@@ -364,11 +365,15 @@
           <div class="phead-stat"><b><span class="skeleton" style="width:48px;height:18px"></span></b><span>Unlocks</span></div>
           <div class="phead-stat"><b><span class="skeleton" style="width:28px;height:18px"></span></b><span>Completed</span></div>
         </div>
-        <!-- Memory Card and On this day, one row each (see .hub-links) -->
-        <div id="hub-links" class="hub-links has-mc has-otd">
+        <!-- Memory Card, On this day and the Steam Backlog, one row each (see .hub-links) -->
+        <div id="hub-links" class="hub-links has-mc has-otd has-bl">
           <a id="memcard-link" href="./memory-card/"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg><b id="memcard-year"></b><strong>Memory Card</strong><span id="memcard-t" class="g"><span class="skeleton" style="display:inline-block;width:90px;height:10px;vertical-align:middle"></span></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
           <a id="otd-hook" href="#otd-section"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><strong>On this day</strong><span id="otd-hook-t" class="g"><span class="skeleton" style="display:inline-block;width:150px;height:10px;vertical-align:middle"></span></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+          <a id="bl-link" href="./profile/steam/?tab=backlog"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h11"/><path d="M10 12h11"/><path d="M10 18h11"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg><strong>Backlog</strong><span id="bl-t" class="g"><span class="skeleton" style="display:inline-block;width:130px;height:10px;vertical-align:middle"></span></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
         </div>
+        <!-- The Backlog row starts hidden when the last visit found the Backlog empty (sp:backlog), so a site without
+             one never flashes a placeholder row; loadBacklogLink() shows it again once it has games -->
+        <script>try { if (localStorage.getItem('sp:backlog') === '0') document.getElementById('hub-links').classList.remove('has-bl'); } catch {}</script>
       </div>
     </div>
   </header>
@@ -741,6 +746,7 @@
         if (p.series?.visible === false) document.getElementById('series-section').style.display = 'none';
         if (p.nextup?.visible === false) document.getElementById('nextup-section').style.display = 'none';
         if (p.onthisday?.visible === false) { document.getElementById('otd-section').style.display = 'none'; hideOtdHook(); }
+        if (platformMap.steam?.visible === false) document.getElementById('hub-links').classList.remove('has-bl');
       } catch (e) {
         console.warn('Could not load hub profile:', e);
       }
@@ -1456,6 +1462,23 @@
       t.classList.add('in');
     }
 
+    // Backlog row under the totals: the first game of the Steam Backlog (data/steam/backlog.json, made in the admin)
+    // not finished yet (every achievement: profile.json perfectGames; its win condition: beaten.json), and how many
+    // more. The row links to the Steam profile's Backlog tab; it goes when nothing is left, and the answer is kept
+    // (sp:backlog) so the next visit starts without the row instead of flashing its placeholder
+    async function loadBacklogLink() {
+      const [bl, prof, beaten] = await Promise.all(['backlog', 'profile', 'beaten'].map(f => fetchJsonOnce(`./data/steam/${f}.json`)));
+      const done = new Set([...(prof?.perfectGames ?? []), ...(beaten?.games ?? [])].map(g => String(g.appId)));
+      const left = (bl?.games ?? []).filter(g => !done.has(String(g.appId)));
+      const strip = document.getElementById('hub-links');
+      try { localStorage.setItem('sp:backlog', left.length ? '1' : '0'); } catch {}
+      if (!left.length) { strip.classList.remove('has-bl'); return; }
+      strip.classList.add('has-bl');
+      const t = document.getElementById('bl-t');
+      t.textContent = `· ${left[0].name}${left.length > 1 ? ` · +${left.length - 1} more` : ''}`;
+      t.classList.add('in');
+    }
+
     // Next up and On this day sit in the page's flow on a phone and tablet (after Playing; after Recent activity),
     // and in the rail on desktop, between the Completions and Analytics strips. The rail is one grid cell, so the
     // two cards are moved into it (and back when the window narrows) rather than placed by the grid
@@ -1598,6 +1621,7 @@
     loadNextUp();
     loadOnThisDay();
     loadMemcardLink();
+    loadBacklogLink();
     loadPlayingSection();
     loadSeriesSection();
     loadHubProfile();
