@@ -1,5 +1,18 @@
 # Changelog
 
+## v26.12.23
+
+The hub's Backlog gets its own section, with your next game up front
+
+### Hub
+
+- new: **Backlog** section after Next up with your next three games
+  The first one as a big art card with your note, its length and time played; then two numbered rows and how many more are lined up. On desktop it's a card beside Next up.
+- improved: **Recent activity** shows 7 rows on desktop
+  So the two columns end together again.
+- improved: **Header** strip is back to Memory Card and On this day
+  The Backlog row moved into the new section.
+
 ## v26.12.22
 
 A Steam Backlog: your own order of games to play next, with every game you own but never started

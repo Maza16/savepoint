@@ -44,12 +44,12 @@
     }
     /* Playing tiles and Series cards rise in one after another on arrival (--i set per item, 40ms apart,
        capped at 5); the link bar under each follows once they're in */
-    #playing-list > *, #series-list > *, #nextup-list > *, #otd-list > * {
+    #playing-list > *, #series-list > *, #nextup-list > *, #otd-list > *, #bl-list > * {
       animation: motion-in 220ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
       animation-delay: calc(min(var(--i, 0), 5) * 40ms);
     }
     #playing-more, #series-more { animation-delay: 160ms; }
-    #nextup-foot > * { animation: motion-fade 200ms ease-out 120ms backwards; }
+    #nextup-foot > *, #bl-more > * { animation: motion-fade 200ms ease-out 120ms backwards; }
     /* A game row or tile answers the finger at once (the sheet follows) */
     a[data-game] { transition: transform 120ms ease-out, border-color 150ms; -webkit-tap-highlight-color: transparent; }
     a[data-game]:active { transform: scale(0.98); }
@@ -57,7 +57,7 @@
     @media (prefers-reduced-motion: reduce) {
       a[data-game]:active { transform: none; }
       /* fades stay, shorter (motion.css) */
-      #playing-list > *, #series-list > *, #nextup-list > *, #otd-list > * { animation: motion-fade 150ms ease-out backwards; animation-delay: 0s; }
+      #playing-list > *, #series-list > *, #nextup-list > *, #otd-list > *, #bl-list > * { animation: motion-fade 150ms ease-out backwards; animation-delay: 0s; }
       #playing-more, #series-more, #nextup-foot > * { animation-delay: 0s; }
       #nextup-foot > * { animation-duration: 150ms; }
       #completions-strip, #analytics-strip, #activity-section, #playing-more, #series-more,
@@ -190,14 +190,13 @@
     .phead-name .hub-plats { display: flex; gap: 6px; margin-left: auto; flex-shrink: 0; }
     .hub-plats .crit { padding: 0 6px; } .hub-plats .crit span { display: none; }
     /* Under the totals, a strip in the totals' style with three link rows: Memory Card (memory-card/, the year in
-       its card colour and its title), On this day (phone and tablet: scrolls down to the section; the rail
-       shows it on desktop) and Backlog (the Steam profile's Backlog tab, its first game). Each row holds its line
-       with a skeleton from the start and goes only when it has nothing (has-mc / has-otd / has-bl), so the
-       sections under the header don't jump; no row left = no strip */
+       its card colour and its title) and On this day (phone and tablet: scrolls down to the section; the rail
+       shows it on desktop). Each row holds its line with a skeleton from the start and goes only when it has
+       nothing (has-mc / has-otd), so the sections under the header don't jump; no row left = no strip */
     .hub-links { display: none; background: rgba(16, 18, 20, 0.6); border: 1px solid #2a475e; border-radius: 2px; }
-    .hub-links.has-mc, .hub-links.has-otd, .hub-links.has-bl { display: block; }
-    .hub-links:not(.has-mc) #memcard-link, .hub-links:not(.has-otd) #otd-hook, .hub-links:not(.has-bl) #bl-link { display: none; }
-    .hub-links.has-mc #otd-hook, .hub-links.has-mc #bl-link, .hub-links.has-otd #bl-link { border-top: 1px solid #22344a; }
+    .hub-links.has-mc, .hub-links.has-otd { display: block; }
+    .hub-links:not(.has-mc) #memcard-link, .hub-links:not(.has-otd) #otd-hook { display: none; }
+    .hub-links.has-mc #otd-hook { border-top: 1px solid #22344a; }
     .hub-links > a { display: flex; align-items: center; gap: 8px; padding: 9px 12px; min-width: 0; font-size: 12px; line-height: 1.3; color: #66c0f4; white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: transform 120ms ease-out, background-color 150ms; }
     .hub-links > a:active { transform: scale(0.985); }
     @media (hover: hover) and (pointer: fine) { .hub-links > a:hover { background: rgba(102, 192, 244, 0.06); } }
@@ -211,7 +210,7 @@
     #memcard-year { flex-shrink: 0; font: 700 13px/1 Oxanium, 'Segoe UI', Arial, sans-serif; letter-spacing: .04em; }
     #memcard-year:empty { display: none; }
     #otd-section { scroll-margin-top: 16px; }
-    @media (min-width: 1024px) { #otd-hook { display: none !important; } .hub-links:not(.has-mc):not(.has-bl) { display: none; } .hub-links:not(.has-mc) #bl-link { border-top: 0; } }
+    @media (min-width: 1024px) { #otd-hook { display: none !important; } .hub-links:not(.has-mc) { display: none; } }
     @media (prefers-reduced-motion: reduce) { .hub-links > a:active { transform: none; } }
     /* Phone and tablet order: Playing, Next up, Recent activity, On this day, Series, Platforms. Series follows
        On this day, which has only a top margin */
@@ -262,6 +261,35 @@
     .nu-mile i.cur.zero::before { display: none; }
     .nu-txt { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .nu-ico, .nu-pill { display: none; }
+
+    /* Backlog (data/steam/backlog.json, hand-ordered in the admin): the first game not finished as an art card
+       (hero art, note, hours, time played), #2 and #3 as numbered rows, then a bar to the Steam Backlog tab.
+       Phone: a section after Next up. Desktop: a smaller card in the rail under Next up (placeRailCards), its
+       rows without the notes (cut to a few words at 340px) */
+    .bl-card { position: relative; display: block; height: 132px; border: 1px solid #2a475e; border-radius: 2px; overflow: hidden; background: #101214; text-decoration: none; }
+    .bl-card > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; max-width: none; }
+    .bl-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(23,26,33,.94) 0%, rgba(23,26,33,.75) 45%, rgba(23,26,33,.1) 100%); }
+    .bl-in { position: absolute; z-index: 1; inset: 0 12px; display: flex; flex-direction: column; justify-content: center; gap: 5px; min-width: 0; }
+    .bl-k { font: 700 10px/1 Oxanium, 'Segoe UI', Arial, sans-serif; letter-spacing: .1em; color: #66c0f4; }
+    .bl-t { font-size: 16px; font-weight: 600; color: #fff; max-width: 78%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bl-s { font-size: 11.5px; color: #c6d4df; max-width: 78%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bl-card .crits { display: flex; gap: 6px; margin-top: 2px; }
+    .bl-card .crit { background: rgba(16, 18, 20, 0.7); }
+    .bl-rows { margin-top: 6px; background: #1b2838; border: 1px solid #2a475e; border-radius: 2px; }
+    .bl-r { display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 6px; text-decoration: none; }
+    .bl-r + .bl-r { border-top: 1px solid #1a2535; }
+    .bl-rk { width: 16px; flex-shrink: 0; text-align: center; font: 700 13px/1 Oxanium, 'Segoe UI', Arial, sans-serif; color: #546270; }
+    .bl-r img { width: 74px; height: 35px; flex-shrink: 0; object-fit: cover; border-radius: 2px; border: 1px solid #101214; background: #2a475e; }
+    .bl-m { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .bl-rt { font-size: 12.5px; font-weight: 500; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bl-rs { font-size: 10.5px; color: #8f98a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bl-rs:empty { display: none; }
+    .bl-rs .p { color: #66c0f4; }
+    .bl-h { flex-shrink: 0; font-size: 10.5px; color: #8f98a0; }
+    #bl-more { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 8px 12px; background: #172333; border: 1px solid #2a475e; border-radius: 2px; font-size: 11px; color: #546270; text-decoration: none; transition: background-color 0.15s; }
+    #bl-more b { color: #c6d4df; font-weight: 600; font-variant-numeric: tabular-nums; }
+    #bl-more:empty { display: none; }
+    @media (hover: hover) and (pointer: fine) { .bl-r:hover .bl-rt, .bl-card:hover .bl-t { color: #66c0f4; } #bl-more:hover { background: #1b2838; } }
     /* On this day: per earlier year a day-label bar ("2017 · 9 years ago") over one feed row; in the rail the year
        sits in the row instead and the strip keeps 6 badges */
     .otd-y { display: flex; align-items: baseline; gap: 8px; }
@@ -273,7 +301,7 @@
     /* Wide screens: main column + rail */
     @media (min-width: 1024px) {
       /* Next up and On this day as rail cards, like Completions and Analytics: icon, small title, pill, lines */
-      .hub-rail #nextup-section, .hub-rail #otd-section { margin: 12px 0 0; padding: 12px 14px; background: #1b2838; border: 1px solid #2a475e; border-radius: 2px; }
+      .hub-rail #nextup-section, .hub-rail #otd-section, .hub-rail #bl-section { margin: 12px 0 0; padding: 12px 14px; background: #1b2838; border: 1px solid #2a475e; border-radius: 2px; }
       .hub-rail .nu-head { gap: 12px; margin: 0; padding: 0; border: 0; }
       .hub-rail .nu-mark, .hub-rail .nu-chip, .hub-rail .otd-y, .hub-rail .nu-line .hub-go { display: none; }
       .hub-rail .nu-ico { display: block; flex-shrink: 0; }
@@ -290,6 +318,15 @@
       .hub-rail a.nu-line:hover { background: none; color: #8f98a0; }
       .hub-rail .otd-yr { display: inline; margin-left: auto; padding-left: 6px; flex-shrink: 0; font-size: 12px; font-weight: 600; color: #c6d4df; font-variant-numeric: tabular-nums; }
       .hub-rail .otd-ago { display: inline; margin-left: auto; color: #546270; }
+      .hub-rail #bl-section .nu-head { margin-bottom: 10px; }
+      .hub-rail .bl-card { height: 100px; }
+      .hub-rail .bl-t { font-size: 14px; } .hub-rail .bl-card .bl-s { display: none; }
+      .hub-rail .bl-rows { margin-top: 4px; background: none; border: 0; }
+      .hub-rail .bl-r { padding: 8px 0 0; } .hub-rail .bl-r + .bl-r { border-top: 0; }
+      .hub-rail .bl-r img { width: 60px; height: 28px; }
+      .hub-rail .bl-rs .n, .hub-rail .bl-rs .d { display: none; }
+      .hub-rail #bl-more { margin-top: 12px; padding: 10px 0 0; background: none; border: 0; border-top: 1px solid #22344a; border-radius: 0; }
+      .hub-rail #bl-more:hover { background: none; }
       .hub-rail #otd-list .astrip img { width: 20px; height: 20px; }
       .hub-rail #otd-list .astrip img:nth-of-type(n+7), .hub-rail #otd-list .astrip .more.m10 { display: none; }
       .hub-rail #otd-list .astrip .more.m6 { display: inline; }
@@ -366,14 +403,10 @@
           <div class="phead-stat"><b><span class="skeleton" style="width:28px;height:18px"></span></b><span>Completed</span></div>
         </div>
         <!-- Memory Card, On this day and the Steam Backlog, one row each (see .hub-links) -->
-        <div id="hub-links" class="hub-links has-mc has-otd has-bl">
+        <div id="hub-links" class="hub-links has-mc has-otd">
           <a id="memcard-link" href="./memory-card/"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg><b id="memcard-year"></b><strong>Memory Card</strong><span id="memcard-t" class="g"><span class="skeleton" style="display:inline-block;width:90px;height:10px;vertical-align:middle"></span></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
           <a id="otd-hook" href="#otd-section"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><strong>On this day</strong><span id="otd-hook-t" class="g"><span class="skeleton" style="display:inline-block;width:150px;height:10px;vertical-align:middle"></span></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
-          <a id="bl-link" href="./profile/steam/?tab=backlog"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h11"/><path d="M10 12h11"/><path d="M10 18h11"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg><strong>Backlog</strong><span id="bl-t" class="g"><span class="skeleton" style="display:inline-block;width:130px;height:10px;vertical-align:middle"></span></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
         </div>
-        <!-- The Backlog row starts hidden when the last visit found the Backlog empty (sp:backlog), so a site without
-             one never flashes a placeholder row; loadBacklogLink() shows it again once it has games -->
-        <script>try { if (localStorage.getItem('sp:backlog') === '0') document.getElementById('hub-links').classList.remove('has-bl'); } catch {}</script>
       </div>
     </div>
   </header>
@@ -437,6 +470,25 @@
     </div>
     <div id="nextup-foot" class="nu-foot"><span><span class="nu-line"><span class="skeleton rounded" style="width:117px;height:10px"></span><span class="skeleton rounded" style="width:150px;height:10px"></span></span><span class="nu-line" style="border-top:1px solid #22344a"><span class="skeleton rounded" style="width:102px;height:10px"></span><span class="skeleton rounded" style="width:140px;height:10px"></span></span></span></div>
     </div><!-- /nextup-section -->
+
+    <!-- Backlog: the Steam Backlog's first games (data/steam/backlog.json, made in the admin). After Next up on a phone;
+         a card in the rail under Next up on desktop (placeRailCards). Starts hidden when the last visit found it
+         empty (sp:backlog), so a site without one never flashes its skeleton -->
+    <div id="bl-section" class="mb-8">
+    <div class="nu-head flex items-center gap-2 border-b border-[#2a475e] pb-[7px] mb-4">
+      <span class="nu-mark w-[3px] h-[14px] bg-[#66c0f4] rounded-[1px] flex-shrink-0"></span>
+      <svg class="nu-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#66c0f4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h11"/><path d="M10 12h11"/><path d="M10 18h11"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+      <span class="nu-title text-[13px] text-white uppercase tracking-[0.1em] font-semibold">Backlog</span>
+      <span id="bl-chip" class="crit" style="margin-left:auto"><span class="skeleton" style="display:inline-block;width:80px;height:9px"></span></span>
+    </div>
+    <div id="bl-list">
+      <span><div class="bl-card skeleton"></div>
+      <div class="bl-rows"><div class="bl-r"><span class="bl-rk"></span><span class="skeleton" style="width:74px;height:35px;border-radius:2px;flex-shrink:0"></span><span class="bl-m"><span class="skeleton h-3 rounded" style="width:55%"></span><span class="skeleton h-2.5 rounded" style="width:75%"></span></span></div>
+      <div class="bl-r"><span class="bl-rk"></span><span class="skeleton" style="width:74px;height:35px;border-radius:2px;flex-shrink:0"></span><span class="bl-m"><span class="skeleton h-3 rounded" style="width:45%"></span><span class="skeleton h-2.5 rounded" style="width:65%"></span></span></div></div></span>
+    </div>
+    <a id="bl-more" class="press wide" href="./profile/steam/?tab=backlog"><span class="skeleton rounded" style="width:180px;height:10px"></span></a>
+    </div><!-- /bl-section -->
+    <script>try { if (localStorage.getItem('sp:backlog') === '0') document.getElementById('bl-section').style.display = 'none'; } catch {}</script>
 
     <!-- Recent Activity: third on a phone (it changes every day), under Playing and Next up; the main column's last row on desktop.
          Shown from the start with its skeleton (hidden again when switched off), so nothing below jumps -->
@@ -746,7 +798,7 @@
         if (p.series?.visible === false) document.getElementById('series-section').style.display = 'none';
         if (p.nextup?.visible === false) document.getElementById('nextup-section').style.display = 'none';
         if (p.onthisday?.visible === false) { document.getElementById('otd-section').style.display = 'none'; hideOtdHook(); }
-        if (platformMap.steam?.visible === false) document.getElementById('hub-links').classList.remove('has-bl');
+        if (platformMap.steam?.visible === false || p.backlog?.visible === false) { backlogOff = true; document.getElementById('bl-section').style.display = 'none'; }
       } catch (e) {
         console.warn('Could not load hub profile:', e);
       }
@@ -925,7 +977,7 @@
       const clock = (ms) => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
       // Minutes can be a share of a session split at midnight: rounded here, like Activity's fmtMinutes
       const fmtMin = (x) => { const m = Math.round(x); return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}m` : ''}`; };
-      const ROWS = 6, PHONE_ROWS = 4;
+      const ROWS = 7, PHONE_ROWS = 4;
       const PLATFORM = {
         ra:    { color: '#e5b143', icon: './assets/icon-ra.png',    url: id => `https://retroachievements.org/game/${id}` },
         steam: { color: '#66c0f4', icon: './assets/icon-steam.png', url: id => `https://store.steampowered.com/app/${id}` },
@@ -1462,32 +1514,59 @@
       t.classList.add('in');
     }
 
-    // Backlog row under the totals: the first game of the Steam Backlog (data/steam/backlog.json, made in the admin)
-    // not finished yet (every achievement: profile.json perfectGames; its win condition: beaten.json), and how many
-    // more. The row links to the Steam profile's Backlog tab; it goes when nothing is left, and the answer is kept
-    // (sp:backlog) so the next visit starts without the row instead of flashing its placeholder
-    async function loadBacklogLink() {
-      const [bl, prof, beaten] = await Promise.all(['backlog', 'profile', 'beaten'].map(f => fetchJsonOnce(`./data/steam/${f}.json`)));
+    // Backlog: the Steam Backlog (data/steam/backlog.json, made in the admin) without the games finished since (every
+    // achievement: profile.json perfectGames; the win condition: beaten.json). The first as an art card, #2 and #3 as
+    // rows, time played from the game's own file (a never-played game, in unplayed.json, has none: Not started).
+    // Hidden with nothing left; the answer is kept (sp:backlog) so the next visit starts without the skeleton
+    let backlogOff = false; // switched off in the admin or Steam hidden (loadHubProfile)
+    async function loadBacklogSection() {
+      const section = document.getElementById('bl-section');
+      const [bl, prof, beaten, unplayed] = await Promise.all(['backlog', 'profile', 'beaten', 'unplayed'].map(f => fetchJsonOnce(`./data/steam/${f}.json`)));
       const done = new Set([...(prof?.perfectGames ?? []), ...(beaten?.games ?? [])].map(g => String(g.appId)));
       const left = (bl?.games ?? []).filter(g => !done.has(String(g.appId)));
-      const strip = document.getElementById('hub-links');
       try { localStorage.setItem('sp:backlog', left.length ? '1' : '0'); } catch {}
-      if (!left.length) { strip.classList.remove('has-bl'); return; }
-      strip.classList.add('has-bl');
-      const t = document.getElementById('bl-t');
-      t.textContent = `· ${left[0].name}${left.length > 1 ? ` · +${left.length - 1} more` : ''}`;
-      t.classList.add('in');
+      if (!left.length) { section.style.display = 'none'; return; }
+      if (section.style.display === 'none' && !backlogOff) section.style.display = '';
+
+      const never = new Set((unplayed?.games ?? []).map(g => String(g.appId)));
+      const shown = left.slice(0, 3);
+      const minutes = await Promise.all(shown.map(g => never.has(String(g.appId)) ? 0
+        : fetchJsonOnce(`./data/steam/games/${g.appId}.json`).then(f => f?.playtimeForever ?? 0)));
+      const cdn = (id, f) => `https://cdn.akamai.steamstatic.com/steam/apps/${id}/${f}`;
+      const hm = (m) => { const h = Math.floor(m / 60), r = m % 60; return h ? (r ? `${h}h ${r}m` : `${h}h`) : `${r}m`; };
+      const hrs = (h) => `~${Math.round(h).toLocaleString()}h`;
+      const CLK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>';
+      const tap = (g) => `href="./profile/steam/?game=${g.appId}" data-game="steam:${g.appId}" data-game-title="${escHtml(g.name)}" data-game-icon="${cdn(g.appId, 'header.jpg')}"`;
+      // header.jpg, then the hero, then nothing (a moved banner, see the Steam pipeline)
+      const fall = (id) => `onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${cdn(id, 'library_hero.jpg')}'}else this.style.visibility='hidden'"`;
+
+      const total = left.reduce((n, g) => n + (g.hours || 0), 0);
+      document.getElementById('bl-chip').innerHTML = `<b>${left.length}</b> game${left.length === 1 ? '' : 's'}${total ? ` · <b>${hrs(total)}</b>` : ''}`;
+      const [top, ...rest] = shown;
+      document.getElementById('bl-list').innerHTML = `
+        <a class="bl-card" ${tap(top)}>
+          <img src="${cdn(top.appId, 'library_hero.jpg')}" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${cdn(top.appId, 'header.jpg')}'}else this.style.visibility='hidden'">
+          <span class="bl-in"><span class="bl-k">PLAY NEXT</span><span class="bl-t">${escHtml(top.name)}</span>${top.note ? `<span class="bl-s">${escHtml(top.note)}</span>` : ''}
+            <span class="crits">${top.hours ? `<span class="crit">${CLK}<b>${hrs(top.hours)}</b></span>` : ''}<span class="crit">${minutes[0] ? `${hm(minutes[0])} played` : 'Not started'}</span></span></span>
+        </a>` + (rest.length ? `<div class="bl-rows" style="--i:1">${rest.map((g, i) => {
+          const m = minutes[i + 1], played = m ? `<span class="p">${hm(m)} played</span>` : '';
+          const sub = played + (played && g.note ? '<span class="d"> · </span>' : '') + (g.note ? `<span class="n">${escHtml(g.note)}</span>` : '');
+          return `<a class="bl-r" ${tap(g)}><span class="bl-rk">${i + 2}</span><img src="${cdn(g.appId, 'header.jpg')}" alt="" loading="lazy" ${fall(g.appId)}><span class="bl-m"><span class="bl-rt">${escHtml(g.name)}</span><span class="bl-rs">${sub}</span></span>${g.hours ? `<span class="bl-h">${hrs(g.hours)}</span>` : ''}</a>`;
+        }).join('')}</div>` : '');
+      const more = left.length - shown.length, nv = unplayed?.games?.length ?? 0;
+      const facts = [more > 0 ? `<b>+${more}</b> more lined up` : '', nv ? `<b>${nv.toLocaleString()}</b> never played` : ''].filter(Boolean).join(' · ');
+      document.getElementById('bl-more').innerHTML = `<span class="nu-txt">${facts}</span><span class="hub-go">Backlog${ARROW}</span>`;
     }
 
-    // Next up and On this day sit in the page's flow on a phone and tablet (after Playing; after Recent activity),
-    // and in the rail on desktop, between the Completions and Analytics strips. The rail is one grid cell, so the
-    // two cards are moved into it (and back when the window narrows) rather than placed by the grid
+    // Next up, Backlog and On this day sit in the page's flow on a phone and tablet (after Playing, then Backlog;
+    // after Recent activity), and in the rail on desktop, between the Completions and Analytics strips. The rail is
+    // one grid cell, so the cards are moved into it (and back when the window narrows) rather than placed by the grid
     function placeRailCards() {
       const wide = window.matchMedia('(min-width: 1024px)');
-      const nextup = document.getElementById('nextup-section'), otd = document.getElementById('otd-section');
+      const nextup = document.getElementById('nextup-section'), bl = document.getElementById('bl-section'), otd = document.getElementById('otd-section');
       const place = () => {
-        if (wide.matches) document.getElementById('analytics-strip').before(nextup, otd);
-        else { document.getElementById('playing-section').after(nextup); document.getElementById('activity-section').after(otd); }
+        if (wide.matches) document.getElementById('analytics-strip').before(nextup, bl, otd);
+        else { document.getElementById('playing-section').after(nextup, bl); document.getElementById('activity-section').after(otd); }
       };
       place();
       wide.addEventListener('change', place);
@@ -1621,7 +1700,7 @@
     loadNextUp();
     loadOnThisDay();
     loadMemcardLink();
-    loadBacklogLink();
+    loadBacklogSection();
     loadPlayingSection();
     loadSeriesSection();
     loadHubProfile();

@@ -321,6 +321,7 @@ const PLATFORM_META = {
 const HUB_SECTIONS = [
     { id: 'playing',     label: 'Playing',         hint: 'Games in rotation, first on the hub',      where: 'all' },
     { id: 'nextup',      label: 'Next up',         hint: 'Sets 60%+ done, the year\'s record chase',  where: 'all' },
+    { id: 'backlog',     label: 'Backlog',         hint: 'The Steam Backlog\'s next three games',   where: 'all' },
     { id: 'series',      label: 'Series',          hint: 'Shared series cards',                      where: 'all' },
     { id: 'activity',    label: 'Recent activity', hint: 'The feed of play and unlocks per day',     where: 'all' },
     { id: 'onthisday',   label: 'On this day',     hint: 'Unlocks from earlier years on today\'s date', where: 'all' },
@@ -968,7 +969,7 @@ function SeriesModule({ cfg }) {
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // MODULE: Steam Backlog
-// The games to play next, in order: the Steam profile's Backlog tab and the hub's Backlog row read
+// The games to play next, in order: the Steam profile's Backlog tab and the hub's Backlog section read
 // data/steam/backlog.json: { games: [{ appId, name, note?, hours? }] }. Picked from the owned games never
 // played (data/steam/unplayed.json, written by the Steam pipeline) and played games not finished yet
 // (the games index). A finished game leaves the tab and the hub by itself; it stays here until removed.
@@ -2727,7 +2728,7 @@ const MODULES = [
     { id: 'steam-series',         label: 'Series',         icon: Layers,    group: 'Steam', component: SteamSeriesModule,
       desc: 'Series on the Steam profile', file: 'data/steam/series.json' },
     { id: 'steam-backlog',        label: 'Backlog',        icon: ListOrdered, group: 'Steam', component: SteamBacklogModule,
-      desc: 'Games to play next, in order: the Steam profile\'s Backlog tab and the hub\'s Backlog row', file: 'data/steam/backlog.json' },
+      desc: 'Games to play next, in order: the Steam profile\'s Backlog tab and the hub\'s Backlog section', file: 'data/steam/backlog.json' },
     { id: 'xbox-win-conditions',  label: 'Win Conditions', icon: Trophy,    group: 'Xbox', component: XboxWinConditionsModule,
       desc: 'The achievements that mean an Xbox game is beaten', file: 'data/xbox/win-conditions.json' },
     { id: 'xbox-series',          label: 'Series',         icon: Layers,    group: 'Xbox', component: XboxSeriesModule,
