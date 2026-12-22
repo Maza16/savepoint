@@ -1104,5 +1104,8 @@ img.art-icon {
   .bl-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
   .bl-top.solo { grid-template-columns: minmax(0, 1fr); }
   .bl-hero { height: auto; min-height: 290px; }
+  /* Opened: the card keeps its folded height (set by the page as --bl-h) and stays in view beside the rows */
+  .bl-top.open .bl-hero { align-self: start; height: var(--bl-h, 360px); position: sticky; top: 80px; }
   .bl-pool { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
+.bl-fold { margin-top: 0; }

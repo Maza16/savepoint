@@ -4,6 +4,13 @@
 
 The hub's Backlog gets its own section, with your next game up front
 
+### Steam
+
+- improved: **Backlog** shows your first 5 games, Show all opens the rest
+  On desktop the art card keeps its size beside the open list.
+- fix: **Never played** count follows the search and Achievements filter
+  With Achievements on it reads 283 of 480, and the search box says how many it searches.
+
 ### Hub
 
 - new: **Backlog** section after Next up with your next three games

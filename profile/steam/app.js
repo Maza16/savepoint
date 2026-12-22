@@ -1039,6 +1039,7 @@ const SeriesSheet = ({ card: series, onOpenGame, onClose, onScope }) => {
 // never played (data/steam/unplayed.json, written by the Steam pipeline). A queued game that gets finished
 // (every achievement, or its win condition) leaves the queue by itself; one that's started shows its time
 const BL_POOL = 30;
+const BL_FOLD = 5;   // the Backlog shows its first 5 games; Show all opens the rest
 const blHours = h => `~${Math.round(h).toLocaleString()}h`;
 
 const BacklogHead = ({ title, children }) => (
@@ -1059,6 +1060,9 @@ const BacklogLine = ({ q }) => (
 const BacklogTab = ({ data, achProgress, beatenMap, seriesData, openGame }) => {
     const [search, setSearch] = useState('');
     const [withAch, setWithAch] = useState(false);
+    const [open, setOpen] = useState(false);
+    const topRef = useRef(null), heroRef = useRef(null);
+    const [heroH, setHeroH] = useState(null);
     const queue = useMemo(() => (data.games ?? []).map(b => {
         const d = achProgress[b.appId];
         if (d && ((d.hasAchievements && d.total > 0 && d.unlocked >= d.total) || beatenMap.has(Number(b.appId)))) return null;
@@ -1072,12 +1076,23 @@ const BacklogTab = ({ data, achProgress, beatenMap, seriesData, openGame }) => {
         const f = fold(search.trim());
         return data.unplayed.filter(g => (!withAch || g.stats) && (!f || fold(g.name).includes(f)));
     }, [data, search, withAch]);
+    const achCount = useMemo(() => data.unplayed.filter(g => g.stats).length, [data]);
+    const filtered = withAch || search.trim() !== '';
     const [limit, more] = useBatch(`${search}-${withAch}`, BL_POOL);
     const [top, ...rest] = queue;
+    const folded = rest.length > BL_FOLD - 1;
+    const shownRest = open || !folded ? rest : rest.slice(0, BL_FOLD - 1);
+    // Show all keeps the art card at its folded height on desktop (it stretched with the open rows); Show less
+    // folds the list and brings its top back into view when it had scrolled away
+    const toggle = () => {
+        if (!open) setHeroH(heroRef.current?.offsetHeight ?? null);
+        if (open) { const el = topRef.current; if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+        setOpen(o => !o);
+    };
     const link = id => tapProps('steam', id, openGame);
     return (
         <div className="flex flex-col gap-6">
-            <section>
+            <section ref={topRef} style={{ scrollMarginTop: 56 }}>
                 <BacklogHead title="Backlog">
                     {queue.length > 0 && <span className="crit"><b>{queue.length}</b> {queue.length === 1 ? 'game' : 'games'}</span>}
                     {hours > 0 && <span className="crit"><Clock /><b>{blHours(hours)}</b></span>}
@@ -1085,8 +1100,8 @@ const BacklogTab = ({ data, achProgress, beatenMap, seriesData, openGame }) => {
                 {!top ? (
                     <div className="bl-empty">None picked yet: add games in the admin, Steam › Backlog</div>
                 ) : (
-                    <div className={`bl-top ${rest.length ? '' : 'solo'}`}>
-                        <a {...link(top.appId)} className="bl-hero press wide">
+                    <div className={`bl-top ${rest.length ? '' : 'solo'} ${open ? 'open' : ''}`}>
+                        <a ref={heroRef} {...link(top.appId)} className="bl-hero press wide" style={open && heroH ? { '--bl-h': `${heroH}px` } : undefined}>
                             <img src={heroUrl(top.appId)} alt="" onError={e => { const i = e.currentTarget; if (!i.dataset.f) { i.dataset.f = 1; i.src = headerUrl(top.appId); } else i.style.visibility = 'hidden'; }} />
                             <div className="bl-hero-in">
                                 <span className="bl-hero-t">{top.name}</span>
@@ -1103,7 +1118,7 @@ const BacklogTab = ({ data, achProgress, beatenMap, seriesData, openGame }) => {
                             {top.n > 0 && top.e > 0 && <span className="bl-pb"><i style={{ width: `${(top.e / top.n) * 100}%` }} /></span>}
                         </a>
                         {rest.length > 0 && <div className="bl-rows stagger">
-                            {rest.map((q, i) => (
+                            {shownRest.map((q, i) => (
                                 <a key={q.appId} {...link(q.appId)} className="bl-row" style={{ '--i': i + 1 }}>
                                     <span className="bl-rk">{i + 2}</span>
                                     <img src={headerUrl(q.appId)} alt="" loading="lazy" onError={bannerError(q.appId)} />
@@ -1115,6 +1130,9 @@ const BacklogTab = ({ data, achProgress, beatenMap, seriesData, openGame }) => {
                                     {q.n > 0 && q.e > 0 && <span className="bl-pb"><i style={{ width: `${(q.e / q.n) * 100}%` }} /></span>}
                                 </a>
                             ))}
+                            {folded && <button onClick={toggle} aria-expanded={open} className="cmp-more bl-fold">
+                                {open ? 'Show less' : `Show all ${queue.length}`}<ChevronDown size={14} className={open ? 'rot' : ''} />
+                            </button>}
                         </div>}
                     </div>
                 )}
@@ -1122,12 +1140,14 @@ const BacklogTab = ({ data, achProgress, beatenMap, seriesData, openGame }) => {
 
             {data.unplayed.length > 0 && <section>
                 <BacklogHead title="Never played">
-                    <span className="crit"><b>{data.unplayed.length.toLocaleString()}</b>{data.owned ? <> of {data.owned.toLocaleString()} owned</> : ' games'}</span>
+                    {filtered
+                        ? <span key="f" className="crit anim-fade"><b>{pool.length.toLocaleString()}</b> of {data.unplayed.length.toLocaleString()}</span>
+                        : <span key="a" className="crit anim-fade"><b>{data.unplayed.length.toLocaleString()}</b>{data.owned ? <> of {data.owned.toLocaleString()} owned</> : ' games'}</span>}
                 </BacklogHead>
                 <div className="fbar mb-3">
                     <div className="fsearch">
                         <Search size={14} />
-                        <input type="text" inputMode="search" value={search} onChange={e => setSearch(e.target.value)} placeholder={`Search ${data.unplayed.length.toLocaleString()} games`} aria-label="Search never played games" />
+                        <input type="text" inputMode="search" value={search} onChange={e => setSearch(e.target.value)} placeholder={`Search ${(withAch ? achCount : data.unplayed.length).toLocaleString()} games`} aria-label="Search never played games" />
                         {search && <button onClick={() => setSearch('')} aria-label="Clear search"><X size={13} /></button>}
                     </div>
                     <button onClick={() => setWithAch(v => !v)} aria-pressed={withAch} title="Only games with achievements" className={`fchip ${withAch ? 'on' : ''}`}>
