@@ -1515,7 +1515,8 @@
     }
 
     // Backlog: the Steam Backlog (data/steam/backlog.json, made in the admin) without the games finished since (every
-    // achievement: profile.json perfectGames; the win condition: beaten.json). The first as an art card, #2 and #3 as
+    // achievement: profile.json perfectGames; the win condition: beaten.json) and the ones in the Playing group now
+    // (backlogPlaying: back in their place once they drop to On hold). The first as an art card, #2 and #3 as
     // rows, time played from the game's own file (a never-played game, in unplayed.json, has none: Not started).
     // Hidden with nothing left; the answer is kept (sp:backlog) so the next visit starts without the skeleton
     let backlogOff = false; // switched off in the admin or Steam hidden (loadHubProfile)
@@ -1523,7 +1524,9 @@
       const section = document.getElementById('bl-section');
       const [bl, prof, beaten, unplayed] = await Promise.all(['backlog', 'profile', 'beaten', 'unplayed'].map(f => fetchJsonOnce(`./data/steam/${f}.json`)));
       const done = new Set([...(prof?.perfectGames ?? []), ...(beaten?.games ?? [])].map(g => String(g.appId)));
-      const left = (bl?.games ?? []).filter(g => !done.has(String(g.appId)));
+      const open = (bl?.games ?? []).filter(g => !done.has(String(g.appId)));
+      const playing = await import('./assets/playing.js').then(m => m.backlogPlaying(fetchJsonOnce, './', open.map(g => g.appId))).catch(() => new Set());
+      const left = open.filter(g => !playing.has(String(g.appId)));
       try { localStorage.setItem('sp:backlog', left.length ? '1' : '0'); } catch {}
       if (!left.length) { section.style.display = 'none'; return; }
       if (section.style.display === 'none' && !backlogOff) section.style.display = '';

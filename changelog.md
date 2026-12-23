@@ -6,6 +6,8 @@ The hub's Backlog gets its own section, with your next game up front
 
 ### Steam
 
+- new: **Backlog** hides a game while you're playing it
+  It comes back to its place once it leaves Playing, after two weeks without play (six if you're 5+ hours in).
 - improved: **Backlog** shows your first 5 games, Show all opens the rest
   On desktop the art card keeps its size beside the open list.
 - fix: **Never played** count follows the search and Achievements filter

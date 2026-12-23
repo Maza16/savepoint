@@ -15,6 +15,7 @@ import { useSheetExtras, moreStats, SeriesRow, SheetList, Mark, TierPct, tierTex
 import { Roll } from '../../assets/roll.js';
 import { YearVsYear } from '../../assets/year-vs-year.js';
 import { useBatch, batchCls, BatchMeter } from '../../assets/batch.js';
+import { backlogPlaying } from '../../assets/playing.js';
 const fmtHrs = n => `${Math.round(n).toLocaleString()}h`;
 // Set by App: opens a game's sheet by id (used by components outside App, e.g. the Activity tab)
 let openGameOut = () => {};
@@ -1037,7 +1038,8 @@ const SeriesSheet = ({ card: series, onOpenGame, onClose, onScope }) => {
 // The owner's queue of games to play next, in their order (data/steam/backlog.json, edited in the admin:
 // Steam → Backlog; { games: [{ appId, name, note?, hours? }] }), then the pool it is picked from: owned games
 // never played (data/steam/unplayed.json, written by the Steam pipeline). A queued game that gets finished
-// (every achievement, or its win condition) leaves the queue by itself; one that's started shows its time
+// (every achievement, or its win condition) leaves the queue by itself; one in the Playing group (backlogPlaying)
+// steps out while it's there and comes back in its place once it drops to On hold; one that's started shows its time
 const BL_POOL = 30;
 const BL_FOLD = 5;   // the Backlog shows its first 5 games; Show all opens the rest
 const blHours = h => `~${Math.round(h).toLocaleString()}h`;
@@ -1064,6 +1066,7 @@ const BacklogTab = ({ data, achProgress, beatenMap, seriesData, openGame }) => {
     const topRef = useRef(null), heroRef = useRef(null);
     const [heroH, setHeroH] = useState(null);
     const queue = useMemo(() => (data.games ?? []).map(b => {
+        if (data.playing.has(String(b.appId))) return null;
         const d = achProgress[b.appId];
         if (d && ((d.hasAchievements && d.total > 0 && d.unlocked >= d.total) || beatenMap.has(Number(b.appId)))) return null;
         const series = seriesData.find(x => (x.gameIds ?? []).some(id => String(id) === String(b.appId)))?.name ?? null;
@@ -1098,7 +1101,7 @@ const BacklogTab = ({ data, achProgress, beatenMap, seriesData, openGame }) => {
                     {hours > 0 && <span className="crit"><Clock /><b>{blHours(hours)}</b></span>}
                 </BacklogHead>
                 {!top ? (
-                    <div className="bl-empty">None picked yet: add games in the admin, Steam › Backlog</div>
+                    <div className="bl-empty">{data.playing.size ? 'You’re playing everything on the list' : 'None picked yet: add games in the admin, Steam › Backlog'}</div>
                 ) : (
                     <div className={`bl-top ${rest.length ? '' : 'solo'} ${open ? 'open' : ''}`}>
                         <a ref={heroRef} {...link(top.appId)} className="bl-hero press wide" style={open && heroH ? { '--bl-h': `${heroH}px` } : undefined}>
@@ -1302,9 +1305,13 @@ const App = () => {
     const [backlogData, setBacklogData] = useState(null);
     useEffect(() => {
         if (activeTab !== 'backlog' || backlogData) return;
-        const get = f => fetch(`../../data/steam/${f}`).then(r => r.ok ? r.json() : null).catch(() => null);
-        Promise.all([get('backlog.json'), get('unplayed.json')]).then(([b, u]) =>
-            setBacklogData({ games: b?.games ?? [], unplayed: u?.games ?? [], owned: u?.owned ?? null }));
+        const getUrl = url => fetch(url).then(r => r.ok ? r.json() : null).catch(() => null);
+        const get = f => getUrl(`../../data/steam/${f}`);
+        Promise.all([get('backlog.json'), get('unplayed.json')]).then(async ([b, u]) => {
+            const games = b?.games ?? [];
+            const playing = await backlogPlaying(getUrl, '../../', games.map(g => g.appId));
+            setBacklogData({ games, playing, unplayed: u?.games ?? [], owned: u?.owned ?? null });
+        });
     }, [activeTab]);
 
     // Load all chunks when Activity tab opens
