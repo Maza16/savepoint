@@ -228,7 +228,7 @@ button.grow:hover { background: #253444; }
 .phead-stat { padding: 8px 12px; min-width: 0; }
 .phead-stat + .phead-stat { border-left: 1px solid #22344a; }
 .phead-stat b { display: block; font-size: 18px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.phead-stat span { display: block; font-size: 11px; color: #8f98a0; margin-top: 1px; }
+.phead-stat > span { display: block; font-size: 11px; color: #8f98a0; margin-top: 1px; }
 .phead-meta { display: none; font-size: 11px; color: #546270; text-shadow: none; }
 /* Phone: the meta fact sits with the identity lines (.phead-sub.phone-only); desktop: under the numbers */
 .phead-sub.phone-only b { color: #c6d4df; font-weight: 500; }
