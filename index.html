@@ -185,6 +185,20 @@
       .hub-slist .hub-desk { display: none; }
     }
 
+    /* Playing's tiles: four in a row from 768px; on a phone one row that scrolls sideways, every Playing game in it.
+       It's cut off at the column's edges, in line with the bar below. About 2.3 tiles show, so the cut one says
+       there's more, and a swipe stops with a sliver of the previous one (scroll-padding); one or two games (.few) fill the width */
+    #playing-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    #playing-list > :nth-child(n+5) { display: none; }
+    @media (max-width: 767px) {
+      #playing-list { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain;
+        scroll-snap-type: x proximity; scroll-padding: 0 20px; scrollbar-width: none; }
+      #playing-list::-webkit-scrollbar { display: none; }
+      #playing-list > * { flex: 0 0 clamp(150px, 41%, 200px); scroll-snap-align: start; }
+      #playing-list > :nth-child(n+5) { display: flex; }
+      #playing-list.few > * { flex: 1 1 0; }
+    }
+
     /* The link label at the end of the section bars (Playing, Series, Activity): blue, so the bar reads as a link */
     /* The platforms beside the name: icons only (names in the tooltip); a long name is cut before them */
     .phead-name .hub-plats { display: flex; gap: 6px; margin-left: auto; flex-shrink: 0; }
@@ -425,8 +439,8 @@
       <span class="text-[13px] text-white uppercase tracking-[0.1em] font-semibold">Playing</span>
       <a href="./activity/?view=playing" class="ml-auto flex p-1 -m-1 text-[#546270] hover:text-[#66c0f4] transition-colors" aria-label="All games in rotation" title="All games in rotation"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
     </div>
-    <!-- Top 4 Playing games as tiles: 2×2 on a phone, one row on desktop -->
-    <div id="playing-list" class="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-2.5">
+    <!-- Playing games as tiles: a row to swipe on a phone, the top 4 on desktop -->
+    <div id="playing-list">
       <div class="flex flex-col bg-[#1b2838] border border-[#2a475e] rounded-[2px] overflow-hidden">
         <div class="skeleton" style="aspect-ratio:460/215;border-radius:0"></div>
         <div class="flex flex-col gap-2 p-2"><div class="skeleton h-2.5 rounded" style="width:70%"></div><div class="skeleton h-1 rounded"></div><div class="skeleton rounded" style="height:9px"></div></div>
@@ -1433,7 +1447,6 @@
         const { games, groups } = await loadPlaying(fetchJsonOnce, './');
         if (!games.length) { section.style.display = 'none'; return; }
 
-        const MAX_TILES = 4;
         const esc = (t) => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         const ago = (d) => d === 0 ? 'Today' : d === 1 ? 'Yesterday' : `${d}d ago`;
         // RA and Steam only (assets/playing.js leaves Xbox out: no playtime)
@@ -1441,7 +1454,6 @@
         const LABEL = { ra: 'RA', steam: 'Steam' };
         // Same week-cell steps as the Activity tiles
         const alpha = (v) => !v ? 0 : v >= 300 ? 1 : v >= 150 ? 0.75 : v >= 60 ? 0.5 : 0.3;
-        const CHIP = 'font-size:7px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;padding:2px 5px;border-radius:2px;white-space:nowrap;display:block;';
 
         // Cover: the Steam header; RA (or a missing header) is the icon on the library mosaic (.art-icon)
         const iconCover = (icon) => icon
@@ -1450,6 +1462,7 @@
           : '<div style="position:absolute;inset:0;background:#2a475e;"></div>';
 
         const tile = (g, i) => {
+          const lazy = i > 3 ? 'loading="lazy"' : '';
           const rgb = RGB[g.platform];
           const icon = g.icon;
           const wide = g.cover;
@@ -1461,15 +1474,14 @@
           return `
             <a href="./profile/${g.platform}/?game=${encodeURIComponent(g.gameId)}" data-game="${g.platform}:${esc(g.gameId)}" data-game-title="${esc(g.name)}" data-game-icon="${esc(icon || '')}" style="--i:${i}" class="flex flex-col min-w-0 bg-[#1b2838] border border-[#2a475e] rounded-[2px] overflow-hidden hover:border-[#4c9be8] transition-colors">
               <div style="position:relative;aspect-ratio:460/215;overflow:hidden;background:#101214;">
-                ${wide ? `<img src="${esc(wide)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" onerror="this.outerHTML=this.nextElementSibling.innerHTML" /><template>${iconCover(icon)}</template>` : iconCover(icon)}
-                <span style="position:absolute;top:5px;left:5px;border-radius:2px;background:rgba(16,18,20,0.85);"><span style="${CHIP}color:#66c0f4;background:rgba(102,192,244,0.1);border:1px solid rgba(102,192,244,0.35);">Playing</span></span>
+                ${wide ? `<img src="${esc(wide)}" alt="" ${lazy} style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" onerror="this.outerHTML=this.nextElementSibling.innerHTML" /><template>${iconCover(icon)}</template>` : iconCover(icon)}
+                ${badges ? `<span style="position:absolute;top:5px;left:5px;display:flex;gap:3px;border-radius:2px;background:rgba(16,18,20,0.85);">${badges}</span>` : ''}
                 <span style="position:absolute;top:5px;right:5px;font-size:8px;font-weight:600;color:#fff;background:rgba(16,18,20,0.75);padding:2px 5px;border-radius:2px;font-variant-numeric:tabular-nums;">${ago(g.daysAgo)}</span>
               </div>
               <div style="display:flex;flex-direction:column;gap:5px;padding:7px 8px 8px;min-width:0;">
                 <div style="display:flex;align-items:center;gap:5px;min-width:0;">
                   <span style="font-size:7px;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;padding:1px 3px;border-radius:2px;flex-shrink:0;color:rgb(${rgb});background:rgba(${rgb},0.1);border:1px solid rgba(${rgb},0.3);">${LABEL[g.platform]}</span>
                   <span style="font-size:11px;font-weight:500;color:#c6d4df;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;" title="${esc(g.name)}">${esc(t.baseTitle)}</span>
-                  ${badges}
                 </div>
                 <div style="display:flex;align-items:center;gap:6px;font-size:9px;font-variant-numeric:tabular-nums;">
                   <div style="flex:1;height:4px;background:#101a24;border-radius:1px;overflow:hidden;">${pct !== null ? `<div style="height:100%;width:${pct}%;background:rgb(${rgb});"></div>` : ''}</div>
@@ -1480,15 +1492,18 @@
             </a>`;
         };
 
-        const shown = groups.playing.slice(0, MAX_TILES);
+        const shown = groups.playing;
+        list.classList.toggle('few', shown.length < 3);
         list.innerHTML = shown.length
           ? shown.map(tile).join('')
-          : '<div class="col-span-full" style="padding:14px;text-align:center;font-size:10px;color:#546270;background:#1b2838;border:1px solid #2a475e;border-radius:2px;">Nothing played in the last 2 weeks</div>';
+          : '<div style="grid-column:1/-1;padding:14px;text-align:center;font-size:10px;color:#546270;background:#1b2838;border:1px solid #2a475e;border-radius:2px;">Nothing played in the last 2 weeks</div>';
 
-        // The rest of the rotation, as one link to Activity's Playing view
-        const extra = groups.playing.length - shown.length;
+        // The covers further along load as soon as a finger lands on the row, not one by one as they come into view
+        list.addEventListener('pointerdown', () => list.querySelectorAll('img[loading]').forEach(i => { i.loading = 'eager'; }), { once: true, passive: true });
+
+        // The whole rotation, as one link to Activity's Playing view
         const parts = [
-          extra > 0 && `<span class="crit"><i style="background:#66c0f4"></i><b>+${extra}</b> playing</span>`,
+          shown.length && `<span class="crit"><i style="background:#66c0f4"></i><b>${shown.length}</b> playing</span>`,
           groups.onhold.length && `<span class="crit"><i style="background:#b8c4ce"></i><b>${groups.onhold.length}</b> on hold</span>`,
           groups.drifting.length && `<span class="crit"><i style="background:#8f98a0"></i><b>${groups.drifting.length}</b> drifting</span>`,
         ].filter(Boolean);

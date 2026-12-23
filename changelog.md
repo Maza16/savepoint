@@ -17,6 +17,10 @@ The hub's Backlog gets its own section, with your next game up front
 
 - new: **Backlog** section after Next up with your next three games
   The first one as a big art card with your note, its length and time played; then two numbered rows and how many more are lined up. On desktop it's a card beside Next up.
+- improved: **Playing** is one row to swipe on the phone, with every game you're playing
+  It was the first four in two rows. The game cut off at the edge says there's more, and Next up moves up onto the first screen.
+- improved: **Playing** tiles show Subset and Beaten on the picture
+  Longer names get the whole line, and the Playing label on every tile is gone.
 - improved: **Recent activity** shows 7 rows on desktop
   So the two columns end together again.
 - improved: **Header** strip is back to Memory Card and On this day
