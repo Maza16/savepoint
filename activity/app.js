@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Activity, ChevronDown, Clock, Flame, Gamepad2, Hourglass, Trophy, Share2 } from 'lucide-react';
+import { Activity, ChevronDown, Clock, Flame, Gamepad2, Trophy, Share2 } from 'lucide-react';
 import { PLATFORM_COLOR, TILDE_TAG_COLORS } from './utils/constants.js';
 import { fmtDay, fmtTime, fmtMinutes, fmtMinutesShort, parseTitle, xboxImg } from './utils/helpers.js';
 import { normalizeRA, normalizeSteam, normalizeXbox, normalizeSession } from './utils/normalizers.js';
 import { TZ, toMs, dayKey, todayKey, addDays, keyToDate, buildHeatmap, splitByDay } from '../assets/time.js';
 import { loadPlaying, PLAYING_GROUPS } from '../assets/playing.js';
-import { SummarySkeleton, TimelineSkeleton } from '../assets/activity-ui.js';
+import { SummarySkeleton } from '../assets/activity-ui.js';
 import { raIcon } from '../assets/ra-icon.js';
 import { Roll } from '../assets/roll.js';
 import { gameProps } from '../assets/game-sheet.js';
@@ -15,9 +15,9 @@ import { useSwipeTabs } from '../assets/tabs.js';
 // The three views in swipe order, and the skeleton each shows while it slides in (PEEK_PARTS in assets/tabs.js)
 const VIEWS = ['playtime', 'achievements', 'playing'];
 const VIEW_PEEKS = {
-    achievements: ['chips', 'summary', 'h2', 'timeline'],
-    playtime:     ['chips', 'summary', 'h2', 'timeline'],
-    playing:      ['h2', 'chips', 'tiles'],
+    achievements: ['chips', 'summary', 'log'],
+    playtime:     ['chips', 'summary', 'log'],
+    playing:      ['chips', 'h2', 'lead', 'log'],
 };
 
 // A day counts toward the playtime streak with at least this much play
@@ -42,14 +42,6 @@ const renderTildeTags = (tags) => {
 
 // heatmapData: { day: { count } }; count is unlocks or minutes, `describe(day)` writes the tooltip
 const Heatmap = ({ heatmapData, filter, selectedDay, onSelectDay, describe }) => {
-    const scrollRef = useRef(null);
-    const heatmapKeys = Object.keys(heatmapData).length;
-
-    useEffect(() => {
-        if (!scrollRef.current || heatmapKeys === 0) return;
-        requestAnimationFrame(() => { scrollRef.current.scrollLeft = scrollRef.current.scrollWidth; });
-    }, [heatmapKeys]);
-
     // 365 local days ending today
     const days = useMemo(() => {
         const arr = [];
@@ -118,55 +110,32 @@ const Heatmap = ({ heatmapData, filter, selectedDay, onSelectDay, describe }) =>
         ? ['#101214', '#1d3d1f', '#2f6b30', '#3a8a30', '#52b043']
         : ['#101214', '#1a4a70', '#2a6b9e', '#66c0f4', '#e5b143'];
 
+    // The year in two halves, one over the other when narrow and side by side when wide: no sideways scroll
+    const half = Math.ceil(weeks.length / 2);
     return (
-        <div className="overflow-x-auto" ref={scrollRef}>
-            <div style={{ minWidth: `${53 * 14}px` }}>
-                <div className="flex mb-1" style={{ paddingLeft: '28px' }}>
-                    {weeks.map((_, wi) => {
-                        const ml = monthLabels.find(m => m.wi === wi);
-                        return (
-                            <div key={wi} style={{ flex: 1, fontSize: '8px', color: '#546270', whiteSpace: 'nowrap', overflow: 'hidden' }}>
-                                {ml ? ml.label : ''}
-                            </div>
-                        );
-                    })}
-                </div>
-                <div className="flex gap-0">
-                    <div className="flex flex-col gap-[2px] mr-1" style={{ paddingTop: '1px' }}>
-                        {['M', '', 'W', '', 'F', '', 'S'].map((l, i) => (
-                            <div key={i} style={{ height: '12px', width: '20px', fontSize: '7px', lineHeight: '12px', textAlign: 'right', color: '#546270', flexShrink: 0 }}>{l}</div>
-                        ))}
+        <div>
+            <div className="hm">
+                {[weeks.slice(0, half), weeks.slice(half)].map((ws, h) => (
+                    <div key={h} className="hm-half" style={{ '--n': half }}>
+                        {ws.map((week, i) => {
+                            const wi = h * half + i, ml = monthLabels.find(m => m.wi === wi);
+                            return (
+                                <div key={wi} className="hm-w">
+                                    <span>{ml && (i > 0 || !monthLabels.some(m => m.wi === wi + 1)) ? ml.label : ''}</span>
+                                    {week.map(({ key }) => (
+                                        <i key={key} onClick={() => heatmapData[key] && onSelectDay(selectedDay === key ? null : key)} title={describe(key)}
+                                            style={{ background: getColor(key), cursor: heatmapData[key] ? 'pointer' : 'default', outline: selectedDay === key ? '1.5px solid #c6d4df' : 'none' }} />
+                                    ))}
+                                </div>
+                            );
+                        })}
                     </div>
-                    <div className="flex flex-1 gap-[2px]">
-                        {weeks.map((week, wi) => (
-                            <div key={wi} className="flex flex-col gap-[2px] flex-1" style={{ minWidth: '10px' }}>
-                                {week.map(({ key }) => (
-                                    <div
-                                        key={key}
-                                        onClick={() => onSelectDay(selectedDay === key ? null : key)}
-                                        title={describe(key)}
-                                        style={{
-                                            height: '12px',
-                                            borderRadius: '2px',
-                                            background: getColor(key),
-                                            transition: 'background-color 250ms',   // a filter change recolours instead of snapping
-                                            cursor: heatmapData[key] ? 'pointer' : 'default',
-                                            outline: selectedDay === key ? '1.5px solid #c6d4df' : 'none',
-                                            outlineOffset: '1px',
-                                        }}
-                                    />
-                                ))}
-                            </div>
-                        ))}
-                    </div>
-                </div>
-                <div className="flex items-center justify-end gap-1 mt-1.5" style={{ paddingLeft: '28px' }}>
-                    <span style={{ fontSize: '8px', color: '#546270' }}>Less</span>
-                    {legendColors.map((c, i) => (
-                        <div key={i} style={{ width: '10px', height: '10px', borderRadius: '2px', background: c }} />
-                    ))}
-                    <span style={{ fontSize: '8px', color: '#546270' }}>More</span>
-                </div>
+                ))}
+            </div>
+            <div className="flex items-center justify-end gap-1 mt-2">
+                <span className="text-[10px] text-[#546270]">Less</span>
+                {legendColors.map((c, i) => <div key={i} style={{ width: 10, height: 10, borderRadius: 2, background: c }} />)}
+                <span className="text-[10px] text-[#546270]">More</span>
             </div>
         </div>
     );
@@ -223,36 +192,6 @@ const computeStreak = (heatmapData, minValue) => {
 };
 
 const PLATFORM_NAME = { ra: 'RA', steam: 'Steam', xbox: 'Xbox' };
-
-const PlatformTag = ({ platform }) => (
-    <span className="ptag" style={{ color: PLATFORM_COLOR[platform] }}>{PLATFORM_NAME[platform]}</span>
-);
-
-// Game name: RA titles lose their ~Tag~ and [Subset - …] syntax (shown as tags instead)
-const GameName = ({ platform, name }) => {
-    if (platform !== 'ra') return <span className="truncate">{name}</span>;
-    const { baseTitle, isSubset, tags } = parseTitle(name);
-    return (
-        <>
-            <span className="truncate">{baseTitle}</span>
-            {isSubset && <span className="subset-tag">Subset</span>}
-            {!isSubset && renderTildeTags(tags)}
-        </>
-    );
-};
-
-// "Sat 01 Nov" (+ the year when it isn't this year), and Today / Yesterday beside it
-const DayLabel = ({ day }) => {
-    const today = todayKey();
-    const rel = day === today ? 'Today' : day === addDays(today, -1) ? 'Yesterday' : null;
-    const sameYear = day.slice(0, 4) === today.slice(0, 4);
-    return (
-        <span className="tday-name">
-            {fmtDay(day, { weekday: 'short', day: '2-digit', month: 'short', ...(sameYear ? {} : { year: 'numeric' }) })}
-            {rel && <em>{rel}</em>}
-        </span>
-    );
-};
 
 // ── Summary card ──────────────────────────────────────────────────────────────
 
@@ -338,7 +277,7 @@ const SplitBar = ({ parts, filter }) => {
 // Collapsed (the default on phones): one line with the headline number and the streak, and
 // the last 14 days as slim bars, so the timeline starts on the first screen. Expanded: the
 // three numbers and the platform split, the 14 days with the streak, the year heatmap.
-const SummaryCard = ({ open, onToggle, headline, stats, split, filter, streakInfo, minLabel, heatmap, recent, selectedDay, onClear }) => (
+const SummaryCard = ({ open, onToggle, headline, stats, split, filter, streakInfo, minLabel, heatmap, recent }) => (
     <section className={`asum ${open ? '' : 'closed'}`}>
         {!open ? (
             // Folded: the last 14 days first (what this page is read for), then the year
@@ -392,9 +331,6 @@ const SummaryCard = ({ open, onToggle, headline, stats, split, filter, streakInf
                     <div className="asum-h">
                         <span>Heatmap</span>
                         <em title="Days and times are shown in your timezone">{TZ}</em>
-                        {selectedDay
-                            ? <button onClick={onClear} className="fchip on anim-fade" style={{ height: 22 }}>{fmtDay(selectedDay, { day: '2-digit', month: 'short' })} ✕</button>
-                            : null}
                     </div>
                     {heatmap}
                 </div>
@@ -403,24 +339,84 @@ const SummaryCard = ({ open, onToggle, headline, stats, split, filter, streakInf
     </section>
 );
 
+// ── Log ───────────────────────────────────────────────────────────────────────
+// Both timelines are one log per month: a sticky head (month, Playtime's hour scale, month total), then
+// the days, each with its date in a narrow column that stays in view while the day scrolls past
+const PLAT_ICON = { ra: '../assets/icon-ra.png', steam: '../assets/icon-steam.png', xbox: '../assets/icon-xbox.png' };
+// Game name; RA titles lose their ~Tag~ and [Subset - …] syntax (tags, the subset's name in gold)
+const LogTitle = ({ platform, name }) => {
+    if (platform !== 'ra') return <span className="lg-t"><span className="t">{name}</span></span>;
+    const { baseTitle, isSubset, subsetName, tags } = parseTitle(name);
+    return <span className="lg-t"><span className="t">{baseTitle}</span>{isSubset ? <span className="ss">{subsetName}</span> : renderTildeTags(tags)}</span>;
+};
+// [{ day, … }] newest first → [{ m: 'YYYY-MM', days: [{ …, i }] }]; i = the day's place in the whole list
+const byMonth = (groups) => {
+    const out = [];
+    for (const [i, g] of groups.entries()) {
+        const m = g.day.slice(0, 7);
+        if (out.at(-1)?.m !== m) out.push({ m, days: [] });
+        out.at(-1).days.push({ ...g, i });
+    }
+    return out;
+};
+const LogMonth = ({ m, scale, total, children }) => {
+    const now = todayKey().slice(0, 4) === m.slice(0, 4);
+    return (
+        <section className="lg">
+            <div className={`lg-h ${scale ? 'scaled' : ''}`}>
+                <span className="lg-m">{keyToDate(`${m}-01`).toLocaleDateString('en-GB', now ? { month: 'long' } : { month: 'short', year: 'numeric' })}</span>
+                {scale && <span className="lg-ax" aria-hidden="true">{HOUR_TICKS.map((t, i) => <i key={t} style={{ left: `${i * 25}%` }}>{t}</i>)}</span>}
+                <span className="lg-tot">{total}</span>
+            </div>
+            {children}
+        </section>
+    );
+};
+const LogDay = ({ day, total, style, children }) => {
+    const today = day === todayKey();
+    return (
+        <div className="lg-day anim-fade seq" style={style}>
+            <span className={`lg-d ${today ? 'today' : ''}`}><span>
+                <small>{today ? 'Today' : keyToDate(day).toLocaleDateString('en-GB', { weekday: 'short' })}</small>{+day.slice(8)}
+                {total && <em>{total}</em>}
+            </span></span>
+            {children}
+        </div>
+    );
+};
+
 // ── Unlock timeline ───────────────────────────────────────────────────────────
+
+// Same boxes while loading
+const LogSkeleton = () => (
+    <div className="lg" aria-busy="true">
+        <div className="lg-h"><span className="shimmer h-2.5 w-16" /></div>
+        {[...Array(9)].map((_, i) => (
+            <div key={i} className="pl sk">
+                <span className="shimmer lg-i" />
+                <span className="lg-t"><span className="shimmer h-2.5" style={{ width: `${45 + (i % 3) * 15}%` }} /></span>
+                <span className="lg-s"><span className="shimmer h-2 w-28" /></span>
+                <span className="pl-t" />
+                <span className="pl-e"><span className="shimmer inline-block h-2.5 w-9" /></span>
+            </div>
+        ))}
+    </div>
+);
 
 // Steam rarity tiers (global unlock %), same colours as the profiles
 const rarityColor = (p) => p < 5 ? '#e5b143' : p < 10 ? '#c8901a' : p < 25 ? '#66c0f4' : p < 50 ? '#8f98a0' : '#546270';
 
 const AchievementRow = ({ ach }) => (
-    <div className="trow">
-        {ach.achievementIcon
-            ? <img src={ach.achievementIcon} alt="" loading="lazy" />
-            : <span className="trow-ph" />}
-        <div className="trow-main">
-            <span className="trow-title">{ach.achievementName}</span>
-            {ach.description && ach.description !== ach.achievementName && <span className="trow-sub">{ach.description}</span>}
-        </div>
-        <span className="trow-end">
+    <div className="ua">
+        {ach.achievementIcon ? <img src={ach.achievementIcon} alt="" loading="lazy" /> : <span className="ph" />}
+        <span className="ua-m">
+            <b>{ach.achievementName}</b>
+            {ach.description && ach.description !== ach.achievementName && <span>{ach.description}</span>}
+        </span>
+        <span className="ua-e">
+            {ach.points != null ? <b style={{ color: '#c8a84b' }}>{ach.points} pts</b>
+                : ach.rarity != null ? <b style={{ color: rarityColor(ach.rarity) }}>{ach.rarity < 10 ? ach.rarity.toFixed(1) : Math.round(ach.rarity)}%</b> : null}
             {fmtTime(ach.unlockedAt)}
-            {ach.points != null && <em>{ach.points} pts</em>}
-            {ach.rarity != null && <em style={{ color: rarityColor(ach.rarity) }}>{ach.rarity < 10 ? ach.rarity.toFixed(1) : Math.round(ach.rarity)}%</em>}
         </span>
     </div>
 );
@@ -428,9 +424,12 @@ const AchievementRow = ({ ach }) => (
 const STEAM_CDN = 'https://cdn.akamai.steamstatic.com/steam/apps';
 
 // Art behind a game strip: the first of `sources` that loads (Steam has no hero for some
-// games), else the icon blurred, else nothing
+// games), else the icon blurred, else nothing. A moved banner's address comes with the games index and
+// can arrive after the fixed ones have failed, so a changed list starts over
 const StripArt = ({ sources, icon }) => {
     const [i, setI] = useState(0);
+    const list = sources.join();
+    useEffect(() => { setI(0); }, [list]);
     const src = sources[i];
     if (!src && !icon) return null;
     return (
@@ -442,8 +441,8 @@ const StripArt = ({ sources, icon }) => {
     );
 };
 
-// Runs longer than this fold after SESSION_FOLD - 1 rows
-const SESSION_FOLD = 5;
+// Runs longer than this fold after SESSION_FOLD - 1 rows (three on phones, four in desktop's two columns)
+const SESSION_FOLD = window.matchMedia('(min-width: 768px)').matches ? 5 : 4;
 
 // One run of consecutive unlocks in one game: the game, then its unlocks newest first
 const GameSession = ({ session, raArt, steamHeaders }) => {
@@ -453,7 +452,6 @@ const GameSession = ({ session, raArt, steamHeaders }) => {
     const endT   = fmtTime(sorted[0].unlockedAt);
     const fold = sorted.length > SESSION_FOLD && !open;
     const shown = fold ? sorted.slice(0, SESSION_FOLD - 1) : sorted;
-    const subset = session.platform === 'ra' ? parseTitle(session.gameName).subsetName : null;
     // Wide art, best first: Steam's library hero (no logo) then its store banner; RA the hero
     // picked in the admin (data/ra/art.json) then its banner
     const ra = session.platform === 'ra' ? raArt?.[session.gameId] : null;
@@ -461,31 +459,26 @@ const GameSession = ({ session, raArt, steamHeaders }) => {
         // a moved store banner (the games index's headerUrl) 404s at the fixed address
         ? [`${STEAM_CDN}/${session.gameId}/library_hero.jpg`, steamHeaders?.[session.gameId] ?? `${STEAM_CDN}/${session.gameId}/header.jpg`]
         : [ra?.hero?.thumb, ra?.grid?.thumb].filter(Boolean);
+    const rest = sorted.slice(shown.length);
     return (
-        <div className="tcard" style={{ borderLeftColor: PLATFORM_COLOR[session.platform] }}>
-            <a {...gameProps(session.platform, session.gameId, { title: session.gameName, icon: session.gameIcon })} className="tcard-head">
-                {/* The game's art faded in from the right: Steam's store banner, else the icon blurred */}
+        <div className="us" style={{ borderLeftColor: PLATFORM_COLOR[session.platform] }}>
+            <a {...gameProps(session.platform, session.gameId, { title: session.gameName, icon: session.gameIcon })} className="us-h">
                 <StripArt sources={wideArt} icon={session.gameIcon} />
-                {session.gameIcon ? <img src={session.gameIcon} alt="" loading="lazy" className="tcard-icon" /> : <span className="trow-ph tcard-icon" />}
-                <div className="tcard-main">
-                    <span className="tcard-title"><GameName platform={session.platform} name={session.gameName} /></span>
-                    {/* A subset's name is part of which game it is: its own line under the title */}
-                    {subset && <span className="tcard-subset">{subset}</span>}
-                    <span className="tcard-sub">
-                        <PlatformTag platform={session.platform} />
-                        {session.consoleName && <span className="shrink">{session.consoleName}</span>}
-                        <span>{startT === endT ? startT : `${startT}–${endT}`}</span>
-                        <span className="tcard-n"><Trophy size={11} /> {sorted.length}</span>
+                {session.gameIcon ? <img src={session.gameIcon} alt="" loading="lazy" className="lg-i" /> : <span className="ph lg-i" />}
+                <span className="us-m">
+                    <LogTitle platform={session.platform} name={session.gameName} />
+                    <span className="lg-s">
+                        <img src={PLAT_ICON[session.platform]} alt={PLATFORM_NAME[session.platform]} />
+                        <span>{startT === endT ? startT : `${startT} – ${endT}`}</span>
                     </span>
-                </div>
+                </span>
+                <span className="us-n"><Trophy size={12} />{sorted.length}</span>
             </a>
-            <div className={`tlist ${open ? 'open' : ''}`}>
-                {shown.map(a => <AchievementRow key={a.id} ach={a} />)}
-            </div>
+            <div className={`us-l ${open ? 'open' : ''}`}>{shown.map(a => <AchievementRow key={a.id} ach={a} />)}</div>
             {sorted.length > SESSION_FOLD && (
-                <button className="tmore" onClick={() => setOpen(o => !o)}>
-                    {open ? 'Show less' : `Show ${sorted.length - shown.length} more`}
-                    <ChevronDown size={12} className={open ? 'rotate-180' : ''} />
+                <button className="us-more" onClick={() => setOpen(o => !o)} aria-expanded={open}>
+                    {!open && <span className="bs">{rest.slice(0, 8).map(a => <img key={a.id} src={a.achievementIcon} alt="" loading="lazy" />)}</span>}
+                    <span className="go">{open ? 'Show less' : `${rest.length} more`}<ChevronDown size={12} className={open ? 'rotate-180' : ''} /></span>
                 </button>
             )}
         </div>
@@ -496,11 +489,12 @@ const GameSession = ({ session, raArt, steamHeaders }) => {
 
 const HOUR_TICKS = ['00', '06', '12', '18', '24'];
 
-// One game's play on one day: a 24-hour track with a segment per session (clipped to
-// the day), the day's share of its time and the unlocks those sessions produced
 // A session's time range, with the weekday when it started the day before
 const sessTime = (s, day) => `${dayKey(new Date(s.startMs)) !== day ? new Date(s.startMs).toLocaleDateString('en-GB', { weekday: 'short' }) + ' ' : ''}${fmtTime(new Date(s.startMs))}–${fmtTime(new Date(s.endMs))}`;
 
+// One game's play on one day: a 24-hour track with a segment per session (clipped to the day; the scale
+// is in the month's head), the day's share of its time and the unlocks those sessions produced.
+// Several sessions fold out under it. The link lies under the row, so the fold button isn't inside it
 const PlayGameRow = ({ game: g, day }) => {
     const [open, setOpen] = useState(false);
     const n = g.sessions.length;
@@ -509,53 +503,36 @@ const PlayGameRow = ({ game: g, day }) => {
     const from = `${startedEarlier ? new Date(first.startMs).toLocaleDateString('en-GB', { weekday: 'short' }) + ' ' : ''}${fmtTime(new Date(first.startMs))}`;
     const approx = g.sessions.some(s => s.approx);
     return (
-        <div className="pgame">
-        <a {...gameProps(g.platform, g.gameId, { title: g.gameName, icon: g.gameIcon })} className="prow">
-            {g.gameIcon ? <img src={g.gameIcon} alt="" loading="lazy" /> : <span className="trow-ph" />}
-            <div className="prow-main">
-                <span className="tcard-title"><GameName platform={g.platform} name={g.gameName} /></span>
-                <div className="ptrack">
-                    {g.segments.map((sg, i) => (
-                        <i key={i} className={sg.approx ? 'approx' : ''} title={sg.title}
-                            style={{ left: `${sg.left}%`, width: `${sg.width}%`, background: PLATFORM_COLOR[g.platform] }} />
-                    ))}
-                </div>
-                <span className="tcard-sub"
-                    title={approx ? 'Start time estimated: the playtime was reported late (offline play, or a session spanning two updates)' : undefined}>
-                    <PlatformTag platform={g.platform} />
-                    <span className="shrink">
-                        {approx && '≈ '}{from} – {fmtTime(new Date(last.endMs))}
-                    </span>
-                </span>
-            </div>
-            <div className="prow-end">
-                <b>{fmtMinutes(g.minutes)}</b>
-                {g.unlocks > 0 && (
-                    <span className="tcard-n" title={`${g.unlocks} achievement${g.unlocks !== 1 ? 's' : ''} unlocked while playing`}><Trophy size={10} /> {g.unlocks}</span>
-                )}
-            </div>
-        </a>
-        {/* More than one session that day: a fold under the row (outside the game link) lists each with its share of the day and its unlocks */}
-        {n > 1 && <>
-            <button className={`psess-tog ${open ? 'open' : ''}`} onClick={() => setOpen(o => !o)} aria-expanded={open}>
-                <span>{n} sessions</span><ChevronDown size={12} />
-            </button>
-            {open && <div className="psess anim-fade">
+        <div className="pl" style={{ borderLeftColor: PLATFORM_COLOR[g.platform] }}>
+            <a {...gameProps(g.platform, g.gameId, { title: g.gameName, icon: g.gameIcon })} className="pl-a" aria-label={g.gameName} />
+            {g.gameIcon ? <img src={g.gameIcon} alt="" loading="lazy" className="lg-i" /> : <span className="ph lg-i" />}
+            <LogTitle platform={g.platform} name={g.gameName} />
+            <span className="lg-s">
+                <img src={PLAT_ICON[g.platform]} alt={PLATFORM_NAME[g.platform]} />
+                {n > 1
+                    ? <button className={`pl-tog ${open ? 'open' : ''}`} onClick={() => setOpen(o => !o)} aria-expanded={open}>{n} sessions<ChevronDown size={12} /></button>
+                    : <span>{approx && '≈ '}{from} – {fmtTime(new Date(last.endMs))}</span>}
+                {g.unlocks > 0 && <><i>·</i><span className="n">{g.unlocks} unlock{g.unlocks !== 1 ? 's' : ''}</span></>}
+            </span>
+            <span className="pl-t">
+                {g.segments.map((sg, i) => <i key={i} className={sg.approx ? 'approx' : ''}
+                    style={{ left: `${sg.left}%`, width: `${sg.width}%`, background: PLATFORM_COLOR[g.platform] }} />)}
+            </span>
+            <b className="pl-e">{fmtMinutes(g.minutes)}</b>
+            {open && <div className="pl-ss anim-fade">
                 {g.sessions.map((s, i) => (
-                    <div key={i} className="psess-row">
-                        <i style={{ background: PLATFORM_COLOR[g.platform] }} />
+                    <div key={i}>
                         <span className="t">{s.approx && '≈ '}{sessTime(s, day)}</span>
-                        <span className="m">{fmtMinutes(Math.round(s.dayMinutes))}</span>
                         <span className="u">{s.unlocks > 0 && <><Trophy size={10} /> {s.unlocks}</>}</span>
+                        <span className="m">{fmtMinutes(Math.round(s.dayMinutes))}</span>
                     </div>
                 ))}
             </div>}
-        </>}
         </div>
     );
 };
 
-// A day's sessions grouped per game (latest played first), with the 24-hour axis on top
+// A day's sessions grouped per game (latest played first)
 const playDayGames = (day, sessions) => {
     const dayStart = keyToDate(day).getTime();
     const dayLen = keyToDate(addDays(day, 1)).getTime() - dayStart;
@@ -572,10 +549,7 @@ const playDayGames = (day, sessions) => {
         g.unlocks += s.unlocks;
         g.sessions.push({ ...s, dayMinutes });
         const a = Math.max(s.startMs, dayStart) - dayStart, b = Math.min(s.endMs, dayStart + dayLen) - dayStart;
-        g.segments.push({
-            left: a / dayLen * 100, width: Math.max(0, b - a) / dayLen * 100, approx: s.approx,
-            title: `${fmtTime(new Date(s.startMs))} – ${fmtTime(new Date(s.endMs))} · ${fmtMinutes(s.minutes)}`,
-        });
+        g.segments.push({ left: a / dayLen * 100, width: Math.max(0, b - a) / dayLen * 100, approx: s.approx });
         byGame.set(key, g);
     }
     return [...byGame.values()].sort((a, b) => b.sessions.at(-1).endMs - a.sessions.at(-1).endMs);
@@ -583,25 +557,8 @@ const playDayGames = (day, sessions) => {
 
 const PlayDay = ({ day, sessions }) => {
     const games = useMemo(() => playDayGames(day, sessions), [day, sessions]);
-    return (
-        <div className="tcard pday">
-            <div className="paxis" aria-hidden="true">
-                <span />
-                <div>{HOUR_TICKS.map((t, i) => <i key={t} style={{ left: `${i * 25}%` }}>{t}</i>)}</div>
-                <span />
-            </div>
-            {games.map(g => <PlayGameRow key={g.key} game={g} day={day} />)}
-        </div>
-    );
+    return games.map(g => <PlayGameRow key={g.key} game={g} day={day} />);
 };
-
-// Sticky day heading of both timelines
-const DayHead = ({ day, children }) => (
-    <div className="tday">
-        <DayLabel day={day} />
-        <span className="tday-meta">{children}</span>
-    </div>
-);
 
 // { day: { count: minutes } } in local days; sessions crossing midnight are split
 const buildPlaytimeHeatmap = (sessions) => {
@@ -625,7 +582,6 @@ const buildPlaytimeHeatmap = (sessions) => {
 // ── Playing view ──────────────────────────────────────────────────────────────
 
 // RA and Steam only (assets/playing.js leaves Xbox out: no playtime)
-const PLATFORM_LABEL = { ra: 'RA', steam: 'Steam' };
 const PLATFORM_RGB = { ra: '229,177,67', steam: '102,192,244' };
 // Group heading colours: in progress blue, fading as the game goes untouched
 const GROUP_COLOR = { playing: '#66c0f4', onhold: '#b8c4ce', drifting: '#8f98a0' };
@@ -661,31 +617,105 @@ const TileCover = ({ game: g }) => {
     );
 };
 
-// The Playing view's groups. Tiles rise in one after another the first time the view fills; after
-// that (a filter tap remounts this) the whole block only fades. Read once per mount: flipping the
-// classes on a mounted block would start its fade again
+// Month names over the 13 week cells, at the week each month starts in
+const weekTicks = () => {
+    const out = [];
+    let last = null;
+    for (let i = 0; i < 13; i++) {
+        const d = keyToDate(addDays(todayKey(), -(12 - i) * 7));
+        if (d.getMonth() !== last && (last !== null || d.getDate() < 15)) out.push({ i, l: d.toLocaleDateString('en-GB', { month: 'short' }) });
+        last = d.getMonth();
+    }
+    return out;
+};
+// 13 weeks of play, oldest first
+const Weeks = ({ g }) => (
+    <span className="rw">
+        {g.weeks.map((v, i) => {
+            const a = weekAlpha(v), ago = 12 - i;
+            return <i key={i} style={a ? { background: `rgba(${PLATFORM_RGB[g.platform]},${a})` } : undefined}
+                title={`${ago === 0 ? 'This week' : `${ago} week${ago !== 1 ? 's' : ''} ago`}: ${v ? fmtMinutes(v) : 'not played'}`} />;
+        })}
+    </span>
+);
+// Whole % of achievements unlocked, null when unknown
+const pctOf = g => g.progress?.total ? Math.floor(g.progress.unlocked / g.progress.total * 100) : null;
+// The average goes first where a row is narrow (.av)
+const facts = g => <>
+    <span>{g.sessions} session{g.sessions !== 1 ? 's' : ''}</span>
+    <i className="av">·</i><span className="av">{fmtMinutes(Math.round(g.minutes / g.sessions))} avg</span>
+    {g.totalMinutes != null && <><i>·</i><span className="cutoff">{fmtTotal(g.totalMinutes)} total</span></>}
+</>;
+// Blurred art behind the page header, first source that loads
+const HeadArt = ({ sources }) => {
+    const [k, setK] = useState(0), [ok, setOk] = useState(false);
+    const key = sources.join();
+    useEffect(() => { setK(0); setOk(false); }, [key]);
+    return <div className="art-bg art-header">{sources[k] && <img key={sources[k]} src={sources[k]} alt="" className={ok ? 'loaded' : ''} onLoad={() => setOk(true)} onError={() => setK(n => n + 1)} />}</div>;
+};
+// The game played last: its art (without any, the icon on the library mosaic), with the progress as the headline
+const PlayingLead = ({ game: g, raArt }) => {
+    const ra = g.platform === 'ra' ? raArt?.[g.gameId] : null;
+    const src = (g.platform === 'steam' ? [`${STEAM_CDN}/${g.gameId}/library_hero.jpg`, g.cover] : [ra?.hero?.url, ra?.grid?.url]).filter(Boolean);
+    const [k, setK] = useState(0);
+    const pct = pctOf(g);
+    return (
+        <a {...gameProps(g.platform, g.gameId, { title: g.name, icon: g.icon })} className="press wide lead">
+            {src[k] ? <img key={k} src={src[k]} alt="" onError={() => setK(n => n + 1)} /> : <img src={g.icon} alt="" className="art-icon" />}
+            <span className="lead-n"><b>{pct ?? '–'}<small>%</small></b>{g.progress ? `${g.progress.unlocked} of ${g.progress.total}` : ''}</span>
+            <span className="lead-in">
+                <span className="lead-m">
+                    {!src[k] && g.icon && <img src={g.icon} alt="" className="lead-i" />}
+                    <span>
+                        <span className="lead-k">Last played · {fmtAgo(g.daysAgo)}</span>
+                        <LogTitle platform={g.platform} name={g.name} />
+                        <span className="lg-s"><img src={PLAT_ICON[g.platform]} alt="" />{facts(g)}</span>
+                    </span>
+                </span>
+                <Weeks g={g} />
+            </span>
+        </a>
+    );
+};
+const PlayingRow = ({ game: g }) => {
+    const pct = pctOf(g);
+    return (
+        <a {...gameProps(g.platform, g.gameId, { title: g.name, icon: g.icon })} className={`rot ${g.group}`} style={{ borderLeftColor: PLATFORM_COLOR[g.platform] }}>
+            <span className="rot-c"><TileCover game={g} /></span>
+            <span className="rot-t"><LogTitle platform={g.platform} name={g.name} />{g.beaten && <span className={BEATEN_CLS}>Beaten</span>}</span>
+            <span className="lg-s"><img src={PLAT_ICON[g.platform]} alt="" />{facts(g)}</span>
+            <Weeks g={g} />
+            <span className="rot-e"><span><b>{pct !== null ? `${pct}%` : '–'}</b></span><span className="gbar"><i style={{ width: `${pct ?? 0}%`, background: '#66c0f4' }} /></span><em>{g.daysAgo === 0 ? 'today' : `${g.daysAgo}d ago`}</em></span>
+        </a>
+    );
+};
+// The Playing view's groups. They rise in one after another the first time the view fills; after that
+// (a filter tap remounts this) the whole block only fades. Read once per mount: flipping the classes
+// on a mounted block would start its fade again
 let playingIntroDone = false;
-const PlayingGroups = ({ games }) => {
+const PlayingGroups = ({ games, raArt }) => {
     const [intro] = useState(() => !playingIntroDone);
     useEffect(() => { playingIntroDone = true; }, []);
-    let n = 0;
+    const ticks = weekTicks();
     return (
-        <div className={`flex flex-col gap-5 ${intro ? '' : 'anim-fade'}`}>
+        <div className={`rots ${intro ? 'stagger' : 'anim-fade'}`}>
             {PLAYING_GROUPS.map(grp => {
                 const list = games.filter(g => g.group === grp.id);
                 if (!list.length) return null;
+                const lead = grp.id === 'playing' ? list[0] : null, rows = lead ? list.slice(1) : list;
                 return (
-                    <section key={grp.id} className="flex flex-col gap-2">
-                        <div className="flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full shrink-0" style={{ background: GROUP_COLOR[grp.id] }} />
-                            <span className="text-[10px] font-semibold uppercase tracking-[0.08em]" style={{ color: GROUP_COLOR[grp.id] }}>{grp.label}</span>
-                            <span className="text-[10px] text-[#546270] tabular-nums">{list.length}</span>
-                            <span className="flex-1 h-px bg-[#2a475e] opacity-40" />
+                    <section key={grp.id} className={`rots-${grp.id}`}>
+                        <div className="flex items-center gap-2 border-b border-[#2a475e] pb-1.5 mb-3">
+                            <span className="w-[3px] h-[14px] rounded-[1px] shrink-0" style={{ background: GROUP_COLOR[grp.id] }} />
+                            <span className="text-[13px] text-white tracking-wide uppercase font-medium">{grp.label}</span>
+                            <span className="text-[12px] text-[#8f98a0] tabular-nums mr-auto">{list.length}</span>
                             {GROUP_RULES[grp.id]}
                         </div>
-                        <div className={`grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-2.5 ${intro ? 'stagger' : ''}`}>
-                            {list.map(g => <PlayingTile key={g.key} game={g} i={intro ? n++ : undefined} />)}
-                        </div>
+                        {lead && <PlayingLead game={lead} raArt={raArt} />}
+                        {rows.length > 0 && <div className="lg rotl">
+                            <div className="rot rot-h" aria-hidden="true"><span className="rw">{ticks.map(t => <em key={t.i} style={{ left: `${t.i / 13 * 100}%` }}>{t.l}</em>)}</span></div>
+                            {rows.map(g => <PlayingRow key={g.key} game={g} />)}
+                        </div>}
                     </section>
                 );
             })}
@@ -693,97 +723,28 @@ const PlayingGroups = ({ games }) => {
     );
 };
 
-const PlayingTile = ({ game: g, i }) => {
-    const isRA = g.platform === 'ra';
-    const { baseTitle, isSubset, tags } = isRA ? parseTitle(g.name) : { baseTitle: g.name };
-    const pct = g.progress?.total ? Math.floor(g.progress.unlocked / g.progress.total * 100) : null;
-    const rgb = PLATFORM_RGB[g.platform];
-    return (
-        <a {...gameProps(g.platform, g.gameId, { title: g.name, icon: g.icon })} style={i != null ? { '--i': i } : undefined}
-            className="press group flex flex-col min-w-0 bg-[#1b2838] border border-[#2a475e] rounded-[2px] overflow-hidden hover:border-[#4c9be8] transition-colors">
-            {/* Steam header art is 460×215: the box matches it so nothing is cropped */}
-            <div className="relative aspect-[460/215] overflow-hidden grid place-items-center bg-[#101214]">
-                <TileCover game={g} />
-                <span className="absolute top-[5px] right-[5px] text-[8px] font-semibold text-white bg-[rgba(16,18,20,0.75)] px-[5px] py-[2px] rounded-[2px] tabular-nums">{fmtAgo(g.daysAgo)}</span>
+// Same boxes
+const PlayingSkeleton = () => (
+    <div className="rots" aria-busy="true">
+        <section className="rots-playing">
+            <div className="flex items-center gap-2 border-b border-[#2a475e] pb-1.5 mb-3 h-[29px]">
+                <span className="shimmer h-3 w-20" /><span className="shimmer h-[19px] w-32 ml-auto" />
             </div>
-            <div className="flex flex-col gap-1.5 px-2 pt-[7px] min-w-0">
-                <div className="flex items-center gap-[5px] min-w-0">
-                    <span className="text-[7px] font-extrabold tracking-[0.04em] uppercase px-[3px] py-[1px] rounded-[2px] shrink-0"
-                        style={{ color: `rgb(${rgb})`, background: `rgba(${rgb},0.1)`, border: `1px solid rgba(${rgb},0.3)` }}>
-                        {PLATFORM_LABEL[g.platform]}
-                    </span>
-                    <span className="text-[11px] font-medium text-[#c6d4df] group-hover:text-white truncate min-w-0 transition-colors" title={g.name}>{baseTitle}</span>
-                    {isSubset && <span className="text-[7px] font-bold uppercase tracking-[0.07em] px-[3px] py-[1px] rounded-[2px] border border-[rgba(229,177,67,0.3)] bg-[rgba(229,177,67,0.1)] text-[#c8a84b] shrink-0">Subset</span>}
-                    {!isSubset && renderTildeTags(tags)}
-                    {g.beaten && <span className={BEATEN_CLS} title="Beaten, still playing it">Beaten</span>}
-                </div>
-                {/* Achievement progress */}
-                <div className="flex items-center gap-1.5 text-[9px] text-[#546270] tabular-nums">
-                    <div className="flex-1 h-1 bg-[#101a24] rounded-[1px] overflow-hidden">
-                        {pct !== null && <div className="h-full" style={{ width: `${pct}%`, background: `rgb(${rgb})` }} />}
-                    </div>
-                    <span className="text-[#c6d4df] font-semibold" title={g.progress ? `${g.progress.unlocked} of ${g.progress.total} achievements` : undefined}>{pct !== null ? `${pct}%` : '–'}</span>
-                </div>
-                {/* 13 weeks of play, oldest first */}
-                <div className="flex flex-col gap-[3px]">
-                    <div className="grid grid-cols-[repeat(13,1fr)] gap-[2px]">
-                        {g.weeks.map((v, i) => {
-                            const a = weekAlpha(v);
-                            const weeksAgo = g.weeks.length - 1 - i;
-                            return <i key={i} className="h-[9px] rounded-[1px]" style={{ background: a ? `rgba(${rgb},${a})` : '#243444' }}
-                                title={`${weeksAgo === 0 ? 'This week' : `${weeksAgo} week${weeksAgo !== 1 ? 's' : ''} ago`}: ${v ? fmtMinutes(v) : 'not played'}`} />;
-                        })}
-                    </div>
-                    <div className="flex items-center gap-[5px] text-[10px] text-[#546270]">
-                        <span>13 weeks ago</span>
-                        <i className="relative flex-1 h-px bg-[#2a3a4a] after:content-[''] after:absolute after:-right-px after:-top-[2px] after:border-l-4 after:border-l-[#2a3a4a] after:border-y-[2.5px] after:border-y-transparent" />
-                        <span>now</span>
-                    </div>
-                </div>
-            </div>
-            {/* Stats: the first two cover the same 13 weeks as the strip */}
-            <div className="mt-1.5 grid grid-cols-3 border-t border-[#1a2535] bg-[#172333]">
-                <div className="col-span-2 pt-1 text-center text-[9px] font-bold text-[#3f5368]">Last 13 weeks</div>
-                <div className="pt-1 text-center text-[9px] font-bold text-[#3f5368] border-l border-[#1a2535]">All time</div>
-                {[
-                    { v: g.sessions ? fmtMinutes(Math.round(g.minutes / g.sessions)) : null, l: 'Avg session' },
-                    { v: g.sessions, l: 'Sessions' },
-                    { v: g.totalMinutes != null ? fmtTotal(g.totalMinutes) : null, l: 'Played', border: true },
-                ].map(({ v, l, border }) => (
-                    <div key={l} className={`flex flex-col items-center gap-px px-0.5 pt-0.5 pb-1.5 min-w-0 ${border ? 'border-l border-[#1a2535]' : ''}`}>
-                        <b className={`text-[10px] font-semibold tabular-nums whitespace-nowrap ${v == null ? 'text-[#323f4c]' : 'text-[#c6d4df]'}`}>{v ?? '–'}</b>
-                        <span className="text-[9px] font-bold text-[#546270] whitespace-nowrap">{l}</span>
+            <div className="lead shimmer" />
+            <div className="lg rotl">
+                <div className="rot rot-h" />
+                {[...Array(7)].map((_, i) => (
+                    <div key={i} className="rot sk">
+                        <span className="rot-c shimmer" />
+                        <span className="rot-t"><span className="lg-t"><span className="shimmer h-2.5" style={{ width: `${45 + (i % 3) * 15}%` }} /></span></span>
+                        <span className="lg-s"><span className="shimmer h-2 w-40" /></span>
+                        <span className="rw">{[...Array(13)].map((_, k) => <i key={k} />)}</span>
+                        <span className="rot-e"><span className="shimmer h-[34px] w-full" /></span>
                     </div>
                 ))}
             </div>
-        </a>
-    );
-};
-
-// Same boxes as a group section of PlayingTiles (heading line; cover, 76px body, 56px stats band)
-const PlayingSkeleton = () => (
-    <section className="flex flex-col gap-2">
-        <div className="flex items-center gap-2 h-5">
-            <span className="shimmer w-2 h-2 rounded-full shrink-0" />
-            <span className="shimmer h-2.5 w-16 rounded" />
-            <span className="flex-1 h-px bg-[#2a475e] opacity-40" />
-            <span className="shimmer h-[19px] w-28 rounded-[2px]" />
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-2.5">
-            {[...Array(8)].map((_, i) => (
-                <div key={i} className="flex flex-col bg-[#1b2838] border border-[#2a475e] rounded-[2px] overflow-hidden">
-                    <div className="shimmer aspect-[460/215]" style={{ borderRadius: 0 }} />
-                    <div className="flex flex-col justify-center gap-2 px-2 h-[76px]">
-                        <div className="shimmer h-2.5 rounded" style={{ width: `${55 + (i % 3) * 15}%` }} />
-                        <div className="shimmer h-1 rounded" />
-                        <div className="shimmer h-[9px] rounded" />
-                        <div className="shimmer h-2 w-full rounded opacity-60" />
-                    </div>
-                    <div className="shimmer mt-1.5 h-[56px]" style={{ borderRadius: 0, opacity: 0.6 }} />
-                </div>
-            ))}
-        </div>
-    </section>
+        </section>
+    </div>
 );
 
 // Shared fetch for loadPlaying: one request per file, missing files resolve to null
@@ -833,6 +794,13 @@ const App = () => {
         return !o;
     });
 
+    // Desktop: the summary has a column of its own beside the log and is always open there
+    const [rail, setRail] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
+    useEffect(() => {
+        const mq = window.matchMedia('(min-width: 1024px)'), on = () => setRail(mq.matches);
+        mq.addEventListener('change', on);
+        return () => mq.removeEventListener('change', on);
+    }, []);
     const switchView = (next) => {
         setView(next);
         setSelectedDay(null);
@@ -883,6 +851,7 @@ const App = () => {
         if (!sw || !window.ResizeObserver) return;
         const ro = new ResizeObserver(() => placeThumb(true));
         ro.observe(sw);
+        for (const b of sw.querySelectorAll('button')) ro.observe(b);   // their own size settles later than the switch's
         return () => ro.disconnect();
     }, []);
 
@@ -1009,6 +978,11 @@ const App = () => {
         return merged;
     }, [view, filter, raHeatmap, steamHeatmap, xboxHeatmap, raPlayHeatmap, steamPlayHeatmap]);
 
+    // A month's whole total (or the picked day's), whatever part of it is on screen
+    const fmtMonth = (m) => {
+        const n = selectedDay ? heatmapData[selectedDay]?.count ?? 0 : Object.entries(heatmapData).reduce((a, [k, d]) => k.startsWith(m) ? a + d.count : a, 0);
+        return view === 'playtime' ? <b>{fmtTotal(n)}</b> : <><b>{n}</b> unlock{n !== 1 ? 's' : ''}</>;
+    };
     // Tooltip and streak-circle text for a day
     const describeDay = (key) => {
         const d = heatmapData[key];
@@ -1197,8 +1171,13 @@ const App = () => {
         { id: 'xbox',  label: 'Xbox' },
     ], [view]);
 
-    // Header counts: a plain line, not chips (only filters look tappable)
-    const pill = "text-[12px] text-[#8f98a0] whitespace-nowrap";
+    // The latest played game's art, blurred behind the header like the hub's and the profiles'
+    const headArt = useMemo(() => {
+        const s = [...sessions.ra, ...sessions.steam].sort((a, b) => b.endMs - a.endMs)[0];
+        if (!s) return [];
+        return (s.platform === 'steam' ? [`${STEAM_CDN}/${s.gameId}/library_hero.jpg`, steamHeaders?.[s.gameId], `${STEAM_CDN}/${s.gameId}/header.jpg`]
+            : [raArt?.[s.gameId]?.hero?.url, raArt?.[s.gameId]?.grid?.url]).filter(Boolean);
+    }, [sessions, raArt, steamHeaders]);
 
     return (
         <div className="bg-[#171a21] text-[#c6d4df] min-h-screen flex flex-col font-sans selection:bg-[#66c0f4] selection:text-[#171a21]">
@@ -1222,62 +1201,40 @@ const App = () => {
             </div>
 
             {/* Header */}
-            <header className="bg-[#1b2838] border-b border-[#2a475e] px-4 md:px-8 pt-8 pb-5 md:pt-5 shadow-md">
-                <div className="max-w-5xl mx-auto">
-                    <div className="flex items-center gap-3 mb-3 flex-wrap">
-                        <span className="w-[3px] h-6 bg-[#66c0f4] rounded-[1px] shrink-0" />
-                        <h1 className="text-2xl md:text-[26px] text-white font-medium tracking-wide leading-none flex items-center gap-3">
-                            <Activity size={22} className="text-[#66c0f4]" /> Activity
-                        </h1>
+            <header className="ahead">
+                <HeadArt sources={headArt} />
+                <div className="ahead-in">
+                    <div className="ahead-row">
+                        <h1><Activity size={20} className="text-[#66c0f4]" /> Activity</h1>
+                        {shareWeek && view !== 'playing' && (
+                            <button className="share-btn anim-fade" aria-label="Share the last 7 days"
+                                onClick={() => import('../assets/share.js').then(m => m.openShare({ kind: 'recap', recap: shareWeek }))}><Share2 size={14} /></button>
+                        )}
                         {/* View switch */}
                         {/* Its own full-width row on mobile (three segments don't fit beside the title) */}
-                        <div ref={switchRef} className="relative grid grid-cols-3 basis-full md:flex md:basis-auto p-[2px] rounded-[3px] border border-[#2a475e] bg-[#101214] md:ml-auto" role="tablist">
+                        <div ref={switchRef} className="relative grid grid-cols-3 aswitch md:flex p-[2px] rounded-[3px] border border-[#2a475e] bg-[rgba(16,18,20,0.75)]" role="tablist">
                             {thumb && <span ref={thumbRef} aria-hidden="true" className={`seg-thumb ${thumb.still ? 'still' : ''}`} style={{ transform: `translate(${thumb.x}px, ${thumb.y}px)`, width: thumb.w, height: thumb.h }} />}
                             {[['playtime', 'Playtime', Clock], ['achievements', 'Unlocks', Trophy], ['playing', 'Playing', Gamepad2]].map(([id, label, Icon]) => (
                                 <button key={id} role="tab" data-view={id} aria-selected={view === id} onClick={() => pickView(id)}
                                     className={`relative flex items-center justify-center gap-1.5 text-[12.5px] font-medium px-3 py-2 md:py-1.5 rounded-[2px] transition-colors ${
-                                        view === id ? `text-white ${thumb ? '' : 'bg-[#2a475e]'}` : 'text-[#546270] hover:text-[#c6d4df]'
+                                        view === id ? `text-white ${thumb ? '' : 'bg-[#2a475e]'}` : 'text-[#8f98a0] hover:text-[#c6d4df]'
                                     }`}>
                                     <Icon size={12} /> {label}
                                 </button>
                             ))}
                         </div>
                     </div>
-                    {view === 'playing' && !playing && (
-                        <div className="flex flex-wrap gap-2">
-                            {[78, 70, 74, 92].map((w, i) => <span key={i} className="shimmer h-[19px] rounded-[2px]" style={{ width: w }} />)}
-                        </div>
-                    )}
-                    {view === 'playing' && playing && (
-                        <div key="playing-pills" className="flex flex-wrap gap-x-4 gap-y-1 anim-fade">
-                            {PLAYING_GROUPS.map(grp => (
-                                <span key={grp.id} className={pill}>
-                                    <span className={grp.id === 'playing' ? 'text-[#66c0f4]' : 'text-[#c6d4df]'}>{playing.groups[grp.id]?.length ?? 0}</span> {grp.label}
-                                </span>
-                            ))}
-                            <span className={pill}>Last 13 weeks</span>
-                        </div>
-                    )}
                 </div>
             </header>
 
-            <main className="max-w-5xl mx-auto px-4 md:px-8 py-6 flex-1 w-full flex flex-col gap-6">
+            <main className="amain-w mx-auto px-4 md:px-8 pt-4 pb-6 flex-1 w-full flex flex-col gap-6">
 
                 {/* Stable wrapper the swipe moves (the keyed view inside is replaced on every switch) */}
                 <div ref={viewWrapRef}>
                 {view === 'playing' ? (
                     // Games in rotation: no heatmap, it's about games, not days
                     <div key="playing" className={`${swipeDir === 'swipe' ? '' : 'anim-in'} flex flex-col gap-4`}>
-                        <div className="flex items-center gap-2 flex-wrap border-b border-[#2a475e] pb-1.5">
-                            <span className="w-[3px] h-[14px] bg-[#66c0f4] rounded-[1px] shrink-0" />
-                            <span className="text-[13px] text-white tracking-wide uppercase font-medium">In Rotation</span>
-                        </div>
-                        <div className="crits -mt-2">
-                            <span className="crit"><Gamepad2 />Unfinished</span>
-                            <span className="crit"><Hourglass /><b>1h+</b> played</span>
-                            <span className="crit"><Clock />Last <b>13</b> weeks</span>
-                        </div>
-                        <div className="frow -mt-1" role="group" aria-label="Platform">
+                        <div className="frow" role="group" aria-label="Platform">
                             {filters.map(f => (
                                 <button key={f.id} onClick={() => setFilter(f.id)} aria-pressed={filter === f.id}
                                     className={`fchip ${filter === f.id ? 'on' : ''}`}>{f.label}</button>
@@ -1289,33 +1246,30 @@ const App = () => {
                             playingShown.length === 0 ? (
                                 <div key={filter} className="text-[#8f98a0] text-[11px] py-4 italic text-center anim-fade">No games in rotation.</div>
                             ) : (
-                                // One section per group; a group with no games is left out (its count stays in the header pills)
-                                <PlayingGroups key={filter} games={playingShown} />
+                                // One section per group; a group with no games is left out
+                                <PlayingGroups key={filter} games={playingShown} raArt={raArt} />
                             )
                         )}
                     </div>
                 ) : (
                     // Fades in on each Unlocks/Playtime switch
-                    <div key={view} className={`${swipeDir === 'swipe' ? '' : 'anim-in'} flex flex-col gap-4`}>
+                    <div key={view} className={`${swipeDir === 'swipe' ? '' : 'anim-in'} acols`}>
                         {/* The platform filter drives everything below it */}
                         <div className="frow" role="group" aria-label="Platform">
                             {filters.map(f => (
                                 <button key={f.id} onClick={() => { setFilter(f.id); setSelectedDay(null); }} aria-pressed={filter === f.id}
                                     className={`fchip ${filter === f.id ? 'on' : ''}`}>{f.label}</button>
                             ))}
-                            {shareWeek && (
-                                <button className="share-btn ml-auto anim-fade" aria-label="Share the last 7 days" title="Share the last 7 days"
-                                    onClick={() => import('../assets/share.js').then(m => m.openShare({ kind: 'recap', recap: shareWeek }))}>
-                                    <Share2 size={14} />
-                                </button>
+                            {selectedDay && (
+                                <button onClick={() => setSelectedDay(null)} className="ml-auto fchip on anim-fade">{fmtDay(selectedDay, { day: 'numeric', month: 'short' })} ✕</button>
                             )}
                         </div>
 
                         {/* Not re-keyed on the filter: its numbers roll and its bars move to the new values instead */}
-                        {loading || (view === 'playtime' && !playtime) ? <SummarySkeleton /> : (
-                            <div className="anim-fade">
+                        {loading || (view === 'playtime' && !playtime) ? <div className="arail"><SummarySkeleton open={rail || undefined} /></div> : (
+                            <div className="anim-fade arail">
                                 <SummaryCard
-                                    open={summaryOpen}
+                                    open={summaryOpen || rail}
                                     onToggle={toggleSummary}
                                     headline={{ recent: <Roll id={`act:${view}:recent`} value={recentTotal} fmt={view === 'playtime' ? fmtTotal : undefined} />, l: view === 'playtime' ? 'Played' : 'Unlocks', year: summaryStats[0].v, games: <Roll id={`act:${view}:games`} value={recentGames} />, gamesN: recentGames }}
                                     stats={summaryStats}
@@ -1323,8 +1277,6 @@ const App = () => {
                                     filter={filter}
                                     streakInfo={streakInfo}
                                     minLabel={view === 'playtime' ? `${PLAYTIME_STREAK_MIN} min+ a day` : null}
-                                    selectedDay={selectedDay}
-                                    onClear={() => setSelectedDay(null)}
                                     recent={slim => <RecentDays slim={slim} streakInfo={streakInfo} heatmapData={heatmapData} cellLabel={cellLabel} describe={describeDay}
                                         selectedDay={selectedDay} onSelectDay={setSelectedDay} />}
                                     heatmap={<Heatmap heatmapData={heatmapData} filter={filter} selectedDay={selectedDay} onSelectDay={setSelectedDay} describe={describeDay} />}
@@ -1332,50 +1284,35 @@ const App = () => {
                             </div>
                         )}
 
-                        {/* Section title + what's listed */}
-                        <div className="flex items-center gap-2 border-b border-[#2a475e] pb-1.5 mt-2">
-                            <span className="w-[3px] h-[14px] bg-[#66c0f4] rounded-[1px] shrink-0" />
-                            <span className="text-[13px] text-white tracking-wide uppercase font-medium">{view === 'playtime' ? 'Play Sessions' : 'Recent Unlocks'}</span>
-                            {selectedDay && (
-                                <button onClick={() => setSelectedDay(null)} className="ml-auto fchip on anim-fade" style={{ height: 22 }}>
-                                    {fmtDay(selectedDay, { day: '2-digit', month: 'short' })} ✕
-                                </button>
-                            )}
-                        </div>
-
+                        <div className="alist">
                         {/* Timeline */}
                         {view === 'playtime' ? (
-                            !playtime || loading ? <TimelineSkeleton /> : playGroups.length === 0 ? (
+                            !playtime || loading ? <LogSkeleton /> : playGroups.length === 0 ? (
                                 <div key={`${filter}-${selectedDay}`} className="text-[#8f98a0] text-[11px] py-4 italic text-center anim-fade">No play sessions found.</div>
                             ) : (
-                                <div key={`${filter}-${selectedDay}`} className="flex flex-col gap-4">
-                                    {playGroups.slice(0, selectedDay ? undefined : visibleDays).map(({ day, minutes, sessions: daySessions }, i) => (
-                                        <section key={day} className="anim-fade seq" style={seq(i)}>
-                                            <DayHead day={day}>
-                                                <b>{fmtMinutes(minutes)}</b> · {new Set(daySessions.map(s => `${s.platform}-${s.gameId}`)).size} game{new Set(daySessions.map(s => `${s.platform}-${s.gameId}`)).size !== 1 ? 's' : ''}
-                                            </DayHead>
-                                            <PlayDay day={day} sessions={daySessions} />
-                                        </section>
+                                <div key={`${filter}-${selectedDay}`} className="lgs anim-fade">
+                                    {byMonth(playGroups.slice(0, selectedDay ? undefined : visibleDays)).map(({ m, days }) => (
+                                        <LogMonth key={m} m={m} scale total={fmtMonth(m)}>
+                                            {days.map(({ day, minutes, sessions: ds, i }) => (
+                                                <LogDay key={day} day={day} style={seq(i)} total={new Set(ds.map(s => `${s.platform}-${s.gameId}`)).size > 1 ? fmtMinutes(minutes) : null}><PlayDay day={day} sessions={ds} /></LogDay>
+                                            ))}
+                                        </LogMonth>
                                     ))}
                                 </div>
                             )
-                        ) : loading ? <TimelineSkeleton /> : groups.length === 0 ? (
+                        ) : loading ? <LogSkeleton /> : groups.length === 0 ? (
                             <div key={`${filter}-${selectedDay}`} className="text-[#8f98a0] text-[11px] py-4 italic text-center anim-fade">No achievements found.</div>
                         ) : (
-                            <div key={`${filter}-${selectedDay}`} className="flex flex-col gap-4">
-                                {groups.map(({ day, achCount, sessions }, i) => {
-                                    const games = new Set(sessions.map(s => `${s.platform}-${s.gameId}`)).size;
-                                    return (
-                                        <section key={day} className="anim-fade seq" style={seq(i)}>
-                                            <DayHead day={day}>
-                                                <b>{achCount}</b> unlock{achCount !== 1 ? 's' : ''}{games > 1 ? ` · ${games} games` : ''}
-                                            </DayHead>
-                                            <div className="flex flex-col gap-2">
+                            <div key={`${filter}-${selectedDay}`} className="lgs anim-fade">
+                                {byMonth(groups).map(({ m, days }) => (
+                                    <LogMonth key={m} m={m} total={fmtMonth(m)}>
+                                        {days.map(({ day, achCount, sessions, i }) => (
+                                            <LogDay key={day} day={day} style={seq(i)} total={sessions.length > 1 ? <><Trophy size={9} />{achCount}</> : null}>
                                                 {sessions.map(session => <GameSession key={session.achs[0].id} session={session} raArt={raArt} steamHeaders={steamHeaders} />)}
-                                            </div>
-                                        </section>
-                                    );
-                                })}
+                                            </LogDay>
+                                        ))}
+                                    </LogMonth>
+                                ))}
                             </div>
                         )}
 
@@ -1383,6 +1320,7 @@ const App = () => {
                         {!loading && hasMore && (view === 'achievements' || !selectedDay) && (
                             <div ref={sentinelRef} className="py-4" />
                         )}
+                        </div>
                     </div>
                 )}
                 </div>

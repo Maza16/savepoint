@@ -228,8 +228,9 @@ export { Fragment };
 
 const sk = (style, cls = '') => h('div', { className: `shimmer ${cls}`, style: { borderRadius: 2, ...style } });
 
-export function SummarySkeleton() {
-  if (!initialOpen()) {
+// open: as the card will be (default: the remembered choice)
+export function SummarySkeleton({ open = initialOpen() } = {}) {
+  if (!open) {
     return h('section', { className: 'asum closed', 'aria-busy': true },
       h('div', { className: 'asum-fold' },
         h('div', { className: 'afold-stats' },

@@ -2,7 +2,7 @@
 
 ## v26.12.24
 
-The hub's lower half is shorter on the phone, and the desktop hub is laid out again
+The hub's lower half and the whole Activity page are laid out again, shorter on the phone and wider on desktop
 
 ### Hub
 
@@ -15,6 +15,17 @@ The hub's lower half is shorter on the phone, and the desktop hub is laid out ag
   The Profile tab goes to the same pages. On desktop it's one small card.
 - improved: **Backlog** moves to the main column on desktop
   Your next game sits beside the two after it, with their notes.
+
+### Activity
+
+- improved: **Playtime** and **Unlocks** are one log per month
+  The date stays on the left and the month on top while you scroll, with the month's total. The page is about a third shorter on the phone.
+- improved: **Playing** opens with your last played game
+  The others are rows under one month scale, so you can compare which are going cold.
+- improved: **Summary** always shows beside the log on desktop
+- improved: **Heatmap** fits the phone without scrolling sideways
+- fix: **Last 14 days** numbers are big and coloured again
+- fix: **Unlocks** no longer lose a game's art when its Steam banner has moved
 
 ## v26.12.23
 

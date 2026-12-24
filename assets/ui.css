@@ -372,6 +372,10 @@ button.grow:hover { background: #253444; }
 .pk-heat { height: 118px; border-radius: 3px; }
 .pk-sum { height: 74px; border-radius: 3px; }
 .pk-tl { display: flex; align-items: center; gap: 10px; }
+.pk-log { background: #1b2838; border: 1px solid #22344a; border-radius: 2px; overflow: hidden; }
+.pk-log-h { height: 28px; background: #22344a; }
+.pk-log .grow { border: 0; border-top: 1px solid #1a2535; border-radius: 0; }
+.pk-lead { height: 148px; border-radius: 2px; }
 .pk-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 
 /* ── Profile Overview ───────────────────────────────────────────────────────────────
@@ -647,7 +651,8 @@ a.crit:hover { color: #fff; border-color: #3d6a8a; }
 .astats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .astat { display: flex; flex-direction: column; min-width: 0; }
 .astat b { font-size: 22px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.astat span { font-size: 11px; color: #8f98a0; margin-top: 3px; }
+/* direct child only: a rolling number (Roll) is a span inside the <b> */
+.astat > span { font-size: 11px; color: #8f98a0; margin-top: 3px; }
 .astat em { font-style: normal; font-size: 10.5px; color: #546270; }
 .split { margin-top: 14px; display: flex; flex-direction: column; gap: 7px; }
 .split-bar { display: flex; gap: 2px; height: 6px; border-radius: 3px; overflow: hidden; background: #101214; }
