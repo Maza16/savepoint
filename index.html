@@ -44,7 +44,7 @@
     }
     /* Playing tiles and Series cards rise in one after another on arrival (--i set per item, 40ms apart,
        capped at 5); the link bar under each follows once they're in */
-    #playing-list > *, #series-list > *, #nextup-list > *, #otd-list > *, #bl-list > * {
+    #playing-list > *, #series-list > *, #nextup-list > *, #otd-card > *, #otd-list > *, #bl-list > * {
       animation: motion-in 220ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
       animation-delay: calc(min(var(--i, 0), 5) * 40ms);
     }
@@ -57,7 +57,7 @@
     @media (prefers-reduced-motion: reduce) {
       a[data-game]:active { transform: none; }
       /* fades stay, shorter (motion.css) */
-      #playing-list > *, #series-list > *, #nextup-list > *, #otd-list > *, #bl-list > * { animation: motion-fade 150ms ease-out backwards; animation-delay: 0s; }
+      #playing-list > *, #series-list > *, #nextup-list > *, #otd-card > *, #otd-list > *, #bl-list > * { animation: motion-fade 150ms ease-out backwards; animation-delay: 0s; }
       #playing-more, #series-more, #nextup-foot > * { animation-delay: 0s; }
       #nextup-foot > * { animation-duration: 150ms; }
       #completions-strip, #analytics-strip, #activity-section, #playing-more, #series-more,
@@ -137,35 +137,64 @@
 
     /* Mobile: flatten platform cards to header + stats only */
     @media (max-width: 767px) {
-      #completions-strip, #analytics-strip { display: none !important; }
+      #completions-strip, #analytics-strip, .platcard { display: none !important; }
       .activity-view-all { display: none !important; }
 
       /* Recent activity: 4 rows on a phone (the bar under it leads to the rest) */
       [data-activity-extra] { display: none !important; }
     }
 
-    /* Recent activity: one row per game per day, under a day label */
-    .aday { padding: 6px 12px 5px; font-size: 11px; font-weight: 600; color: #8f98a0; background: #172333; border-bottom: 1px solid #22344a; }
-    .aday:not(:first-child) { border-top: 1px solid #22344a; }
+    /* A game row: icon, title, facts (Next up) */
     .arow { display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px 10px 10px; border-left: 3px solid; text-decoration: none; transition: background-color 150ms; }
     .arow + .arow { border-top: 1px solid #1a2535; }
     .arow:hover { background: #1e2d3a; }
-    .arow.done { background: linear-gradient(90deg, rgba(229,177,67,0.09), rgba(229,177,67,0) 60%); }
     .aicon { width: 40px; height: 40px; flex-shrink: 0; border-radius: 2px; border: 1px solid #101214; background: #101214; object-fit: cover; image-rendering: pixelated; }
     .amain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
     .atitle { display: flex; align-items: center; gap: 6px; min-width: 0; }
     .atitle .t { min-width: 0; font-size: 13px; font-weight: 500; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .atitle .when { margin-left: auto; padding-left: 6px; flex-shrink: 0; font-size: 11px; color: #546270; font-variant-numeric: tabular-nums; }
     .atag { flex-shrink: 0; font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; padding: 1px 4px; border: 1px solid; border-radius: 2px; }
     .asubset { flex-shrink: 1; min-width: 0; font-size: 11px; color: #c8a84b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .asub { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #8f98a0; white-space: nowrap; }
     .asub img { width: 12px; height: 12px; object-fit: contain; }
     .asub .n { color: #e5b143; }
     .asub i { font-style: normal; color: #3d5060; }
-    .astrip { display: flex; align-items: center; gap: 3px; min-width: 0; margin-top: 2px; }
-    .astrip img { width: 22px; height: 22px; flex-shrink: 0; border-radius: 2px; border: 1px solid #101214; background: #101214; object-fit: cover; }
-    .astrip .more { flex-shrink: 0; font-size: 10px; color: #8f98a0; padding: 0 2px; }
-    .astrip .last { min-width: 0; margin-left: 5px; font-size: 11px; color: #c6d4df; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* A log row (Recent activity, On this day; logRow()): the day or year in a narrow column of its own, icon, title
+       over facts, badges. It lays itself out by its list's width, not the screen's (phone, tablet, main column, rail):
+       under 500px badges sit beside the facts; from 500px badges and time have columns; from 640px highlights are
+       chips, below that an icon after the facts */
+    #activity-feed, #otd-list { container-type: inline-size; }
+    .lrow { display: grid; grid-template-columns: 34px 34px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 3px; align-items: center; padding: 8px 12px 8px 7px; border-left: 3px solid; text-decoration: none; transition: background-color 150ms; }
+    .lrow + .lrow { border-top: 1px solid #1a2535; }
+    .lrow + .lrow.first { border-top-color: #2a475e; }
+    .lrow.done { background: linear-gradient(90deg, rgba(229,177,67,0.09), rgba(229,177,67,0) 60%); }
+    .l-d { grid-row: 1 / 3; display: flex; flex-direction: column; align-items: center; gap: 3px; font: 700 14px/1 Oxanium, 'Segoe UI', Arial, sans-serif; color: #c6d4df; font-variant-numeric: tabular-nums; }
+    .l-d.y { font-size: 13px; }
+    .l-d small { font: 600 9px/1 'Segoe UI', Arial, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: #8f98a0; }
+    .lrow .aicon { grid-row: 1 / 3; width: 34px; height: 34px; image-rendering: auto; }
+    .lrow .atitle { grid-column: 3 / -1; }
+    .lrow .asub { grid-column: 3; min-width: 0; height: 18px; overflow: hidden; }
+    .lrow .asub > span { flex-shrink: 0; } .lrow .asub > .cutoff { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .l-ic { display: inline-flex; gap: 3px; color: #e5b143; } .l-ic svg { width: 12px; height: 12px; }
+    .l-b { grid-column: 4; display: flex; align-items: center; gap: 3px; }
+    .l-b img, .ycard .b img { width: 18px; height: 18px; flex-shrink: 0; border-radius: 2px; border: 1px solid #101214; background: #101214; object-fit: cover; }
+    .l-b i { display: none; font-style: normal; font-size: 10px; color: #8f98a0; padding-left: 2px; }
+    .l-hl, .l-w { display: none; }
+    @container (max-width: 344px) { .l-b { display: none; } }
+    @container (max-width: 399px) { .l-b img:nth-of-type(n+3) { display: none; } .l-b i.m2 { display: inline; } }
+    @container (min-width: 400px) and (max-width: 499px) { .l-b img:nth-of-type(n+5) { display: none; } .l-b i.m4 { display: inline; } }
+    @container (min-width: 500px) {
+      .lrow { grid-template-columns: 38px 36px minmax(0, 1fr) auto auto 38px; column-gap: 12px; padding-left: 9px; }
+      .lrow .aicon { width: 36px; height: 36px; }
+      .lrow .atitle { grid-column: 3; }
+      .l-b { grid-column: 5; grid-row: 1 / 3; } .l-b img { width: 22px; height: 22px; } .l-b i.m6 { display: inline; }
+      .l-w { display: block; grid-column: 6; grid-row: 1 / 3; text-align: right; font-size: 11px; color: #546270; font-variant-numeric: tabular-nums; }
+    }
+    @container (min-width: 760px) {
+      .l-ic { display: none; }
+      .l-hl { grid-column: 4; grid-row: 1 / 3; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+      .l-hl .crit { height: 19px; font-size: 10.5px; white-space: nowrap; }
+    }
+    @media (hover: hover) and (pointer: fine) { .lrow:hover { background: #1e2d3a; } }
 
     /* Header icon buttons after "Last change" */
     .hub-sub { display: flex; align-items: center; flex-wrap: wrap; }   /* text and icons centred on each other */
@@ -178,12 +207,6 @@
     .hub-icons > .spin svg { animation: hub-spin 700ms linear infinite; }
     @keyframes hub-spin { to { transform: rotate(360deg); } }
     @media (min-width: 768px) { .hub-icons > .md\:hidden { display: none; } }
-
-    /* Hub series cards (.scard in assets/ui.css): phone 3 without the icon strip, desktop 4 in two columns */
-    @media (max-width: 767px) {
-      .hub-slist .sicons { display: none; }
-      .hub-slist .hub-desk { display: none; }
-    }
 
     /* Playing's tiles: four in a row from 768px; on a phone one row that scrolls sideways, every Playing game in it.
        It's cut off at the column's edges, in line with the bar below. About 2.3 tiles show, so the cut one says
@@ -226,7 +249,7 @@
     #otd-section { scroll-margin-top: 16px; }
     @media (min-width: 1024px) { #otd-hook { display: none !important; } .hub-links:not(.has-mc) { display: none; } }
     @media (prefers-reduced-motion: reduce) { .hub-links > a:active { transform: none; } }
-    /* Phone and tablet order: Playing, Next up, Recent activity, On this day, Series, Platforms. Series follows
+    /* Phone and tablet order: Playing, Next up, Backlog, Recent activity, On this day, Series (Platforms from 768px). Series follows
        On this day, which has only a top margin */
     @media (max-width: 1023px) { #series-section { margin-top: 2rem; } }
     .hub-go { margin-left: auto; flex-shrink: 0; display: flex; align-items: center; gap: 3px; color: #66c0f4; font-weight: 600; white-space: nowrap; transition: color 0.15s; }
@@ -244,9 +267,8 @@
     .am-wide { display: none; }
     @media (min-width: 768px) { .am-wide { display: inline; } }
 
-    /* Highlights on Recent activity rows: a short fact as a chip under the numbers, only where it's true */
-    .ahl { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 1px; }
-    .ahl .crit { height: 19px; font-size: 10.5px; white-space: nowrap; }
+
+
 
     /* Next up (data/hub/next-up.json): sets 60%+ done, newest unlock first, rows like the feed's with what's left
        and a progress bar; under them the record chase (finished this year vs the best year, one cell a game) and
@@ -278,8 +300,7 @@
 
     /* Backlog (data/steam/backlog.json, hand-ordered in the admin): the first game not finished as an art card
        (hero art, note, hours, time played), #2 and #3 as numbered rows, then a bar to the Steam Backlog tab.
-       Phone: a section after Next up. Desktop: a smaller card in the rail under Next up (placeRailCards), its
-       rows without the notes (cut to a few words at 340px) */
+       Phone: a section after Next up. Desktop: in the main column under Playing, the card beside the two rows */
     .bl-card { position: relative; display: block; height: 132px; border: 1px solid #2a475e; border-radius: 2px; overflow: hidden; background: #101214; text-decoration: none; }
     .bl-card > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; max-width: none; }
     .bl-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(23,26,33,.94) 0%, rgba(23,26,33,.75) 45%, rgba(23,26,33,.1) 100%); }
@@ -304,20 +325,50 @@
     #bl-more b { color: #c6d4df; font-weight: 600; font-variant-numeric: tabular-nums; }
     #bl-more:empty { display: none; }
     @media (hover: hover) and (pointer: fine) { .bl-r:hover .bl-rt, .bl-card:hover .bl-t { color: #66c0f4; } #bl-more:hover { background: #1b2838; } }
-    /* On this day: per earlier year a day-label bar ("2017 · 9 years ago") over one feed row; in the rail the year
-       sits in the row instead and the strip keeps 6 badges */
-    .otd-y { display: flex; align-items: baseline; gap: 8px; }
-    .otd-y b { color: #c6d4df; font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums; }
-    .otd-y span { color: #546270; font-weight: 400; }
-    .otd-yr, .otd-ago, .astrip .more.m6 { display: none; }
+    /* On this day: the year with the most unlocks as a card, its year the picture's headline (a memory, so it looks
+       unlike Backlog's Play next card), the other years as log rows with the year in the day column */
+    .ycard { position: relative; display: block; height: 132px; margin-bottom: 6px; border: 1px solid #2a475e; border-radius: 2px; overflow: hidden; background: #101214; text-decoration: none; }
+    .ycard > img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: center 30%; }
+    .ycard > img.px { image-rendering: pixelated; }
+    .ycard::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(23,26,33,.92), rgba(23,26,33,.66) 50%, rgba(23,26,33,.4)), linear-gradient(0deg, rgba(23,26,33,.7), transparent 55%); }
+    .ycard > span { position: absolute; z-index: 1; }
+    .ycard .yr { right: 12px; top: 12px; text-align: right; font-size: 11px; font-weight: 600; color: #c6d4df; text-shadow: 0 2px 14px rgba(0,0,0,.55); }
+    .ycard .yr b { display: block; margin-bottom: 9px; font: 700 58px/.8 Oxanium, 'Segoe UI', Arial, sans-serif; letter-spacing: -.02em; color: #fff; }
+    .ycard .in { left: 12px; right: 12px; bottom: 11px; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .ycard .atitle { max-width: calc(100% - 172px); flex-wrap: wrap; gap: 2px 6px; }
+    .ycard .atitle .t { font-size: 16px; font-weight: 600; line-height: 1.2; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .ycard .asub { font-size: 11.5px; color: #c6d4df; }
+    .ycard .b { display: flex; align-items: center; gap: 3px; min-width: 0; font-size: 11px; color: #c6d4df; }
+    .ycard .b img { width: 20px; height: 20px; }
+    .ycard .b i { font-style: normal; font-size: 10px; color: #8f98a0; padding-left: 2px; }
+    .ycard .b span { min-width: 0; margin-left: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #otd-list:empty { display: none; }
+    /* Series on a phone: rows in one list, a banner each (cards from 768px) */
+    .srow { display: none; }
+    @media (max-width: 767px) {
+      .hub-slist { display: block; background: #1b2838; border: 1px solid #2a475e; border-radius: 2px; overflow: hidden; }
+      .hub-slist .scard { display: none; }
+      .srow { display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 7px; border-left: 3px solid #2a475e; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: transform 120ms ease-out; }
+      .srow:active { transform: scale(0.985); }
+      .srow + .srow { border-top: 1px solid #1a2535; }
+      .srow > img, .srow > .skeleton { width: 74px; height: 35px; flex-shrink: 0; object-fit: cover; border-radius: 2px; border: 1px solid #101214; background-color: #101214; }
+      .sr-m { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+      .sr-t { font-size: 13px; font-weight: 500; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .sr-s { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #8f98a0; white-space: nowrap; }
+      .sr-e { width: 62px; flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; }
+      .sr-e > span { display: flex; justify-content: space-between; align-items: baseline; font-size: 10.5px; color: #8f98a0; font-variant-numeric: tabular-nums; }
+      .sr-e b { font-size: 13px; font-weight: 600; color: #e5b143; }
+      .sr-e .gbar { height: 4px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .srow:active { transform: none; } }
     .aicon.sm { image-rendering: auto; }
 
     /* Wide screens: main column + rail */
     @media (min-width: 1024px) {
-      /* Next up and On this day as rail cards, like Completions and Analytics: icon, small title, pill, lines */
-      .hub-rail #nextup-section, .hub-rail #otd-section, .hub-rail #bl-section { margin: 12px 0 0; padding: 12px 14px; background: #1b2838; border: 1px solid #2a475e; border-radius: 2px; }
+      /* Next up and On this day as rail cards (Backlog stays in the main column), like Completions and Analytics: icon, small title, pill, lines */
+      .hub-rail #nextup-section, .hub-rail #otd-section { margin: 0; padding: 12px 14px; background: #1b2838; border: 1px solid #2a475e; border-radius: 2px; }
       .hub-rail .nu-head { gap: 12px; margin: 0; padding: 0; border: 0; }
-      .hub-rail .nu-mark, .hub-rail .nu-chip, .hub-rail .otd-y, .hub-rail .nu-line .hub-go { display: none; }
+      .hub-rail .nu-mark, .hub-rail .nu-chip, .hub-rail .nu-line .hub-go { display: none; }
       .hub-rail .nu-ico { display: block; flex-shrink: 0; }
       .hub-rail .nu-pill { display: inline-block; margin-left: auto; }
       .hub-rail .nu-title { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #8f98a0; }
@@ -330,37 +381,36 @@
       .hub-rail .nu-line { padding: 10px 0 0; }
       .hub-rail .nu-line + .nu-line { border-top: 0; padding-top: 9px; }
       .hub-rail a.nu-line:hover { background: none; color: #8f98a0; }
-      .hub-rail .otd-yr { display: inline; margin-left: auto; padding-left: 6px; flex-shrink: 0; font-size: 12px; font-weight: 600; color: #c6d4df; font-variant-numeric: tabular-nums; }
-      .hub-rail .otd-ago { display: inline; margin-left: auto; color: #546270; }
-      .hub-rail #bl-section .nu-head { margin-bottom: 10px; }
-      .hub-rail .bl-card { height: 100px; }
-      .hub-rail .bl-t { font-size: 14px; } .hub-rail .bl-card .bl-s { display: none; }
-      .hub-rail .bl-rows { margin-top: 4px; background: none; border: 0; }
-      .hub-rail .bl-r { padding: 8px 0 0; } .hub-rail .bl-r + .bl-r { border-top: 0; }
-      .hub-rail .bl-r img { width: 60px; height: 28px; }
-      .hub-rail .bl-rs .n, .hub-rail .bl-rs .d { display: none; }
-      .hub-rail #bl-more { margin-top: 12px; padding: 10px 0 0; background: none; border: 0; border-top: 1px solid #22344a; border-radius: 0; }
-      .hub-rail #bl-more:hover { background: none; }
-      .hub-rail #otd-list .astrip img { width: 20px; height: 20px; }
-      .hub-rail #otd-list .astrip img:nth-of-type(n+7), .hub-rail #otd-list .astrip .more.m10 { display: none; }
-      .hub-rail #otd-list .astrip .more.m6 { display: inline; }
-      .hub-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto auto 1fr; column-gap: 28px; }
+      .hub-rail .ycard { height: 128px; margin: 10px 0 0; border-color: #101214; }
+      .hub-rail .ycard .yr b { font-size: 46px; margin-bottom: 7px; } .hub-rail .ycard .atitle { max-width: calc(100% - 134px); } .hub-rail .ycard .atitle .t { font-size: 14.5px; }
+      .hub-rail #otd-list { margin-top: 6px; border: 1px solid #22344a; border-radius: 2px; overflow: hidden; }
+      /* Playing, Backlog and Recent activity beside the rail, Series across both under them */
+      .hub-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto auto 1fr auto; column-gap: 28px; }
       #playing-section { grid-column: 1; grid-row: 1; }
-      #series-section { grid-column: 1; grid-row: 2; }
+      #bl-section { grid-column: 1; grid-row: 2; }
       #activity-section { grid-column: 1; grid-row: 3; align-self: start; }
       #activity-section > :first-child { margin-top: 0; }
-      .hub-rail { grid-column: 2; grid-row: 1 / span 3; align-self: start; }
-      /* Platforms stacked: name, numbers, latest covers */
-      /* Platforms stacked as separate cards, each edged in its platform colour (one box blurred the three together) */
-      .hub-rail .pstrip { grid-template-columns: 1fr !important; gap: 8px; background: none; border: 0; overflow: visible; }
-      .hub-rail .pcell { background: #1b2838; border: 1px solid #2a475e; border-left: 3px solid var(--pc, #2a475e); border-radius: 2px; }
-      .hub-rail .pcell + .pcell { border-left: 3px solid var(--pc, #2a475e); border-top: 1px solid #2a475e; }
-      .hub-rail .pcell:hover { background: #202d39; }
-      .hub-rail #card-retroachievements { --pc: #e5b143; }
-      .hub-rail #card-steam { --pc: #66c0f4; }
-      .hub-rail #card-xbox { --pc: #52b043; }
+      #series-section { grid-column: 1 / -1; grid-row: 4; margin-top: 32px; margin-bottom: 0; }
+      .hub-rail { grid-column: 2; grid-row: 1 / span 3; align-self: start; display: flex; flex-direction: column; gap: 12px; }
+      /* Backlog: the first game beside #2 and #3 */
+      #bl-list:not(:has(> :only-child)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .bl-card { height: 150px; } .bl-card .bl-t { font-size: 18px; } .bl-card .bl-s { font-size: 12.5px; }
+      .bl-rows { margin: 0; display: grid; grid-auto-rows: 1fr; }
+      .bl-r { padding: 0 12px 0 8px; min-width: 0; }
+      .bl-rs { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+      /* Platforms: one card, a row each, edged in its platform colour */
+      .platcard { background: #1b2838; border: 1px solid #2a475e; border-radius: 2px; overflow: hidden; }
+      .platcard > :first-child { margin: 0; padding: 12px 14px 9px; border: 0; }
+      .platcard > :first-child > :first-child { display: none; }
+      .platcard > :first-child > :last-child { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #8f98a0; }
+      .platcard .pstrip { grid-template-columns: 1fr !important; border: 0; border-radius: 0; }
+      .platcard .pcell { display: grid; grid-template-columns: 22px 1fr 14px; column-gap: 12px; align-items: center; padding: 9px 14px 9px 11px; border: 0; border-top: 1px solid #22344a; border-left: 3px solid var(--pc, #2a475e); }
+      .platcard .pc-head { display: contents; } .platcard .pc-name, .platcard .pc-covers { display: none; }
+      .platcard .pc-icon { grid-column: 1; grid-row: 1; } .platcard .pc-stats { grid-column: 2; grid-row: 1; } .platcard .pc-chev { grid-column: 3; grid-row: 1; }
+      .platcard .stat-val { font-size: 14px; } .platcard .stat-lbl { font-size: 10.5px; margin: 0; }
+      #card-retroachievements { --pc: #e5b143; } #card-steam { --pc: #66c0f4; } #card-xbox { --pc: #52b043; }
       /* Completions and Analytics become cards: title row, then their lines */
-      .hub-rail #completions-strip, .hub-rail #analytics-strip { flex-wrap: wrap; row-gap: 10px; margin-top: 12px; padding: 12px 14px; }
+      .hub-rail #completions-strip, .hub-rail #analytics-strip { flex-wrap: wrap; row-gap: 10px; margin-top: 0; padding: 12px 14px; }
       .hub-rail #completions-strip > .w-px, .hub-rail #analytics-strip > .w-px { display: none !important; }
       .hub-rail #completions-strip > :last-child, .hub-rail #analytics-strip > :last-child { order: 1; }
       #completions-strip-stats, #analytics-strip-stats { order: 2; flex-basis: 100%; }
@@ -371,6 +421,14 @@
       #analytics-strip-stats .ast-spark { flex: none; height: 34px; }
       #analytics-strip-stats .ast-parts { display: flex; }
       #analytics-strip-stats .ast-top { padding-top: 10px; border-top: 1px solid #22344a; max-width: none; }
+    }
+    @media (min-width: 1240px) {
+      .bl-r { padding: 0 14px 0 10px; gap: 12px; } .bl-r img { width: 108px; height: 50px; }
+      /* Series: four in a row, so smaller covers and 8 icons */
+      .hub-slist { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .hub-slist .scard-cover { width: 36px; height: 36px; } .hub-slist .scard-cover.banner { width: 77px; height: 36px; }
+      .hub-slist .scard-top { gap: 10px; } .hub-slist .scard-sub { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; } .hub-slist .scard-sub > i { display: none; }
+      .hub-slist .sicons > :nth-child(n+9) { display: none; }
     }
   </style>
 </head>
@@ -486,7 +544,7 @@
     </div><!-- /nextup-section -->
 
     <!-- Backlog: the Steam Backlog's first games (data/steam/backlog.json, made in the admin). After Next up on a phone;
-         a card in the rail under Next up on desktop (placeRailCards). Starts hidden when the last visit found it
+         in the main column under Playing on desktop. Starts hidden when the last visit found it
          empty (sp:backlog), so a site without one never flashes its skeleton -->
     <div id="bl-section" class="mb-8">
     <div class="nu-head flex items-center gap-2 border-b border-[#2a475e] pb-[7px] mb-4">
@@ -513,39 +571,22 @@
       <a href="./activity/" class="activity-view-all ml-auto flex p-1 -m-1 text-[#546270] hover:text-[#66c0f4] transition-colors" aria-label="View all activity" title="View all activity"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
     </div>
     <div id="activity-feed" class="bg-[#1b2838] border border-[#2a475e] rounded-[2px] overflow-hidden" style="border-bottom-left-radius:0;border-bottom-right-radius:0;">
-      <!-- skeleton -->
-      <span><span class="aday" style="display:block;"><span class="skeleton inline-block h-2.5 w-12 rounded"></span></span>
-      <div class="arow" style="border-left-color:#2a475e;">
-        <div class="skeleton aicon"></div>
-        <div class="amain">
-          <div class="skeleton h-3 rounded" style="width:55%"></div>
-          <div class="skeleton h-2.5 rounded" style="width:35%"></div>
-          <div class="skeleton h-[22px] rounded" style="width:45%"></div>
-        </div>
-      </div>
-      <div class="arow" style="border-left-color:#2a475e;">
-        <div class="skeleton aicon"></div>
-        <div class="amain">
-          <div class="skeleton h-3 rounded" style="width:65%"></div>
-          <div class="skeleton h-2.5 rounded" style="width:40%"></div>
-          <div class="skeleton h-[22px] rounded" style="width:60%"></div>
-        </div>
-      </div>
-      <div class="arow" style="border-left-color:#2a475e;">
-        <div class="skeleton aicon"></div>
-        <div class="amain">
-          <div class="skeleton h-3 rounded" style="width:48%"></div>
-          <div class="skeleton h-2.5 rounded" style="width:30%"></div>
-          <div class="skeleton h-[22px] rounded" style="width:25%"></div>
-        </div>
-      </div>
+      <!-- skeleton: 4 rows, 7 from 768px -->
+      <span>
+      <div class="lrow" style="border-left-color:#2a475e;"><span class="l-d"><span class="skeleton" style="width:20px;height:22px"></span></span><div class="skeleton aicon"></div><div class="atitle"><span class="skeleton" style="width:45%;height:12px"></span></div><div class="asub"><span class="skeleton" style="width:90px;height:10px"></span></div></div>
+      <div class="lrow" style="border-left-color:#2a475e;"><span class="l-d"><span class="skeleton" style="width:20px;height:22px"></span></span><div class="skeleton aicon"></div><div class="atitle"><span class="skeleton" style="width:55%;height:12px"></span></div><div class="asub"><span class="skeleton" style="width:130px;height:10px"></span></div></div>
+      <div class="lrow" style="border-left-color:#2a475e;"><span class="l-d"><span class="skeleton" style="width:20px;height:22px"></span></span><div class="skeleton aicon"></div><div class="atitle"><span class="skeleton" style="width:40%;height:12px"></span></div><div class="asub"><span class="skeleton" style="width:80px;height:10px"></span></div></div>
+      <div class="lrow" style="border-left-color:#2a475e;"><span class="l-d"><span class="skeleton" style="width:20px;height:22px"></span></span><div class="skeleton aicon"></div><div class="atitle"><span class="skeleton" style="width:55%;height:12px"></span></div><div class="asub"><span class="skeleton" style="width:130px;height:10px"></span></div></div>
+      <div class="lrow" data-activity-extra="1" style="border-left-color:#2a475e;"><span class="l-d"><span class="skeleton" style="width:20px;height:22px"></span></span><div class="skeleton aicon"></div><div class="atitle"><span class="skeleton" style="width:35%;height:12px"></span></div><div class="asub"><span class="skeleton" style="width:110px;height:10px"></span></div></div>
+      <div class="lrow" data-activity-extra="1" style="border-left-color:#2a475e;"><span class="l-d"><span class="skeleton" style="width:20px;height:22px"></span></span><div class="skeleton aicon"></div><div class="atitle"><span class="skeleton" style="width:42%;height:12px"></span></div><div class="asub"><span class="skeleton" style="width:130px;height:10px"></span></div></div>
+      <div class="lrow" data-activity-extra="1" style="border-left-color:#2a475e;"><span class="l-d"><span class="skeleton" style="width:20px;height:22px"></span></span><div class="skeleton aicon"></div><div class="atitle"><span class="skeleton" style="width:52%;height:12px"></span></div><div class="asub"><span class="skeleton" style="width:120px;height:10px"></span></div></div>
       </span>
     </div>
     <a id="activity-more" href="./activity/" aria-label="All activity"></a>
     </div><!-- /activity-section -->
 
     <!-- On this day: unlocks from earlier years on today's date (data/hub/on-this-day.json, scripts/build-on-this-day.js),
-         up to 3 years, most unlocks first. After Recent activity on a phone; a card in the rail under Next up on desktop (placeRailCards) -->
+         up to 3 years, most unlocks first. After Recent activity on a phone; a card in the rail under Completions on desktop (placeRailCards) -->
     <div id="otd-section" class="mt-8">
     <div class="nu-head flex items-center gap-2 border-b border-[#2a475e] pb-[7px] mb-4">
       <span class="nu-mark w-[3px] h-[14px] bg-[#66c0f4] rounded-[1px] flex-shrink-0"></span>
@@ -553,17 +594,12 @@
       <span class="nu-title text-[13px] text-white uppercase tracking-[0.1em] font-semibold">On this day</span>
       <span id="otd-date" class="cpill" style="margin-left:auto"></span>
     </div>
-    <div id="otd-list" class="nu-list">
-      <span><span class="aday otd-y" style="display:block;"><span class="skeleton inline-block h-2.5 w-16 rounded"></span></span>
-      <div class="arow" style="border-left-color:#2a475e;">
-        <div class="skeleton aicon"></div>
-        <div class="amain"><div class="skeleton h-3 rounded" style="width:58%"></div><div class="skeleton h-2.5 rounded" style="width:30%"></div><div class="skeleton h-[22px] rounded" style="width:45%"></div></div>
-      </div></span>
-    </div>
+    <div id="otd-card"><span class="skeleton block" style="height:132px"></span></div>
+    <div id="otd-list" class="nu-list"></div>
     </div><!-- /otd-section -->
 
     <!-- Series across platforms (data/hub/series.json, admin Shared Series): the most recently active ones;
-         one column on a phone (no icon strip), two on desktop. Each card opens its sheet on series/ -->
+         rows in one list on a phone, cards from 768px (two columns, four from 1240px). Each opens its sheet on series/ -->
     <div id="series-section" class="mb-8">
     <div class="flex items-center gap-2 border-b border-[#2a475e] pb-[7px] mb-4">
       <span class="w-[3px] h-[14px] bg-[#66c0f4] rounded-[1px] flex-shrink-0"></span>
@@ -571,9 +607,12 @@
       <a href="./series/" class="ml-auto flex p-1 -m-1 text-[#546270] hover:text-[#66c0f4] transition-colors" aria-label="All series" title="All series"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
     </div>
     <div id="series-list" class="slist hub-slist">
+      <span class="srow"><span class="skeleton"></span><span class="sr-m"><span class="skeleton" style="width:55%;height:12px"></span><span class="skeleton" style="width:75%;height:10px"></span></span></span>
+      <span class="srow"><span class="skeleton"></span><span class="sr-m"><span class="skeleton" style="width:55%;height:12px"></span><span class="skeleton" style="width:75%;height:10px"></span></span></span>
+      <span class="srow"><span class="skeleton"></span><span class="sr-m"><span class="skeleton" style="width:55%;height:12px"></span><span class="skeleton" style="width:75%;height:10px"></span></span></span>
       <span class="scard" style="border-left-color:#2a475e;"><span class="skeleton block h-[48px] rounded"></span><span class="skeleton block h-[5px] rounded"></span></span>
       <span class="scard" style="border-left-color:#2a475e;"><span class="skeleton block h-[48px] rounded"></span><span class="skeleton block h-[5px] rounded"></span></span>
-      <span class="scard hub-desk" style="border-left-color:#2a475e;"><span class="skeleton block h-[48px] rounded"></span><span class="skeleton block h-[5px] rounded"></span></span>
+      <span class="scard" style="border-left-color:#2a475e;"><span class="skeleton block h-[48px] rounded"></span><span class="skeleton block h-[5px] rounded"></span></span>
     </div>
     <a id="series-more" href="./series/" style="display:none;"
       class="flex items-center gap-2 mt-2 px-3 py-2 text-[10px] text-[#546270] bg-[#172333] border border-[#2a475e] rounded-[2px] hover:text-[#66c0f4] transition-colors"></a>
@@ -581,6 +620,32 @@
 
     <div class="hub-rail">
 
+    <!-- Completions strip -->
+    <a id="completions-strip" href="./completions/" style="display:none;"
+      class="flex items-center gap-3 mt-6 px-4 py-3 min-h-[48px] bg-[#1b2838] border border-[#2a475e] rounded-[2px] hover:border-[#4c9be8] transition-colors group">
+      <span class="text-[#e5b143] text-[14px] shrink-0">★</span>
+      <span class="hidden sm:inline text-[11px] font-bold uppercase tracking-[0.08em] text-[#8f98a0] shrink-0">Completions</span>
+      <span class="hidden sm:block w-px h-3.5 bg-[#3a5068] shrink-0"></span>
+      <span id="completions-strip-total-mobile" class="sm:hidden text-[11px] flex-1 min-w-0" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><span><span class="skeleton block rounded" style="width:120px;height:10px"></span></span></span>
+      <div id="completions-strip-stats" class="hidden sm:flex items-center gap-3 text-[11px]"><span><span class="skeleton block rounded" style="width:170px;height:10px"></span></span></div>
+      <span class="w-px h-3.5 bg-[#3a5068] shrink-0 hidden sm:block"></span>
+      <div id="completions-strip-latest" class="hidden sm:flex items-center gap-3 flex-1 min-w-0"><span><span class="skeleton block rounded" style="width:22px;height:22px"></span></span><span><span class="skeleton block rounded" style="width:180px;height:10px"></span></span></div>
+      <span class="ml-auto flex text-[#546270] group-hover:text-[#66c0f4] transition-colors shrink-0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+    </a>
+
+    <!-- Analytics strip (desktop only: the Stats tab covers it on mobile) -->
+    <a id="analytics-strip" href="./analytics/" style="display:none;"
+      class="flex items-center gap-3 mt-3 px-4 py-3 min-h-[48px] bg-[#1b2838] border border-[#2a475e] rounded-[2px] hover:border-[#4c9be8] transition-colors group">
+      <span class="text-[#66c0f4] flex shrink-0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span>
+      <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#8f98a0] shrink-0">Analytics</span>
+      <span class="cpill">30 days</span>
+      <div id="analytics-strip-stats" class="text-[11px] text-[#546270] flex-1 min-w-0"><span><span class="skeleton block rounded" style="width:100%;max-width:360px;height:28px"></span></span></div>
+      <span class="ml-auto flex text-[#546270] group-hover:text-[#66c0f4] transition-colors shrink-0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
+    </a>
+
+    <!-- Platforms: not on a phone (the Profile tab and the profile headers have these numbers), the usual section on
+         a tablet, one small card at the end of the rail on desktop -->
+    <div class="platcard mt-8 lg:mt-0">
     <div class="flex items-center gap-2 border-b border-[#2a475e] pb-[7px] mb-5">
       <span class="w-[3px] h-[14px] bg-[#66c0f4] rounded-[1px] flex-shrink-0"></span>
       <span class="text-[13px] text-white uppercase tracking-[0.1em] font-semibold">Platforms</span>
@@ -615,29 +680,7 @@
         <div id="xbox-recent" class="pc-covers"><span><span class="skeleton" style="width:26px;height:26px"></span></span><span><span class="skeleton" style="width:26px;height:26px"></span></span><span><span class="skeleton" style="width:26px;height:26px"></span></span></div>
       </a>
     </div>
-
-    <!-- Completions strip -->
-    <a id="completions-strip" href="./completions/" style="display:none;"
-      class="flex items-center gap-3 mt-6 px-4 py-3 min-h-[48px] bg-[#1b2838] border border-[#2a475e] rounded-[2px] hover:border-[#4c9be8] transition-colors group">
-      <span class="text-[#e5b143] text-[14px] shrink-0">★</span>
-      <span class="hidden sm:inline text-[11px] font-bold uppercase tracking-[0.08em] text-[#8f98a0] shrink-0">Completions</span>
-      <span class="hidden sm:block w-px h-3.5 bg-[#3a5068] shrink-0"></span>
-      <span id="completions-strip-total-mobile" class="sm:hidden text-[11px] flex-1 min-w-0" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><span><span class="skeleton block rounded" style="width:120px;height:10px"></span></span></span>
-      <div id="completions-strip-stats" class="hidden sm:flex items-center gap-3 text-[11px]"><span><span class="skeleton block rounded" style="width:170px;height:10px"></span></span></div>
-      <span class="w-px h-3.5 bg-[#3a5068] shrink-0 hidden sm:block"></span>
-      <div id="completions-strip-latest" class="hidden sm:flex items-center gap-3 flex-1 min-w-0"><span><span class="skeleton block rounded" style="width:22px;height:22px"></span></span><span><span class="skeleton block rounded" style="width:180px;height:10px"></span></span></div>
-      <span class="ml-auto flex text-[#546270] group-hover:text-[#66c0f4] transition-colors shrink-0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
-    </a>
-
-    <!-- Analytics strip (desktop only: the Stats tab covers it on mobile) -->
-    <a id="analytics-strip" href="./analytics/" style="display:none;"
-      class="flex items-center gap-3 mt-3 px-4 py-3 min-h-[48px] bg-[#1b2838] border border-[#2a475e] rounded-[2px] hover:border-[#4c9be8] transition-colors group">
-      <span class="text-[#66c0f4] flex shrink-0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span>
-      <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#8f98a0] shrink-0">Analytics</span>
-      <span class="cpill">30 days</span>
-      <div id="analytics-strip-stats" class="text-[11px] text-[#546270] flex-1 min-w-0"><span><span class="skeleton block rounded" style="width:100%;max-width:360px;height:28px"></span></span></div>
-      <span class="ml-auto flex text-[#546270] group-hover:text-[#66c0f4] transition-colors shrink-0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
-    </a>
+    </div>
 
     </div><!-- /hub-rail -->
 
@@ -1095,15 +1138,15 @@
           const key = `${r.platform}:${r.gameId}`, chips = [];
           const inOne = Math.max(0, ...sess.filter(s => s.key === key && s.first <= r.day && s.last >= r.day)
             .map(s => r.unlocks.filter(u => u.ms >= s.startMs - 120000 && u.ms <= s.endMs + 120000).length));
-          if (inOne >= 5) chips.push(`<span class="crit">${ZAP}<b>${inOne}</b> unlocks in one session</span>`);
-          if (longestRow === `${key}:${r.day}`) chips.push(`<span class="crit">${CLOCK}Longest <span class="am-wide">session </span>this week · <b>${fmtMin(longest.minutes)}</b></span>`);
-          return chips.length ? `<div class="ahl">${chips.join('')}</div>` : '';
+          if (inOne >= 5) chips.push([ZAP, `<b>${inOne}</b> unlocks in one session`]);
+          if (longestRow === `${key}:${r.day}`) chips.push([CLOCK, `Longest session this week · <b>${fmtMin(longest.minutes)}</b>`]);
+          return chips;
         };
         let html = '', lastDay = null;
         rows.forEach((r, idx) => {
           const extra = idx >= PHONE_ROWS ? ' data-activity-extra="1"' : '';
-          // A day header belongs to the phone's hidden part when its first row does
-          if (r.day !== lastDay) { html += `<div class="aday"${extra}>${dayLabel(r.day)}</div>`; lastDay = r.day; }
+          const first = r.day !== lastDay;   // the day shows on its first row only
+          lastDay = r.day;
           const P = PLATFORM[r.platform];
           const info = games[r.platform][r.gameId] ?? {};
           const unlocks = r.unlocks.sort((a, b) => b.ms - a.ms);
@@ -1120,17 +1163,14 @@
             Math.round(r.minutes) ? `<span>${fmtMin(r.minutes)} played</span>` : '',
             unlocks.length ? `<span class="n">${unlocks.length} unlock${unlocks.length > 1 ? 's' : ''}</span>` : '',
           ].filter(Boolean).join('<i>·</i>');
-          const strip = unlocks.length ? `<div class="astrip">${unlocks.slice(0, 10).map(u => `<img src="${esc(u.icon)}" alt="" title="${esc(u.name)}" loading="lazy" onerror="this.style.visibility='hidden'">`).join('')}${unlocks.length > 10 ? `<span class="more">+${unlocks.length - 10}</span>` : ''}<span class="last">${esc(unlocks[0].name)}</span></div>` : '';
-          html += `
-            <a${extra} class="arow${r.done ? ' done' : ''}" style="border-left-color:${P.color};" href="./profile/${r.platform}/?game=${encodeURIComponent(r.gameId)}" data-game="${r.platform}:${esc(r.gameId)}" data-game-title="${esc(info.name)}" data-game-icon="${esc(icon)}">
-              <img class="aicon" src="${esc(icon)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
-              <div class="amain">
-                <div class="atitle"><span class="t">${title}</span>${tags}<span class="when">${r.day === todayKey ? timeAgo(new Date(r.lastMs).toISOString()) : r.atMidnight ? '24:00' : clock(r.lastMs)}</span></div>
-                <div class="asub"><img src="${P.icon}" alt="">${facts}</div>
-                ${highlights(r)}
-                ${strip}
-              </div>
-            </a>`;
+          const [y, m, d] = r.day.split('-').map(Number);
+          html += logRow({
+            p: r.platform, id: r.gameId, name: info.name, icon, title: `<span class="t">${title}</span>${tags}`, facts: `<img src="${P.icon}" alt="">${facts}`,
+            cls: `${first ? ' first' : ''}${r.done ? ' done' : ''}`, attrs: extra,
+            left: first ? `<span class="l-d" title="${dayLabel(r.day)}"><small>${new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'short' })}</small>${d}</span>` : '<span class="l-d"></span>',
+            badges: unlocks.map(u => ({ src: u.icon, name: u.name })), count: unlocks.length, highlights: highlights(r),
+            when: r.day === todayKey ? timeAgo(new Date(r.lastMs).toISOString()) : r.atMidnight ? '24:00' : clock(r.lastMs),
+          });
         });
 
         document.getElementById('activity-feed').innerHTML = html ||
@@ -1404,20 +1444,31 @@
       }).filter(c => c.games.length >= 3).sort((a, b) => b.lastMs - a.lastMs);
       if (!cards.length) { section.style.display = 'none'; return; }
 
-      const MAX = 4;   // the 4th only shows on desktop (two full rows)
+      const MAX = 4, PHONE_MAX = 3;   // cards from 768px, rows on a phone
       const pctLabel = p => p > 0 && p < 1 ? '<1%' : `${Math.floor(p)}%`;
+      const edgeOf = (c) => c.tracked && c.done === c.tracked ? '#e5b143' : c.started || c.done ? '#66c0f4' : '#323f4c';
+      const agoOf = (c) => c.lastMs ? (() => { const dd = Math.floor((Date.now() - c.lastMs) / 86400000); return dd < 1 ? 'today' : dd < 7 ? `${dd}d` : dd < 30 ? `${Math.floor(dd / 7)}w` : dd < 365 ? `${Math.floor(dd / 30)}mo` : `${Math.floor(dd / 365)}y`; })() : '';
+      const splitOf = (c) => c.split.map(([p, n]) => `<span style="display:inline-flex;align-items:center;gap:3px;"><img src="${ICON[p]}" alt="" style="width:12px;height:12px;object-fit:contain;" />${n}</span>`).join(' ');
+      // Phone: a row with a banner (an RA / Xbox cover game's wide art, else its icon)
+      const row = (c) => {
+        const pic = c.cover?.p === 'steam' ? c.cover.icon : c.cover?.p === 'xbox' && c.cover.art ? xboxImg(c.cover.art, 320) : c.cover?.art || img(c.cover, 128);
+        return `
+          <a href="./series/?open=${encodeURIComponent(c.s.id)}" class="srow" style="border-left-color:${edgeOf(c)}">
+            <img src="${esc(pic)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
+            <span class="sr-m"><span class="sr-t">${esc(c.s.name)}</span><span class="sr-s"><span>${c.games.length} games</span>${splitOf(c)}</span></span>
+            <span class="sr-e"><span><b${c.pct > 0 ? '' : ' style="color:#546270"'}>${pctLabel(c.pct)}</b>${agoOf(c)}</span><span class="gbar"><i style="width:${c.pct}%;background:#e5b143;"></i></span></span>
+          </a>`;
+      };
       const card = (c, i) => {
-        const edge = c.tracked && c.done === c.tracked ? '#e5b143' : c.started || c.done ? '#66c0f4' : '#323f4c';
+        const edge = edgeOf(c), ago = agoOf(c), split = splitOf(c);
         const cover = c.cover?.p === 'steam'
           ? `<img src="${esc(c.cover.icon)}" alt="" loading="lazy" class="scard-cover banner" />`
           : `<img src="${esc(img(c.cover, 128))}" alt="" loading="lazy" class="scard-cover" />`;
         const art = c.cover?.art ? `<div class="scard-art"><img src="${esc(c.cover.p === 'xbox' ? xboxImg(c.cover.art, 640) : c.cover.art)}" alt="" loading="lazy" onerror="this.style.display='none'" /></div>` : '';
-        const split = c.split.map(([p, n]) => `<span style="display:inline-flex;align-items:center;gap:3px;"><img src="${ICON[p]}" alt="" style="width:12px;height:12px;object-fit:contain;" />${n}</span>`).join(' ');
         const icons = [...c.games].sort((a, b) => (b.unlocked > 0) - (a.unlocked > 0) || b.lastMs - a.lastMs).slice(0, 10)
           .map(g => `<img src="${esc(g.square ?? img(g, 64))}" alt="" loading="lazy" class="${g.total && g.unlocked >= g.total ? 'mastered' : g.unlocked > 0 ? '' : g.total ? 'dim' : 'noach'}" />`).join('');
-        const ago = c.lastMs ? (() => { const dd = Math.floor((Date.now() - c.lastMs) / 86400000); return dd < 1 ? 'today' : dd < 7 ? `${dd}d` : dd < 30 ? `${Math.floor(dd / 7)}w` : dd < 365 ? `${Math.floor(dd / 30)}mo` : `${Math.floor(dd / 365)}y`; })() : '';
         return `
-          <a href="./series/?open=${encodeURIComponent(c.s.id)}" class="scard smooth${i >= 3 ? ' hub-desk' : ''}" style="border-left-color:${edge};--i:${i};">
+          <a href="./series/?open=${encodeURIComponent(c.s.id)}" class="scard smooth" style="border-left-color:${edge};--i:${i};">
             ${art}
             <div class="scard-top">
               ${cover}
@@ -1431,7 +1482,7 @@
             <div class="sicons">${icons}</div>
           </a>`;
       };
-      list.innerHTML = cards.slice(0, MAX).map(card).join('');
+      list.innerHTML = cards.slice(0, PHONE_MAX).map(row).join('') + cards.slice(0, MAX).map(card).join('');
       if (cards.length > 3) {
         more.innerHTML = `<span class="flex-1 min-w-0 flex items-center gap-2"><b style="color:#c6d4df;font-weight:600;">${cards.length}</b> series<span class="hub-plats" aria-label="RA, Steam and Xbox"><img src="./assets/icon-ra.png" alt=""><img src="./assets/icon-steam.png" alt=""><img src="./assets/icon-xbox.png" alt=""></span></span><span class="hub-go">All series<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>`;
         more.style.display = 'flex';
@@ -1576,15 +1627,15 @@
       document.getElementById('bl-more').innerHTML = `<span class="nu-txt">${facts}</span><span class="hub-go">Backlog${ARROW}</span>`;
     }
 
-    // Next up, Backlog and On this day sit in the page's flow on a phone and tablet (after Playing, then Backlog;
-    // after Recent activity), and in the rail on desktop, between the Completions and Analytics strips. The rail is
-    // one grid cell, so the cards are moved into it (and back when the window narrows) rather than placed by the grid
+    // Next up and On this day sit in the page's flow on a phone and tablet (after Playing, after Recent activity) and
+    // in the rail on desktop, around Completions. The rail is one grid cell, so the cards are moved into it (and back
+    // when the window narrows) rather than placed by the grid
     function placeRailCards() {
       const wide = window.matchMedia('(min-width: 1024px)');
-      const nextup = document.getElementById('nextup-section'), bl = document.getElementById('bl-section'), otd = document.getElementById('otd-section');
+      const nextup = document.getElementById('nextup-section'), otd = document.getElementById('otd-section');
       const place = () => {
-        if (wide.matches) document.getElementById('analytics-strip').before(nextup, bl, otd);
-        else { document.getElementById('playing-section').after(nextup, bl); document.getElementById('activity-section').after(otd); }
+        if (wide.matches) { document.getElementById('completions-strip').before(nextup); document.getElementById('analytics-strip').before(otd); }
+        else { document.getElementById('playing-section').after(nextup); document.getElementById('activity-section').after(otd); }
       };
       place();
       wide.addEventListener('change', place);
@@ -1599,6 +1650,47 @@
       if (p !== 'ra') return `<span class="t">${escHtml(title)}</span>`;
       const t = _parseTitle(title ?? '');
       return `<span class="t">${escHtml(t.baseTitle)}</span>` + (t.isSubset ? `<span class="asubset">${escHtml(t.subsetName ?? 'Subset')}</span>` : _tildeBadgesHtml(t.tags));
+    };
+    // One log row (.lrow): Recent activity and On this day. badges: [{ src, name }], count: how many there are in all;
+    // highlights: [[svg, html]], chips where the list is wide enough, else their icons after the facts
+    const logRow = ({ p, id, name, icon, title, facts, left, cls = '', attrs = '', badges = [], count = 0, highlights = [], when = '', i }) => {
+      const plain = (h) => escHtml(h.replace(/<[^>]+>/g, ''));
+      const imgs = badges.slice(0, 6).map(b => `<img src="${escHtml(b.src)}" alt="" title="${escHtml(b.name ?? '')}" loading="lazy" onerror="this.style.visibility='hidden'">`).join('');
+      const more = [2, 4, 6].filter(n => count > n).map(n => `<i class="m${n}">+${count - n}</i>`).join('');
+      return `
+        <a class="lrow${cls}"${attrs} style="border-left-color:${PLATFORM_COLOR[p]};${i == null ? '' : `--i:${i}`}" href="./profile/${p}/?game=${encodeURIComponent(id)}" data-game="${p}:${escHtml(id)}" data-game-title="${escHtml(name ?? '')}" data-game-icon="${escHtml(icon)}">
+          ${left}
+          <img class="aicon" src="${escHtml(icon)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+          <div class="atitle">${title}</div>
+          <div class="asub">${facts}${highlights.length ? `<span class="l-ic">${highlights.map(([svg, h]) => `<span title="${plain(h)}" role="img" aria-label="${plain(h)}">${svg}</span>`).join('')}</span>` : ''}</div>
+          ${highlights.length ? `<div class="l-hl">${highlights.map(([svg, h]) => `<span class="crit">${svg}${h}</span>`).join('')}</div>` : ''}
+          ${imgs ? `<div class="l-b">${imgs}${more}</div>` : ''}
+          ${when ? `<span class="l-w">${when}</span>` : ''}
+        </a>`;
+    };
+    // Wide art for a game, best first: Steam's hero then banner, RA's picked hero or banner then the in-game
+    // screenshot (px: pixel art, scaled sharp), Xbox's hero. RA and Xbox read the game's own file
+    const wideArt = async (p, id) => {
+      const cdn = `https://cdn.akamai.steamstatic.com/steam/apps/${id}`;
+      if (p === 'steam') return [{ url: `${cdn}/library_hero.jpg` }, { url: `${cdn}/header.jpg` }];
+      const g = await fetchJsonOnce(`./data/${p}/games/${id}.json`).catch(() => null);
+      if (p === 'xbox') return [g?.heroUrl && { url: xboxImg(g.heroUrl, 800) }].filter(Boolean);
+      const pick = (await fetchJsonOnce('./data/ra/art.json').catch(() => null))?.games?.[id];
+      const shot = g?.imageIngame && !/\/000002\.png$/.test(g.imageIngame) ? `https://media.retroachievements.org${g.imageIngame}` : null;
+      return [pick?.hero && { url: pick.hero.url }, pick?.grid && { url: pick.grid.url }, shot && { url: shot, px: true }].filter(Boolean);
+    };
+    // Puts the first art that loads into an <img class="img-in">; none = the icon on the library mosaic (.art-icon)
+    const fillArt = async (el, p, id, icon) => {
+      const list = await wideArt(p, id);
+      const next = () => {
+        const a = list.shift();
+        if (!a) { el.onerror = null; el.classList.add('art-icon'); el.src = icon; return; }
+        el.classList.toggle('px', !!a.px);
+        el.src = a.url;
+      };
+      el.onload = () => el.classList.add('ok');
+      el.onerror = next;
+      next();
     };
     const gameIcon = (p, url) => (p === 'xbox' ? xboxImg(url, 128) : url) || '';
 
@@ -1679,7 +1771,7 @@
         const key = `${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
         const rows = (d?.days?.[key] ?? []).filter(r => r.y < year).sort((a, b) => b.n - a.n || b.y - a.y).slice(0, 3);
         if (!rows.length) { section.style.display = 'none'; hideOtdHook(); return; }
-        const top = rows[0], hookT = document.getElementById('otd-hook-t');
+        const [top, ...rest] = rows, hookT = document.getElementById('otd-hook-t');
         hookT.textContent = `· ${top.y} · ${top.p === 'ra' ? _parseTitle(top.t ?? '').baseTitle : (top.t ?? '')}`;
         hookT.classList.add('in');
         const RA_MEDIA = 'https://media.retroachievements.org';
@@ -1687,20 +1779,24 @@
         // Badges are stored short: RA the badge name, Steam the icon hash, Xbox the full address
         const badge = (r, b) => !b ? '' : r.p === 'xbox' ? xboxImg(b, 64) : /^https?:/.test(b) ? b : r.p === 'ra' ? `${RA_MEDIA}/Badge/${b}.png` : `${STEAM_ICONS}/${r.id}/${b}`;
         const yearsAgo = (y) => { const n = year - y; return `${n} year${n === 1 ? '' : 's'} ago`; };
-        document.getElementById('otd-list').innerHTML = rows.map((r, i) => {
-          const icon = gameIcon(r.p, r.i);
-          const more = (max) => r.n > max ? `<span class="more m${max}">+${r.n - max}</span>` : '';
-          return `
-            <div class="aday otd-y" style="--i:${i}"><b>${r.y}</b><span>${yearsAgo(r.y)}</span></div>
-            <a class="arow" style="border-left-color:${PLATFORM_COLOR[r.p]};--i:${i}" href="./profile/${r.p}/?game=${encodeURIComponent(r.id)}" data-game="${r.p}:${escHtml(r.id)}" data-game-title="${escHtml(r.t ?? '')}" data-game-icon="${escHtml(icon)}">
-              <img class="aicon${r.p === 'ra' ? '' : ' sm'}" src="${escHtml(icon)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
-              <div class="amain">
-                <div class="atitle">${rowTitle(r.p, r.t ?? 'Unknown game')}<span class="otd-yr">${r.y}</span></div>
-                <div class="asub"><img src="${PLATFORM_ICON[r.p]}" alt=""><span class="n">${r.n} unlock${r.n === 1 ? '' : 's'}</span>${r.g ? `<i>·</i><span>+${r.g} more game${r.g === 1 ? '' : 's'}</span>` : ''}<span class="otd-ago">${yearsAgo(r.y)}</span></div>
-                <div class="astrip">${(r.b ?? []).map(b => `<img src="${escHtml(badge(r, b))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`).join('')}${more(10)}${more(6)}<span class="last">${escHtml(r.l)}</span></div>
-              </div>
-            </a>`;
-        }).join('');
+        const facts = (r) => `<img src="${PLATFORM_ICON[r.p]}" alt=""><span class="n">${r.n} unlock${r.n === 1 ? '' : 's'}</span>${r.g ? `<i>·</i><span class="cutoff">+${r.g} more game${r.g === 1 ? '' : 's'}</span>` : ''}`;
+        // The year with the most unlocks as the card, the rest as log rows
+        const icon = gameIcon(top.p, top.i), shown = (top.b ?? []).slice(0, 6);
+        document.getElementById('otd-card').innerHTML = `
+          <a class="ycard" href="./profile/${top.p}/?game=${encodeURIComponent(top.id)}" data-game="${top.p}:${escHtml(top.id)}" data-game-title="${escHtml(top.t ?? '')}" data-game-icon="${escHtml(icon)}">
+            <img class="img-in" alt="">
+            <span class="yr"><b>${top.y}</b>${yearsAgo(top.y)}</span>
+            <span class="in">
+              <span class="atitle">${rowTitle(top.p, top.t ?? 'Unknown game')}</span>
+              <span class="asub">${facts(top)}</span>
+              <span class="b">${shown.map(b => `<img src="${escHtml(badge(top, b))}" alt="" onerror="this.style.visibility='hidden'">`).join('')}${top.n > shown.length ? `<i>+${top.n - shown.length}</i>` : ''}<span>${escHtml(top.l)}</span></span>
+            </span>
+          </a>`;
+        fillArt(document.querySelector('#otd-card .img-in'), top.p, top.id, icon);
+        document.getElementById('otd-list').innerHTML = rest.map((r, i) => logRow({
+          p: r.p, id: r.id, name: r.t, icon: gameIcon(r.p, r.i), title: rowTitle(r.p, r.t ?? 'Unknown game'), facts: facts(r), i: i + 1, cls: ' first',
+          left: `<span class="l-d y" title="${yearsAgo(r.y)}">${r.y}</span>`, badges: (r.b ?? []).map(b => ({ src: badge(r, b) })), count: r.n,
+        })).join('');
       } catch (e) {
         section.style.display = 'none';
         hideOtdHook();

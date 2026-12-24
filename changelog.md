@@ -1,5 +1,21 @@
 # Changelog
 
+## v26.12.24
+
+The hub's lower half is shorter on the phone, and the desktop hub is laid out again
+
+### Hub
+
+- improved: **Recent activity** is a compact list
+  The day sits on the left once, badges on the right. A small gold icon marks a day with many unlocks in one session or the week's longest session.
+- new: **On this day** opens with its biggest year as a picture
+  The year is written large over the game's art; the other years are rows below it.
+- improved: **Series** are rows on the phone, four cards across on desktop
+- improved: **Platforms** no longer shows on the phone
+  The Profile tab goes to the same pages. On desktop it's one small card.
+- improved: **Backlog** moves to the main column on desktop
+  Your next game sits beside the two after it, with their notes.
+
 ## v26.12.23
 
 The hub's Backlog gets its own section, with your next game up front
