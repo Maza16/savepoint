@@ -1,7 +1,7 @@
 // The Completions page's next design, shown while the header's Preview build switch is on (see CLAUDE.md here)
 import React, { useState, useMemo, useEffect, useLayoutEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Star, Gem, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Flame, Feather, Check, Plus, Medal, Clock, Share2, Trophy } from 'lucide-react';
+import { Star, Gem, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Flame, Feather, Check, Plus, Medal, Clock, Share2, Trophy, FlaskConical } from 'lucide-react';
 import { TZ, fmtDate, yearOf, keyToDate, dayKey, toMs, splitByDay } from '../assets/time.js';
 import { raIcon } from '../assets/ra-icon.js';
 import { gameProps, openGame } from '../assets/game-sheet.js';
@@ -508,18 +508,25 @@ const Timeline = ({ years, open, setOpen, rare, ask, logged, onShare }) => {
     const [ref, W] = useWidth(), side = Math.floor(Math.min(320, (W - GUTTER) / 2));
     const [on, setOn] = useState(years[0].year), want = useRef(null), tapped = useRef(new Set());
     useEffect(() => { ask(years.filter(y => open.has(y.year)).flatMap(y => y.items)); }, [years, open]);
-    // The game open as the big panel: the newest at first. The tapped one stays where it is on screen while the one above it folds,
-    // and everything else glides to its new place
+    // The game open as the big panel: the newest at first. An opened one glides up to sit right under the years bar; a folded one
+    // stays where it is. The page jumps to its new place at once and every part in sight glides there from its old one
     const [big, setBig] = useState(() => keyOf(years[0].items[0]));
     const onBig = (id, to, e) => {
-        const parts = () => [...ref.current.querySelectorAll('.ti, .yr, .stop, .gap, .end')], top = e => e.getBoundingClientRect().top;
+        const parts = () => [...document.querySelectorAll('.ahead, .frow, .ruler, .ti, .yr, .stop, .gap, .end, .spine .yh')], top = e => e.getBoundingClientRect().top;
         const from = new Map(parts().map(e => [e, top(e)])), me = ref.current.querySelector(`[data-g="${id}"]`), at = top(me);
         setBig(to ? id : null);
+        if (to) want.current = years.find(y => y.items.some(i => keyOf(i) === id)).year;   // lit even where the page ends too soon to bring it up
         requestAnimationFrame(() => {
-            scrollBy({ top: top(me) - at, behavior: 'instant' });
+            const bar = document.querySelector('.ruler'), under = bar ? parseFloat(getComputedStyle(bar).top) + bar.offsetHeight : 26;
+            scrollBy({ top: top(me) - (to ? under + 10 : at), behavior: 'instant' });
             if (!e.detail) me.querySelector('.pan-x, .frame, .beat')?.focus({ preventScroll: true });   // from the keyboard: keep its place
             if (smooth() === 'auto') return;
-            for (const e of parts()) { const d = (from.get(e) ?? top(e)) - top(e); if (Math.abs(d) > 1) e.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+            const seen = y => y > -700 && y < innerHeight + 100;
+            for (const [e, now] of parts().map(e => [e, top(e)])) {
+                const was = from.get(e) ?? now;
+                if (Math.abs(was - now) > 1 && (seen(was) || seen(now))) e.animate([{ transform: `translateY(${was - now}px)` }, { transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)' });
+            }
+            setTimeout(() => dispatchEvent(new Event('scroll')), 360);   // the years bar reads positions: once more when all stand still
         });
     };
     const set = (y, to) => { tapped.current.add(y); const next = new Set(open); to ? next.add(y) : next.delete(y); setOpen(next); };
@@ -728,6 +735,7 @@ const App = () => {
                 <div className="ahead-in">
                     <div className="ahead-row">
                         <h1><Trophy size={20} className="text-[#e5b143]" /> Completions</h1>
+                        {!loading && <button className="share-btn bld anim-fade" role="switch" aria-checked="true" aria-label="Preview build" title="Preview build is on: back to the current design" onClick={() => window.cmpSwitch()}><FlaskConical size={15} /></button>}
                         {shareShelf && <button className="share-btn anim-fade" aria-label="Share these games" title="Share these games" onClick={() => openShareFor(null)}><Share2 size={14} /></button>}
                     </div>
                     <div className="tots" title={`Dates are in your timezone (${TZ})`}>

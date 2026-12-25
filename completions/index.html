@@ -30,13 +30,8 @@
             border-radius: 2px;
         }
 
-        /* Preview build: switches this page between its design and the next one; the same spot in both, clear of both headers */
-        .bld { position: absolute; z-index: 60; top: calc(env(safe-area-inset-top) + 5px); right: 16px; display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 5px 0 8px; border: 1px solid #2a475e; border-radius: 11px; background: #131a22; color: #8f98a0; font-size: 11px; line-height: 1; white-space: nowrap; transition: color 150ms, border-color 150ms, background-color 150ms, transform 120ms; }
-        .bld::before { content: ""; position: absolute; inset: -8px -16px -7px -10px; } .bld:active { transform: scale(.96); } .bld:focus-visible { outline: 2px solid #66c0f4; outline-offset: 2px; }
-        .bld i { position: relative; width: 22px; height: 12px; border-radius: 6px; background: #323f4c; transition: background-color 150ms; } .bld i::after { content: ""; position: absolute; left: 2px; top: 2px; width: 8px; height: 8px; border-radius: 50%; background: #c6d4df; transition: transform var(--spring-ms) var(--spring); }
-        .bld[aria-checked="true"] { color: #fff; border-color: #66c0f4; background: #22455f; } .bld[aria-checked="true"] i { background: #66c0f4; } .bld[aria-checked="true"] i::after { transform: translateX(10px); background: #101214; }
-        @media (hover: hover) and (pointer: fine) { .bld:hover { color: #fff; border-color: #66c0f4; } } @media (min-width: 768px) { .bld { position: fixed; top: 2px; right: 32px; } }
-        @media (prefers-reduced-motion: reduce) { .bld:active { transform: none; } .bld i::after { transition: none; } }
+        /* Preview build switch, beside the share button and in its style; blue while the preview is on */
+        .share-btn.bld[aria-checked="true"] { color: #fff; border-color: #66c0f4; background: #22455f; }
     </style>
 
     <!-- The next design (preview.js); off until the Preview build switch turns it on -->
@@ -145,19 +140,18 @@
         .yb { display: flex; flex-direction: column; justify-content: flex-end; width: 9px; height: 26px; margin-right: -2px; } .yb .s { background: #8b98a5; } .yb .g { background: #e5b143; }
         .stg-n { position: absolute; z-index: 2; bottom: calc(44px + var(--h) / 2 - 20px); width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: #131a22; border: 1px solid #546270; box-shadow: 0 4px 14px rgba(0,0,0,.6); transition: background-color 150ms, border-color 150ms, transform 120ms; } .stg-n:hover { background: #2a475e; border-color: #66c0f4; } .stg-n:active { transform: scale(.92); } .stg-n.l { left: -17px; } .stg-n.r { right: -17px; } .stg .stg-n:focus-visible { outline: 2px solid #66c0f4; outline-offset: 2px; }
         @media (min-width: 1024px) and (max-width: 1239px) { .stg-y nav { gap: 0; } .stg-y nav button { gap: 6px; padding: 0 7px; } .stg-y nav b { font-size: 15px; } .stg-y nav .on b { font-size: 19px; } .yb { width: 7px; } }
-        @media (min-width: 1024px) { .cmp-head .ahead-in { display: flex; align-items: center; gap: 28px; } .cmp-head .ahead-row { flex: 1; } .cmp-head h1 { margin-right: 0; } .tots { width: 340px; margin: 0; padding: 0; border: 0; } }
+        @media (min-width: 1024px) { .cmp-head .ahead-in { display: flex; align-items: center; gap: 28px; } .cmp-head .ahead-row { display: contents; } .cmp-head .share-btn { order: 1; } .cmp-head .share-btn + .share-btn { margin-left: -16px; } .tots { width: 340px; margin: 0; padding: 0; border: 0; } }
         @media (prefers-reduced-motion: reduce) { .stop { transition: none; } .stg-l { transition-duration: 150ms; } .stop:active, .stg-n:active { transform: none; } .pan { animation: motion-fade 150ms; } }
     </style>
 
     <script>
-        // Two builds on one page: app.js (stable) and preview.js. Each hands its mount function to cmpBuild; the switch in the header
-        // swaps them in place and remembers the choice on this device (gh:cmpPreview)
+        // Two builds on one page: app.js (stable) and preview.js. Each hands its mount function to cmpBuild; the switch each draws in its
+        // header swaps them in place and remembers the choice on this device (gh:cmpPreview)
         (() => {
             const mounts = {}, css = document.getElementById('preview-css'), read = () => { try { return localStorage.getItem('gh:cmpPreview') === '1'; } catch { return false; } };
             let on = read(), root = null;
             const show = () => {
                 css.media = on ? 'all' : 'not all';
-                document.getElementById('bld')?.setAttribute('aria-checked', on);
                 const mount = mounts[on ? 'preview' : 'stable'];
                 root?.unmount();
                 root = mount ? mount(document.getElementById('root')) : null;
@@ -181,8 +175,6 @@
     <script src="https://unpkg.com/@babel/standalone@8.1.9/babel.min.js"></script>
 </head>
 <body class="bg-[#171a21]">
-    <button id="bld" class="bld" type="button" role="switch" aria-checked="false" title="Try the next design of this page" onclick="cmpSwitch()">Preview build<i></i></button>
-    <script>document.getElementById('bld').setAttribute('aria-checked', document.getElementById('preview-css').media === 'all');</script>
     <div id="root"></div>
     <script type="text/babel" data-type="module" src="./app.js"></script>
     <script type="text/babel" data-type="module" src="./preview.js"></script>
