@@ -409,6 +409,8 @@ function serializeLocally(extractionTimestamp, profile, titles, games) {
                 lastAchIconUrl:   last?.iconUrl ?? null,
                 lastAchGlobalPct: last?.globalPct ?? null,
                 iconUrl:          iconOf(id),
+                heroUrl:          heroOf(id),
+                posterUrl:        posterOf(id),
             };
         })
         .sort((a, b) => (b.completedAt || '').localeCompare(a.completedAt || ''));

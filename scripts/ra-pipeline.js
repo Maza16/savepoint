@@ -367,6 +367,7 @@ function serializeLocally(payload) {
         const awarded = hardcore ? won.numAwardedHardcore : won.numAwarded;
         return {
             name: won.title,
+            ...(won.badgeName ? { badge: won.badgeName } : {}),
             ...(players > 0 ? { pct: Math.round(Math.min(100, (awarded / players) * 100) * 10) / 10 } : {}),
         };
     };

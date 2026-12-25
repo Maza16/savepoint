@@ -31,7 +31,10 @@ for (const platform of ['steam', 'xbox']) {
             // Steam: the win condition's icon is a hash under the game's community assets; headerUrl only for moved banners
             ? { appId: g.appId ?? id, ...common, headerUrl: g.headerUrl ?? index[id]?.headerUrl ?? null,
                 playtimeForever: g.playtimeForever ?? 0, winCondIconHash: pick.iconUrl ?? null }
-            : { titleId: g.titleId ?? id, ...common, heroUrl: g.heroUrl ?? null, winCondIconUrl: pick.iconUrl ?? null });
+            : { titleId: g.titleId ?? id, ...common, heroUrl: g.heroUrl ?? null, winCondIconUrl: pick.iconUrl ?? null,
+                // Completions: the portrait box art and how far the game got (Xbox reports no playtime)
+                posterUrl: g.posterUrl ?? index[id]?.posterUrl ?? null,
+                unlocked: g.unlocked ?? index[id]?.unlocked ?? null, gamerscore: g.gamerscore ?? index[id]?.gamerscore ?? null });
     }
     games.sort((a, b) => Date.parse(b.beatenAt) - Date.parse(a.beatenAt));
     const file = path.join(ROOT, `data/${platform}/beaten.json`);

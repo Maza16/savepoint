@@ -1,5 +1,20 @@
 # Changelog
 
+## v26.12.25
+
+The next design of the Completions page is ready to try with a switch
+
+### Completions
+
+- new: **Preview build** switch at the top right
+  Turns the new design on and off. Your device remembers the choice; the page stays as it was until you turn it on.
+- new: **Timeline** on the phone, in the preview
+  Completed games run the full width in gold frames, beaten ones stand beside the line as covers. A bar of years on top jumps to any of them.
+- new: **Tap a game** to open it as a big panel, in the preview
+  Its art, hours and achievement show right where it stands. All achievements opens the full list.
+- new: **Showcase** on desktop, in the preview
+  The picked game's art fills the screen. The year's games stand below on a line with their dates and hours.
+
 ## v26.12.24
 
 The hub's lower half and the whole Activity page are laid out again, shorter on the phone and wider on desktop

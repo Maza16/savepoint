@@ -795,4 +795,5 @@ const App = () => {
     );
 };
 
-createRoot(document.getElementById('root')).render(<App />);
+// The page shows this build or the preview, whichever the switch says (cmpBuild, index.html)
+window.cmpBuild('stable', el => { const root = createRoot(el); root.render(<App />); return root; });
