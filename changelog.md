@@ -2,7 +2,7 @@
 
 ## v26.12.25
 
-The next design of the Completions page is ready to try with a switch
+The next designs of the Completions and Analytics pages are ready to try with a switch
 
 ### Completions
 
@@ -16,6 +16,17 @@ The next design of the Completions page is ready to try with a switch
   The picked game's art fills the screen. The year's games stand below on a line with their dates and hours.
 - fix: **How it went** in a game's sheet shows its star in place again
   With the preview on, the circle at the end of the line was oval and sat too low.
+
+### Analytics
+
+- new: **Preview** button beside the share button
+  It turns a new design on and off. Your device remembers the choice; the page stays as it was until you turn it on.
+- new: **Overview** as a shelf of your months, in the preview
+  Each column is as tall as the hours and shows its most played game. Tap one to see its top games.
+- new: **Time** as one week board with the daily ring, in the preview
+  Tap any hour to read it. The ring shows when you usually start.
+- new: **Games** sized by how long you played them, in the preview
+- new: **Achievements** with the badges of your rarest unlocks, in the preview
 
 ## v26.12.24
 

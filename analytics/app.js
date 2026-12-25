@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useContext, createContext, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
-import { BarChart3, ChevronDown, ChevronRight, Table, Check, Plus, EyeOff, CalendarDays, ListChecks, Star, Trophy, Users, Gamepad2, LayoutDashboard, Clock, Sparkles, Gem, CalendarCheck, RotateCcw, Timer, Moon, Share2 } from 'lucide-react';
+import { BarChart3, ChevronDown, ChevronRight, Table, Check, Plus, EyeOff, CalendarDays, ListChecks, Star, Trophy, Users, Gamepad2, LayoutDashboard, Clock, Sparkles, Gem, CalendarCheck, RotateCcw, Timer, Moon, Share2, FlaskConical } from 'lucide-react';
 import { TabBar, useSwipeTabs, scrollToTabs } from '../assets/tabs.js';
 import { TZ, dayKey, todayKey, addDays, keyToDate, splitByDay, fmtDayKey } from '../assets/time.js';
 import { raIcon } from '../assets/ra-icon.js';
@@ -1663,14 +1663,17 @@ const App = () => {
             {/* Header: title and the dates, then period and platform, which scope every tab */}
             <header className="bg-[#1b2838] border-b border-[#2a475e] px-4 md:px-8 pt-8 pb-4 md:pt-5 shadow-md">
                 <div className="max-w-5xl mx-auto">
-                    <div className="flex items-center gap-3 mb-3">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-3">
                         <span className="w-[3px] h-6 bg-[#66c0f4] rounded-[1px] shrink-0" />
                         <h1 className="text-2xl md:text-[26px] text-white font-medium tracking-wide leading-none flex items-center gap-3">
                             <BarChart3 size={22} className="text-[#66c0f4]" /> Analytics
                         </h1>
-                        <span className="ml-auto an-range" title={`Days and hours are shown in your timezone (${TZ})`}>
+                        {/* On a phone the dates take their own line, so the title, Preview and share fit in one */}
+                        <span className="ml-auto an-range max-sm:order-last max-sm:basis-full max-sm:ml-[15px]" title={`Days and hours are shown in your timezone (${TZ})`}>
                             <CalendarDays size={12} /> {fmtSpan(range.startKey, range.endKey, true)}
                         </span>
+                        {/* Swaps in the page's next design (preview.js) */}
+                        {view && <button className="share-btn bld anim-fade max-sm:ml-auto" role="switch" aria-checked="false" title="Preview build: try the next design" onClick={() => window.anSwitch()}><FlaskConical size={14} />Preview</button>}
                         {view?.shareRecap && (
                             <button className="share-btn anim-fade" aria-label="Share this period" title="Share this period"
                                 onClick={() => import('../assets/share.js').then(m => m.openShare({ kind: 'recap', recap: view.shareRecap }))}>
@@ -1821,4 +1824,5 @@ const Funnel = ({ platform, stages, color }) => {
     );
 };
 
-createRoot(document.getElementById('root')).render(<App />);
+// The page shows this build or the preview, whichever the switch says (anBuild, index.html)
+window.anBuild('stable', el => { const root = createRoot(el); root.render(<App />); return root; });
