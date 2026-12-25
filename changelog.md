@@ -24,7 +24,7 @@ The next designs of the Completions and Analytics pages are ready to try with a 
 - new: **Overview** with your months as columns, in the preview
   Each column is as tall as its hours. Tap one to see its top games.
 - new: **Time** as one week board with the daily ring, in the preview
-  Tap any hour to read it. The ring shows when you usually start.
+  Each square is two hours on the phone and one on wider screens. Tap any to read it. The ring shows when you usually start.
 - new: **Games** sized by how long you played them, in the preview
   Below them, ranked rows with each game's banner fill up as far as its days, progress or hours a day.
 - new: **Achievements** with the badges of your rarest unlocks, in the preview

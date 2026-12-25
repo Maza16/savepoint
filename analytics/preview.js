@@ -466,9 +466,9 @@ const pct = (cur, prev) => (prev > 0 ? Math.round(((cur - prev) / prev) * 100) :
 // ── Pieces ────────────────────────────────────────────────────────────────────
 const CDN = 'https://cdn.akamai.steamstatic.com/steam/apps';
 const DESK = '(min-width: 1024px)';
-const useDesk = () => {
-    const [on, setOn] = useState(() => matchMedia(DESK).matches);
-    useEffect(() => { const m = matchMedia(DESK), f = () => setOn(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
+const useDesk = (q = DESK) => {
+    const [on, setOn] = useState(() => matchMedia(q).matches);
+    useEffect(() => { const m = matchMedia(q), f = () => setOn(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
     return on;
 };
 // Every game opens its sheet with what the page already knows
@@ -570,46 +570,50 @@ const shadeOf = (v, max) => { if (!v) return HEAT[0]; const r = Math.sqrt(v / ma
 const MiniHeat = ({ grid }) => { const max = Math.max(...grid.flat()) || 1; return <span className="mh">{grid.flat().map((v, i) => <i key={i} style={{ background: shadeOf(v, max) }} />)}</span>; };
 
 const PARTS = [['Night', 0, 5], ['Morning', 5, 12], ['Afternoon', 12, 17], ['Evening', 17, 22], ['', 22, 24]];
-// The week as one board: 7 days by 24 hours, its hours summed on top, its days on the right, the parts of the day under
-// it. The headline is the busiest two hours; tapping an hour (hovering it, or the arrow keys) puts that hour there
+// The week as one board of squares: 7 days by 24 hours, or by 12 blocks of two hours on a phone, where 24 squares would
+// be 11px wide. Every hour summed on top, the days on the right, the parts of the day under it; the most of each is
+// bright. The headline is the busiest two hours; tapping a square (hovering it, or the arrow keys) puts that one there
 const WeekBoard = ({ view, hasPlay }) => {
     const [heat, setHeat] = useState(hasPlay ? 'hours' : 'unlocks'), [at, setAt] = useState(null), touch = useRef(false);
+    const Z = useDesk('(min-width: 640px)') ? 1 : 2, C = 24 / Z, N = C * 7; // hours in a square, squares in a day, in the week
+    useEffect(() => setAt(null), [Z]);
     const un = heat === 'unlocks', grid = un ? view.unlockTotals : view.playGrid, format = un ? fmtNum : fmtMinutes;
     const short = un ? fmtNum : (v) => (v >= 60 ? `${Math.round(v / 60)}h` : `${Math.round(v)}m`);
     const peak = un ? view.unlockPeak : view.peakAt == null ? null : { at: view.peakAt, share: view.peak.share };
-    const flat = grid.flat(), max = Math.max(...flat) || 1, tot = flat.reduce((a, v) => a + v, 0);
+    const cells = grid.map(r => Array.from({ length: C }, (_, c) => r.slice(c * Z, c * Z + Z).reduce((a, v) => a + v, 0)));
+    const flat = cells.flat(), max = Math.max(...flat) || 1, tot = flat.reduce((a, v) => a + v, 0);
     const hours = Array.from({ length: 24 }, (_, h) => grid.reduce((a, r) => a + r[h], 0)), days = grid.map(r => r.reduce((a, v) => a + v, 0));
     const hm = Math.max(...hours) || 1, dm = Math.max(...days) || 1, share = (a, b) => hours.slice(a, b).reduce((x, v) => x + v, 0) / (tot || 1) * 100;
-    const lit = peak ? [peak.at, (peak.at + 1) % 168] : [], day = at != null ? Math.floor(at / 24) : peak ? Math.floor(peak.at / 24) : -1;
-    const lits = at != null ? [at % 24] : lit.map(x => x % 24);
+    const lit = peak ? [peak.at, (peak.at + 1) % 168].map(x => Math.floor(x / Z)) : [], day = at != null ? Math.floor(at / C) : peak ? Math.floor(peak.at / 24) : -1;
+    const h0 = at != null ? at % C * Z : 0, now = at != null ? cells[day][at % C] : 0, topDay = Math.max(...days.map(v => short(v).length));
     const parts = PARTS.map(([l, a, b]) => ({ l, span: b - a, v: l === 'Night' ? share(0, 5) + share(22, 24) : l ? share(a, b) : 0 })), topPart = tot ? Math.max(...parts.map(x => x.v)) : -1;
     const cell = (e) => { const v = e.target.dataset?.at; return v == null ? null : +v; };
-    const keys = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -24, ArrowDown: 24 };
+    const keys = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -C, ArrowDown: C };
     return (
         <div>
             <div className="hd">
                 <span className="hd-t" aria-live="polite">
-                    <b className="big">{at != null ? `${WEEKDAYS[day]} ${hh(at)}–${hh(at + 1)}` : peak ? `${WEEKDAYS[day]} ${hh(peak.at)}–${hh(peak.at + 2)}` : '–'}</b>
-                    <small>{at != null ? `${format(grid[day][at % 24])} · ${Math.round(grid[day][at % 24] / (tot || 1) * 1000) / 10}%` : peak ? `${peak.share}% of ${un ? 'unlocks' : 'play'}` : un ? 'No unlocks in this period' : 'No play in this period'}</small>
+                    <b className="big">{at != null ? `${WEEKDAYS[day]} ${hh(h0)}–${hh(h0 + Z)}` : peak ? `${WEEKDAYS[day]} ${hh(peak.at)}–${hh(peak.at + 2)}` : '–'}</b>
+                    <small>{at != null ? `${format(now)} · ${Math.round(now / (tot || 1) * 1000) / 10}%` : peak ? `${peak.share}% of ${un ? 'unlocks' : 'play'}` : un ? 'No unlocks in this period' : 'No play in this period'}</small>
                 </span>
                 {hasPlay && <Switch items={[['hours', 'Hours'], ['unlocks', 'Unlocks']]} value={heat} onChange={(v) => { setHeat(v); setAt(null); }} />}
             </div>
-            <div key={heat} className="hb anim-fade" tabIndex={0} role="group" aria-label={`${un ? 'Unlocks' : 'Hours played'} by weekday and hour, arrow keys read each hour`}
+            <div key={heat} className="hb anim-fade" tabIndex={0} role="group" aria-label={`${un ? 'Unlocks' : 'Hours played'} by weekday and hour, arrow keys read each square`}
                 onPointerDown={(e) => { touch.current = e.pointerType !== 'mouse'; }}
                 onClick={(e) => { if (touch.current) { const v = cell(e); setAt(v === at ? null : v); } }}
                 onPointerMove={(e) => { if (e.pointerType === 'mouse') setAt(cell(e)); }}
                 onPointerLeave={(e) => { if (e.pointerType === 'mouse') setAt(null); }}
                 onBlur={() => setAt(null)}
-                onKeyDown={(e) => { if (keys[e.key]) { e.preventDefault(); setAt(((at ?? peak?.at ?? 0) + keys[e.key] + 168) % 168); } else if (e.key === 'Escape') setAt(null); }}>
-                <span /><div className="hb-top">{hours.map((v, h) => <i key={h} className={`an-grow ${lits.includes(h) ? 'on' : ''}`} style={{ height: `${Math.max(v ? 3 : 0, v / hm * 100)}%`, '--i': h }} />)}</div><span />
-                {grid.map((r, d) => (
+                onKeyDown={(e) => { if (keys[e.key]) { e.preventDefault(); setAt(((at ?? lit[0] ?? 0) + keys[e.key] + N) % N); } else if (e.key === 'Escape') setAt(null); }}>
+                <span /><div className="hb-top">{cells[0].map((_, c) => <span key={c}>{hours.slice(c * Z, c * Z + Z).map((v, i) => { const h = c * Z + i; return <i key={h} className={`an-grow ${(at != null ? c === at % C : v && v === hm) ? 'on' : ''}`} style={{ height: `${Math.max(v ? 3 : 0, v / hm * 100)}%`, '--i': h }} />; })}</span>)}</div><span />
+                {cells.map((r, d) => (
                     <React.Fragment key={d}>
                         <small className={d === day ? 'on' : ''}>{WEEKDAYS[d]}</small>
-                        <div className="hb-r">{r.map((v, h) => { const k = d * 24 + h; return <i key={h} data-at={k} className={(at != null ? k === at : lit.includes(k)) ? 'pk' : ''} style={{ background: shadeOf(v, max) }} />; })}</div>
-                        <div className="hb-d"><i style={{ width: `${days[d] / dm * 100}%` }} className={days[d] && days[d] === dm ? 'on' : ''} /><b>{short(days[d])}</b></div>
+                        <div className="hb-r">{r.map((v, h) => { const k = d * C + h; return <i key={h} data-at={k} className={(at != null ? k === at : lit.includes(k)) ? 'pk' : ''} style={{ background: shadeOf(v, max) }} />; })}</div>
+                        <div className="hb-d" style={{ '--n': topDay }}><i style={{ '--v': days[d] / dm }} className={days[d] && days[d] === dm ? 'on' : ''} /><b>{short(days[d])}</b></div>
                     </React.Fragment>
                 ))}
-                <span /><div className="hb-x">{[0, 3, 6, 9, 12, 15, 18, 21].map(h => <small key={h}>{hh(h)}</small>)}</div><span />
+                <span /><div className="hb-x">{(Z === 1 ? [0, 3, 6, 9, 12, 15, 18, 21] : [0, 4, 8, 12, 16, 20]).map(h => <small key={h}>{hh(h)}</small>)}</div><span />
                 <span /><div className="hb-p">{parts.map((x, i) => <span key={i} className={x.v === topPart || (!x.l && parts[0].v === topPart) ? 'on' : ''} style={{ flex: x.span }}>{x.l && <><b>{Math.round(x.v)}%</b><small>{x.l}</small></>}</span>)}</div><span />
             </div>
         </div>
@@ -685,7 +689,7 @@ const SkLines = ({ n, h, gap = 11 }) => <div className="grid" style={{ gap }}>{[
 const Skeleton = ({ tab }) => {
     if (tab === 'time') return (
         <div className="flex flex-col gap-5" aria-busy="true">
-            <div><div className="hd"><S w={150} h={43} /><span className="ml-auto"><S w={124} h={32} /></span></div><S h={328} cls="lg:!h-[400px]" /></div>
+            <div><div className="hd"><S w={150} h={43} /><span className="ml-auto"><S w={124} h={32} /></span></div><S h={321} cls="lg:!h-[435px]" /></div>
             <div className="trio"><div className="dial"><S w={156} h={156} r={999} /><div className="dial-f">{[0, 1, 2].map(i => <span key={i}><S w={64} h={22} /><S w={90} h={9} cls="mt-2" /></span>)}</div></div>
                 <div><SkTitle /><S h={150} /></div><div><SkTitle /><SkLines n={6} h={16} gap={7} /></div></div>
         </div>
