@@ -7,13 +7,15 @@ The next design of the Completions page is ready to try with a switch
 ### Completions
 
 - new: **Preview build** button beside the share button
-  The flask icon turns the new design on and off. Your device remembers the choice; the page stays as it was until you turn it on.
+  It turns the new design on and off. Your device remembers the choice; the page stays as it was until you turn it on.
 - new: **Timeline** on the phone, in the preview
   Completed games run the full width in gold frames, beaten ones stand beside the line as covers. A bar of years on top jumps to any of them.
 - new: **Tap a game** to open it as a big panel, in the preview
   The panel moves to the top of the screen with its art, hours and achievement. All achievements opens the full list.
 - new: **Showcase** on desktop, in the preview
   The picked game's art fills the screen. The year's games stand below on a line with their dates and hours.
+- fix: **How it went** in a game's sheet shows its star in place again
+  With the preview on, the circle at the end of the line was oval and sat too low.
 
 ## v26.12.24
 

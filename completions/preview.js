@@ -735,7 +735,7 @@ const App = () => {
                 <div className="ahead-in">
                     <div className="ahead-row">
                         <h1><Trophy size={20} className="text-[#e5b143]" /> Completions</h1>
-                        {!loading && <button className="share-btn bld anim-fade" role="switch" aria-checked="true" aria-label="Preview build" title="Preview build is on: back to the current design" onClick={() => window.cmpSwitch()}><FlaskConical size={15} /></button>}
+                        {!loading && <button className="share-btn bld anim-fade" role="switch" aria-checked="true" title="Preview build is on: back to the current design" onClick={() => window.cmpSwitch()}><FlaskConical size={14} />Preview</button>}
                         {shareShelf && <button className="share-btn anim-fade" aria-label="Share these games" title="Share these games" onClick={() => openShareFor(null)}><Share2 size={14} /></button>}
                     </div>
                     <div className="tots" title={`Dates are in your timezone (${TZ})`}>

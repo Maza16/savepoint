@@ -689,11 +689,11 @@ const App = () => {
                             <Star size={22} fill="currentColor" className="text-[#e5b143]" /> Completions
                         </h1>
                         {!loading && (
-                            <span className="ml-1 text-[12px] text-[#8f98a0] anim-fade"><Roll id="cmp:total" value={completions.length} className="text-[#c6d4df] font-semibold tabular-nums" /> total</span>
+                            <span className="ml-1 hidden min-[400px]:inline whitespace-nowrap text-[12px] text-[#8f98a0] anim-fade"><Roll id="cmp:total" value={completions.length} className="text-[#c6d4df] font-semibold tabular-nums" /> total</span>
                         )}
                         <span className="ml-auto text-[10px] text-[#546270]" title="Dates are shown in your timezone"><span className="hidden sm:inline">{TZ}</span></span>
                         {/* Swaps in the page's next design (preview.js) */}
-                        {!loading && <button className="share-btn bld anim-fade" role="switch" aria-checked="false" aria-label="Preview build" title="Preview build: try the next design" onClick={() => window.cmpSwitch()}><FlaskConical size={15} /></button>}
+                        {!loading && <button className="share-btn bld anim-fade" role="switch" aria-checked="false" title="Preview build: try the next design" onClick={() => window.cmpSwitch()}><FlaskConical size={14} />Preview</button>}
                         {shareShelf && (
                             <button className="share-btn anim-fade" aria-label="Share these games" title="Share these games"
                                 onClick={() => openShareFor(null)}>

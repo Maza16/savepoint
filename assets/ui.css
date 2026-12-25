@@ -53,6 +53,9 @@
 .share-btn { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; color: #c6d4df; background: #131a22; border: 1px solid #2a475e; transition: color 150ms, border-color 150ms, transform 120ms; }
 .share-btn:hover { color: #fff; border-color: #66c0f4; } .share-btn:active { transform: scale(.92); }
 .share-btn:focus-visible { outline: 2px solid #66c0f4; outline-offset: 2px; }
+/* the Preview build switch of a page with two designs, left of the share button (Completions) */
+.share-btn.bld { width: auto; padding: 0 11px 0 9px; border-radius: 15px; grid-auto-flow: column; gap: 5px; font-size: 12px; line-height: 1; white-space: nowrap; }
+.share-btn.bld[aria-checked="true"] { color: #fff; border-color: #66c0f4; background: #22455f; }
 /* the title clears both round buttons when there's a share button */
 .sheet-share ~ .shd .shd-title, .sheet-share ~ * .shd-title { padding-right: 68px; }
 .sheet-title { text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7); }

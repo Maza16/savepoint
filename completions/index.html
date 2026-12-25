@@ -29,15 +29,14 @@
             animation: shimmer 1.6s infinite linear;
             border-radius: 2px;
         }
-
-        /* Preview build switch, beside the share button and in its style; blue while the preview is on */
-        .share-btn.bld[aria-checked="true"] { color: #fff; border-color: #66c0f4; background: #22455f; }
     </style>
 
     <!-- The next design (preview.js); off until the Preview build switch turns it on -->
     <style id="preview-css">
+        /* The game and share sheets hang off <body> and use short class names too: a rule here that shares one
+           (.ln, .end…) starts with :where(#root), which keeps it off them and adds no specificity */
         :root { --num: Oxanium, 'Segoe UI', Arial, sans-serif; }
-        .px { image-rendering: pixelated; }
+        :where(#root) .px { image-rendering: pixelated; }
 
         /* Totals in the header (the header itself, .ahead, is in assets/ui.css) */
         .tots { display: flex; margin-top: 12px; padding-top: 11px; border-top: 1px solid rgba(102,192,244,.16); }
@@ -56,7 +55,7 @@
 
         /* A game's words: name, tier and playtime, the achievement worth naming */
         .gn { display: block; font-size: 13px; line-height: 16px; font-weight: 600; color: #fff; overflow-wrap: break-word; } .gn .ss { display: block; font-size: 11px; line-height: 14px; color: #c8a84b; } .gn .tg { display: inline-flex; gap: 3px; margin-left: 5px; vertical-align: 1px; }
-        .ln { display: flex; flex-wrap: wrap; align-items: center; gap: 1px 8px; font-size: 11px; line-height: 14px; } .ln small { font-size: 11px; color: #a9b6c2; font-variant-numeric: tabular-nums; }
+        :where(#root) .ln { display: flex; flex-wrap: wrap; align-items: center; gap: 1px 8px; font-size: 11px; line-height: 14px; } :where(#root) .ln small { font-size: 11px; color: #a9b6c2; font-variant-numeric: tabular-nums; }
         .tier { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: #b8c4ce; } .tier.top { color: #e5b143; }
         .ach { display: flex; align-items: flex-start; gap: 4px; font-size: 8px; line-height: 11px; color: #a9b6c2; } .ach img { width: 12px; height: 12px; border-radius: 2px; flex-shrink: 0; } .ach > span { min-width: 0; overflow-wrap: break-word; }
         .ach b { display: inline-flex; align-items: center; gap: 2px; margin-left: 4px; font-weight: 600; vertical-align: top; white-space: nowrap; }
@@ -97,10 +96,10 @@
         .pan-x { position: absolute; z-index: 2; inset: 0; width: 100%; } .pan-x svg { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; padding: 6px; border-radius: 50%; color: #fff; background: rgba(16,18,20,.72); } .pan-x:focus-visible { outline: 2px solid #66c0f4; outline-offset: -4px; }
         .pan .stg-m { position: absolute; z-index: 3; left: 16px; right: 16px; bottom: 14px; max-width: none; pointer-events: none; } .pan .stg-go { pointer-events: auto; } .pan h2 { margin: 9px 0 13px; font-size: 28px; line-height: 31px; font-weight: 700; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.7); } .pan h2.long { font-size: 23px; line-height: 27px; }
         .pan .stg-f { gap: 22px; } .pan .stg-f b { font-size: 19px; } .pan .stg-a { margin-top: 14px; max-width: calc(100% - 128px); } .pan .stg-a b { font-size: 13px; line-height: 16px; } .pan .stg-a img { width: 36px; height: 36px; } .pan .stg-a em { margin-left: 4px; font-size: 15px; } .pan .stg-go { position: absolute; right: 0; bottom: 8px; margin: 0; padding: 9px 12px; font-size: 12px; } .pan .stg-s { margin: -7px 0 12px; font-size: 14px; }
-        .beat { display: flex; gap: 9px; width: 100%; text-align: left; } .ti.l .beat { flex-direction: row-reverse; text-align: right; } .beat .case { width: 68px; flex-shrink: 0; align-self: flex-start; box-shadow: 0 0 0 1px #b8c4ce, 0 4px 10px rgba(0,0,0,.5); } .beat .nm { display: none; } .beat .mid { top: 50%; transform: translateY(-50%); }
-        .tx { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding-top: 3px; } .ti.l .tx { align-items: flex-end; } .ti.l .tx .ln, .ti.l .tx .ach { flex-direction: row-reverse; }
+        :where(#root) .beat { display: flex; gap: 9px; width: 100%; text-align: left; } .ti.l .beat { flex-direction: row-reverse; text-align: right; } .beat .case { width: 68px; flex-shrink: 0; align-self: flex-start; box-shadow: 0 0 0 1px #b8c4ce, 0 4px 10px rgba(0,0,0,.5); } .beat .nm { display: none; } .beat .mid { top: 50%; transform: translateY(-50%); }
+        :where(#root) .tx { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding-top: 3px; } .ti.l .tx { align-items: flex-end; } .ti.l .tx .ln, .ti.l .tx .ach { flex-direction: row-reverse; }
         .gap { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px 0; } .gap::before { content: ""; position: absolute; left: calc(50% - 1.5px); top: 0; bottom: 0; width: 3px; background: repeating-linear-gradient(180deg, #2a475e 0 4px, #171a21 4px 9px); } .gap span { position: relative; padding: 2px 8px; background: #171a21; font: 700 14px/1 var(--num); color: #546270; }
-        .end { position: relative; z-index: 2; width: max-content; margin: 10px auto 0; padding: 5px 10px; border: 1px solid #2a475e; border-radius: 2px; background: #1b2838; font-size: 11px; color: #8f98a0; }
+        :where(#root) .end { position: relative; z-index: 2; width: max-content; margin: 10px auto 0; padding: 5px 10px; border: 1px solid #2a475e; border-radius: 2px; background: #1b2838; font-size: 11px; color: #8f98a0; }
         @media (max-width: 389px) { .pan .stg-a img { display: none; } .pan .stg-a { max-width: calc(100% - 136px); padding-left: 12px; } .beat .case { width: 52px; } .yr { font-size: 11px; gap: 6px; } .yr h2 button { font-size: 34px; } .stop img { width: 24px; height: 36px; } .yr-s { display: none; } }
         @media (min-width: 768px) {
             .ruler { top: 26px; margin: 0; } .yr, .stop { scroll-margin-top: 90px; } .yr h2 button { font-size: 60px; } .stop img { width: 40px; height: 60px; } .stop > b { font-size: 22px; }
