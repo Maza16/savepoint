@@ -27,6 +27,7 @@ The next designs of the Completions and Analytics pages are ready to try with a 
   Tap any hour to read it. The ring shows when you usually start.
 - new: **Games** sized by how long you played them, in the preview
 - new: **Achievements** with the badges of your rarest unlocks, in the preview
+  The library lists only the platforms you have games on.
 
 ## v26.12.24
 

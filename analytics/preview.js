@@ -1378,6 +1378,7 @@ const App = () => {
         const tiers = RARITY_TIERS.map(t => ({ label: t.label, color: t.color, n: view.rarity.reduce((a, r) => a + r.counts[t.id], 0) }));
         const byHours = consoleList === 'hours' && view.consoleHours.length > 0, consoles = byHours ? view.consoleHours : view.consoleUnlocks;
         const heroGame = hero && view.gx(hero.platform, hero.g);
+        const libs = units.filter(p => data.funnel[p].some(([, n]) => n > 0));   // a platform with no games has no row
         const done = (c, label) => { const g = view.gx(c.platform, c.id); return <a key={c.key} {...open(g)} aria-label={g.name}><span className="gf"><Art g={g} wide banner /></span><small>{label}</small></a>; };
         return (
             <div className="flex flex-col gap-5">
@@ -1397,7 +1398,8 @@ const App = () => {
                 </div>
                 <div className="two">
                     <div><h3 className="sh">Library <i>all time</i></h3>
-                        <div className="lib">{units.map(p => { const s = data.funnel[p], first = s[0][1] || 1; return (
+                        {!libs.length && <Empty>No games yet.</Empty>}
+                        <div className="lib">{libs.map(p => { const s = data.funnel[p], first = s[0][1] || 1; return (
                             <div key={p}><img src={`../assets/icon-${p}.png`} alt={PLATFORM_LABEL[p]} /><div className="lib-s">{s.map(([l, n], i) => <span key={l} style={{ '--o': 1 - i * 0.17, '--w': `${Math.max(2, n / first * 100)}%`, '--c': PLATFORM_COLOR[p] }}><b>{fmtNum(n)}</b><small>{l}</small></span>)}</div></div>); })}</div></div>
                     {units.includes('ra') && view.consoleUnlocks.length > 0 && <div>
                         <h3 className="sh">RA by console {view.consoleHours.length > 0 && <Switch items={[['hours', 'Hours'], ['unlocks', 'Unlocks']]} value={byHours ? 'hours' : 'unlocks'} onChange={setConsoleList} />}</h3>
