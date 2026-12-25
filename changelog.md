@@ -21,11 +21,12 @@ The next designs of the Completions and Analytics pages are ready to try with a 
 
 - new: **Preview** button beside the share button
   It turns a new design on and off. Your device remembers the choice; the page stays as it was until you turn it on.
-- new: **Overview** as a shelf of your months, in the preview
-  Each column is as tall as the hours and shows its most played game. Tap one to see its top games.
+- new: **Overview** with your months as columns, in the preview
+  Each column is as tall as its hours. Tap one to see its top games.
 - new: **Time** as one week board with the daily ring, in the preview
   Tap any hour to read it. The ring shows when you usually start.
 - new: **Games** sized by how long you played them, in the preview
+  Below them, ranked rows with each game's banner fill up as far as its days, progress or hours a day.
 - new: **Achievements** with the badges of your rarest unlocks, in the preview
   The library lists only the platforms you have games on.
 

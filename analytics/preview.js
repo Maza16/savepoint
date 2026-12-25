@@ -481,14 +481,14 @@ const Img = ({ list, ...rest }) => {
     return l[i] ? <img key={l[i]} src={l[i]} alt="" onError={() => setI(i + 1)} {...rest} /> : null;
 };
 // One game's picture filling its box: Steam's and Xbox's own art, RA's picked hero, else the icon sharp on its own blur.
-// `wide` for lying boxes, `banner` for the store banner's shape, `bar` for the ranked bars (one icon at the bar's end)
-const Art = ({ g, wide, banner, bar, icon = true }) => {
+// `wide` for lying boxes, `banner` for the store banner's shape
+const Art = ({ g, wide, banner, icon = true }) => {
     if (!g) return null;
     const head = [g.header, `${CDN}/${g.id}/header.jpg`];
     if (g.p === 'steam') return <Img className="ar" list={banner ? head : wide ? [`${CDN}/${g.id}/library_hero.jpg`, ...head] : [g.cover, `${CDN}/${g.id}/library_600x900.jpg`, ...head]} />;
     if (g.p === 'xbox') return <Img className="ar" list={[g.art, g.icon]} />;
     if (wide && g.hero) return <Img className="ar" list={[banner ? g.grid : null, g.hero]} />;
-    return <><Img className="ar bl" list={[g.icon]} />{icon && <Img className={bar ? 'ic1' : 'ic'} list={[g.icon]} />}</>;
+    return <><Img className="ar bl" list={[g.icon]} />{icon && <Img className="ic" list={[g.icon]} />}</>;
 };
 const Badge = ({ src, big }) => <span className={`bdg ${big ? 'big' : ''}`}>{src && <img src={src} alt="" className="anim-fade" />}</span>;
 const Empty = ({ children }) => <div className="an-empty">{children}</div>;
@@ -496,15 +496,15 @@ const Switch = ({ items, value, onChange }) => (
     <span className="sw">{items.map(([id, label]) => <button key={id} aria-pressed={id === value} className={id === value ? 'on' : ''} onClick={() => onChange(id)}>{label}</button>)}</span>
 );
 
-// The trend as a shelf: a column per week / month / year, as tall as its hours (or unlocks), filled with its most
-// played game; the picked one opens wide and its games are listed in ChapterCard
+// The trend as columns: one per week / month / year, as tall as its hours (or unlocks); the picked one is lit and its
+// games are listed in ChapterCard
 const Shelf = ({ list, cur, onPick, format }) => {
     const H = useDesk() ? 250 : 178, max = Math.max(...list.map(b => b.total)) || 1;
     return (
         <div className="shf" style={{ '--h': `${H}px` }}>
             {list.map((b, i) => (
                 <button key={b.key} disabled={!b.total} aria-pressed={b.key === cur.key} aria-label={`${b.long}, ${format(b.total)}`} className={`${b.key === cur.key ? 'on' : ''} ${b.total ? '' : 'none'}`} onClick={() => onPick(b.key)}>
-                    <span className="shf-c"><i>{b.total > 0 && format(b.total)}</i><span className="shf-b an-grow" style={{ height: b.total ? Math.max(10, b.total / max * H) : 3, '--i': i * 3 }}><Art g={b.games[0]} /></span></span>
+                    <span className="shf-c"><i>{b.total > 0 && format(b.total)}</i><span className="shf-b an-grow" style={{ height: b.total ? Math.max(10, b.total / max * H) : 3, '--i': i * 3 }} /></span>
                     <small>{b.short}</small>
                 </button>
             ))}
@@ -656,14 +656,18 @@ const CountBars = ({ rows }) => {
     const max = Math.max(...rows.map(r => r.n)) || 1;
     return <div className="len">{rows.map((r, i) => <div key={r.label}><span>{r.label}</span><i><u className="an-bfill" style={{ width: `${r.n ? Math.max(1.5, r.n / max * 100) : 0}%`, background: r.color, '--i': i }} /></i><b style={{ color: r.color }}>{fmtNum(r.n)}</b></div>)}</div>;
 };
-// Ranked rows whose bar is the game's art, as long as its value
-const ArtBars = ({ rows, format, max: fixed, gx }) => {
+// Ranked rows: the game's banner, then the row itself fills behind the name, as far as its value
+const RankRows = ({ rows, format, max: fixed, gx }) => {
     const max = fixed ?? Math.max(...rows.map(r => r.value));
     return (
-        <div className="ab anim-fade">{rows.map((r, i) => { const g = gx(r.game.p, r.game.id); return (
+        <div className="rk anim-fade">{rows.map((r, i) => { const g = gx(r.game.p, r.game.id); return (
             <a key={r.key} {...open(g)}>
-                <span className="ab-n"><em>{r.label}</em>{r.marks}<b>{format(r.value)}</b></span>
-                <span className="ab-b"><span className="an-bfill" style={{ width: `${Math.max(6, r.value / max * 100)}%`, '--i': i }}><Art g={g} wide bar /></span></span>
+                <span className="chp-a"><Art g={g} wide banner /></span>
+                <span className="rk-b">
+                    <u className="an-bfill" style={{ width: `${Math.max(1, r.value / max * 100)}%`, '--i': i }} />
+                    <span className="rk-t"><em>{r.label}</em>{r.marks && <span>{r.marks}</span>}</span>
+                    <b>{format(r.value)}</b>
+                </span>
             </a>); })}
         </div>
     );
@@ -689,7 +693,7 @@ const Skeleton = ({ tab }) => {
     if (tab === 'games') return (
         <div className="flex flex-col gap-5" aria-busy="true">
             <div><div className="hd"><S w={150} h={27} /></div><S h={330} cls="lg:!h-[380px]" /><div className="tm-r"><S w={130} h={40} /><S w={224} h={40} /></div></div>
-            <div className="two"><div><SkTitle /><SkLines n={6} h={55} /></div><div><SkTitle /><div className="pst">{[...Array(8)].map((_, i) => <S key={i} h="auto" style={{ aspectRatio: '2/3' }} />)}</div></div></div>
+            <div className="two"><div><SkTitle /><div className="rk">{[...Array(6)].map((_, i) => <S key={i} h={48} />)}</div></div><div><SkTitle /><div className="pst">{[...Array(8)].map((_, i) => <S key={i} h="auto" style={{ aspectRatio: '2/3' }} />)}</div></div></div>
         </div>
     );
     if (tab === 'achievements') return (
@@ -703,7 +707,7 @@ const Skeleton = ({ tab }) => {
         <div className="flex flex-col gap-5" aria-busy="true">
             <div className="ov">
                 <div><div className="ov-n">{[0, 1].map(i => <div key={i} className="pt-[6px] pb-[12px] pr-4"><S w={120} h={38} /><S w={80} h={10} cls="mt-[9px]" /></div>)}</div>
-                    <div className="flex items-end gap-[3px] mt-[14px] h-[222px] lg:h-[294px]">{[40, 62, 30, 78, 55, 100, 70].map((h, i) => <S key={i} cls="flex-1" h={`${h}%`} />)}</div></div>
+                    <div className="flex items-end gap-[5px] mt-[14px] h-[222px] lg:h-[294px]">{[40, 62, 30, 78, 55, 100, 70].map((h, i) => <S key={i} cls="flex-1" h={`${h}%`} />)}</div></div>
                 <div className="chp"><S h={42} r={0} />{[0, 1, 2, 3].map(i => <div key={i} className="chp-g"><S w={84} h={39} /><div className="flex-1"><S w="60%" h={12} /><S h={3} cls="mt-[9px]" /></div></div>)}</div>
             </div>
             <SkStrip />
@@ -1362,7 +1366,7 @@ const App = () => {
                 <div className="two">
                     <div>
                         {Tabs2(lists.map(l => [l.id, l.label]), list.id, setTopList)}
-                        {list.rows.length > 0 ? <ArtBars key={list.id} rows={list.rows.slice(0, 6)} format={list.format} max={list.max} gx={view.gx} /> : <Empty>{list.none ?? 'Nothing in this period.'}</Empty>}
+                        {list.rows.length > 0 ? <RankRows key={list.id} rows={list.rows.slice(0, 6)} format={list.format} max={list.max} gx={view.gx} /> : <Empty>{list.none ?? 'Nothing in this period.'}</Empty>}
                     </div>
                     <div>
                         {Tabs2(news.map(l => [l.id, l.label, l.n]), fresh.id, setNewList)}
