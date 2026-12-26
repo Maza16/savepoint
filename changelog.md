@@ -1,5 +1,24 @@
 # Changelog
 
+## v26.12.26
+
+New, Comebacks and Dropped in the Analytics preview each show what they're about
+
+### Steam
+
+- fix: **Banners** always come in English
+  A game whose banner Steam had moved could show a translated one, like Bob Esponja for SpongeBob.
+
+### Analytics
+
+- improved: **New** shows when you started and how far you got, in the preview
+  Wide pictures with the time played and a bar for your achievements. Completed games have a gold frame.
+- improved: **Comebacks** shows how long you were away, in the preview
+  A line runs from the last day you played to the day you came back, the longest break first.
+- improved: **Dropped** shows its games in grey, in the preview
+  With how long you tried them and how many days they've been idle.
+- fix: **Games** without a tall cover show their whole banner, in the preview
+
 ## v26.12.25
 
 The next designs of the Completions and Analytics pages are ready to try with a switch

@@ -480,12 +480,20 @@ const Img = ({ list, ...rest }) => {
     const l = list.filter(Boolean), [i, setI] = useState(0);
     return l[i] ? <img key={l[i]} src={l[i]} alt="" onError={() => setI(i + 1)} {...rest} /> : null;
 };
+// The first picture of the list that loads, else the whole banner on its own blur (as Steam does), never a slice of it
+const Cover = ({ list, head }) => {
+    const l = list.filter(Boolean), [i, setI] = useState(0);
+    return l[i] ? <img key={l[i]} className="ar" src={l[i]} alt="" onError={() => setI(i + 1)} /> : <><Img className="ar bl vb" list={head} /><Img className="wh" list={head} /></>;
+};
 // One game's picture filling its box: Steam's and Xbox's own art, RA's picked hero, else the icon sharp on its own blur.
-// `wide` for lying boxes, `banner` for the store banner's shape
-const Art = ({ g, wide, banner, icon = true }) => {
+// `wide` for lying boxes, `banner` for the store banner's shape; `whole` keeps a banner uncut where there's no other art
+const Art = ({ g, wide, banner, whole, icon = true }) => {
     if (!g) return null;
     const head = [g.header, `${CDN}/${g.id}/header.jpg`];
-    if (g.p === 'steam') return <Img className="ar" list={banner ? head : wide ? [`${CDN}/${g.id}/library_hero.jpg`, ...head] : [g.cover, `${CDN}/${g.id}/library_600x900.jpg`, ...head]} />;
+    if (g.p === 'steam') {
+        const list = banner ? [] : wide ? [`${CDN}/${g.id}/library_hero.jpg`] : [g.cover, `${CDN}/${g.id}/library_600x900.jpg`];
+        return banner || (wide && !whole) ? <Img className="ar" list={[...list, ...head]} /> : <Cover list={list} head={head} />;
+    }
     if (g.p === 'xbox') return <Img className="ar" list={[g.art, g.icon]} />;
     if (wide && g.hero) return <Img className="ar" list={[banner ? g.grid : null, g.hero]} />;
     return <><Img className="ar bl" list={[g.icon]} />{icon && <Img className="ic" list={[g.icon]} />}</>;
@@ -552,7 +560,7 @@ const TreeMap = ({ items, format }) => {
                 {squarify(items.slice(0, n), W, H).map(t => (
                     <a key={`${t.p}-${t.id}`} className={`tm-t ${t.w < 90 || t.h < 70 ? 's' : ''}`} {...open(t)}
                         style={{ left: `${t.x / W * 100}%`, top: t.y, width: `calc(${t.w / W * 100}% - ${t.x + t.w > W - 1 ? 0 : 3}px)`, height: t.h - (t.y + t.h > H - 1 ? 0 : 3) }}>
-                        <Art g={t} wide={t.w / t.h > 1.15} /><span className="tm-n"><b>{format(t.v)}</b><em>{t.name}</em></span>
+                        <Art g={t} wide={t.w / t.h > 1.15} whole={t.w / t.h < 2.1} /><span className="tm-n"><b>{format(t.v)}</b><em>{t.name}</em></span>
                     </a>
                 ))}
             </div>
@@ -676,11 +684,25 @@ const RankRows = ({ rows, format, max: fixed, gx }) => {
         </div>
     );
 };
-const Posters = ({ rows, gx, done, text }) => (
-    <div className="pst anim-fade">{rows.map(r => { const g = gx(r.game.p, r.game.id); return (
-        <a key={r.key} {...open(g)} className={done.has(r.key) ? 'g' : ''}><span className="pst-a"><Art g={g} /></span><b>{text(r)}</b><small>{r.label}</small></a>); })}
-    </div>
-);
+// New, Comebacks, Dropped: each game's banner with what its own list is about (`big` + `word`, then `fact`). New and
+// Dropped are tiles: the achievements so far along the picture's edge, the picture in grey. Comebacks are rows, the
+// break drawn as a line between its two days (`ends`). A lone game of any list is such a row too, larger
+const Fresh = ({ kind, rows, gx, done }) => {
+    const one = rows.length === 1, row = one || kind === 'back';
+    return (
+        <div className={`fr ${kind} anim-fade ${row ? 'row' : ''} ${one ? 'one' : ''}`}>{rows.map((r, i) => {
+            const g = gx(r.game.p, r.game.id), num = <b>{r.big}{r.word && <i> {r.word}</i>}</b>, fill = <u className="an-bfill" style={{ width: `${r.pct}%`, '--i': i }} />;
+            return (
+                <a key={r.key} {...open(g)} className={done.has(r.key) ? 'g' : ''}>
+                    <span className="fr-a"><Art g={g} wide banner />{!row && r.pct > 0 && <span className="fr-e">{fill}</span>}</span>
+                    {row ? <span className="fr-o"><em>{r.label}</em><span className="fr-t">{num}{!one && <small>{r.fact}</small>}</span>
+                        {kind === 'new' ? <span className="fr-e">{fill}</span> : <span className="fr-l"><i /><u /><i /></span>}
+                        <span className="fr-d">{r.ends.map(t => <small key={t}>{t}</small>)}</span>{one && <small className="fr-s">{r.long}</small>}</span>
+                        : <><em>{r.label}</em><span className="fr-t">{num}<small>{r.fact}</small></span></>}
+                </a>); })}
+        </div>
+    );
+};
 
 // Placeholders in the shape of each tab, while the data loads
 const SkStrip = ({ n = 4 }) => <div className="fs">{[...Array(n)].map((_, i) => <span key={i}><S w={48} h={19} /><S w={56} h={9} cls="mt-[8px]" /></span>)}</div>;
@@ -697,7 +719,7 @@ const Skeleton = ({ tab }) => {
     if (tab === 'games') return (
         <div className="flex flex-col gap-5" aria-busy="true">
             <div><div className="hd"><S w={150} h={27} /></div><S h={330} cls="lg:!h-[380px]" /><div className="tm-r"><S w={130} h={40} /><S w={224} h={40} /></div></div>
-            <div className="two"><div><SkTitle /><div className="rk">{[...Array(6)].map((_, i) => <S key={i} h={48} />)}</div></div><div><SkTitle /><div className="pst">{[...Array(8)].map((_, i) => <S key={i} h="auto" style={{ aspectRatio: '2/3' }} />)}</div></div></div>
+            <div className="two"><div><SkTitle /><div className="rk">{[...Array(6)].map((_, i) => <S key={i} h={48} />)}</div></div><div><SkTitle /><div className="fr">{[...Array(6)].map((_, i) => <div key={i}><S h="auto" style={{ aspectRatio: '460/215' }} /><S w="70%" h={11} cls="mt-[11px]" /><S w="45%" h={11} cls="mt-[9px]" /></div>)}</div></div></div>
         </div>
     );
     if (tab === 'achievements') return (
@@ -1017,15 +1039,25 @@ const App = () => {
             .filter(([k, x]) => { const [p, ...id] = k.split('-'); return keepPlay(p, id.join('-')) && inRange(dayKey(new Date(x.first)), startKey, endKey); })
             .map(([k, x]) => { const [platform, ...id] = k.split('-'); return { platform, id: id.join('-'), key: k, ...x }; });
         const newDone = newGames.filter(x => doneInPeriod.has(x.key)).length;
-        const newRows = [...newGames].sort((a, b) => b.minutes - a.minutes || b.last - a.last).slice(0, 8)
-            .map(x => gameRow(x, x.minutes, x.platform === 'xbox' || doneInPeriod.has(x.key) ? <>{x.platform === 'xbox' && 'no playtime'}{doneInPeriod.has(x.key) && <span className="text-[#e5b143]" title="Completed in this period">★ Completed</span>}</> : null));
+        const shortDay = (ms) => { const d = new Date(ms); return d.toLocaleDateString('en-GB', d.getFullYear() === new Date().getFullYear() ? { day: 'numeric', month: 'short' } : { month: 'short', year: 'numeric' }); };
+        const got = (x) => data.progress[`${x.platform}-${x.id}`] ?? { unlocked: 0, total: 0 };
+        // Xbox has no playtime, and a play of 5 minutes or less isn't logged: those carry their unlocks
+        const playedFor = (x) => (x.minutes >= 1 ? { big: fmtMinutes(x.minutes), word: 'played' } : { big: plural(got(x).unlocked, 'unlock') });
+        const newRows = [...newGames].sort((a, b) => b.minutes - a.minutes || b.last - a.last).slice(0, 6).map(x => {
+            const { unlocked, total } = got(x), pct = total ? Math.floor(unlocked / total * 100) : 0, from = shortDay(x.first);
+            return { ...gameRow(x, x.minutes, null), ...playedFor(x), pct: pct || (unlocked ? 1 : 0), fact: total ? `${from} · ${pct}%` : from,
+                ends: total ? [`${unlocked} of ${total} unlocked`, `${pct}%`] : ['No achievements'], long: `Started ${from}` };
+        });
         // Tried and dropped: first played in the period (after tracking began), under an hour in total,
         // and untouched for DROPPED_IDLE_DAYS. RA/Steam only: it needs playtime.
         const idleBefore = Date.now() - DROPPED_IDLE_DAYS * 86400000;
         const dropped = newGames
             .filter(x => x.platform !== 'xbox' && dayKey(new Date(x.first)) >= trackingKey && x.minutes < DROPPED_MAX_MINUTES && x.last < idleBefore)
             .sort((a, b) => b.last - a.last);
-        const droppedRows = dropped.slice(0, 8).map(x => gameRow(x, x.minutes, `last ${fmtDayKey(dayKey(new Date(x.last)))}`));
+        const droppedRows = dropped.slice(0, 6).map(x => {
+            const idle = `Idle ${plural(Math.floor((Date.now() - x.last) / 86400000), 'day')}`;
+            return { ...gameRow(x, x.minutes, null), ...playedFor(x), fact: idle, ends: [`Last ${shortDay(x.last)}`, 'Today'], long: idle };
+        });
         // Comebacks: the first session or unlock in the period that follows COMEBACK_GAP_DAYS+ without
         // either in that game (all time), with real play or unlocks since. Before playtime tracking only
         // unlocks are known, so a gap that starts there can hide sessions without unlocks
@@ -1040,13 +1072,15 @@ const App = () => {
             const minutes = days.reduce((a, x) => (x.s.platform === p && x.s.gameId === id && x.key >= backKey && inRange(x.key, startKey, endKey) ? a + x.minutes : a), 0);
             const unl = periodUnlocks.reduce((a, u) => (u.platform === p && String(u.g) === id && u.key >= backKey ? a + 1 : a), 0);
             if (minutes < COMEBACK_MIN_MINUTES && unl < COMEBACK_MIN_UNLOCKS) continue;
-            comebacks.push({ platform: p, id, minutes, unlocks: unl, gapDays: Math.round((acts[i] - acts[i - 1]) / 86400000) });
+            comebacks.push({ platform: p, id, minutes, unlocks: unl, gapDays: Math.round((acts[i] - acts[i - 1]) / 86400000), left: acts[i - 1], back: acts[i] });
         }
-        comebacks.sort((a, b) => b.minutes - a.minutes || b.unlocks - a.unlocks);
-        const awayFor = d => (d >= 365 ? `${(d / 365).toFixed(1)} years` : `${Math.round(d / 30)} months`);
-        const comebackRows = comebacks.slice(0, 8).map(x => ({
-            ...gameRow(x, x.minutes, `back after ${awayFor(x.gapDays)}${x.unlocks ? ` · ${x.unlocks} unlock${x.unlocks === 1 ? '' : 's'}` : ''}`),
-            ...(x.platform === 'xbox' && { text: `${x.unlocks} unlocks` }),
+        comebacks.sort((a, b) => b.gapDays - a.gapDays);   // the longest break first
+        const awayFor = d => (d >= 365 ? `${(d / 365).toFixed(1).replace('.0', '')} ${d < 383 ? 'year' : 'years'}` : `${Math.round(d / 30)} months`);
+        const comebackRows = comebacks.slice(0, 5).map(x => ({
+            ...gameRow(x, x.minutes, null), big: awayFor(x.gapDays), word: 'away',
+            fact: x.minutes >= 1 ? `${fmtMinutes(x.minutes)} since` : `+${plural(x.unlocks, 'unlock')}`,
+            ends: [shortDay(x.left), shortDay(x.back)],
+            long: `${[x.minutes >= 1 && fmtMinutes(x.minutes), x.unlocks > 0 && plural(x.unlocks, 'unlock')].filter(Boolean).join(' · ')} since`,
         }));
 
         // ── Sessions
@@ -1359,8 +1393,6 @@ const App = () => {
         ].filter(Boolean);
         const list = lists.find(l => l.id === topList) ?? lists[0], fresh = news.find(l => l.id === newList) ?? news[0];
         const items = view.byMetric[hasPlay ? 'hours' : 'unlocks'];
-        // Xbox has no time to show: its games carry the period's unlocks
-        const valueOf = (r) => r.text ?? (r.game.p === 'xbox' ? plural(view.byMetric.unlocks.find(g => `${g.p}-${g.id}` === r.key)?.v ?? 0, 'unlock') : fmtMinutes(r.value));
         return (
             <div className="flex flex-col gap-5">
                 <div>
@@ -1374,7 +1406,7 @@ const App = () => {
                     </div>
                     <div>
                         {Tabs2(news.map(l => [l.id, l.label, l.n]), fresh.id, setNewList)}
-                        {fresh.rows.length > 0 ? <Posters key={fresh.id} rows={fresh.rows.slice(0, 8)} gx={view.gx} done={view.doneSet} text={valueOf} /> : <Empty>{fresh.none}</Empty>}
+                        {fresh.rows.length > 0 ? <Fresh key={fresh.id} kind={fresh.id} rows={fresh.rows} gx={view.gx} done={view.doneSet} /> : <Empty>{fresh.none}</Empty>}
                     </div>
                 </div>
             </div>

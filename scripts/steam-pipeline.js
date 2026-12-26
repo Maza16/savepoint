@@ -458,7 +458,7 @@ async function resolveHeaders(progress, cached, ids) {
                 const r = await fetch(`https://cdn.akamai.steamstatic.com/steam/apps/${appId}/header.jpg`, { method: 'HEAD' });
                 if (r.ok) { delete g.headerUrl; continue; }
                 if (r.status !== 404) continue;   // CDN trouble: keep what we had
-                const d = await fetch(`https://store.steampowered.com/api/appdetails?appids=${appId}&filters=basic`).then(x => x.json());
+                const d = await fetch(`https://store.steampowered.com/api/appdetails?appids=${appId}&filters=basic&l=english&cc=us`).then(x => x.json());   // without a language Steam picks one, and the banner comes translated
                 const header = d?.[appId]?.data?.header_image;
                 if (header) { g.headerUrl = header.replace(/\?t=\d+$/, ''); found++; }
             } catch { /* network: keep what we had */ }
