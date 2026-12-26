@@ -94,6 +94,7 @@ const normalizeSteam = perfectGames =>
         gameName: g.gameName,
         iconUrl: g.lastAchIconUrl || g.iconUrl,
         artUrl: steamHeader(g.appId, g.headerUrl),
+        coverUrl: g.coverUrl ?? null,
         total: g.total,
         lastAchName: g.lastAchName,
         lastAchGlobalPct: g.lastAchGlobalPct,
@@ -109,6 +110,7 @@ const normalizeSteamBeaten = beatenGames =>
         gameName: g.gameName,
         iconUrl: achIconUrl(g.appId, g.winCondIconHash) || g.iconUrl,
         artUrl: steamHeader(g.appId, g.headerUrl),
+        coverUrl: g.coverUrl ?? null,
         total: g.total,
         lastAchName: g.winConditionName,
         lastAchGlobalPct: g.winCondGlobalPct,
@@ -263,12 +265,12 @@ const Banner = ({ item }) => {
 };
 // Standing up: the portrait box art; without one, the square icon or banner on its own blurred art
 const Case = ({ item }) => {
-    const src = item.platform === 'steam' ? steamArt(item, 'library_600x900.jpg') : item.poster;
+    const src = item.platform === 'steam' ? (item.coverUrl || steamArt(item, 'library_600x900.jpg')) : item.poster;
     const own = item.platform === 'steam' ? item.artUrl : item.iconUrl;
     return <span className="case"><Img src={[src]} cls="full" none={<>
         <Img src={[item.wideArt, item.artUrl, own]} cls="blur" /><Img src={[own]} cls={`mid ${item.platform === 'ra' ? 'px' : ''}`} /><span className="nm">{nameOf(item)}</span></>} /></span>;
 };
-const Mini = ({ item }) => <Img src={[item.platform === 'steam' ? steamArt(item, 'library_600x900.jpg') : item.poster, item.platform === 'steam' ? item.artUrl : item.iconUrl]}
+const Mini = ({ item }) => <Img src={[item.platform === 'steam' ? (item.coverUrl || steamArt(item, 'library_600x900.jpg')) : item.poster, item.platform === 'steam' ? item.artUrl : item.iconUrl]}
     cls={`${isComplete(item) ? 'top' : ''} ${item.platform === 'ra' ? 'px' : ''}`} />;
 
 const Name = ({ item }) => <b className="gn">{nameOf(item)}{item.subsetName && <span className="ss">{item.subsetName}</span>}{item.tags?.length > 0 && <span className="tg"><TildeTags tags={item.tags} /></span>}</b>;
@@ -352,7 +354,7 @@ const ArtLayer = ({ item, onReady, flat }) => {
     const p = item.platform, hero = p === 'steam' ? steamArt(item, 'library_hero.jpg') : p === 'ra' ? item.heroArt : null;
     const [soft, setSoft] = useState(!hero && !item.xHero), [on, setOn] = useState(false), seen = useRef(false);
     const ready = () => { if (!seen.current) { seen.current = true; setOn(true); onReady(); } };
-    const own = p === 'steam' ? flat ? [item.artUrl] : [steamArt(item, 'library_600x900.jpg'), item.artUrl] : [item.poster, item.iconUrl];
+    const own = p === 'steam' ? flat ? [item.artUrl] : [(item.coverUrl || steamArt(item, 'library_600x900.jpg')), item.artUrl] : [item.poster, item.iconUrl];
     return <div className={`stg-l ${on ? 'on' : ''} ${soft ? 'soft' : item.xHero ? 'xb' : ''}`}>{soft
         ? <><Img src={[item.artUrl, ...own]} cls="b" eager none={<img src={item.iconUrl} alt="" className="art-icon" />} /><Img src={own} cls={`i ${p === 'ra' ? 'px' : ''}`} eager onReady={ready} /></>
         : item.xHero ? <><img src={xboxImg(item.xHero, 320)} alt="" className="b" /><img src={xboxImg(item.xHero, 1600)} alt="" className="f" onLoad={ready} onError={() => setSoft(true)} /></>
@@ -711,7 +713,7 @@ const App = () => {
                 name: c.gameName, console: c.console ?? null, pt: c.playtime || 0, ym: logged?.years[d.slice(0, 4)]?.[`${c.platform}-${c.gameId}`] ?? 0,
                 fact: top ? (rare ? { n: rare.n, r: rare.r } : null) : c.lastAchName ? { n: c.lastAchName, r: c.lastAchGlobalPct ?? null } : null,
                 icon: c.platform === 'ra' ? c.rawIcon : c.platform === 'xbox' ? c.xIcon : c.iconUrl,
-                shot: c.platform === 'ra' ? c.artUrl : null, headerUrl: c.platform === 'steam' ? c.artUrl : null, hero: c.platform === 'xbox' ? c.xHero : null };
+                shot: c.platform === 'ra' ? c.artUrl : null, headerUrl: c.platform === 'steam' ? c.artUrl : null, coverUrl: c.coverUrl ?? null, hero: c.platform === 'xbox' ? c.xHero : null };
         }),
         loggedFrom: logged?.from ?? null,
     }, [completions, loading, platform, rarest, logged]);

@@ -393,7 +393,7 @@ const year = (Y, ctx) => {
     const mon = `<div class="sec">Unlocks per month</div><div class="mon" style="--n:${N}">${Y.months.map(m => `<s><b class="${m.future ? 'n' : m.u === mx ? 'mx' : ''}" style="height:${100 * m.u / mx}%"></b></s>`).join('')}</div><div class="ml" style="--n:${N}">${Y.months.map(m => `<span>${m.l}</span>`).join('')}</div>`;
     // A cover each: Steam's portrait, else the banner; Xbox and RA the picture over its blurred copy (RA crisp at 96px steps)
     const cov = (g, x) => { const S = `https://cdn.akamai.steamstatic.com/steam/apps/${g.id}/`;
-        return `<div class="cvt">${g.p === 'steam' ? im([`${S}library_600x900.jpg`, g.headerUrl, `${S}header.jpg`], 'f') : g.p === 'xbox' ? im(g.icon, 'f') : `${im(g.shot || g.icon, 'f bl')}${im(g.icon, 'px mi', `width:${96 * x}px;height:${96 * x}px`)}`}<b>${hrs(g.m ?? g.minutes)}</b></div>`; };
+        return `<div class="cvt">${g.p === 'steam' ? im([g.coverUrl, `${S}library_600x900.jpg`, g.headerUrl, `${S}header.jpg`], 'f') : g.p === 'xbox' ? im(g.icon, 'f') : `${im(g.shot || g.icon, 'f bl')}${im(g.icon, 'px mi', `width:${96 * x}px;height:${96 * x}px`)}`}<b>${hrs(g.m ?? g.minutes)}</b></div>`; };
     const most = (n, x) => top.length ? `<div class="sec">Most played</div><div class="cvs">${top.slice(0, n).map(g => cov(g, x)).join('')}</div>` : '';
     return [
         { id: 's13', name: 'Year', kind: 'story', html: `<div class="card story yr s13">${mos}<div class="safe">${who}${big3}<div class="sp"></div>${mon}<div class="sp"></div>${most(5, 1)}<div class="sp"></div>${ident(ctx, 'solo')}</div></div>` },

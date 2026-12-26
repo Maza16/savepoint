@@ -95,7 +95,7 @@ export async function loadGame(p, id) {
         const done = total > 0 && (unlocked >= total || (!steam && d.totalGamerscore > 0 && d.gamerscore >= d.totalGamerscore));
         g = { p, id, title: d.gameName, plat: steam ? 'Steam' : 'Xbox', achs, total, unlocked,
             minutes: d.playtimeForever ?? 0, gs: d.gamerscore ?? 0, gsTotal: steam ? 0 : d.totalGamerscore ?? 0,
-            art: steam ? { hero: [`${SA}${id}/library_hero.jpg`, header], banner: [`${SA}${id}/capsule_616x353.jpg`, header], cover: d.coverUrl && !/\/portrait\.png$/.test(d.coverUrl) ? [d.coverUrl] : [`${SA}${id}/library_600x900_2x.jpg`, `${SA}${id}/library_600x900.jpg`], header, icon: header }
+            art: steam ? { hero: [`${SA}${id}/library_hero.jpg`, header], banner: d.headerUrl ? [header, `${SA}${id}/capsule_616x353.jpg`] : [`${SA}${id}/capsule_616x353.jpg`, header], cover: realCover(d) ? [realCover(d)] : [`${SA}${id}/library_600x900_2x.jpg`, `${SA}${id}/library_600x900.jpg`], header, icon: header }
                 : { hero: [xboxImg(d.heroUrl, 1920), xboxImg(d.posterUrl, 1080)].filter(Boolean), cover: d.posterUrl ? xboxImg(d.posterUrl, 720) : null, header: xboxImg(d.iconUrl, 300), icon: xboxImg(d.iconUrl, 300) },
             state: done ? (steam ? 'perfect' : 'completed') : beat ? 'beaten' : 'progress', t: beat ? toMs(beat.beatenAt) : 0 };
         if (beat && !done) g.endName = beat.winConditionName;
@@ -150,14 +150,16 @@ export async function enrichSeries(raw) {
     return seriesModel(raw);
 }
 
+// The portrait cover's real address where Steam moved it (`portrait.png` is Steam's stand-in, not a cover)
+const realCover = d => d?.coverUrl && !/(^|\/)portrait\.png$/.test(d.coverUrl) ? d.coverUrl : null;
 // Recap art: Steam portrait cover + hero, RA screenshot (pixelated) and icon, Xbox hero / poster
 async function recapArt(r) {
     if (r.kind === 'shelf') return r;   // cut per year by shelfCut
     const games = [...(r.top ?? []), ...(r.months ?? []).flatMap(m => m.top ?? [])];
     await Promise.all(games.map(async g => {
         if (g.art) return;
-        if (g.p === 'steam') { g.art = { hero: [`${SA}${g.id}/library_hero.jpg`, `${SA}${g.id}/header.jpg`], cover: [`${SA}${g.id}/library_600x900_2x.jpg`, `${SA}${g.id}/header.jpg`] }; return; }
         const d = await getJson(`data/${g.p}/games/${g.id}.json`);
+        if (g.p === 'steam') { const h = d?.headerUrl || `${SA}${g.id}/header.jpg`; g.art = { hero: [`${SA}${g.id}/library_hero.jpg`, h], cover: [realCover(d) || `${SA}${g.id}/library_600x900_2x.jpg`, h] }; return; }
         g.art = g.p === 'ra'
             ? { hero: d?.imageIngame ? RA + d.imageIngame : g.icon, icon: g.icon, px: true }
             : { hero: xboxImg(d?.heroUrl, 1920), cover: d?.posterUrl ? xboxImg(d.posterUrl, 720) : null };
@@ -170,7 +172,7 @@ async function recapArt(r) {
 function shelfCut(r, year) {
     const P = doneModel(r, year), recent = [...P.items].reverse();
     const items = [...recent.filter(c => c.top), ...recent.filter(c => !c.top)].map(c => ({ ...c,
-        tile: c.p === 'steam' ? [`${SA}${c.id}/library_600x900.jpg`, c.headerUrl || `${SA}${c.id}/header.jpg`] : c.p === 'xbox' ? xboxImg(c.icon, 256) : c.icon }));
+        tile: c.p === 'steam' ? [realCover(c) || `${SA}${c.id}/library_600x900.jpg`, c.headerUrl || `${SA}${c.id}/header.jpg`] : c.p === 'xbox' ? xboxImg(c.icon, 256) : c.icon }));
     return { ...r, year, P, items, label: year ? `${r.label} · ${year}` : r.label };
 }
 // A completed Steam / Xbox game's rarest unlock (the page's loadRarest), for the few cards that show it (a year of up to 8)
@@ -188,7 +190,7 @@ async function doneFacts(P) {
 const SCDN = 'https://shared.akamai.steamstatic.com/community_assets/images/apps/';
 async function periodArt(r) {
     const art = async x => { const d = await getJson(`data/${x.p}/games/${x.id}.json`);
-        if (x.p === 'steam') return { d, headerUrl: d?.headerUrl ?? null };
+        if (x.p === 'steam') return { d, headerUrl: d?.headerUrl ?? null, coverUrl: realCover(d) };
         if (x.p === 'xbox') return { d, hero: d?.heroUrl ?? null, icon: d?.iconUrl ?? x.icon };
         return { d, shot: d?.imageIngame && !/\/00000[12]\.png$/.test(d.imageIngame) ? RA + d.imageIngame : null, icon: d?.imageIcon ? RA + d.imageIcon : x.icon }; };
     const top = r.played?.top ?? [], rare = r.rare?.list ?? [];

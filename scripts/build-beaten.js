@@ -28,8 +28,8 @@ for (const platform of ['steam', 'xbox']) {
             beatenAt: pick.unlockedAt, winConditionName: pick.displayName ?? null, winCondGlobalPct: pick.globalPct ?? null,
         };
         games.push(steam
-            // Steam: the win condition's icon is a hash under the game's community assets; headerUrl only for moved banners
-            ? { appId: g.appId ?? id, ...common, headerUrl: g.headerUrl ?? index[id]?.headerUrl ?? null,
+            // Steam: the win condition's icon is a hash under the game's community assets; headerUrl / coverUrl only where Steam moved the banner / cover
+            ? { appId: g.appId ?? id, ...common, headerUrl: g.headerUrl ?? index[id]?.headerUrl ?? null, coverUrl: g.coverUrl ?? index[id]?.coverUrl ?? null,
                 playtimeForever: g.playtimeForever ?? 0, winCondIconHash: pick.iconUrl ?? null }
             : { titleId: g.titleId ?? id, ...common, heroUrl: g.heroUrl ?? null, winCondIconUrl: pick.iconUrl ?? null,
                 // Completions: the portrait box art and how far the game got (Xbox reports no playtime)

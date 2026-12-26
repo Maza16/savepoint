@@ -93,6 +93,7 @@ const normalizeSteam = perfectGames =>
         gameName: g.gameName,
         iconUrl: g.lastAchIconUrl || g.iconUrl,
         artUrl: steamHeader(g.appId, g.headerUrl),
+        coverUrl: g.coverUrl ?? null,
         total: g.total,
         lastAchName: g.lastAchName,
         lastAchGlobalPct: g.lastAchGlobalPct,
@@ -108,6 +109,7 @@ const normalizeSteamBeaten = beatenGames =>
         gameName: g.gameName,
         iconUrl: achIconUrl(g.appId, g.winCondIconHash) || g.iconUrl,
         artUrl: steamHeader(g.appId, g.headerUrl),
+        coverUrl: g.coverUrl ?? null,
         total: g.total,
         lastAchName: g.winConditionName,
         lastAchGlobalPct: g.winCondGlobalPct,
@@ -662,7 +664,7 @@ const App = () => {
                 name: c.gameName, console: c.console ?? null, pt: c.playtime || 0, ym: logged?.years[d.slice(0, 4)]?.[`${c.platform}-${c.gameId}`] ?? 0,
                 fact: top ? (rare ? { n: rare.n, r: rare.r } : null) : c.lastAchName ? { n: c.lastAchName, r: c.lastAchGlobalPct ?? null } : null,
                 icon: c.platform === 'ra' ? c.rawIcon : c.platform === 'xbox' ? c.xIcon : c.iconUrl,
-                shot: c.platform === 'ra' ? c.artUrl : null, headerUrl: c.platform === 'steam' ? c.artUrl : null, hero: c.platform === 'xbox' ? c.xHero : null };
+                shot: c.platform === 'ra' ? c.artUrl : null, headerUrl: c.platform === 'steam' ? c.artUrl : null, coverUrl: c.coverUrl ?? null, hero: c.platform === 'xbox' ? c.xHero : null };
         }),
         loggedFrom: logged?.from ?? null,
     }, [completions, loading, platform, rarest, logged]);

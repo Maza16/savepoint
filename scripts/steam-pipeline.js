@@ -445,6 +445,11 @@ async function executeGameExtraction(recentlyPlayed, owned) {
 // so the fixed /steam/apps/<id>/header.jpg the site builds is a 404 for them. For those, save the real
 // address from the store API as `headerUrl` (index + game file); the site uses it when present.
 // ids: the games to check (null = all). Everything else keeps what the cache had.
+//
+// Some games answer there with a plain grey picture instead of a 404 (Battlefield 6: 1.4 KB, cover, banner and capsule
+// alike; the smallest real one of 822 games is 5.6 KB on 2026-12-26). A picture that small counts as missing.
+const BLANK_BYTES = 3000;
+const artMissing = r => r.status === 404 || (r.ok && Number(r.headers.get('content-length')) > 0 && Number(r.headers.get('content-length')) < BLANK_BYTES);
 async function resolveHeaders(progress, cached, ids) {
     for (const [appId, g] of Object.entries(progress)) {
         if (!('headerUrl' in g) && cached[appId]?.headerUrl) g.headerUrl = cached[appId].headerUrl;
@@ -456,8 +461,7 @@ async function resolveHeaders(progress, cached, ids) {
             const appId = check[i++], g = progress[appId];
             try {
                 const r = await fetch(`https://cdn.akamai.steamstatic.com/steam/apps/${appId}/header.jpg`, { method: 'HEAD' });
-                if (r.ok) { delete g.headerUrl; continue; }
-                if (r.status !== 404) continue;   // CDN trouble: keep what we had
+                if (!artMissing(r)) { if (r.ok) delete g.headerUrl; continue; }   // neither: CDN trouble, keep what we had
                 const d = await fetch(`https://store.steampowered.com/api/appdetails?appids=${appId}&filters=basic&l=english&cc=us`).then(x => x.json());   // without a language Steam picks one, and the banner comes translated
                 const header = d?.[appId]?.data?.header_image;
                 if (header) { g.headerUrl = header.replace(/\?t=\d+$/, ''); found++; }
@@ -484,8 +488,8 @@ async function resolveCovers(progress, cached, check) {
             const appId = check[i++], g = progress[appId];
             try {
                 const r = await fetch(`https://cdn.akamai.steamstatic.com/steam/apps/${appId}/library_600x900.jpg`, { method: 'HEAD' });
-                if (r.ok) delete g.coverUrl;
-                else if (r.status === 404) missing.push(appId);   // other errors: CDN trouble, keep what we had
+                if (artMissing(r)) missing.push(appId);
+                else if (r.ok) delete g.coverUrl;   // other errors: CDN trouble, keep what we had
             } catch { /* network: keep what we had */ }
         }
     };
@@ -624,6 +628,7 @@ function serializeLocally(payload, achievementProgress, sentinelCache, owned) {
                 lastAchGlobalPct:   lastAch?.globalPct ?? null,
                 iconUrl:            d.iconUrl ?? null,
                 ...(d.headerUrl ? { headerUrl: d.headerUrl } : {}),
+                ...(d.coverUrl ? { coverUrl: d.coverUrl } : {}),
             };
         })
         .sort((a, b) => (b.completedAt || '').localeCompare(a.completedAt || ''));
@@ -655,6 +660,7 @@ function serializeLocally(payload, achievementProgress, sentinelCache, owned) {
                 ...g,
                 achUnlocked: ach?.unlocked ?? null,
                 achTotal:    ach?.total    ?? null,
+                ...(ach?.headerUrl ? { headerUrl: ach.headerUrl } : {}),
             };
         }),
         // Pre-computed shortcuts

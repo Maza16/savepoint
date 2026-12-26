@@ -946,11 +946,11 @@
         const latestSteam = (d.recentlyPlayed ?? [])[0];
         if (latestSteam?.lastPlayedTs) offerHeaderArt(latestSteam.lastPlayedTs, [
           `https://cdn.akamai.steamstatic.com/steam/apps/${latestSteam.appId}/library_hero.jpg`,
-          `https://cdn.akamai.steamstatic.com/steam/apps/${latestSteam.appId}/header.jpg`,
+          latestSteam.headerUrl ?? `https://cdn.akamai.steamstatic.com/steam/apps/${latestSteam.appId}/header.jpg`,
         ], false);
 
         document.getElementById('steam-recent').innerHTML = (d.recentlyPlayed ?? []).slice(0, 3)
-          .map(g => coverImg(`https://cdn.akamai.steamstatic.com/steam/apps/${g.appId}/header.jpg`, g.name, '', `https://cdn.akamai.steamstatic.com/steam/apps/${g.appId}/library_hero.jpg`)).join('');
+          .map(g => coverImg(g.headerUrl ?? `https://cdn.akamai.steamstatic.com/steam/apps/${g.appId}/header.jpg`, g.name, '', `https://cdn.akamai.steamstatic.com/steam/apps/${g.appId}/library_hero.jpg`)).join('');
 
       } catch (e) {
         reportHubTotals('steam', { minutes: 0, unlocks: 0, completed: 0 });

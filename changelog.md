@@ -8,6 +8,8 @@ Share cards show more of the game: its art, its logo and four new designs
 
 - fix: **Banners** always come in English
   A game whose banner Steam had moved could show a translated one, like Bob Esponja for SpongeBob.
+- fix: **Covers and banners** no longer show up as a plain grey picture
+  Steam has an empty picture for some games, like Battlefield 6. The real one is used now, on the pages and the share cards.
 
 ### Analytics
 
