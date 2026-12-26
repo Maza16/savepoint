@@ -2,7 +2,7 @@
 
 ## v26.12.26
 
-New, Comebacks and Dropped in the Analytics preview each show what they're about
+Share cards show more of the game: its art, its logo and four new designs
 
 ### Steam
 
@@ -18,6 +18,27 @@ New, Comebacks and Dropped in the Analytics preview each show what they're about
 - improved: **Dropped** shows its games in grey, in the preview
   With how long you tried them and how many days they've been idle.
 - fix: **Games** without a tall cover show their whole banner, in the preview
+
+### Structure
+
+- new: **Library** share card
+  The game's art and logo with its status, date, hours, achievements and latest unlocks. For stories and posts, first in the list.
+- new: **Pop** share card for one achievement
+  The unlock as a console notification over the game's art. For posts and wide pictures.
+- new: **Card** and **Crest** stickers for finished games
+  The cover in a gold or silver frame, or the game's art on a shield. They replace Stamp, which showed nothing of the game.
+- improved: **Ending**, **Results**, **Poster**, **Bento** and **Year** cards are remade
+  Bigger art, the game's own logo, and no title written twice.
+- improved: **Banner**, **Plate**, **Ring** and **Meter** cards show the game's art better
+- improved: **Shelf**, **This month**, **30 days** and **Season** cards fill the picture
+  Fewer games means bigger tiles, and the period cards have more colour behind them.
+- improved: **In progress** games are blue on every share card
+  Gold on RetroAchievements cards looked like Mastered.
+- improved: **Saved cards** are much smaller files
+- fix: **Year** card keeps December on the same row as the other months
+- fix: **Clock** card's label no longer runs over the ring
+- fix: **Series** cards leave space between the pictures and the text
+- fix: **Sharing** always opens, even when a picture is slow to load
 
 ## v26.12.25
 

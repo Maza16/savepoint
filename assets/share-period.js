@@ -65,7 +65,7 @@ function ringSvg(R, size, fs) {
     return `<svg viewBox="-10 -10 1020 1020">${bars}${labs}</svg>`;
 }
 const peakL = R => `${hh(R.peak.hour)}–${hh(R.peak.hour + 2)}`;
-const ring = (R, size, fs) => { const t = topPart(R); return `<div class="ring">${ringSvg(R, size, fs)}<div class="mid"><div class="k">${t.name} · ${t.range}</div><div class="num">${t.share}<small>%</small></div><p>of <b>${hm(R.total)}</b></p></div></div>`; };
+const ring = (R, size, fs) => { const t = topPart(R); return `<div class="ring">${ringSvg(R, size, fs)}<div class="mid"><div class="k">${t.name}<br>${t.range}</div><div class="num">${t.share}<small>%</small></div><p>of <b>${hm(R.total)}</b></p></div></div>`; };
 const weekdays = R => { const mx = Math.max(1, ...R.weekdays); return `<div class="wd">${R.weekdays.map((v, i) => `<div class="${i === R.fav ? 'on' : ''}">${i === R.fav ? `<em>${R.favShare}%</em>` : ''}<s style="height:${(74 * v / mx).toFixed(1)}%"></s><span>${DAYS[i]}</span></div>`).join('')}</div>`; };
 const startL = R => R.start == null ? '' : `${hh(Math.floor(R.start / 60))}:${String(R.start % 60).padStart(2, '0')}`;
 // which = 'peak' (Clock: the peak is not its hero) or 'start' (Week: the peak is)

@@ -33,9 +33,37 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const firstLoad = srcs => new Promise(ok => {
     const l = [].concat(srcs).filter(Boolean);
     const next = () => { const u = l.shift(); if (!u) return ok(null);
-        const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(u); i.onerror = next; i.src = u; };
+        const i = new Image(); i.crossOrigin = 'anonymous';
+        // A picture host that stalls must not keep the sheet from opening: 12 s, then the next address
+        const t = setTimeout(() => { i.onload = i.onerror = null; next(); }, 12000);
+        i.onload = () => { clearTimeout(t); ok(u); }; i.onerror = () => { clearTimeout(t); next(); }; i.src = u; };
     next();
 });
+// The game's own logo (Steam library art: white or coloured lettering on nothing), cut to its lettering: most files carry
+// wide empty margins. Null when there's none, or when it isn't one that reads on a dark card: a whole picture with no
+// transparency (Rocket League), or near-black lettering (FEZ, Ryse). The cards then write the name out
+async function loadLogo(srcs) {
+    const u = await firstLoad(srcs);
+    if (!u) return null;
+    try {
+        const i = new Image(); i.crossOrigin = 'anonymous'; i.src = u; await i.decode();
+        const W = i.naturalWidth, H = i.naturalHeight, c = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = c.getContext('2d', { willReadFrequently: true });
+        x.drawImage(i, 0, 0);
+        const px = x.getImageData(0, 0, W, H), d = px.data;
+        let l = W, t = H, r = 0, b = 0, n = 0, lum = 0;
+        for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) { const k = (yy * W + xx) * 4;
+            if (d[k + 3] < 40) continue;
+            if (xx < l) l = xx; if (xx > r) r = xx; if (yy < t) t = yy; b = yy;
+            if (d[k + 3] > 120) { n++; lum += .2126 * d[k] + .7152 * d[k + 1] + .0722 * d[k + 2]; } }
+        const w = r - l + 1, h = b - t + 1;
+        if (!n || n > .95 * w * h || lum / n < 59) return null;
+        // A soft glow round the letters would end in a hard box edge at the trim: fade it to nothing there
+        for (let k = 3; k < d.length; k += 4) d[k] = Math.max(0, (d[k] - 40) * 255 / 215);
+        x.putImageData(px, 0, 0);
+        const o = Object.assign(document.createElement('canvas'), { width: w, height: h }); o.getContext('2d').drawImage(c, l, t, w, h, 0, 0, w, h);
+        return { src: o.toDataURL('image/png'), w, h };
+    } catch { return null; }
+}
 export async function loadGame(p, id) {
     const d = await getJson(`data/${p}/games/${id}.json`);
     if (!d) return null;
@@ -74,7 +102,9 @@ export async function loadGame(p, id) {
     }
     // The cover designs (Poster, Plate, Cover story, Split) only where a cover loads: some Steam games
     // have none at all, and a missing picture left an empty card
-    if (g.art.cover) g.art.cover = await firstLoad(g.art.cover);
+    [g.art.cover, g.art.logo] = await Promise.all([g.art.cover && firstLoad(g.art.cover), p === 'steam' ? loadLogo([`${SA}${id}/logo_2x.png`, `${SA}${id}/logo.png`]) : null]);
+    // Steam games without library art have only their banner, which carries the name: the cards show it whole (`flat`)
+    if (p === 'steam') { const h = await firstLoad(g.art.hero); if (h) g.art.hero = h; g.art.flat = !/library_hero/.test(h ?? ''); }
     g.total ??= g.achs.length; g.unlocked ??= g.achs.filter(a => a.on).length;
     g.pointsTotal = g.achs.reduce((n, a) => n + a.v, 0);
     // RA hardcore before any award: every earned achievement earned in hardcore
@@ -268,11 +298,16 @@ const loadScript = src => new Promise((ok, no) => { const s = document.createEle
 const toData = blob => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
 let fontEmbed = null;
 // Oxanium, latin only, inlined: a picture can't fetch fonts on its own
-const fontCss = () => fontEmbed ??= fetch(FONT_CSS).then(r => r.text()).then(async css => {
+// A failed download is tried again (three times, then the next tap starts over): a card drawn without the font has wrapping
+// numbers, so no picture is better than that one
+const grab = async u => { const r = await fetch(u); if (!r.ok) throw new Error(`${r.status} ${u}`); return r; };
+const loadFont = async (n = 3) => { try {
+    const css = await grab(FONT_CSS).then(r => r.text());
     const faces = css.split('@font-face').slice(1).map(f => '@font-face' + f.slice(0, f.indexOf('}') + 1)).filter(f => /U\+0000-00FF/.test(f));
     return (await Promise.all(faces.map(async f => { const u = f.match(/url\(([^)]+)\)/)?.[1]; if (!u) return f;
-        return f.replace(u, await fetch(u).then(r => r.blob()).then(toData)); }))).join('\n');
-}).catch(() => '');
+        return f.replace(u, await grab(u).then(r => r.blob()).then(toData)); }))).join('\n');
+} catch (e) { if (n <= 1) throw e; await new Promise(ok => setTimeout(ok, 600)); return loadFont(n - 1); } };
+const fontCss = () => fontEmbed ??= loadFont().catch(e => { fontEmbed = null; throw e; });
 async function picture(card, design) {
     if (!window.htmlToImage) await loadScript(H2I);
     const sticker = design.kind === 'sticker';
@@ -281,7 +316,8 @@ async function picture(card, design) {
         style: { transform: 'none' }, imagePlaceholder: 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==' };
     // Safari draws foreignObject images only from the second pass
     if (/^((?!chrome|android).)*safari/i.test(navigator.userAgent)) await window.htmlToImage.toBlob(card, opts);
-    return sticker ? window.htmlToImage.toBlob(card, opts) : window.htmlToImage.toBlob(card, { ...opts, type: 'image/jpeg', quality: .92 });
+    // Not its toBlob for the JPEG: that one ignores the type and gives a PNG, 2-3 MB for a card
+    return sticker ? window.htmlToImage.toBlob(card, opts) : window.htmlToImage.toCanvas(card, opts).then(c => new Promise(ok => c.toBlob(ok, 'image/jpeg', .92)));
 }
 
 // ── The sheet ────────────────────────────────────────────────────────────────

@@ -90,7 +90,7 @@ function leadCard(m, k, ctx) {
     const also = !others.length ? '' : `<div class="also">${show.map(o => `<div>${cov(o, ch, m)}${wide ? '' : `<span class="${o.st === m.best ? 'c' : ''}">${stWord(o)}</span>`}</div>`).join('')}${more ? `<div><div class="plus">+${more}</div></div>` : ''}</div>`;
     if (!wide) return `<div class="card story sr sra" style="--c:${m.c}">${bgs(m)}<div class="safe">${head(m, '108,60,2')}<p class="cnt">${counts(m)}</p>${cells(m.games, m)}
         <div class="lead">${pic(g, 936, 520)}${cap}</div>${others.length ? '<div class="k dim">Also started</div>' : ''}${also}${m.none ? `<p class="rest"><b>${m.none}</b> not started</p>` : ''}${ident(ctx)}</div></div>`;
-    return `<div class="card wide sr sra" style="--c:${m.c}">${bgs(m)}${leftCol(m, ctx)}<div class="rt"><div class="lead">${pic(g, 668, 330)}${cap}</div><div class="sp"></div>${also}</div></div>`;
+    return `<div class="card wide sr sra" style="--c:${m.c}">${bgs(m)}${leftCol(m, ctx)}<div class="rt"><div class="lead">${pic(g, 668, 300)}${cap}</div><div class="sp"></div>${also}</div></div>`;
 }
 
 // ── B · Shelf: every started game as a tile, full rows only; the untouched ones are a count ──
@@ -153,7 +153,7 @@ function branchCard(m, k, ctx) {
     const wide = k === 'wide', subs = subsOf(m);
     // Sub-series with something started get a row each, most started first; the untouched ones are one line of names
     const live = subs.filter(s => s.started.length).sort((a, b) => b.started.length - a.started.length), dead = subs.filter(s => !s.started.length);
-    const n = live.length, gap = wide ? 8 : n <= 4 ? 16 : 10, H = wide ? Math.min(150, Math.floor((550 - (dead.length ? 44 : 0) - (n - 1) * gap) / n)) : n <= 2 ? 215 : n <= 4 ? 150 : n <= 5 ? 112 : 96;
+    const n = live.length, gap = wide ? 8 : n <= 4 ? 16 : 10, H = wide ? Math.min(150, Math.floor((550 - (dead.length ? 44 : 0) - (n - 1) * gap) / n)) : n <= 2 ? 215 : n <= 4 ? 150 : n <= 5 ? 122 : 96;
     const ic = H >= 204 ? 192 : 96, aw = wide ? Math.min(300, Math.round(H * 460 / 215)) : 300;
     const art = g => H < 96 ? '' : g.p === 'ra' ? `<div class="art ra" style="width:${Math.max(H, 112)}px">${im(g.icon, 'px', `width:${ic}px;height:${ic}px`)}</div>`
         : `<div class="art" style="width:${aw}px">${im(g.p === 'steam' ? banner(g) : xboxImg(g.art || g.icon, 640), 'fill')}</div>`;
