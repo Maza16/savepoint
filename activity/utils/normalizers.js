@@ -55,5 +55,6 @@ export const normalizeXbox = (a) => ({
     gameName: a.gameName,
     gameId: a.titleId,
     gameIcon: null,   // filled from data/xbox/games/index.json
+    pct: a.globalPct,
     unlockedAt: a.unlockedAt,
 });

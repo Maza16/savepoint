@@ -15,6 +15,7 @@ import { useSheetExtras, moreStats, SeriesRow, SheetList, Mark, TierPct, tierTex
 import { Roll } from '../../assets/roll.js';
 import { YearVsYear } from '../../assets/year-vs-year.js';
 import { useBatch, batchCls, BatchMeter } from '../../assets/batch.js';
+import { ConsolePreview, PreviewButton, PreviewSkeleton, useProfPreview, pvTab, pvTabs, pvPeeks } from '../../assets/console-preview.js';
 // Set by App: opens a game's sheet by id (used by components outside App, e.g. the Activity tab)
 let openGameOut = () => {};
 
@@ -1036,21 +1037,22 @@ const App = () => {
     const [seriesData,        setSeriesData]        = useState([]);
     const [selectedSeries,    setSelectedSeries]    = useState(null);   // series sheet
     const [seriesBack,        setSeriesBack]        = useState(null);   // series to return to from a game opened in it
-    const VALID_TABS = ['overview', 'recent', 'progress', 'series', 'activity'];
+    const [pv, switchPv] = useProfPreview();   // the preview build (assets/console-preview.js)
+    const VALID_TABS = ['overview', 'library', 'recent', 'progress', 'series', 'activity'];
     const initialTab = (() => {
         const p = new URLSearchParams(window.location.search).get('tab');
-        return VALID_TABS.includes(p) ? p : 'overview';
+        return VALID_TABS.includes(p) ? pvTab(p, pv) : 'overview';
     })();
     const [activeTab, setActiveTab] = useState(initialTab);
     // Overview, wide screens only: the latest unlocks for the list under the newest one
     const [ovUnlocks, setOvUnlocks] = useState(null);
     useEffect(() => {
-        if (activeTab !== 'overview' || ovUnlocks || !window.matchMedia('(min-width: 1024px)').matches) return;
+        if (pv || activeTab !== 'overview' || ovUnlocks || !window.matchMedia('(min-width: 1024px)').matches) return;
         fetch('../../data/xbox/achievements/1.json')
             .then(r => r.ok ? r.json() : { recentAchievements: [] })
             .then(d => setOvUnlocks([...(d.recentAchievements ?? [])].sort((a, b) => toMs(b.unlockedAt) - toMs(a.unlockedAt)).slice(0, 6)))
             .catch(() => setOvUnlocks([]));
-    }, [activeTab]);
+    }, [activeTab, pv]);
     const [gameView, setGameView] = useGameView();
     const [recentSearch, setRecentSearch] = useState('');
     const [showScrollTop, setShowScrollTop] = useState(false);
@@ -1061,8 +1063,9 @@ const App = () => {
         const url = new URL(window.location);
         url.searchParams.set('tab', tab);
         window.history.replaceState({}, '', url);
-        scrollToTabs(tabBarRef);
+        if (pv) window.scrollTo({ top: 0, behavior: 'instant' }); else scrollToTabs(tabBarRef);
     };
+    const switchBuild = () => { setTab(pvTab(activeTab, !pv)); switchPv(); };
 
     useEffect(() => {
         const onScroll = () => setShowScrollTop(window.scrollY > 400);
@@ -1091,7 +1094,7 @@ const App = () => {
         series:   ['fbar', 'chips', 'cards'],
         activity: ['h2', 'heatmap', 'h2', 'timeline'],
     };
-    const [swipeDir, setSwipeDir] = useSwipeTabs(tabContentRef, tabIds, activeTab, setTab, !loading, tabPeeks);
+    const [swipeDir, setSwipeDir] = useSwipeTabs(tabContentRef, pv ? pvTabs('xbox', hasSeries) : tabIds, activeTab, setTab, !loading && (pv ? 'pv' : 'std'), pv ? pvPeeks : tabPeeks);
     // The first tab shown rises in block by block (Overview's columns, `.stagger`); from the first tab
     // change on, tabs fade or slide in as a whole. Set during render, so the new tab's render already knows
     const firstTab = useRef(activeTab), tabMoved = useRef(false);
@@ -1133,13 +1136,13 @@ const App = () => {
 
     // Load all chunks when Activity tab opens
     useEffect(() => {
-        if (activeTab !== 'activity') return;
+        if (pv || activeTab !== 'activity') return;   // the preview build reads them itself
         if (achievementChunks[0] === null && loadingChunkIdx === null) loadAllChunks();
-    }, [activeTab]);
+    }, [activeTab, pv]);
 
     // Load games/index.json for every tab (Overview's Last played shows progress; Recent was the old default and loaded it too)
     useEffect(() => {
-        if (['overview', 'recent', 'progress', 'series', 'activity'].includes(activeTab) && profileData && !gamesData) {
+        if (['overview', 'library', 'recent', 'progress', 'series', 'activity'].includes(activeTab) && profileData && !gamesData) {
             fetch('../../data/xbox/games/index.json')
                 .then(r => r.json())
                 .then(setGamesData)
@@ -1232,7 +1235,20 @@ const App = () => {
         ].map(x => ({ ...x, onOpen: () => openGameById(x.key) }));
     }, [profileData, beatenGames, gamesData]);
 
-    if (loading) return <ProfileLoadingSkeleton />;
+    // ── Preview build (assets/console-preview.js): the games in its shape, newest played first ──
+    const pvGames = useMemo(() => {
+        if (!pv || !gamesData) return null;
+        const beaten = new Set(beatenGames.map(g => String(g.titleId)));
+        return Object.entries(gamesData.achievementProgress ?? {}).map(([id, d]) => {
+            const n = d.hasAchievements ? d.total ?? 0 : 0, e = n ? d.unlocked ?? 0 : 0;
+            return { p: 'xbox', id: String(id), name: d.gameName ?? id, icon: xboxImg(d.iconUrl, 128), cover: xboxImg(d.posterUrl ?? d.iconUrl, 300), ext: !!d.posterUrl && (d.devices ?? []).includes('Xbox360'),
+                hero: d.heroUrl ? xboxImg(d.heroUrl, 1600) : null, strip: d.heroUrl ? xboxImg(d.heroUrl, 640) : null, e, n, min: 0, last: toMs(d.lastPlayedTs) || toMs(d.lastUnlockedAt) || 0,
+                done: n > 0 && e >= n, beaten: beaten.has(String(id)), gs: d.gamerscore ?? 0, tg: d.totalGamerscore ?? 0, open: () => openGameOut(id) };
+        }).sort((a, b) => b.last - a.last);
+    }, [pv, gamesData, beatenGames]);
+    const pvById = useMemo(() => new Map((pvGames ?? []).map(g => [g.id, g])), [pvGames]);
+
+    if (loading) return pv ? <PreviewSkeleton p="xbox" /> : <ProfileLoadingSkeleton />;
 
     if (error) return (
         <div className="flex items-center justify-center min-h-screen bg-[#171a21] text-[#546270] anim-fade">
@@ -1272,6 +1288,16 @@ const App = () => {
         { label: 'Beaten games',       value: beatenOnly.length.toString() },
     ];
 
+    const con = pv && {
+        p: 'xbox', name: profile.gamertag, url: profileUrl, avatar: xboxImg(profile.avatar, 208), logo: '../../assets/icon-xbox.png',
+        status: mostRecentGame?.lastPlayedTs ? `Last played ${formatDate(mostRecentGame.lastPlayedTs)}` : null,
+        nums: [{ id: 'xbox:gamerscore', v: stats.gamerscore, l: 'Gamerscore', c: '#e5b143' }, { id: 'xbox:unlocked', v: stats.unlockedAchievements, l: 'Achievements', c: '#66c0f4' }, { id: 'xbox:games', v: stats.totalGames, l: 'Games', c: '#c6d4df' }, { l: 'Beaten', text: beatenLoaded ? String(beatenOnly.length) : '–', c: '#b8c4ce' }],
+        doneTitle: 'Completions', doneWord: 'Completed', img: xboxImg,
+        row: g => { const d = achProgress[g.id]; return <GameListRow game={{ titleId: g.id, name: g.name, storeUrl: xboxSearchUrl(g.name), lastPlayedTs: d?.lastPlayedTs ?? null, heroUrl: d?.heroUrl, iconUrl: d?.iconUrl }} achievementData={d} onViewDetails={handleViewDetails} beatenInfo={beatenMap.get(g.id) ?? beatenMap.get(Number(g.id)) ?? null} />; },
+        games: pvGames, game: id => pvById.get(String(id)), open: openGameById, series: gamesData && beatenLoaded ? seriesCards : null, seriesGame: x => pvById.get(String(x.id)), openSeries: setSelectedSeries,
+        done: completionItems, doneReady: beatenLoaded && !!gamesData, tab: activeTab, tabs: pvTabs('xbox', hasSeries || activeTab === 'series'), onTab: pickTab, swipe: swipeDir === 'swipe', barRef: tabBarRef, bodyRef: tabContentRef, onSwitch: switchBuild,
+    };
+
     return (
         <div className="bg-[#171a21] text-[#c6d4df] min-h-screen flex flex-col font-sans selection:bg-[#66c0f4] selection:text-[#171a21]">
             <style>{`
@@ -1286,7 +1312,8 @@ const App = () => {
                 <span className="text-[#c6d4df]">Xbox</span>
             </div>
 
-            {/* Header */}
+            {/* Header and tabs: the preview build, or the current design */}
+            {pv ? <ConsolePreview c={con} /> : <>
             <header className="phead anim-fade">
                 <HeaderArt urls={[xboxImg(recentlyPlayed[0]?.heroUrl, 640)]} />
                 <div className="phead-in art-shadow">
@@ -1305,6 +1332,7 @@ const App = () => {
                                 {mostRecentGame?.lastPlayedTs && <div className="phead-sub">Last played {formatTimeAgo(mostRecentGame.lastPlayedTs)}</div>}
                                 <div className="phead-sub phone-only">Last change <b>{formatDate(metadata.extractionTimestamp)}</b></div>
                             </div>
+                            <PreviewButton on={false} onClick={switchBuild} />
                         </div>
                     </div>
 
@@ -1493,6 +1521,7 @@ const App = () => {
                 </div>
 
             </main>
+            </>}
 
             {/* Footer */}
             <footer className="bg-[#1b2838] border-t-2 border-[#2a475e] px-4 md:px-8 py-2.5 flex items-center gap-3 mt-auto">

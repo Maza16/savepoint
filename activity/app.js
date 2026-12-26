@@ -11,6 +11,8 @@ import { raIcon } from '../assets/ra-icon.js';
 import { Roll } from '../assets/roll.js';
 import { gameProps } from '../assets/game-sheet.js';
 import { useSwipeTabs } from '../assets/tabs.js';
+import { getJson, useProfPreview, PreviewButton } from '../assets/preview-kit.js';
+import { ActivityPreview, pvPeeks } from './preview.js';
 
 // The three views in swipe order, and the skeleton each shows while it slides in (PEEK_PARTS in assets/tabs.js)
 const VIEWS = ['playtime', 'achievements', 'playing'];
@@ -771,6 +773,7 @@ const App = () => {
         return v === 'unlocks' || v === 'achievements' ? 'achievements' : v === 'playing' ? 'playing' : 'playtime';
     });
     // Playing view: games in rotation (assets/playing.js), loaded the first time the view opens
+    const [pv, switchPv] = useProfPreview();   // the preview build (preview.js)
     const [playing,     setPlaying]     = useState(null);   // { games, groups } | { error: true }
     // Playtime view: sessions for this UTC year and last (covers the 365-day heatmap)
     const [playtime,    setPlaytime]    = useState(null);   // { ra: [...sessions], steam: [...] }
@@ -817,11 +820,12 @@ const App = () => {
     const viewWrapRef = useRef(null);
     const [swipeDir, setSwipeDir] = useSwipeTabs(viewWrapRef, VIEWS, view, next => {
         const sw = switchRef.current;
-        if (sw && sw.getBoundingClientRect().top < 0) {
+        if (pv) window.scrollTo({ top: 0, behavior: 'instant' });
+        else if (sw && sw.getBoundingClientRect().top < 0) {
             window.scrollTo({ top: sw.getBoundingClientRect().top + window.scrollY - 12, behavior: 'instant' });
         }
         switchView(next);
-    }, true, VIEW_PEEKS);
+    }, pv ? 'pv' : 'std', pv ? pvPeeks : VIEW_PEEKS);
     // The switch's lit segment is one thumb that slides to the picked view (.seg-thumb in ui.css);
     // its first placement doesn't slide. A tap moves it at once, before the new view renders (a big
     // view takes a moment); a resize (Tailwind's styles arriving, rotation) places it again
@@ -845,7 +849,7 @@ const App = () => {
     const viewNow = useRef(view);
     viewNow.current = view;
     const placeThumb = still => { const box = boxOf(viewNow.current); if (box) setThumb(t => ({ ...box, still: still || !t })); };
-    useLayoutEffect(() => placeThumb(false), [view]);
+    useLayoutEffect(() => placeThumb(false), [view, pv]);
     useEffect(() => {
         const sw = switchRef.current;
         if (!sw || !window.ResizeObserver) return;
@@ -853,7 +857,7 @@ const App = () => {
         ro.observe(sw);
         for (const b of sw.querySelectorAll('button')) ro.observe(b);   // their own size settles later than the switch's
         return () => ro.disconnect();
-    }, []);
+    }, [pv]);
 
     useEffect(() => {
         if (view !== 'playing' || playing) return;
@@ -874,20 +878,18 @@ const App = () => {
     };
 
     useEffect(() => {
-        fetch('../data/xbox/games/index.json')
-            .then(r => r.json())
+        // getJson: the preview build reads the same files, once
+        getJson('data/xbox/games/index.json')
             .then(d => setXboxGameIcons(Object.fromEntries(
                 Object.entries(d.achievementProgress ?? {}).map(([id, g]) => [id, xboxImg(g.iconUrl, 64)])
             )))
             .catch(() => {});
 
-        fetch('../data/ra/art.json')
-            .then(r => r.ok ? r.json() : null)
+        getJson('data/ra/art.json')
             .then(d => setRaArt(d?.games ?? {}))
             .catch(() => {});
 
-        fetch('../data/steam/games/index.json')
-            .then(r => r.json())
+        getJson('data/steam/games/index.json')
             .then(d => {
                 const games = Object.entries(d.achievementProgress ?? {});
                 setSteamGameIcons(Object.fromEntries(games.map(([id, g]) => [id, g.iconUrl ?? g.headerUrl]).filter(([, u]) => u)));
@@ -1200,6 +1202,10 @@ const App = () => {
                 <span className="text-[#c6d4df]">Activity</span>
             </div>
 
+            {/* The preview build, or the current design */}
+            {pv ? <ActivityPreview c={{ chunks, playtime, playing, view, pick: next => { setSwipeDir(null); if (next !== view) window.scrollTo({ top: 0, behavior: 'instant' }); switchView(next); }, filter, setFilter, day: selectedDay, setDay: setSelectedDay,
+                heat: heatmapData, streakMin: view === 'playtime' ? PLAYTIME_STREAK_MIN : 1, share: shareWeek && (() => import('../assets/share.js').then(m => m.openShare({ kind: 'recap', recap: shareWeek }))),
+                swipe: swipeDir === 'swipe', bodyRef: viewWrapRef, onSwitch: switchPv }} /> : <>
             {/* Header */}
             <header className="ahead">
                 <HeadArt sources={headArt} />
@@ -1210,6 +1216,7 @@ const App = () => {
                             <button className="share-btn anim-fade" aria-label="Share the last 7 days"
                                 onClick={() => import('../assets/share.js').then(m => m.openShare({ kind: 'recap', recap: shareWeek }))}><Share2 size={14} /></button>
                         )}
+                        <PreviewButton on={false} onClick={switchPv} />
                         {/* View switch */}
                         {/* Its own full-width row on mobile (three segments don't fit beside the title) */}
                         <div ref={switchRef} className="relative grid grid-cols-3 aswitch md:flex p-[2px] rounded-[3px] border border-[#2a475e] bg-[rgba(16,18,20,0.75)]" role="tablist">
@@ -1325,6 +1332,7 @@ const App = () => {
                 )}
                 </div>
             </main>
+            </>}
 
             {/* Footer */}
             <footer className="bg-[#1b2838] border-t-2 border-[#2a475e] px-4 md:px-8 py-2.5 flex items-center gap-3 mt-auto">
