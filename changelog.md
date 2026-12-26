@@ -10,6 +10,8 @@ Share cards show more of the game, with seven new designs, one of them painted w
   A game whose banner Steam had moved could show a translated one, like Bob Esponja for SpongeBob.
 - fix: **Covers and banners** no longer show up as a plain grey picture
   Steam has an empty picture for some games, like Battlefield 6. The real one is used now, on the pages and the share cards.
+- new: **Beaten markers** for fifteen more games
+  Planet of Lana, Jusant, Impostor Factory, Monster Hunter Stories, Stranger of Paradise, Tales of Graces f, Gurumin, Evoland, Hexologic, Risk of Rain Returns, LEGO 2K Drive, Sonic Racing: CrossWorlds, The NOexistenceN of you AND me and two SpongeBob games.
 
 ### Analytics
 

@@ -301,6 +301,12 @@
       "FA_DefeatedAbigail"
     ]
   },
+  "233470": {
+    "mode": "or",
+    "achievements": [
+      "heroic"
+    ]
+  },
   "234140": {
     "mode": "or",
     "achievements": [
@@ -636,6 +642,21 @@
     "mode": "or",
     "achievements": [
       "ACH_HONORED_COMPANION"
+    ]
+  },
+  "322290": {
+    "mode": "or",
+    "achievements": [
+      "comp_all_beginner",
+      "comp_all_normal",
+      "comp_all_hard",
+      "comp_all_happy",
+      "comp_all_crazy",
+      "comp_all_beginner_with_s",
+      "comp_all_normal_with_s",
+      "comp_all_hard_with_s",
+      "comp_all_happy_with_s",
+      "comp_all_crazy_with_s"
     ]
   },
   "327220": {
@@ -1484,6 +1505,12 @@
       "NEW_ACHIEVEMENT_1_7"
     ]
   },
+  "785890": {
+    "mode": "or",
+    "achievements": [
+      "A01_HexMaster"
+    ]
+  },
   "798460": {
     "mode": "or",
     "achievements": [
@@ -1682,6 +1709,12 @@
       "Achievement10"
     ]
   },
+  "1182620": {
+    "mode": "or",
+    "achievements": [
+      "ACH_FIN"
+    ]
+  },
   "1198090": {
     "mode": "or",
     "achievements": [
@@ -1773,6 +1806,18 @@
       "ACH_016"
     ]
   },
+  "1337520": {
+    "mode": "or",
+    "achievements": [
+      "unlock_sniper"
+    ]
+  },
+  "1358700": {
+    "mode": "or",
+    "achievements": [
+      "TROPHY_MISSION_FRAUGHT_JOURNEY"
+    ]
+  },
   "1369630": {
     "mode": "or",
     "achievements": [
@@ -1793,6 +1838,12 @@
       "GC_Award_N_06"
     ]
   },
+  "1451810": {
+    "mode": "or",
+    "achievements": [
+      "ACH_BRICKYARDIA_CHAMPION"
+    ]
+  },
   "1462040": {
     "mode": "or",
     "achievements": [
@@ -1803,6 +1854,12 @@
     "mode": "or",
     "achievements": [
       "ACHIEVEMENT_11"
+    ]
+  },
+  "1608230": {
+    "mode": "or",
+    "achievements": [
+      "creditroll"
     ]
   },
   "1658290": {
@@ -1921,6 +1978,12 @@
       "ACH_BOSS_ROT_GOD"
     ]
   },
+  "1977170": {
+    "mode": "or",
+    "achievements": [
+      "ACH_EndGame"
+    ]
+  },
   "2001120": {
     "mode": "or",
     "achievements": [
@@ -1990,10 +2053,34 @@
       "MEDAL_004"
     ]
   },
+  "2322380": {
+    "mode": "or",
+    "achievements": [
+      "ach007"
+    ]
+  },
+  "2356560": {
+    "mode": "or",
+    "achievements": [
+      "MEDAL_ID_STORY_006"
+    ]
+  },
   "2379780": {
     "mode": "or",
     "achievements": [
       "BAL_03"
+    ]
+  },
+  "2479650": {
+    "mode": "or",
+    "achievements": [
+      "SocksNTails"
+    ]
+  },
+  "2486820": {
+    "mode": "or",
+    "achievements": [
+      "ACH_TERRA_017"
     ]
   },
   "2515020": {
@@ -2007,6 +2094,12 @@
     "achievements": [
       "SR1_DEFEAT_KAIN_2ND_TIME",
       "SR2_CONFRONT_KAIN"
+    ]
+  },
+  "2530980": {
+    "mode": "or",
+    "achievements": [
+      "NEW_ACHIEVEMENT_1_29"
     ]
   },
   "2622380": {
@@ -2038,6 +2131,14 @@
     "mode": "or",
     "achievements": [
       "ACH_032"
+    ]
+  },
+  "2873080": {
+    "mode": "or",
+    "achievements": [
+      "ACHIEVEMENT_22",
+      "ACHIEVEMENT_23",
+      "ACHIEVEMENT_24"
     ]
   },
   "2909400": {
