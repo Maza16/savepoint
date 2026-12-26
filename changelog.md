@@ -30,7 +30,7 @@ Share cards show more of the game, with seven new designs, one of them painted w
 - new: **Mosaic** share card for a month, a year or any other period
   Your games as one wall: the bigger the piece, the longer you played.
 - fix: **Poster** share card shows the whole cover, with nothing written over it
-  Many games have their title at the bottom of the cover, where the numbers used to hide it.
+  Many games have their title at the bottom of the cover, where the numbers used to hide it. The cover's edges melt into the background.
 - improved: **Library** and **Ring** share cards find the character in a game's art
   They used to show the middle of the picture, which could cut a face in half or miss it.
 - fix: **Library** and **Ring** share cards use the real art of newer Steam games
