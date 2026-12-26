@@ -19,6 +19,7 @@ import { TZ, toMs, dayKey, addDays, keyToDate, fmtDate, fmtClock, buildHeatmap }
 import { Roll } from '../../assets/roll.js';
 import { YearVsYear } from '../../assets/year-vs-year.js';
 import { useBatch, batchCls, BatchMeter } from '../../assets/batch.js';
+import { ConsolePreview, PreviewButton, PreviewSkeleton, useProfPreview, pvTab, pvTabs, pvPeeks } from '../../assets/console-preview.js';
 
 // --- JSX Helpers ---
 const renderTildeTags = (tags) => {
@@ -1175,6 +1176,10 @@ const SeriesSheet = ({ card: series, awards, onOpenGame, onClose, onScope }) => 
   );
 };
 
+// The preview build's art and name of a game
+const pvArt = (id, artData) => { const a = artData[id]; return { p: 'ra', id, hero: a?.hero?.url ?? null, strip: a?.hero?.thumb, banner: a?.grid?.thumb, focus: a?.hero?.focus, open: () => openGameById(id) }; };
+const pvName = g => ({ name: g.baseTitle || g.title, full: g.title, sub: g.subsetName || null, tags: g.tags });
+
 export default function App() {
   // ── Split data state ─────────────────────────────────────
   const [profileData,   setProfileData]   = useState(null); // profile.json
@@ -1192,10 +1197,11 @@ export default function App() {
   const [loadingGames,   setLoadingGames]   = useState(false);
   const [error, setError] = useState(null);
 
-  const VALID_TABS = ['overview', 'recent', 'progress', 'series', 'activity', 'backlog'];
+  const [pv, switchPv] = useProfPreview();   // the preview build (assets/console-preview.js)
+  const VALID_TABS = ['overview', 'library', 'recent', 'progress', 'series', 'activity', 'backlog'];
   const initialTab = (() => {
     const p = new URLSearchParams(window.location.search).get('tab');
-    return VALID_TABS.includes(p) ? p : 'overview';
+    return VALID_TABS.includes(p) ? pvTab(p, pv) : 'overview';
   })();
 
   const [activeTab, setActiveTab] = useState(initialTab);
@@ -1245,8 +1251,9 @@ export default function App() {
     const url = new URL(window.location);
     url.searchParams.set('tab', tab);
     window.history.replaceState({}, '', url);
-    scrollToTabs(tabBarRef);
+    if (pv) window.scrollTo({ top: 0, behavior: 'instant' }); else scrollToTabs(tabBarRef);
   };
+  const switchBuild = () => { setTab(pvTab(activeTab, !pv)); switchPv(); };
 
   const toggleGroup = (key) => setCollapsedGroups(prev => {
     const next = new Set(prev); next.has(key) ? next.delete(key) : next.add(key); return next;
@@ -1276,18 +1283,18 @@ export default function App() {
   // ── Overview, wide screens only: the latest unlocks for the list under the newest one ──
   const [ovUnlocks, setOvUnlocks] = useState(null);
   useEffect(() => {
-    if (activeTab !== 'overview' || ovUnlocks || !window.matchMedia('(min-width: 1024px)').matches) return;
+    if (pv || activeTab !== 'overview' || ovUnlocks || !window.matchMedia('(min-width: 1024px)').matches) return;
     fetch('../../data/ra/achievements/1.json')
       .then(r => r.ok ? r.json() : { recentAchievements: [] })
       .then(d => setOvUnlocks([...(d.recentAchievements ?? [])].sort((a, b) => toMs(b.date) - toMs(a.date)).slice(0, 6)))
       .catch(() => setOvUnlocks([]));
-  }, [activeTab]);
+  }, [activeTab, pv]);
 
   // ── Load all achievement chunks when Activity tab is opened ──
   useEffect(() => {
-    if (activeTab !== 'activity') return;
+    if (pv || activeTab !== 'activity') return;   // the preview build reads them itself
     if (achievementChunks[0] === null && loadingChunkIdx === null) loadAllChunks();
-  }, [activeTab]);
+  }, [activeTab, pv]);
 
   // ── Games: games/index.json (every game without its achievements, ~12 KB) when Recent, Progress
   //    or Series opens; a game's own games/{id}.json when its sheet opens. Until the pipeline has
@@ -1305,8 +1312,8 @@ export default function App() {
       .catch(err => { console.error(err); setLoadingGames(false); setGamesFailed(true); });
   };
   useEffect(() => {
-    if (['recent', 'progress', 'series'].includes(activeTab)) loadGames();
-  }, [activeTab]);
+    if (pv || ['recent', 'progress', 'series'].includes(activeTab)) loadGames();
+  }, [activeTab, pv]);
   const [gameFiles, setGameFiles] = useState({});      // id → games/{id}.json, or false if it failed
   const gameFileRequested = useRef(new Set());
   const loadGameFile = id => {
@@ -1415,7 +1422,7 @@ export default function App() {
     activity: ['h2', 'heatmap', 'h2', 'timeline'],
     backlog:  ['fbar', 'chips', 'wlist'],
   };
-  const [swipeDir, setSwipeDir] = useSwipeTabs(tabContentRef, tabIds, activeTab, setTab, !loadingProfile && !!PROFILE_DATA, tabPeeks);
+  const [swipeDir, setSwipeDir] = useSwipeTabs(tabContentRef, pv ? pvTabs('ra', hasSeries) : tabIds, activeTab, setTab, !loadingProfile && !!PROFILE_DATA && (pv ? 'pv' : 'std'), pv ? pvPeeks : tabPeeks);
   // The first tab shown rises in block by block (Overview's columns, `.stagger`); from the first tab
   // change on, tabs fade or slide in as a whole. Set during render, so the new tab's render already knows
   const firstTab = useRef(activeTab), tabMoved = useRef(false);
@@ -1423,7 +1430,23 @@ export default function App() {
   const intro = !tabMoved.current;
   const pickTab = id => { setSwipeDir(null); setTab(id); };
 
-  if (loadingProfile) return <ProfileLoadingSkeleton />;
+  // ── Preview build (assets/console-preview.js): the games in its shape, newest played first ──
+  const pvGames = useMemo(() => {
+    if (!pv || !(gamesData || gamesFailed)) return null;
+    return ALL_GAMES.filter(g => g.achievementsTotal > 0 || g.lastPlayedStr).map(g => ({
+      ...pvArt(g.id, artData), ...pvName(g), con: g.console, icon: g.icon, shot: g.artIsIcon ? null : g.background,
+      e: g.achievementsUnlocked, n: g.achievementsTotal, min: (gamesData?.detailedGameProgress?.[g.id]?.userTotalPlaytime ?? 0) / 60, last: raDateMs(g.lastPlayedStr),
+      done: g.isMastered, beaten: beatenIds.has(g.id) && !g.isMastered, pts: g.summary?.pointsEarned, tp: g.summary?.points,
+    })).sort((a, b) => b.last - a.last);
+  }, [pv, ALL_GAMES, gamesData, gamesFailed, artData, beatenIds]);
+  const pvWatch = useMemo(() => pv && watchlistData && pvGames ? BACKLOG.games.map(g => ({
+    ...pvArt(g.id, artData), ...pvName(g), con: g.console, icon: g.icon, e: g.numAwarded, n: g.achievementsTotal, min: 0, last: 0,
+    done: g.achievementsTotal > 0 && g.numAwarded >= g.achievementsTotal, beaten: g.isBeaten, tp: g.pointsTotal,
+  })) : null, [pv, BACKLOG, watchlistData, pvGames, artData]);
+  const pvById = useMemo(() => new Map([...(pvWatch ?? []), ...(pvGames ?? [])].map(g => [String(g.id), g])), [pvGames, pvWatch]);
+  const pvSeries = useMemo(() => pvWatch && seriesLoaded ? buildSeries(seriesData, gamesData, watchlistData, ALL_GAMES, beatenIds, artData) : null, [pvWatch, seriesLoaded, seriesData, gamesData, watchlistData, ALL_GAMES, beatenIds, artData]);
+
+  if (loadingProfile) return pv ? <PreviewSkeleton p="ra" /> : <ProfileLoadingSkeleton />;
   if (error || !PROFILE_DATA) return (
     <div className="min-h-screen bg-[#171a21] flex flex-col items-center justify-center text-[#c6d4df] p-4 anim-fade">
         <AlertCircle className="text-[#ff6b6b] mb-2" size={48} />
@@ -1465,6 +1488,18 @@ export default function App() {
       });
   }
 
+  const con = pv && {
+    p: 'ra', name: PROFILE_DATA.username, url: `${SITE_URL}/user/${PROFILE_DATA.username}`, avatar: PROFILE_DATA.avatar, logo: 'https://static.retroachievements.org/assets/images/favicon.webp',
+    dot: ['Online', 'Playing', 'Offline'].includes(PROFILE_DATA.status) ? { label: PROFILE_DATA.status, color: PROFILE_DATA.status === 'Online' ? '#57cbde' : PROFILE_DATA.status === 'Playing' ? '#6bcf7f' : '#546270' } : null,
+    status: PROFILE_DATA.topPercentage !== '--%' ? <>Top <b>{PROFILE_DATA.topPercentage}</b> of {profileData.userSummary?.totalRanked?.toLocaleString('en-US')}</> : `Last active ${PROFILE_DATA.lastActivity}`,
+    nums: [{ id: 'ra:points', v: PROFILE_DATA.totalPoints, l: 'Points', c: '#e5b143' }, { id: 'ra:unlocked', v: PROFILE_DATA.totalUnlocked, l: 'Achievements', c: '#66c0f4' }, { l: 'Rank', text: `#${PROFILE_DATA.rank.toLocaleString('en-US')}`, c: '#c6d4df' }, { id: 'ra:mastered', v: ALL_GAMES.filter(g => g.isMastered).length, l: 'Mastered', c: '#e5b143' }],
+    doneTitle: 'Game awards', doneWord: 'Mastered', watch: pvWatch,
+    row: g => { const x = ALL_GAMES.find(y => y.id === g.id); return x && <GameListRow game={x} onViewDetails={openGame} />; },
+    games: pvGames, game: id => pvById.get(String(id)), open: openGameById, series: pvSeries, openSeries: setSelectedSeries,
+    seriesGame: x => pvById.get(String(x.id)) ?? { ...pvArt(x.id, artData), name: x.title, con: x.console, icon: x.icon, e: x.awarded, n: x.numAchs, min: x.minutes ?? 0, last: x.lastMs, done: x.isMastered, beaten: x.beaten },
+    done: awardItems, doneReady: true, tab: activeTab, tabs: pvTabs('ra', hasSeries || activeTab === 'series'), onTab: pickTab, swipe: swipeDir === 'swipe', barRef: tabBarRef, bodyRef: tabContentRef, onSwitch: switchBuild,
+  };
+
   return (
     <div className="min-h-screen bg-[#171a21] text-[#c6d4df] font-sans selection:bg-[#66c0f4] selection:text-[#171a21] flex flex-col">
       
@@ -1477,7 +1512,8 @@ export default function App() {
         <span className="text-[#c6d4df]">RetroAchievements</span>
       </div>
 
-      {/* Header */}
+      {/* Header and tabs: the preview build, or the current design */}
+      {pv ? <ConsolePreview c={con} /> : <>
       <header className="phead anim-fade">
         <HeaderArt urls={[headerArt.url]} icon={headerArt.icon} wide={headerArt.wide} />
         <div className="phead-in art-shadow">
@@ -1504,6 +1540,7 @@ export default function App() {
                 </div>
                 <div className="phead-sub">Last active {PROFILE_DATA.lastActivity}<span className="md:hidden"> · member since {PROFILE_DATA.memberSince}</span></div>
               </div>
+              <PreviewButton on={false} onClick={switchBuild} />
             </div>
             {PROFILE_DATA.bio && <p className="phead-motto">"{PROFILE_DATA.bio}"</p>}
           </div>
@@ -1979,6 +2016,7 @@ export default function App() {
         </div>
 
       </main>
+      </>}
 
       {/* Footer B */}
       <footer className="bg-[#1b2838] border-t-2 border-[#2a475e] px-4 md:px-8 py-2.5 flex items-center gap-3 mt-6">

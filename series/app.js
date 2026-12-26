@@ -6,6 +6,8 @@ import { shortAgo } from '../assets/game-view.js';
 import { SubFold, SubStrip, SubChips, subsMatch } from '../assets/subseries.js';
 import { GameSheet } from '../assets/game-sheet.js';
 import { useBatch, batchCls, BatchMeter } from '../assets/batch.js';
+import { useProfPreview, PreviewButton } from '../assets/preview-kit.js';
+import { SeriesPreview } from './preview.js';
 
 // ── Shared series (every platform) ─────────────────────────────────────────────
 // data/hub/series.json is made by hand in the admin (Shared Series); scripts/build-series.js turns
@@ -240,6 +242,7 @@ const App = () => {
     const [sort, setSort] = useState('recent');
     const [filter, setFilter] = useState('all');
     const [open, setOpen] = useState(null);
+    const [pv, switchPv] = useProfPreview();      // the preview build (preview.js)
     const [game, setGame] = useState(null);       // { g, from }: a game opened from a series sheet
 
     useEffect(() => {
@@ -285,6 +288,9 @@ const App = () => {
                 <span className="text-[#c6d4df]">Series</span>
             </div>
 
+            {/* The preview build, or the current design */}
+            {pv ? <SeriesPreview c={{ cards: data && cards, failed, shown, limit, more, batch: BATCH, search, setSearch, sort, setSort, sorts: SORTS.map(o => [o.value, o.label]), filter, setFilter, counts, isStarted,
+                open: setOpen, openGame: (g, from) => setGame({ g, from }), onSwitch: switchPv }} /> : <>
             <header className="bg-[#1b2838] border-b border-[#2a475e] px-4 md:px-8 pt-8 pb-5 md:pt-5 shadow-md">
                 <div className="max-w-5xl lg:max-w-[79rem] mx-auto flex items-center gap-3 flex-wrap">
                     <span className="w-[3px] h-6 bg-[#66c0f4] rounded-[1px] shrink-0" />
@@ -292,6 +298,7 @@ const App = () => {
                         <Layers size={22} className="text-[#66c0f4]" /> Series
                     </h1>
                     {data && <span className="crits ml-1 anim-fade">{[['ra', 'RA'], ['steam', 'Steam'], ['xbox', 'Xbox']].map(([p, l]) => <span key={p} className="crit"><img src={`../assets/icon-${p}.png`} alt="" />{l}</span>)}</span>}
+                    <span className="ml-auto"><PreviewButton on={false} onClick={switchPv} /></span>
                 </div>
             </header>
 
@@ -331,6 +338,7 @@ const App = () => {
                     </div>
                 )}
             </main>
+            </>}
 
             <footer className="bg-[#1b2838] border-t-2 border-[#2a475e] px-4 md:px-8 py-2.5 flex items-center gap-3 mt-auto">
                 <div className="w-[3px] h-[18px] rounded-[1px] bg-[#66c0f4] opacity-50 shrink-0" />

@@ -79,6 +79,7 @@ const PEEK_PARTS = {
   heatmap: () => sh('pk-heat'),
   summary: () => sh('pk-sum'),   // Activity's folded summary card
   log:     () => `<div class="pk-log"><div class="pk-log-h"></div>${rows(7, i => `<div class="grow">${sh('grow-icon')}<div class="grow-main">${sh('pk-line', `width:${45 + (i % 3) * 14}%`)}${sh('pk-line', 'width:40%;height:9px')}</div></div>`)}</div>`,   // Activity's month log
+  stage:   () => sh('pk-stage'),  // the console pages' preview: the art on top of every tab (preview.css)
   lead:    () => sh('pk-lead'),   // Activity's last played card
   timeline:() => rows(5, () => `<div class="pk-tl">${sh('pk-dot')}<div class="grow" style="flex:1">${sh('grow-icon')}<div class="grow-main">${sh('pk-line', 'width:60%')}${sh('pk-line', 'width:40%;height:9px')}</div></div></div>`),
 };

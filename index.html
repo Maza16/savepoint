@@ -10,6 +10,9 @@
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="stylesheet" href="./assets/motion.css">
   <link rel="stylesheet" href="./assets/ui.css">
+  <link rel="stylesheet" href="./assets/preview.css">
+  <!-- The next design (Preview switch, gh:profPreview): this page's own hub is hidden and never loads its data while it's on -->
+  <script>try { if (localStorage.getItem('gh:profPreview') === '1') document.documentElement.classList.add('pv'); } catch {}</script>
   <script src="./assets/hidden.js"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <!-- React for the game sheet (assets/game-sheet.js), loaded on the first tap on a game -->
@@ -24,6 +27,8 @@
   </script>
   <style>
     html, body { background-color: #171a21; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+
+    html:not(.pv) #hub-preview, html.pv .phead, html.pv main { display: none; }
 
     @keyframes shimmer {
       0%   { background-position: -800px 0; }
@@ -441,7 +446,9 @@
     <span id="topbar-username" class="text-[#8f98a0] font-bold tracking-[0.15em] uppercase"></span>
   </div>
 
-  <!-- Header -->
+  <!-- The next design (assets/hub-preview.js), drawn here while the Preview switch is on; its empty stage until it's in -->
+  <div id="hub-preview" class="flex flex-col flex-1"><div class="cp notabs"><div class="cp-head"></div><div class="cp-content"><section class="cp-stage wait" style="--sh:586px;--dh:500px"></section></div></div></div>
+
   <!-- Header: same pattern as the profile headers (assets/ui.css .phead); the latest played game's
        art (RA or Steam, whichever is newer) fades in behind it once the stats load -->
   <header class="phead">
@@ -462,6 +469,7 @@
               </span>
             </div>
           </div>
+          <button id="preview-btn" class="share-btn bld" type="button" role="switch" aria-checked="false" title="Preview build: try the next design"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></svg>Preview</button>
         </div>
         <p id="header-motto" class="phead-motto"><span class="skeleton align-middle" style="width:220px;height:10px"></span></p>
         <!-- Genre tags: one row that scrolls sideways -->
@@ -1810,17 +1818,36 @@
       document.getElementById('otd-section').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
     });
 
-    placeRailCards();
-    loadNextUp();
-    loadOnThisDay();
-    loadMemcardLink();
-    loadBacklogSection();
-    loadPlayingSection();
-    loadSeriesSection();
-    loadHubProfile();
-    loadRAStats();
-    loadSteamStats();
-    loadXboxStats();
+    // The hub starts once: on load, or when the Preview switch goes off for the first time on this page
+    let hubStarted = false;
+    function startHub() {
+      if (hubStarted) return;
+      hubStarted = true;
+      placeRailCards();
+      loadNextUp();
+      loadOnThisDay();
+      loadMemcardLink();
+      loadBacklogSection();
+      loadPlayingSection();
+      loadSeriesSection();
+      loadHubProfile();
+      loadRAStats();
+      loadSteamStats();
+      loadXboxStats();
+    }
+    // The Preview switch: the next design in place of this one, remembered for every page that has it. If its code can't
+    // be loaded (offline, first time) this hub shows
+    let leavePreview = null;
+    async function setPreview(on, save) {
+      if (save) { try { localStorage.setItem('gh:profPreview', on ? '1' : '0'); } catch {} window.scrollTo(0, 0); }
+      document.documentElement.classList.toggle('pv', on);
+      if (!on) { leavePreview?.(); leavePreview = null; startHub(); return; }
+      try { leavePreview ??= (await import('./assets/hub-preview.js')).mountHub(document.getElementById('hub-preview'), { off: () => setPreview(false, true) }); }
+      catch (e) { console.warn('Preview build:', e); setPreview(false); }
+    }
+    document.getElementById('preview-btn').addEventListener('click', () => setPreview(true, true));
+    if (document.documentElement.classList.contains('pv')) setPreview(true);
+    else startHub();
   </script>
 
 

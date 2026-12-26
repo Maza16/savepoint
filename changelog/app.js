@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ChevronDown, GitCommit, RefreshCw } from 'lucide-react';
+import { useProfPreview, PreviewButton } from '../assets/preview-kit.js';
+import { ChangelogPreview } from './preview.js';
 
 // ── Parser ─────────────────────────────────────────────────────────────────────
 // Parses the changelog markdown into: [{ date, summary, sections: [{ title, entries[] }] }]
@@ -244,6 +246,7 @@ const groupByMonth = (releases) => {
 // ── App ───────────────────────────────────────────────────────────────────────
 
 const App = () => {
+    const [pv, switchPv] = useProfPreview();   // the preview build (preview.js)
     const [releases, setReleases] = useState(null);
     const [refreshing, setRefreshing] = useState(false);
 
@@ -282,6 +285,8 @@ const App = () => {
                 <span className="text-[#c6d4df]">Changelog</span>
             </div>
 
+            {/* The preview build, or the current design */}
+            {pv ? <ChangelogPreview c={{ releases, parseVersion, sortSections, sectionColor, refresh: refreshApp, refreshing, onSwitch: switchPv }} /> : <>
             {/* Header */}
             <header className="bg-[#1b2838] border-b border-[#2a475e] px-4 md:px-8 pt-8 pb-5 md:pt-5 shadow-md">
                 <div className="max-w-3xl mx-auto">
@@ -299,11 +304,13 @@ const App = () => {
                             onClick={refreshApp}
                             disabled={refreshing}
                             title="Fetch the latest app files. Your data is not affected."
-                            className="ml-auto flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.07em] px-2 py-[3px] rounded-[2px] border border-[#323f4c] bg-[#101214] text-[#8f98a0] hover:text-[#66c0f4] hover:border-[#66c0f4]/50 active:scale-95 transition-colors disabled:opacity-60"
+                            aria-label="Refresh app"
+                            className="ml-auto flex items-center gap-1.5 min-h-[19px] text-[9px] font-semibold uppercase tracking-[0.07em] px-2 py-[3px] rounded-[2px] border border-[#323f4c] bg-[#101214] text-[#8f98a0] hover:text-[#66c0f4] hover:border-[#66c0f4]/50 active:scale-95 transition-colors disabled:opacity-60"
                         >
                             <RefreshCw size={10} className={refreshing ? 'animate-spin' : ''} />
-                            {refreshing ? 'Refreshing…' : 'Refresh app'}
+                            <span className="hidden sm:inline">{refreshing ? 'Refreshing…' : 'Refresh app'}</span>
                         </button>
+                        <PreviewButton on={false} onClick={switchPv} />
                     </div>
                 </div>
             </header>
@@ -339,6 +346,7 @@ const App = () => {
                     </div>
                 )}
             </main>
+            </>}
 
             {/* Footer */}
             <footer className="bg-[#1b2838] border-t-2 border-[#2a475e] px-4 md:px-8 py-2.5 flex items-center gap-3 mt-auto">

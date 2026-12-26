@@ -15,6 +15,7 @@ import { useSheetExtras, moreStats, SeriesRow, SheetList, Mark, TierPct, tierTex
 import { Roll } from '../../assets/roll.js';
 import { YearVsYear } from '../../assets/year-vs-year.js';
 import { useBatch, batchCls, BatchMeter } from '../../assets/batch.js';
+import { ConsolePreview, PreviewButton, PreviewSkeleton, useProfPreview, pvTab, pvTabs, pvPeeks } from '../../assets/console-preview.js';
 import { backlogPlaying } from '../../assets/playing.js';
 const fmtHrs = n => `${Math.round(n).toLocaleString()}h`;
 // Set by App: opens a game's sheet by id (used by components outside App, e.g. the Activity tab)
@@ -1186,6 +1187,10 @@ const BacklogSkeleton = () => (
     </div>
 );
 
+// The preview build's art of a game: Steam's fixed addresses, or the moved ones the pipeline found
+const pvArt = (id, d) => { const at = `https://cdn.akamai.steamstatic.com/steam/apps/${id}/`;
+    return { p: 'steam', id: String(id), cover: d.coverUrl ?? libraryPortraitUrl(id), banner: headerUrl(id), hero: d.heroUrl ?? heroUrl(id), logos: [d.logoUrl, `${at}logo_2x.png`, `${at}logo.png`].filter(Boolean), open: () => openGameOut(id) }; };
+
 const App = () => {
     const [profileData,       setProfileData]       = useState(null);
     const [gamesData,         setGamesData]         = useState(null);
@@ -1204,21 +1209,22 @@ const App = () => {
     const [seriesData,        setSeriesData]        = useState([]);
     const [selectedSeries,    setSelectedSeries]    = useState(null);   // series sheet
     const [seriesBack,        setSeriesBack]        = useState(null);   // series to return to from a game opened in it
-    const VALID_TABS = ['overview', 'recent', 'progress', 'backlog', 'series', 'activity'];
+    const [pv, switchPv] = useProfPreview();   // the preview build (assets/console-preview.js)
+    const VALID_TABS = ['overview', 'library', 'recent', 'progress', 'backlog', 'series', 'activity'];
     const initialTab = (() => {
         const p = new URLSearchParams(window.location.search).get('tab');
-        return VALID_TABS.includes(p) ? p : 'overview';
+        return VALID_TABS.includes(p) ? pvTab(p, pv) : 'overview';
     })();
     const [activeTab, setActiveTab] = useState(initialTab);
     // Overview, wide screens only: the latest unlocks for the list under the newest one
     const [ovUnlocks, setOvUnlocks] = useState(null);
     useEffect(() => {
-        if (activeTab !== 'overview' || ovUnlocks || !window.matchMedia('(min-width: 1024px)').matches) return;
+        if (pv || activeTab !== 'overview' || ovUnlocks || !window.matchMedia('(min-width: 1024px)').matches) return;
         fetch('../../data/steam/achievements/1.json')
             .then(r => r.ok ? r.json() : { recentAchievements: [] })
             .then(d => setOvUnlocks([...(d.recentAchievements ?? [])].sort((a, b) => toMs(b.unlockedAt) - toMs(a.unlockedAt)).slice(0, 6)))
             .catch(() => setOvUnlocks([]));
-    }, [activeTab]);
+    }, [activeTab, pv]);
     const [gameView, setGameView] = useGameView();
     const [recentSearch, setRecentSearch] = useState('');
     const [showScrollTop, setShowScrollTop] = useState(false);
@@ -1229,8 +1235,9 @@ const App = () => {
         const url = new URL(window.location);
         url.searchParams.set('tab', tab);
         window.history.replaceState({}, '', url);
-        scrollToTabs(tabBarRef);
+        if (pv) window.scrollTo({ top: 0, behavior: 'instant' }); else scrollToTabs(tabBarRef);
     };
+    const switchBuild = () => { setTab(pvTab(activeTab, !pv)); switchPv(); };
 
     useEffect(() => {
         const onScroll = () => setShowScrollTop(window.scrollY > 400);
@@ -1261,7 +1268,7 @@ const App = () => {
         series:   ['fbar', 'chips', 'cards'],
         activity: ['h2', 'heatmap', 'h2', 'timeline'],
     };
-    const [swipeDir, setSwipeDir] = useSwipeTabs(tabContentRef, tabIds, activeTab, setTab, !loading, tabPeeks);
+    const [swipeDir, setSwipeDir] = useSwipeTabs(tabContentRef, pv ? pvTabs('steam', hasSeries) : tabIds, activeTab, setTab, !loading && (pv ? 'pv' : 'std'), pv ? pvPeeks : tabPeeks);
     // The first tab shown rises in block by block (Overview's columns, `.stagger`); from the first tab
     // change on, tabs fade or slide in as a whole. Set during render, so the new tab's render already knows
     const firstTab = useRef(activeTab), tabMoved = useRef(false);
@@ -1316,13 +1323,13 @@ const App = () => {
 
     // Load all chunks when Activity tab opens
     useEffect(() => {
-        if (activeTab !== 'activity') return;
+        if (pv || activeTab !== 'activity') return;   // the preview build reads them itself
         if (achievementChunks[0] === null && loadingChunkIdx === null) loadAllChunks();
-    }, [activeTab]);
+    }, [activeTab, pv]);
 
     // Load games/index.json for every tab (Overview's Last played shows progress; Recent was the old default and loaded it too)
     useEffect(() => {
-        if (['overview', 'recent', 'progress', 'backlog', 'series', 'activity'].includes(activeTab) && profileData && !gamesData) {
+        if (['overview', 'library', 'recent', 'progress', 'backlog', 'series', 'activity'].includes(activeTab) && profileData && !gamesData) {
             fetch('../../data/steam/games/index.json')
                 .then(r => r.json())
                 .then(d => { setMovedHeaders(d.achievementProgress); setGamesData(d); })
@@ -1406,7 +1413,25 @@ const App = () => {
         ].map(x => ({ ...x, onOpen: () => openGameById(x.key) }));
     }, [profileData, beatenGames, gamesData]);
 
-    if (loading) return <ProfileLoadingSkeleton />;
+    // ── Preview build (assets/console-preview.js): the games in its shape, newest played first ──
+    const pvGames = useMemo(() => {
+        if (!pv || !gamesData) return null;
+        const beaten = new Set(beatenGames.map(g => String(g.appId))), idx = { ...gamesData.achievementProgress };
+        for (const r of profileData?.recentlyPlayed ?? []) idx[r.appId] ??= { gameName: r.name, iconUrl: r.iconUrl, playtimeForever: r.playtimeForever, lastPlayedTs: r.lastPlayedTs };
+        return Object.entries(idx).map(([id, d]) => {
+            const n = d.hasAchievements ? d.total ?? 0 : 0, e = n ? d.unlocked ?? 0 : 0;
+            return { ...pvArt(id, d), name: d.gameName ?? `App ${id}`, icon: d.iconUrl, e, n, min: d.playtimeForever ?? 0, last: toMs(d.lastPlayedTs) || toMs(d.lastUnlockedAt) || 0, done: n > 0 && e >= n, beaten: beaten.has(id) };
+        }).sort((a, b) => b.last - a.last);
+    }, [pv, gamesData, beatenGames, profileData]);
+    const pvById = useMemo(() => new Map((pvGames ?? []).map(g => [g.id, g])), [pvGames]);
+    const pvBacklog = useMemo(() => {
+        if (!pvGames || !backlogData || !beatenLoaded) return null;
+        const queue = backlogData.games.filter(b => { const g = pvById.get(String(b.appId)); return !backlogData.playing.has(String(b.appId)) && !g?.done && !g?.beaten; })
+            .map(b => ({ e: 0, n: 0, min: 0, ...pvArt(b.appId, {}), name: b.name ?? `App ${b.appId}`, ...pvById.get(String(b.appId)), note: b.note, hours: b.hours }));
+        return { queue, playing: backlogData.playing.size > 0, owned: backlogData.owned, unplayed: backlogData.unplayed.map(g => ({ id: String(g.appId), name: g.name, stats: g.stats, banner: headerUrl(g.appId), onBad: bannerError(g.appId), open: () => openGameOut(g.appId) })) };
+    }, [pvGames, pvById, backlogData, beatenLoaded]);
+
+    if (loading) return pv ? <PreviewSkeleton p="steam" /> : <ProfileLoadingSkeleton />;
 
     if (error) return (
         <div className="flex items-center justify-center min-h-screen bg-[#171a21] text-[#546270] anim-fade">
@@ -1448,6 +1473,16 @@ const App = () => {
         { label: 'Perfect games',          value: (stats.perfectCount ?? (gamesData ? perfectGames.length : null))?.toString() ?? '—' },
     ];
 
+    const con = pv && {
+        p: 'steam', name: profile.displayName, url: profile.profileUrl, avatar: profile.avatar, logo: 'https://store.steampowered.com/favicon.ico', dot: status,
+        status: `${status.label}${profile.lastOnline && profile.status !== 1 ? ` · last online ${formatTimeAgo(profile.lastOnline)}` : ''}`,
+        nums: [{ id: 'steam:hours', v: stats.totalPlaytimeHrs, l: 'Played', c: '#66c0f4', fmt: fmtHrs }, { id: 'steam:games', v: stats.totalGames, l: 'Games', c: '#c6d4df' }, { id: 'steam:unlocked', v: stats.unlockedAchievements, l: 'Achievements', c: '#66c0f4' }, { l: 'Perfect', text: String(stats.perfectCount ?? perfectGames.length), c: '#e5b143' }],
+        doneTitle: 'Completions', doneWord: 'Perfect', backlog: pvBacklog,
+        row: g => { const d = achProgress[g.id]; return <GameListRow game={{ appId: Number(g.id), name: g.name, storeUrl: `https://store.steampowered.com/app/${g.id}`, playtimeForever: g.min, playtime2Weeks: d?.playtime2Weeks ?? 0, lastPlayedTs: d?.lastPlayedTs ?? null }} achievementData={d} onViewDetails={handleViewDetails} beatenInfo={beatenMap.get(Number(g.id)) ?? null} />; },
+        games: pvGames, game: id => pvById.get(String(id)), open: openGameById, series: gamesData && beatenLoaded ? seriesCards : null, seriesGame: x => pvById.get(String(x.id)), openSeries: setSelectedSeries,
+        done: completionItems, doneReady: beatenLoaded && !!gamesData, tab: activeTab, tabs: pvTabs('steam', hasSeries || activeTab === 'series'), onTab: pickTab, swipe: swipeDir === 'swipe', barRef: tabBarRef, bodyRef: tabContentRef, onSwitch: switchBuild,
+    };
+
     return (
         <div className="bg-[#171a21] text-[#c6d4df] min-h-screen flex flex-col font-sans selection:bg-[#66c0f4] selection:text-[#171a21]">
             <style>{`
@@ -1462,7 +1497,8 @@ const App = () => {
                 <span className="text-[#c6d4df]">Steam</span>
             </div>
 
-            {/* Header */}
+            {/* Header and tabs: the preview build, or the current design */}
+            {pv ? <ConsolePreview c={con} /> : <>
             <header className="phead anim-fade">
                 <HeaderArt urls={recentlyPlayed[0] ? [heroUrl(recentlyPlayed[0].appId), headerUrl(recentlyPlayed[0].appId)] : []} />
                 <div className="phead-in art-shadow">
@@ -1485,6 +1521,7 @@ const App = () => {
                                 </div>
                                 <div className="phead-sub phone-only">Last change <b>{formatDate(metadata.extractionTimestamp)}</b></div>
                             </div>
+                            <PreviewButton on={false} onClick={switchBuild} />
                         </div>
                     </div>
 
@@ -1679,6 +1716,7 @@ const App = () => {
                 </div>
 
             </main>
+            </>}
 
             {/* Footer */}
             <footer className="bg-[#1b2838] border-t-2 border-[#2a475e] px-4 md:px-8 py-2.5 flex items-center gap-3 mt-auto">
