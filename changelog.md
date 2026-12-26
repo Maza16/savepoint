@@ -13,6 +13,11 @@ Share cards show more of the game, with seven new designs, one of them painted w
 - new: **Beaten markers** for fifteen more games
   Planet of Lana, Jusant, Impostor Factory, Monster Hunter Stories, Stranger of Paradise, Tales of Graces f, Gurumin, Evoland, Hexologic, Risk of Rain Returns, LEGO 2K Drive, Sonic Racing: CrossWorlds, The NOexistenceN of you AND me and two SpongeBob games.
 
+### Xbox
+
+- new: **Sub-series** in the Series tab
+  A bar under a series opens its parts, each with its own games and progress. Set them up in the admin, under Xbox and Series.
+
 ### Analytics
 
 - improved: **New** shows when you started and how far you got, in the preview

@@ -532,7 +532,7 @@ const GameRow = ({ g, children, onClick, accent }) => {
     );
 };
 
-// Sub-series (`groups: [{ id, name, gameIds }]` on a series; the Series page and the RA and Steam Series tabs show them).
+// Sub-series (`groups: [{ id, name, gameIds }]` on a series; the Series page and the profiles' Series tabs show them).
 // Suggestions: other series whose games sit (80%+) inside this one, then words the titles share after the
 // series name, one level finer when the next real word splits them into arcs ("Trails in the Sky", "Trails of Cold Steel")
 const suggestSubs = (sel, gameMap, platformSeries) => {
@@ -597,11 +597,11 @@ function SeriesModule({ cfg }) {
     const [picked,  setPicked]  = useState(() => new Set());   // games ticked to move between sub-series
     const [editing, setEditing] = useState(null);              // sub-series whose name is being edited
     const [subSug,  setSubSug]  = useState(false);
-    const [suggestFrom, setSuggestFrom] = useState([]);        // shared: the RA series as "ra:<id>"; Steam: the shared sub-series
+    const [suggestFrom, setSuggestFrom] = useState([]);        // shared: the RA series as "ra:<id>"; Steam and Xbox: the shared sub-series
     useEffect(() => {
         const from = cfg.subSuggestFrom;
         if (from) apiData(from.file).then(d => setSuggestFrom((Array.isArray(d) ? d : [])
-            // Steam: the shared series' sub-series, their Steam games only ("steam:223870" → 223870)
+            // Steam, Xbox: the shared series' sub-series, that platform's games only ("steam:223870" → 223870)
             .flatMap(x => from.groupsOf ? (x.groups ?? []).map(g => ({ name: g.name, gameIds: g.gameIds.filter(id => id.startsWith(`${from.groupsOf}:`)).map(id => Number(id.split(':')[1])) })) : [x])
             .map(x => ({ ...x, gameIds: from.id ? x.gameIds.map(from.id) : x.gameIds })))).catch(() => {});
     }, []);
@@ -2218,7 +2218,8 @@ const SERIES_CONFIGS = {
             .sort((a, b) => a.title.localeCompare(b.title))),
     },
     xbox: {
-        file: 'data/xbox/series.json', minGames: 3,
+        file: 'data/xbox/series.json', minGames: 3, subSeries: true,
+        subSuggestFrom: { file: 'data/hub/series.json', groupsOf: 'xbox' },
         loadGames: () => apiData('data/xbox/games/index.json').then(d => Object.values(d.achievementProgress ?? {})
             .map(g => ({ id: g.titleId, title: g.gameName ?? String(g.titleId), icon: g.iconUrl ? xboxImg(g.iconUrl, 64) : '', url: `https://www.xbox.com/en-US/Search/Results?q=${encodeURIComponent(g.gameName ?? '')}`, consoleName: null }))
             .sort((a, b) => a.title.localeCompare(b.title))),

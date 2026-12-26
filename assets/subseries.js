@@ -1,4 +1,4 @@
-// Sub-series of a series (shared Series page and the RA Series tab; ES module, no JSX; styles .sub* in ui.css).
+// Sub-series of a series (shared Series page and the profiles' Series tabs; ES module, no JSX; styles .sub* in ui.css).
 // A series can split its games into sub-series (`groups` in the series file, set in the admin). Outside, in the
 // list: a bar under the series card (count + the sub-series icons stacked), folded by default, that opens one
 // row per sub-series. Inside, in the series sheet: a chip row (All + each sub-series) under the header, and on
