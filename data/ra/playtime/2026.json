@@ -1,0 +1,44 @@
+{
+    "metadata": {
+        "generatedAt": "2026-12-21T19:06:55Z",
+        "year": 2026
+    },
+    "games": {
+        "559": {
+            "name": "The Legend of Zelda: The Minish Cap",
+            "icon": "/Images/113471.png",
+            "console": "Game Boy Advance"
+        },
+        "23701": {
+            "name": "~Hack~ Mega Man Star Force DX",
+            "icon": "/Images/126519.png",
+            "console": "Nintendo DS"
+        }
+    },
+    "sessions": [
+        {
+            "start": "2026-11-14T23:04:47Z",
+            "end": "2026-11-14T23:46:47Z",
+            "gameId": 23701,
+            "minutes": 42
+        },
+        {
+            "start": "2026-11-17T12:45:18Z",
+            "end": "2026-11-17T12:54:18Z",
+            "gameId": 23701,
+            "minutes": 9
+        },
+        {
+            "start": "2026-12-18T10:34:16Z",
+            "end": "2026-12-18T11:07:16Z",
+            "gameId": 559,
+            "minutes": 33
+        },
+        {
+            "start": "2026-12-21T12:56:27Z",
+            "end": "2026-12-21T13:16:27Z",
+            "gameId": 559,
+            "minutes": 20
+        }
+    ]
+}

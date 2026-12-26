@@ -1,0 +1,161 @@
+{
+    "metadata": {
+        "extractionTimestamp": "2026-12-26T05:37:30.191Z"
+    },
+    "profile": {
+        "steamId": "76561199053767945",
+        "displayName": "Maza",
+        "avatar": "https://avatars.steamstatic.com/4ba4f41d017e7d21e7e59c76b97bdd952dbbf27a_full.jpg",
+        "profileUrl": "https://steamcommunity.com/profiles/76561199053767945/",
+        "status": 0,
+        "lastOnline": "2026-12-24T12:42:31.000Z",
+        "countryCode": "ID"
+    },
+    "stats": {
+        "totalGames": 124,
+        "totalPlaytimeMin": 36879,
+        "totalPlaytimeHrs": 615,
+        "gamesWithPlaytime": 32,
+        "totalAchievements": 2105,
+        "unlockedAchievements": 638,
+        "gamesWithAchievements": 33,
+        "perfectCount": 2,
+        "completionPct": 30,
+        "avgPlaytimeMin": 1152
+    },
+    "recentlyPlayed": [
+        {
+            "appId": 17470,
+            "name": "Dead Space (2008)",
+            "playtime2Weeks": 55,
+            "playtimeForever": 479,
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/17470/45e682594687a6c92037631225340d26c783362f.jpg",
+            "storeUrl": "https://store.steampowered.com/app/17470",
+            "lastPlayedTs": "2026-12-20T13:28:57.000Z",
+            "achUnlocked": null,
+            "achTotal": null
+        },
+        {
+            "appId": 413150,
+            "name": "Stardew Valley",
+            "playtime2Weeks": 469,
+            "playtimeForever": 4873,
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/35d1377200084a4034238c05b0c8930451e2fb40.jpg",
+            "storeUrl": "https://store.steampowered.com/app/413150",
+            "lastPlayedTs": "2026-12-19T18:31:16.000Z",
+            "achUnlocked": 23,
+            "achTotal": 49
+        },
+        {
+            "appId": 4001890,
+            "name": "How to Fish",
+            "playtime2Weeks": 398,
+            "playtimeForever": 604,
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4001890/5c598fcb05447d87a6c67b5b9224103d7d93c16d.jpg",
+            "storeUrl": "https://store.steampowered.com/app/4001890",
+            "lastPlayedTs": "2026-12-16T18:02:16.000Z",
+            "achUnlocked": 26,
+            "achTotal": 31,
+            "headerUrl": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4001890/45c4ddff4901e32c4b8b643e1b97d0d01898d299/header.jpg"
+        },
+        {
+            "appId": 4150720,
+            "name": "PUKEY GODDESS SHOT TRICK",
+            "playtime2Weeks": 28,
+            "playtimeForever": 129,
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4150720/304949b6288f749f7902203dd4b67a058766e60e.jpg",
+            "storeUrl": "https://store.steampowered.com/app/4150720",
+            "lastPlayedTs": "2026-12-14T13:49:54.000Z",
+            "achUnlocked": 14,
+            "achTotal": 35,
+            "headerUrl": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4150720/7d4ab50bd6073a912094cb2b17d0617415e002d3/header.jpg"
+        },
+        {
+            "appId": 899440,
+            "name": "GOD EATER 3",
+            "playtime2Weeks": 122,
+            "playtimeForever": 122,
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/899440/4d01f75174b7cd6d840ca2a53689fda737876703.jpg",
+            "storeUrl": "https://store.steampowered.com/app/899440",
+            "lastPlayedTs": "2026-12-14T09:29:44.000Z",
+            "achUnlocked": 8,
+            "achTotal": 32
+        },
+        {
+            "appId": 582010,
+            "name": "Monster Hunter: World",
+            "playtime2Weeks": 45,
+            "playtimeForever": 2502,
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/582010/6ec147f2d423f435e15eb79b3d82f771913de634.jpg",
+            "storeUrl": "https://store.steampowered.com/app/582010",
+            "lastPlayedTs": "2026-12-13T10:02:07.000Z",
+            "achUnlocked": 27,
+            "achTotal": 100
+        },
+        {
+            "appId": 4171630,
+            "name": "5th ERA (Demo)",
+            "playtime2Weeks": 24,
+            "playtimeForever": 24,
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/4171630/a902fe66cc53f31160a6e44f4fa87b7c479ce8ea.jpg",
+            "storeUrl": "https://store.steampowered.com/app/4171630",
+            "lastPlayedTs": null,
+            "achUnlocked": null,
+            "achTotal": null
+        },
+        {
+            "appId": 1608230,
+            "name": "Planet of Lana",
+            "playtime2Weeks": 16,
+            "playtimeForever": 16,
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/1608230/bdd2e1185b697ebe383d5f09754d3ca7fb484971.jpg",
+            "storeUrl": "https://store.steampowered.com/app/1608230",
+            "lastPlayedTs": null,
+            "achUnlocked": 2,
+            "achTotal": 25
+        }
+    ],
+    "mostRecentGame": {
+        "appId": 17470,
+        "name": "Dead Space (2008)",
+        "playtime2Weeks": 55,
+        "playtimeForever": 479,
+        "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/17470/45e682594687a6c92037631225340d26c783362f.jpg",
+        "storeUrl": "https://store.steampowered.com/app/17470",
+        "lastPlayedTs": "2026-12-20T13:28:57.000Z"
+    },
+    "mostRecentUnlock": {
+        "appId": 413150,
+        "gameName": "Stardew Valley",
+        "apiName": "19",
+        "displayName": "Living Large",
+        "description": "Upgrade your house to the maximum size.",
+        "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/413150/62714a3e361e1def16aac1dcd1e482dcf2fc3ce0.jpg",
+        "unlockedAt": "2026-12-19T15:04:25.000Z",
+        "globalPct": 26.8
+    },
+    "perfectGames": [
+        {
+            "appId": 3224770,
+            "gameName": "Umamusume: Pretty Derby",
+            "total": 20,
+            "playtimeForever": 250,
+            "completedAt": "2026-12-09T07:57:47.000Z",
+            "lastAchName": "Play through 10 trainees' Careers",
+            "lastAchIconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/0239d87a92fdebb9abc77768b223cb07720bd4d1.jpg",
+            "lastAchGlobalPct": 37.1,
+            "iconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/3224770/e6ef0ead88a3ef46988b7aa75e83a8c97c5e48d1.jpg"
+        },
+        {
+            "appId": 648800,
+            "gameName": "Raft",
+            "total": 104,
+            "playtimeForever": 0,
+            "completedAt": "2026-11-22T07:20:28.000Z",
+            "lastAchName": "Expert Builder!",
+            "lastAchIconUrl": "https://shared.akamai.steamstatic.com/community_assets/images/apps/648800/d0423f59d3a4e64d5df03fc81ef58ca77aa89af8.jpg",
+            "lastAchGlobalPct": 5.1,
+            "iconUrl": null
+        }
+    ]
+}
