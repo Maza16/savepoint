@@ -2,7 +2,7 @@
 
 ## v26.12.26
 
-Share cards show more of the game: its art, its logo and four new designs
+Share cards show more of the game, with seven new designs, one of them painted with your own badges
 
 ### Steam
 
@@ -23,6 +23,15 @@ Share cards show more of the game: its art, its logo and four new designs
 
 ### Structure
 
+- new: **Badge art** share card
+  The game's art painted with the badges you earned. A game still in progress fills up from the bottom as you go.
+- new: **Save files** share card
+  A Load game screen with a save for every day you unlocked something, down to the first one.
+- new: **Mosaic** share card for a month, a year or any other period
+  Your games as one wall: the bigger the piece, the longer you played.
+- fix: **Xbox** share cards no longer repeat one badge or show the wrong one
+- improved: **Ring** made room for the new story cards
+  Its sticker is still there.
 - new: **Library** share card
   The game's art and logo with its status, date, hours, achievements and latest unlocks. For stories and posts, first in the list.
 - new: **Pop** share card for one achievement
@@ -31,7 +40,7 @@ Share cards show more of the game: its art, its logo and four new designs
   The cover in a gold or silver frame, or the game's art on a shield. They replace Stamp, which showed nothing of the game.
 - improved: **Ending**, **Results**, **Poster**, **Bento** and **Year** cards are remade
   Bigger art, the game's own logo, and no title written twice.
-- improved: **Banner**, **Plate**, **Ring** and **Meter** cards show the game's art better
+- improved: **Banner**, **Plate** and **Meter** cards show the game's art better
 - improved: **Shelf**, **This month**, **30 days** and **Season** cards fill the picture
   Fewer games means bigger tiles, and the period cards have more colour behind them.
 - improved: **In progress** games are blue on every share card

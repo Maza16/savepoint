@@ -1198,7 +1198,9 @@ const App = () => {
                 .map(u => ({ p: u.platform, id: String(u.g), a: String(u.a), n: u.n, r: u.r, game: nameOf(u.platform, u.g), console: data.meta[u.platform][String(u.g)]?.console, icon: data.meta[u.platform][String(u.g)]?.icon ?? null }));
             const since = startKey < trackingKey ? keyToDate(trackingKey).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(period === 'all' ? { year: 'numeric' } : {}) }) : null;
             const base = { kind: period, label: period === '30d' ? 'Last 30 days' : label, from: startKey, to: endKey, ...all, sessions: cur.sessions, dMin,
-                platform, since, rhythm, played: { count: played.length, top }, rare: { list: rareList, tiers, rated: rated.length } };
+                platform, since, rhythm, played: { count: played.length, top },
+                // Mosaic (assets/share-art.js): every game by play time
+                wall: played.map(x => ({ p: x.platform, id: x.id, name: nameOf(x.platform, x.id), icon: data.meta[x.platform][x.id]?.icon ?? null, m: x.minutes })), rare: { list: rareList, tiers, rated: rated.length } };
             if (period === 'all') return base;
             const bars = () => keys.map(k => ({ k, m: Math.round(dayMin[k] || 0), u: dayUn[k] || 0 }));
             if (period === '30d') return { ...base, bars: bars() };

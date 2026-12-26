@@ -164,7 +164,7 @@ async function recapArt(r) {
             ? { hero: d?.imageIngame ? RA + d.imageIngame : g.icon, icon: g.icon, px: true }
             : { hero: xboxImg(d?.heroUrl, 1920), cover: d?.posterUrl ? xboxImg(d.posterUrl, 720) : null };
     }));
-    if (r.played || r.rare) await periodArt(r);
+    if (r.played || r.rare || r.wall) await periodArt(r);
     return r;
 }
 // Finished games (Completions) cut to one year (null = all): the timeline model (share-done.js) and the Shelf's tiles, square:
@@ -188,11 +188,20 @@ async function doneFacts(P) {
 // icon (the index's can be the admin's SteamGridDB pick, which has no CORS) and the in-game screenshot; Xbox: the hero.
 // Rarest: the badge picture and the description of each unlock
 const SCDN = 'https://shared.akamai.steamstatic.com/community_assets/images/apps/';
+// Mosaic: the cover of the bigger pieces (checked: a game without one shows its banner), RA's own icon and screenshot
+async function wallArt(r) {
+    await Promise.all((r.wall ?? []).slice(0, 60).map(async (x, i) => {
+        const d = await getJson(`data/${x.p}/games/${x.id}.json`), no = u => !u || /\/00000[12]\.png$/.test(u);
+        if (x.p === 'ra') Object.assign(x, { icon: no(d?.imageIcon) ? null : RA + d.imageIcon, shot: no(d?.imageIngame) ? null : RA + d.imageIngame });
+        else if (x.p === 'steam') Object.assign(x, { headerUrl: d?.headerUrl ?? null, cv: i < 24 ? await firstLoad([realCover(d), `${SA}${x.id}/library_600x900.jpg`]) : null }); }));
+}
 async function periodArt(r) {
     const art = async x => { const d = await getJson(`data/${x.p}/games/${x.id}.json`);
         if (x.p === 'steam') return { d, headerUrl: d?.headerUrl ?? null, coverUrl: realCover(d) };
         if (x.p === 'xbox') return { d, hero: d?.heroUrl ?? null, icon: d?.iconUrl ?? x.icon };
         return { d, shot: d?.imageIngame && !/\/00000[12]\.png$/.test(d.imageIngame) ? RA + d.imageIngame : null, icon: d?.imageIcon ? RA + d.imageIcon : x.icon }; };
+    // Not waited for: the sheet opens with the other cards, Mosaic fills in (its lazy())
+    if (r.wall && !r.wallReady) r.wallReady = wallArt(r).then(() => { r.wallDone = true; }).catch(() => {});
     const top = r.played?.top ?? [], rare = r.rare?.list ?? [];
     await Promise.all([...top, ...rare].map(async x => { const { d, ...a } = await art(x); Object.assign(x, a);
         if (!('a' in x)) return;
@@ -284,7 +293,8 @@ function altChains(root) {
 export async function drawCard(design, scale) {
     const fr = document.createElement('div');
     fr.className = 'fr';
-    fr.style.cssText = `width:${Math.round(design.w * scale)}px;height:${Math.round(design.h * scale)}px;flex-shrink:0`;
+    // Rounded down: a part of a pixel more shows the art's edge as a light line beside the scrim
+    fr.style.cssText = `width:${Math.floor(design.w * scale)}px;height:${Math.floor(design.h * scale)}px;flex-shrink:0`;
     const host = document.createElement('div');
     host.style.cssText = `width:${design.w}px;height:${design.h}px;transform:scale(${scale});transform-origin:0 0`;
     const sh = host.attachShadow({ mode: 'open' });
@@ -311,10 +321,12 @@ const loadFont = async (n = 3) => { try {
 } catch (e) { if (n <= 1) throw e; await new Promise(ok => setTimeout(ok, 600)); return loadFont(n - 1); } };
 const fontCss = () => fontEmbed ??= loadFont().catch(e => { fontEmbed = null; throw e; });
 async function picture(card, design) {
+    if (design.lazy) { await design.lazy(card.getRootNode()); altChains(card.getRootNode()); }
     if (!window.htmlToImage) await loadScript(H2I);
     const sticker = design.kind === 'sticker';
     await Promise.all([...card.getRootNode().querySelectorAll('img')].map(i => i.complete ? null : new Promise(ok => { i.onload = i.onerror = ok; })));
-    const opts = { width: design.w, height: design.h, pixelRatio: sticker ? 3 : 1, fontEmbedCSS: await fontCss(), cacheBust: false,
+    const opts = { width: design.w, height: design.h, pixelRatio: sticker ? 3 : 1, fontEmbedCSS: await fontCss(), cacheBust: false, includeQueryParams: true,   // without it Xbox badges, whose addresses differ only after the ?, all get the first one's picture
+       
         style: { transform: 'none' }, imagePlaceholder: 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==' };
     // Safari draws foreignObject images only from the second pass
     if (/^((?!chrome|android).)*safari/i.test(navigator.userAgent)) await window.htmlToImage.toBlob(card, opts);
@@ -423,6 +435,8 @@ export async function openShare(spec) {
         if (my !== gen) return;
         // A design that fills its box after it is in the page (share-done.js) lays out first, then titles and icons are fitted
         for (const [x, r] of drawn) { if (x.after) { x.after(r); altChains(r); } fit(r); }
+        // Late work: Badge art is painted for the picked design only, over the plain art already there; Mosaic (`quick`) in its thumbnail too
+        for (const [x, r] of drawn) if (x.lazy && (x.id === d.id || x.quick)) x.lazy(r).then(() => altChains(r));
         body.querySelectorAll('[data-a]').forEach(b => b.onclick = () => act(b.dataset.a, b));
     }
 

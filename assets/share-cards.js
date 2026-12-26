@@ -7,6 +7,7 @@
 import { seriesDesigns } from './share-series.js';
 import { periodDesigns } from './share-period.js';
 import { doneDesigns } from './share-done.js';
+import { artGame, artPeriod } from './share-art.js';
 import { titleHtml, plainT, baseHtml, subLine } from './share-title.js';
 
 export const SIZES = { story: [1080, 1920], post: [1080, 1350], wide: [1200, 630] };
@@ -215,7 +216,7 @@ const game = (g, ctx) => {
     const head = (fit, i) => { const t = `<div class="lab c">${lab(g, true)}</div><h1 data-fit="${fit}">${titleHtml(g.title, true)}</h1>`; return ri ? `<div class="ti">${rai(i)}<div>${t}</div></div>` : t; };
     const when = fin ? g.t : Date.now();
     const done = fin ? `${ST[g.state].word.toLowerCase()} on ${dmy(g.t)}${g.minutes ? ` · ${hm(g.minutes)}` : ''}` : fact2(g);
-    // The unlock under the Ring: the latest while playing, the one that ended it after
+    // The unlock in Bento: the latest while playing, the one that ended it after
     const U = fin ? g.end : L, Uk = fin ? kick(g) : 'Latest unlock';
     const sty = tint(g);
     return [
@@ -229,11 +230,6 @@ const game = (g, ctx) => {
           <div class="safe end">${!g.art.cover && !g.art.banner ? `<div class="sp ric">${rai(576)}</div>` : ''}<div class="lab c">${lab(g)}</div>${g.art.cover || g.art.banner ? '' : `<h1 data-fit="112,64,3">${titleHtml(g.title, true)}</h1>`}
             <div class="row"><div class="num">${P}<small>%</small></div><p><b>${g.unlocked} of ${g.total}</b> achievements<br>${done}</p></div>
             <div class="bar"><b style="width:${W}%"></b></div>${ident(ctx)}</div></div>` },
-        { id: 's10', name: 'Ring', kind: 'story', html: `
-        <div class="card story s10" style="--c:${c}">${bgBlur(g)}
-          <div class="safe ctr"><div class="lab c">${lab(g)}</div><div class="ring" style="--p:${W};--t:22px">${ringArt(g)}</div>
-            <div class="num chip">${P}%</div><h1 data-fit="86,52,2">${titleHtml(g.title, true)}</h1><p>${g.unlocked} of ${g.total} achievements${g.minutes ? ` · ${hm(g.minutes)} played` : ''}</p>
-            ${U ? `<div class="unl">${badge(U)}<div><span>${Uk} · ${dm(U.t)}</span><b>${esc(U.n)}</b></div></div>` : ''}<div class="sp"></div>${ident(ctx)}</div></div>` },
         fin && { id: 's15', name: 'Results', kind: 'story', html: results(g, 'story', 's15', 6, ctx) },
         (g.art.cover || g.art.banner || ri) && { id: 's3', name: 'Plate', kind: 'story', html: `
         <div class="card story s3${g.art.cover ? '' : g.art.banner ? ' bn' : ' ri'} ${top ? '' : g.state === 'beaten' ? 'fr-beaten' : 'fr-steam'}" style="${sty}">${!g.art.cover && g.art.banner ? im(g.art.banner, 'bg blur') : bgBlur(g)}
@@ -458,14 +454,16 @@ const week = (W, ctx) => {
     ];
 };
 
+// Puts the designs of share-art.js right after the first of their format, where they are seen
+const second = (list, add) => ['story', 'post', 'wide', 'sticker'].flatMap(k => { const l = list.filter(d => d.kind === k); return [...l.slice(0, 1), ...add.filter(d => d.kind === k), ...l.slice(1)]; });
 export function designsFor(s, ctx) {
     const list = s.type === 'series' ? seriesDesigns(s.m, ctx)
         : s.type === 'unlock' ? unlock(s.g, s.u, ctx)
-        : s.type === 'game' ? game(s.g, ctx)
+        : s.type === 'game' ? second(game(s.g, ctx), artGame(s.g, ctx))
         // Finished games: the timeline cards (share-done.js: Timeline, Months), then the Shelf from 4 games
         : s.r.kind === 'shelf' ? [...doneDesigns(s.r.P, ctx), ...(s.r.items.length >= 4 ? shelf(s.r, ctx) : [])] : s.r.kind === 'week' ? week(s.r, ctx)
-        // A period: its own card (none for All time), then the period cards (share-period.js: Clock, Week, Lead, Bands, Rarest)
-        : [...(s.r.kind === '30d' || s.r.kind === 'month' ? thirty(s.r, ctx) : s.r.kind === '3m' ? season(s.r, ctx) : s.r.kind === 'all' ? [] : year(s.r, ctx)), ...periodDesigns(s.r, ctx)];
+        // A period: its own card (none for All time), then Mosaic (share-art.js) and the period cards (share-period.js: Clock, Week, Lead, Bands, Rarest)
+        : second([...(s.r.kind === '30d' || s.r.kind === 'month' ? thirty(s.r, ctx) : s.r.kind === '3m' ? season(s.r, ctx) : s.r.kind === 'all' ? [] : year(s.r, ctx)), ...periodDesigns(s.r, ctx)], artPeriod(s.r, ctx));
     return list.map(d => ({ ...d, w: d.w ?? SIZES[d.kind][0], h: d.h ?? SIZES[d.kind][1] }));
 }
 
