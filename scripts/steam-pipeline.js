@@ -480,11 +480,14 @@ async function resolveHeaders(progress, cached, ids) {
 //               skip their cover designs
 //   heroUrl     key art (5 of 720 games on 2026-12-26, Drunken Goddess Reflux among them)
 //   capsuleUrl  616 × 353 banner (7 of 720)
-// The logo isn't in that list, so a game whose logo moved has its name written out on the cards.
+//   logoUrl     the logo (7 of 720). The store doesn't list it, Steam's app catalogue does, read through steamcmd.net
+//               (a public service, not Valve's): asked only for games with other moved art, and when it doesn't
+//               answer the cards write the name out
 const LIBRARY_ART = [
     { field: 'coverUrl',   file: 'library_600x900.jpg',  keys: ['library_capsule_2x', 'library_capsule'] },
     { field: 'heroUrl',    file: 'library_hero.jpg',     keys: ['library_hero'] },
     { field: 'capsuleUrl', file: 'capsule_616x353.jpg',  keys: ['main_capsule'] },
+    { field: 'logoUrl',    file: 'logo.png',             keys: null },
 ];
 async function resolveLibraryArt(progress, cached, check) {
     for (const [appId, g] of Object.entries(progress))
@@ -502,7 +505,7 @@ async function resolveLibraryArt(progress, cached, check) {
         }
     };
     await Promise.all(Array.from({ length: 12 }, worker));
-    const ids = Object.keys(missing), found = { coverUrl: 0, heroUrl: 0, capsuleUrl: 0 };
+    const ids = Object.keys(missing), found = { coverUrl: 0, heroUrl: 0, capsuleUrl: 0, logoUrl: 0 };
     for (let k = 0; k < ids.length; k += 50) {
         const q = { ids: ids.slice(k, k + 50).map(appid => ({ appid: Number(appid) })), context: { language: 'english', country_code: 'US' }, data_request: { include_assets: true } };
         try {
@@ -511,7 +514,7 @@ async function resolveLibraryArt(progress, cached, check) {
                 const a = it.assets, g = progress[String(it.appid)];
                 if (!g) continue;
                 for (const { field, keys } of LIBRARY_ART) {
-                    if (!missing[String(it.appid)]?.includes(field)) continue;
+                    if (!keys || !missing[String(it.appid)]?.includes(field)) continue;
                     const file = keys.map(x => a?.[x]).find(Boolean);
                     // Only a hashed path is a moved file: a bare name is the fixed address that just failed
                     if (!file?.includes('/') || !a.asset_url_format || /(^|\/)portrait\.png$/.test(file)) { delete g[field]; continue; }
@@ -521,7 +524,20 @@ async function resolveLibraryArt(progress, cached, check) {
             }
         } catch { /* store API trouble: keep what we had */ }
     }
-    if (check.length) log.ok(`Library art: checked ${check.length}, moved: ${found.coverUrl} covers, ${found.heroUrl} key art, ${found.capsuleUrl} banners`);
+    for (const appId of ids) {
+        const g = progress[appId];
+        if (!missing[appId].includes('logoUrl') || !(g.headerUrl || g.coverUrl || g.heroUrl || g.capsuleUrl)) continue;
+        try {
+            const d = await fetch(`https://api.steamcmd.net/v1/info/${appId}`, { signal: AbortSignal.timeout(20000) }).then(x => x.json());
+            const common = d?.data?.[appId]?.common, logo = common?.library_assets_full?.library_logo;
+            if (!common) continue;   // no answer: keep what we had
+            const file = logo?.image2x?.english ?? logo?.image?.english;
+            if (!file?.includes('/')) { delete g.logoUrl; continue; }
+            g.logoUrl = `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/${file}`;
+            found.logoUrl++;
+        } catch { /* catalogue trouble: keep what we had */ }
+    }
+    if (check.length) log.ok(`Library art: checked ${check.length}, moved: ${found.coverUrl} covers, ${found.heroUrl} key art, ${found.capsuleUrl} banners, ${found.logoUrl} logos`);
 }
 
 // =========================================================

@@ -35,6 +35,8 @@ Share cards show more of the game, with seven new designs, one of them painted w
   They used to show the middle of the picture, which could cut a face in half or miss it.
 - fix: **Library** and **Ring** share cards use the real art of newer Steam games
   Some, like Drunken Goddess Reflux, showed a small blurry banner with its title cut off.
+- fix: **Logos** of newer Steam games show on the share cards
+  Also dark ones with bright lettering, like Bayonetta. Their names were written in plain text before.
 - fix: **Mosaic** share card shows the same hours as the Analytics page
 - fix: **Xbox** share cards no longer repeat one badge or show the wrong one
 - improved: **Ring** made room for the new story cards

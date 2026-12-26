@@ -41,7 +41,9 @@ const firstLoad = srcs => new Promise(ok => {
 });
 // The game's own logo (Steam library art: white or coloured lettering on nothing), cut to its lettering: most files carry
 // wide empty margins. Null when there's none, or when it isn't one that reads on a dark card: a whole picture with no
-// transparency (Rocket League), or near-black lettering (FEZ, Ryse). The cards then write the name out
+// transparency (Rocket League), or near-black lettering (FEZ, Ryse). Dark on average is fine when bright lettering fills a
+// tenth of the logo and most of its width and height: a black plate behind it (Drunken Goddess Reflux), but not a name half
+// in black (F1 2015). The cards then write the name out
 async function loadLogo(srcs) {
     const u = await firstLoad(srcs);
     if (!u) return null;
@@ -56,7 +58,14 @@ async function loadLogo(srcs) {
             if (xx < l) l = xx; if (xx > r) r = xx; if (yy < t) t = yy; b = yy;
             if (d[k + 3] > 120) { n++; lum += .2126 * d[k] + .7152 * d[k + 1] + .0722 * d[k + 2]; } }
         const w = r - l + 1, h = b - t + 1;
-        if (!n || n > .95 * w * h || lum / n < 59) return null;
+        if (!n || n > .95 * w * h) return null;
+        if (lum / n < 59) {
+            const cols = new Uint32Array(w), rows = new Uint32Array(h); let lit = 0;
+            for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) { const k = ((yy + t) * W + xx + l) * 4;
+                if (d[k + 3] > 120 && Math.max(d[k], d[k + 1], d[k + 2]) > 150) { lit++; cols[xx]++; rows[yy]++; } }
+            const span = (a, size) => a.filter(v => v > .02 * size).length / a.length;
+            if (lit < .1 * w * h || span(cols, h) < .8 || span(rows, w) < .6) return null;
+        }
         // A soft glow round the letters would end in a hard box edge at the trim: fade it to nothing there
         for (let k = 3; k < d.length; k += 4) d[k] = Math.max(0, (d[k] - 40) * 255 / 215);
         x.putImageData(px, 0, 0);
@@ -118,7 +127,7 @@ export async function loadGame(p, id) {
     }
     // The cover designs (Poster, Plate, Cover story, Split) only where a cover loads: some Steam games
     // have none at all, and a missing picture left an empty card
-    [g.art.cover, g.art.logo] = await Promise.all([g.art.cover && firstLoad(g.art.cover), p === 'steam' ? loadLogo([`${SA}${id}/logo_2x.png`, `${SA}${id}/logo.png`]) : null]);
+    [g.art.cover, g.art.logo] = await Promise.all([g.art.cover && firstLoad(g.art.cover), p === 'steam' ? loadLogo([d.logoUrl, `${SA}${id}/logo_2x.png`, `${SA}${id}/logo.png`]) : null]);
     // Steam games without library art have only their banner, which carries the name: the cards show it whole (`flat`)
     if (p === 'steam') { const h = await firstLoad(g.art.hero); if (h) g.art.hero = h; g.art.flat = !/library_hero/.test(h ?? ''); if (!g.art.flat) g.art.focus = await artFocus(h); }
     g.total ??= g.achs.length; g.unlocked ??= g.achs.filter(a => a.on).length;
