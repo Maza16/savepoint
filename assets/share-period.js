@@ -25,6 +25,8 @@ const noSub = s => baseHtml(s), subL = s => subLine(s, 'sl one');
 const ident = ctx => `<div class="id"><img class="av" src="${ctx.avatar}" alt=""><b>${esc(ctx.user)}</b><i></i><img class="mk" src="${ctx.mark}" alt=""><span>Savepoint</span></div>`;
 const CDN = 'https://cdn.akamai.steamstatic.com/steam/apps';
 const S = id => ({ hero: `${CDN}/${id}/library_hero.jpg`, cap: `${CDN}/${id}/capsule_616x353.jpg`, head: `${CDN}/${id}/header.jpg` });
+// Library art and the larger banner where Steam moved them
+const moved = g => { const a = S(g.id); return { ...a, hero: g.heroUrl || a.hero, cap: g.capsuleUrl || a.cap }; };
 const bgUrl = g => g.p === 'steam' ? (g.headerUrl || S(g.id).head) : g.p === 'xbox' ? xboxImg(g.hero || g.icon, 640) : g.shot || g.icon;
 const bgs = g => g ? `${im(bgUrl(g), 'bg')}<div class="scrim"></div>` : '';
 
@@ -42,13 +44,13 @@ const per = (R, play) => play && R.since ? (R.kind === 'all' ? `Since ${R.since}
 // A game's art in a w × h box: Steam hero above the banner's 460px, else the banner; Xbox hero; RA icon (sized by fit()) on its blurred screenshot
 function pic(g, w, h) {
     const st = `width:${w}px;height:${h}px`;
-    if (g.p === 'steam') { const a = S(g.id), l = w > 470 ? [a.hero, a.cap, g.headerUrl || a.head] : [g.headerUrl || a.head, a.cap];
+    if (g.p === 'steam') { const a = moved(g), l = w > 470 ? [a.hero, a.cap, g.headerUrl || a.head] : [g.headerUrl || a.head, a.cap];
         return `<div class="pic" style="${st}">${im(l, 'fill')}</div>`; }
     if (g.p === 'xbox') return `<div class="pic" style="${st}">${im(xboxImg(g.hero || g.icon, w > 640 ? 1080 : 640), 'fill')}</div>`;
     return `<div class="pic" data-ra="1" style="${st}">${im(g.shot || g.icon, 'fill blur')}<div class="mid">${im(g.icon, 'px', 'width:96px;height:96px', ' data-icon="1"')}</div></div>`;
 }
 const covW = (g, h) => g.p === 'steam' ? Math.round(h * 460 / 215) : h;
-const cov = (g, h) => g.p === 'steam' ? im([g.headerUrl || S(g.id).head, S(g.id).cap], 'cv', `width:${covW(g, h)}px;height:${h}px`)
+const cov = (g, h) => g.p === 'steam' ? im([g.headerUrl || S(g.id).head, moved(g).cap], 'cv', `width:${covW(g, h)}px;height:${h}px`)
     : g.p === 'xbox' ? im(xboxImg(g.icon, h * 2), 'cv', `width:${h}px;height:${h}px`) : im(g.icon, 'cv px', `width:${h}px;height:${h}px`);
 
 // ── A · Clock: 24 wedges, midnight at the top, length = minutes in that hour (all days). The part of the day with the most play
@@ -114,7 +116,7 @@ function bandHeights(list, H, gap, min, extra) { const mins = list.map(g => min 
     return list.map((g, i) => Math.round(mins[i] + Math.max(0, free) * g.m / tot)); }
 function band(g, h, first, wide) {
     const tall = h >= (wide ? 190 : 300), n = Math.max(1, Math.min(tall ? 2 : 3, Math.floor((h - 16) / 96)));
-    const art = g.p === 'steam' ? im([S(g.id).hero, S(g.id).cap, g.headerUrl || S(g.id).head], 'fill') : g.p === 'xbox' ? im(xboxImg(g.hero || g.icon, 1080), 'fill') : im(g.shot || g.icon, 'fill blur');
+    const art = g.p === 'steam' ? im([moved(g).hero, moved(g).cap, g.headerUrl || S(g.id).head], 'fill') : g.p === 'xbox' ? im(xboxImg(g.hero || g.icon, 1080), 'fill') : im(g.shot || g.icon, 'fill blur');
     const icon = g.p === 'ra' ? im(g.icon, 'ic px', `width:${n * 96}px;height:${n * 96}px`) : '';
     return `<div class="band${tall ? ' tall' : ''}${first ? ' first' : ''}" style="height:${h}px">${art}<div class="sc"></div><div class="in">${icon}<div class="tx"><b class="${tall ? '' : 'one'}">${noSub(g.name)}</b>${subL(g.name)}<span class="one"><u>${hm(g.m)}</u> · ${g.days} day${g.days === 1 ? '' : 's'} · ${esc(plat(g))}</span></div><div class="num pc">${pctL(g.share)}<small>%</small></div></div></div>`;
 }

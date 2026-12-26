@@ -50,7 +50,7 @@ const px = g => g.art.px ? 'px' : '';
 const bgBlur = g => im(g.art.hero, `bg blur ${px(g)}`);
 // The icon is square: .sq keeps it uncropped where the slot is a poster's shape
 // In a circle a cover loses its title at both ends: the library art has none
-const ringArt = g => g.p === 'steam' && g.art.hero && !g.art.flat ? im(g.art.hero) : g.art.flat ? `<div class="rf">${im(g.art.banner)}${im(g.art.banner)}</div>` : coverOrIcon(g);
+const ringArt = g => g.p === 'steam' && g.art.hero && !g.art.flat ? im(g.art.hero, '', `object-position:${g.art.focus?.(1) ?? '50%'} 50%`) : g.art.flat ? `<div class="rf">${im(g.art.banner)}${im(g.art.banner)}</div>` : coverOrIcon(g);
 const coverOrIcon = g => g.art.cover ? im(g.art.cover) : g.art.flat ? im(g.art.header, 'wd') : im(g.art.icon, g.p === 'ra' ? 'px sq' : 'sq');
 const badge = a => im(a.img, a.px ? 'px' : '');
 // Long console names in short, for the places with little room (wide cards, the Meter)
@@ -64,7 +64,7 @@ const chip = g => `<div class="chip2">${lab(g, true)}</div>`;
 // poster's upper part (its wide art often has the title at one side). A Steam game without library art: its whole banner, a
 // little lower. RA has only a low-resolution screenshot: it stays blurred, the icon is the picture
 const band = (g, h) => g.p === 'ra' ? '' : g.art.flat ? `<div class="band flat" style="top:${Math.max(0, Math.round((h - 619) * .45))}px;height:619px">${im(g.art.banner)}</div>`
-    : `<div class="band" style="height:${h}px">${g.p === 'xbox' && g.art.cover ? im(g.art.cover, '', 'object-position:50% 0') : im(g.art.hero, '', 'object-position:50% 30%')}</div>`;
+    : `<div class="band" style="height:${h}px">${g.p === 'xbox' && g.art.cover ? im(g.art.cover, '', 'object-position:50% 0') : im(g.art.hero, '', `object-position:${g.art.focus?.(1080 / h) ?? '50%'} 30%`)}</div>`;
 const took = d => d < 60 ? [d, d === 1 ? 'day' : 'days'] : d < 730 ? [Math.round(d / 30.4), 'months'] : [Math.round(d / 365), 'years'];
 
 // ── One game ─────────────────────────────────────────────────────────────────
@@ -224,11 +224,11 @@ const game = (g, ctx) => {
         fin && { id: 's14', name: 'Ending', kind: 'story', html: ending(g, 'story', 's14', ctx) },
         // Poster and Plate without a portrait cover (Steam games that have none): built around the banner
         (g.art.cover || g.art.banner || ri) && { id: 's1', name: 'Poster', kind: 'story', html: `
-        ${g.art.cover ? `<div class="card story s1" style="--c:${c}">${im(g.art.cover, 'bg', 'left:0;top:0;width:100%;height:100%')}<div class="scrim"></div>`
+        ${g.art.cover ? `<div class="card story s1 cv" style="--c:${c}">${im(g.art.cover, 'bg blur')}${im(g.art.cover, 'pc')}`
             : g.art.banner ? `<div class="card story s1 bn" style="--c:${c}">${im(g.art.banner, 'bg blur')}<div class="bnr">${im(g.art.banner)}</div>`
             : `<div class="card story s1 ri" style="--c:${c}">${bgBlur(g)}<div class="scrim"></div>`}
-          <div class="safe end">${!g.art.cover && !g.art.banner ? `<div class="sp ric">${rai(576)}</div>` : ''}<div class="lab c">${lab(g)}</div>${g.art.cover || g.art.banner ? '' : `<h1 data-fit="112,64,3">${titleHtml(g.title, true)}</h1>`}
-            <div class="row"><div class="num">${P}<small>%</small></div><p><b>${g.unlocked} of ${g.total}</b> achievements<br>${done}</p></div>
+          <div class="safe end">${!g.art.cover && !g.art.banner ? `<div class="sp ric">${rai(576)}</div>` : ''}${g.art.cover ? '' : `<div class="lab c">${lab(g)}</div>`}${g.art.cover || g.art.banner ? '' : `<h1 data-fit="112,64,3">${titleHtml(g.title, true)}</h1>`}
+            <div class="row"><div class="num">${P}<small>%</small></div><p>${g.art.cover ? `<span class="lab c">${lab(g)}</span>` : ''}<b>${g.unlocked} of ${g.total}</b> achievements<br>${done}</p></div>
             <div class="bar"><b style="width:${W}%"></b></div>${ident(ctx)}</div></div>` },
         fin && { id: 's15', name: 'Results', kind: 'story', html: results(g, 'story', 's15', 6, ctx) },
         (g.art.cover || g.art.banner || ri) && { id: 's3', name: 'Plate', kind: 'story', html: `

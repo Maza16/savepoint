@@ -64,6 +64,22 @@ async function loadLogo(srcs) {
         return { src: o.toDataURL('image/png'), w, h };
     } catch { return null; }
 }
+// Where the subject of a Steam key art is. It's three times as wide as a story, and the subject is often off centre: a crop
+// round the middle cut faces in half (Drunken Goddess Reflux) or missed the figure (Icarus, Assassin's Creed Origins).
+// The answer is a function: box shape (width / height) → object-position, the crop with the most detail, the middle
+// slightly preferred. Null when the picture can't be read (the cards then crop round the middle)
+async function artFocus(src) {
+    try {
+        const i = new Image(); i.crossOrigin = 'anonymous'; i.src = src; await i.decode();
+        const H = 62, W = Math.round(i.naturalWidth * H / i.naturalHeight), c = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = c.getContext('2d', { willReadFrequently: true });
+        x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, W, H);
+        const d = x.getImageData(0, 0, W, H).data, at = (a, b) => { const k = (b * W + a) * 4; return d[k] + d[k + 1] + d[k + 2]; }, sum = [0];
+        for (let a = 0; a < W; a++) { let e = 0; for (let b = 0; b < H; b++) e += (a ? Math.abs(at(a, b) - at(a - 1, b)) : 0) + (b ? Math.abs(at(a, b) - at(a, b - 1)) : 0); sum.push(sum[a] + e); }
+        return shape => { const w = Math.min(W, Math.round(H * shape)); let best = -1, l = 0;
+            for (let a = 0; a <= W - w; a++) { const v = (sum[a + w] - sum[a]) * (1 - .5 * Math.abs((a + w / 2) / W - .5)); if (v > best) { best = v; l = a; } }
+            return W > w ? `${Math.round(100 * l / (W - w))}%` : '50%'; };
+    } catch { return null; }
+}
 export async function loadGame(p, id) {
     const d = await getJson(`data/${p}/games/${id}.json`);
     if (!d) return null;
@@ -95,7 +111,7 @@ export async function loadGame(p, id) {
         const done = total > 0 && (unlocked >= total || (!steam && d.totalGamerscore > 0 && d.gamerscore >= d.totalGamerscore));
         g = { p, id, title: d.gameName, plat: steam ? 'Steam' : 'Xbox', achs, total, unlocked,
             minutes: d.playtimeForever ?? 0, gs: d.gamerscore ?? 0, gsTotal: steam ? 0 : d.totalGamerscore ?? 0,
-            art: steam ? { hero: [`${SA}${id}/library_hero.jpg`, header], banner: d.headerUrl ? [header, `${SA}${id}/capsule_616x353.jpg`] : [`${SA}${id}/capsule_616x353.jpg`, header], cover: realCover(d) ? [realCover(d)] : [`${SA}${id}/library_600x900_2x.jpg`, `${SA}${id}/library_600x900.jpg`], header, icon: header }
+            art: steam ? { hero: [d.heroUrl || `${SA}${id}/library_hero.jpg`, header], banner: d.capsuleUrl ? [d.capsuleUrl, header] : d.headerUrl ? [header, `${SA}${id}/capsule_616x353.jpg`] : [`${SA}${id}/capsule_616x353.jpg`, header], cover: realCover(d) ? [realCover(d)] : [`${SA}${id}/library_600x900_2x.jpg`, `${SA}${id}/library_600x900.jpg`], header, icon: header }
                 : { hero: [xboxImg(d.heroUrl, 1920), xboxImg(d.posterUrl, 1080)].filter(Boolean), cover: d.posterUrl ? xboxImg(d.posterUrl, 720) : null, header: xboxImg(d.iconUrl, 300), icon: xboxImg(d.iconUrl, 300) },
             state: done ? (steam ? 'perfect' : 'completed') : beat ? 'beaten' : 'progress', t: beat ? toMs(beat.beatenAt) : 0 };
         if (beat && !done) g.endName = beat.winConditionName;
@@ -104,7 +120,7 @@ export async function loadGame(p, id) {
     // have none at all, and a missing picture left an empty card
     [g.art.cover, g.art.logo] = await Promise.all([g.art.cover && firstLoad(g.art.cover), p === 'steam' ? loadLogo([`${SA}${id}/logo_2x.png`, `${SA}${id}/logo.png`]) : null]);
     // Steam games without library art have only their banner, which carries the name: the cards show it whole (`flat`)
-    if (p === 'steam') { const h = await firstLoad(g.art.hero); if (h) g.art.hero = h; g.art.flat = !/library_hero/.test(h ?? ''); }
+    if (p === 'steam') { const h = await firstLoad(g.art.hero); if (h) g.art.hero = h; g.art.flat = !/library_hero/.test(h ?? ''); if (!g.art.flat) g.art.focus = await artFocus(h); }
     g.total ??= g.achs.length; g.unlocked ??= g.achs.filter(a => a.on).length;
     g.pointsTotal = g.achs.reduce((n, a) => n + a.v, 0);
     // RA hardcore before any award: every earned achievement earned in hardcore
@@ -159,7 +175,7 @@ async function recapArt(r) {
     await Promise.all(games.map(async g => {
         if (g.art) return;
         const d = await getJson(`data/${g.p}/games/${g.id}.json`);
-        if (g.p === 'steam') { const h = d?.headerUrl || `${SA}${g.id}/header.jpg`; g.art = { hero: [`${SA}${g.id}/library_hero.jpg`, h], cover: [realCover(d) || `${SA}${g.id}/library_600x900_2x.jpg`, h] }; return; }
+        if (g.p === 'steam') { const h = d?.headerUrl || `${SA}${g.id}/header.jpg`; g.art = { hero: [d?.heroUrl || `${SA}${g.id}/library_hero.jpg`, h], cover: [realCover(d) || `${SA}${g.id}/library_600x900_2x.jpg`, h] }; return; }
         g.art = g.p === 'ra'
             ? { hero: d?.imageIngame ? RA + d.imageIngame : g.icon, icon: g.icon, px: true }
             : { hero: xboxImg(d?.heroUrl, 1920), cover: d?.posterUrl ? xboxImg(d.posterUrl, 720) : null };
@@ -197,7 +213,7 @@ async function wallArt(r) {
 }
 async function periodArt(r) {
     const art = async x => { const d = await getJson(`data/${x.p}/games/${x.id}.json`);
-        if (x.p === 'steam') return { d, headerUrl: d?.headerUrl ?? null, coverUrl: realCover(d) };
+        if (x.p === 'steam') return { d, headerUrl: d?.headerUrl ?? null, coverUrl: realCover(d), heroUrl: d?.heroUrl ?? null, capsuleUrl: d?.capsuleUrl ?? null };
         if (x.p === 'xbox') return { d, hero: d?.heroUrl ?? null, icon: d?.iconUrl ?? x.icon };
         return { d, shot: d?.imageIngame && !/\/00000[12]\.png$/.test(d.imageIngame) ? RA + d.imageIngame : null, icon: d?.imageIcon ? RA + d.imageIcon : x.icon }; };
     // Not waited for: the sheet opens with the other cards, Mosaic fills in (its lazy())

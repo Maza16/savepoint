@@ -29,6 +29,13 @@ Share cards show more of the game, with seven new designs, one of them painted w
   A Load game screen with a save for every day you unlocked something, down to the first one.
 - new: **Mosaic** share card for a month, a year or any other period
   Your games as one wall: the bigger the piece, the longer you played.
+- fix: **Poster** share card shows the whole cover, with nothing written over it
+  Many games have their title at the bottom of the cover, where the numbers used to hide it.
+- improved: **Library** and **Ring** share cards find the character in a game's art
+  They used to show the middle of the picture, which could cut a face in half or miss it.
+- fix: **Library** and **Ring** share cards use the real art of newer Steam games
+  Some, like Drunken Goddess Reflux, showed a small blurry banner with its title cut off.
+- fix: **Mosaic** share card shows the same hours as the Analytics page
 - fix: **Xbox** share cards no longer repeat one badge or show the wrong one
 - improved: **Ring** made room for the new story cards
   Its sticker is still there.

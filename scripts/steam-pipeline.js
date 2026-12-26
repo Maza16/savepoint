@@ -470,46 +470,58 @@ async function resolveHeaders(progress, cached, ids) {
     };
     await Promise.all(Array.from({ length: 12 }, worker));
     if (check.length) log.ok(`Store banners: checked ${check.length}, ${found} moved to a new address`);
-    await resolveCovers(progress, cached, check);
+    await resolveLibraryArt(progress, cached, check);
 }
 
-// Portrait covers (library_600x900) moved the same way: the store's GetItems lists the real file,
-// saved as `coverUrl` (index + game file) when the fixed address is a 404. Games without a cover list
-// `portrait.png` instead: Steam's stand-in, the banner on a blurred copy of itself, not a cover
-// (95 of 101 on 2026-12-07). Those get no coverUrl, so the cards skip their cover designs.
-async function resolveCovers(progress, cached, check) {
-    for (const [appId, g] of Object.entries(progress)) {
-        if (!('coverUrl' in g) && cached[appId]?.coverUrl) g.coverUrl = cached[appId].coverUrl;
-    }
-    const missing = [];
+// The library art and the larger banner moved the same way: the store's GetItems lists the real files, saved on the
+// game (index + game file) when the fixed address is a 404 or a blank picture:
+//   coverUrl    portrait cover. Games without one list `portrait.png` instead: Steam's stand-in, the banner on a
+//               blurred copy of itself, not a cover (95 of 101 on 2026-12-07). Those get no coverUrl, so the cards
+//               skip their cover designs
+//   heroUrl     key art (5 of 720 games on 2026-12-26, Drunken Goddess Reflux among them)
+//   capsuleUrl  616 × 353 banner (7 of 720)
+// The logo isn't in that list, so a game whose logo moved has its name written out on the cards.
+const LIBRARY_ART = [
+    { field: 'coverUrl',   file: 'library_600x900.jpg',  keys: ['library_capsule_2x', 'library_capsule'] },
+    { field: 'heroUrl',    file: 'library_hero.jpg',     keys: ['library_hero'] },
+    { field: 'capsuleUrl', file: 'capsule_616x353.jpg',  keys: ['main_capsule'] },
+];
+async function resolveLibraryArt(progress, cached, check) {
+    for (const [appId, g] of Object.entries(progress))
+        for (const { field } of LIBRARY_ART) if (!(field in g) && cached[appId]?.[field]) g[field] = cached[appId][field];
+    const jobs = check.flatMap(appId => LIBRARY_ART.map(art => ({ appId, ...art }))), missing = {};
     let i = 0;
     const worker = async () => {
-        while (i < check.length) {
-            const appId = check[i++], g = progress[appId];
+        while (i < jobs.length) {
+            const { appId, field, file } = jobs[i++];
             try {
-                const r = await fetch(`https://cdn.akamai.steamstatic.com/steam/apps/${appId}/library_600x900.jpg`, { method: 'HEAD' });
-                if (artMissing(r)) missing.push(appId);
-                else if (r.ok) delete g.coverUrl;   // other errors: CDN trouble, keep what we had
+                const r = await fetch(`https://cdn.akamai.steamstatic.com/steam/apps/${appId}/${file}`, { method: 'HEAD' });
+                if (artMissing(r)) (missing[appId] ??= []).push(field);
+                else if (r.ok) delete progress[appId][field];   // other errors: CDN trouble, keep what we had
             } catch { /* network: keep what we had */ }
         }
     };
     await Promise.all(Array.from({ length: 12 }, worker));
-    let found = 0;
-    for (let k = 0; k < missing.length; k += 50) {
-        const ids = missing.slice(k, k + 50);
-        const q = { ids: ids.map(appid => ({ appid: Number(appid) })), context: { language: 'english', country_code: 'US' }, data_request: { include_assets: true } };
+    const ids = Object.keys(missing), found = { coverUrl: 0, heroUrl: 0, capsuleUrl: 0 };
+    for (let k = 0; k < ids.length; k += 50) {
+        const q = { ids: ids.slice(k, k + 50).map(appid => ({ appid: Number(appid) })), context: { language: 'english', country_code: 'US' }, data_request: { include_assets: true } };
         try {
             const d = await fetch(`https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(JSON.stringify(q))}`).then(x => x.json());
             for (const it of d?.response?.store_items ?? []) {
-                const a = it.assets, file = a?.library_capsule_2x || a?.library_capsule, g = progress[String(it.appid)];
+                const a = it.assets, g = progress[String(it.appid)];
                 if (!g) continue;
-                if (!file || !a.asset_url_format || /(^|\/)portrait\.png$/.test(file)) { delete g.coverUrl; continue; }
-                g.coverUrl = 'https://shared.akamai.steamstatic.com/store_item_assets/' + a.asset_url_format.replace('${FILENAME}', file).replace(/\?.*$/, '');
-                found++;
+                for (const { field, keys } of LIBRARY_ART) {
+                    if (!missing[String(it.appid)]?.includes(field)) continue;
+                    const file = keys.map(x => a?.[x]).find(Boolean);
+                    // Only a hashed path is a moved file: a bare name is the fixed address that just failed
+                    if (!file?.includes('/') || !a.asset_url_format || /(^|\/)portrait\.png$/.test(file)) { delete g[field]; continue; }
+                    g[field] = 'https://shared.akamai.steamstatic.com/store_item_assets/' + a.asset_url_format.replace('${FILENAME}', file).replace(/\?.*$/, '');
+                    found[field]++;
+                }
             }
         } catch { /* store API trouble: keep what we had */ }
     }
-    if (check.length) log.ok(`Portrait covers: checked ${check.length}, ${missing.length} not at the usual address, ${found} found`);
+    if (check.length) log.ok(`Library art: checked ${check.length}, moved: ${found.coverUrl} covers, ${found.heroUrl} key art, ${found.capsuleUrl} banners`);
 }
 
 // =========================================================
