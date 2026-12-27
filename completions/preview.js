@@ -372,10 +372,10 @@ const StageArt = ({ item }) => {
 const stageName = item => nameOf(item).replace(/[®™©]/g, '').replace(/\s+(for|-|–)\s+Xbox.*$/i, '').trim();
 // The game in the shape the kit's stage reads (its own file: moved art and logo addresses)
 const useGame = item => useAsync(item ? keyOf(item) : null, async () => ({ ...await pvGame(item.platform, item.gameId, { name: item.gameName, icon: item.iconUrl }), name: stageName(item) }));
-// A Steam game's own logo; its name when it has none, or when the logo takes longer than 1.5 s. Decided once (useLogo): a written
+// A game's own logo (Steam's, or picked in the admin); its name when it has none, or when the logo takes longer than 1.5 s. Decided once (useLogo): a written
 // name never turns into a logo in front of you
 const Title = ({ item }) => {
-    const steam = item.platform === 'steam', g = useGame(steam ? item : null), logo = useLogo(keyOf(item), steam, !!g, g, 1500), name = stageName(item);
+    const want = item.platform !== 'xbox', g = useGame(want ? item : null), logo = useLogo(keyOf(item), want, !!g, g, 1500), name = stageName(item);
     return <div className="stg-h">{logo ? <img src={logo.src} alt={name} className="cp-logo anim-fade" /> : logo === undefined ? <span className="shimmer h-[56px] w-64" aria-label={name} /> : <h2 className={`anim-fade${name.length > 34 ? ' long' : ''}`}>{name}</h2>}</div>;
 };
 const StageInfo = ({ item, rare }) => {

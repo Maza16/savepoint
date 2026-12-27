@@ -2432,6 +2432,8 @@ const raBaseTitle = t => (t ?? '').replace(/~[^~]+~\s*/g, '').replace(/\s*\[Subs
 const pickImage = x => x && { id: x.id, url: x.url, thumb: x.thumb, width: x.width, height: x.height };
 const RA_NO_ICON = '/Images/000001.png';
 
+const RA_KINDS = [{ id: 'grid', label: 'Banner' }, { id: 'hero', label: 'Hero' }, { id: 'logo', label: 'Logo' }];
+
 function RAArtModule() {
     const [games,   setGames]   = useState([]);
     const [art,     setArt]     = useState(null);
@@ -2447,6 +2449,8 @@ function RAArtModule() {
     const [sgGame,  setSgGame]  = useState(null);
     const [grids,   setGrids]   = useState(null);
     const [heroes,  setHeroes]  = useState(null);
+    const [logos,   setLogos]   = useState(null);
+    const [fill,    setFill]    = useState(null);   // { done, total, picks, none } while the gaps are being filled, and after
     const [squares, setSquares] = useState(null);   // square grids and icons, for games without an RA icon
     const [icons,   setIcons]   = useState(null);
     const [error,   setError]   = useState(null);
@@ -2471,15 +2475,15 @@ function RAArtModule() {
 
     const sgdb = (p) => apiGet(`${API}/sgdb/${p}`).then(d => { if (d?.error) throw new Error(d.error); return d; });
     const loadImages = async (g) => {
-        setSgGame(g); setGrids(null); setHeroes(null); setSquares(null); setIcons(null); setError(null);
+        setSgGame(g); setGrids(null); setHeroes(null); setLogos(null); setSquares(null); setIcons(null); setError(null);
         try {
-            const [gr, he, sq, ic] = await Promise.all(['grid', 'hero', 'square', 'icon'].map(k => sgdb(`images?gameId=${g.id}&kind=${k}`)));
-            setGrids(gr); setHeroes(he); setSquares(sq); setIcons(ic);
+            const [gr, he, lo, sq, ic] = await Promise.all(['grid', 'hero', 'logo', 'square', 'icon'].map(k => sgdb(`images?gameId=${g.id}&kind=${k}`)));
+            setGrids(gr); setHeroes(he); setLogos(lo); setSquares(sq); setIcons(ic);
         } catch (e) { setError(e.message); }
     };
     const runSearch = async (q) => {
         if (!q.trim()) return;
-        setBusy(true); setResults(null); setSgGame(null); setGrids(null); setHeroes(null); setSquares(null); setIcons(null); setError(null);
+        setBusy(true); setResults(null); setSgGame(null); setGrids(null); setHeroes(null); setLogos(null); setSquares(null); setIcons(null); setError(null);
         try {
             const r = await sgdb(`search?q=${encodeURIComponent(q.trim())}`);
             setResults(r);
@@ -2503,7 +2507,7 @@ function RAArtModule() {
             const prev = a.games[selected.id] ?? {};
             const next = { ...prev, ...patch };
             const games = { ...a.games };
-            if (!next.grid && !next.hero && !next.icon) delete games[selected.id]; else games[selected.id] = next;
+            if (!next.grid && !next.hero && !next.logo && !next.icon) delete games[selected.id]; else games[selected.id] = next;
             return { ...a, games };
         });
         setDirty(true); setSaved(false);
@@ -2512,6 +2516,27 @@ function RAArtModule() {
         sgdbGameId: sgGame?.id ?? entry?.sgdbGameId, sgdbName: sgGame?.name ?? entry?.sgdbName,
         [kind]: entry?.[kind]?.id === img.id ? null : pickImage(img),   // tap the picked one again to clear it
     });
+    // The first fitting picture for every gap of the played games, 12 games a call, matched by name (or by the SteamGridDB game
+    // picked before). Nothing is saved until Save
+    const missOf = g => RA_KINDS.map(k => k.id).filter(k => !art.games[g.id]?.[k]);
+    const fillGaps = async () => {
+        const todo = games.filter(g => g.played).map(g => [g.id, missOf(g)]).filter(([, l]) => l.length), total = todo.length;
+        let picks = 0, none = 0;
+        setError(null); setFill({ done: 0, total, busy: true });
+        try {
+            for (let i = 0; i < todo.length; i += 12) {
+                const part = todo.slice(i, i + 12), ids = part.map(([id, l]) => `${id}:${l.join(',')}${art.games[id]?.sgdbGameId ? `:${art.games[id].sgdbGameId}` : ''}`).join(';');
+                const d = await apiGet(`${API}/ra-art/suggest?ids=${encodeURIComponent(ids)}`);
+                if (d?.error) throw new Error(d.error);
+                setArt(a => ({ ...a, games: Object.entries(d.picks).reduce((all, [id, p]) => ({ ...all, [id]: { ...p, ...all[id] } }), a.games) }));
+                for (const p of Object.values(d.picks)) picks += RA_KINDS.filter(k => p[k.id]).length;
+                none += d.none.length;
+                if (Object.keys(d.picks).length) { setDirty(true); setSaved(false); }
+                setFill({ done: Math.min(total, i + 12), total, busy: true });
+            }
+        } catch (e) { setError(e.message); }
+        setFill({ done: total, total, picks, none });
+    };
     const save = async () => {
         setSaving(true);
         await apiSave('data/ra/art.json', { ...art, metadata: { ...(art.metadata ?? {}), updatedAt: new Date().toISOString() } });
@@ -2560,10 +2585,10 @@ function RAArtModule() {
             <div className="relative group">
                 <button onClick={() => choose(kind, img)} title={`${img.width}×${img.height}${img.style ? ` · ${img.style}` : ''}${img.author ? ` · by ${img.author}` : ''}${img.score ? ` · ${img.score} votes` : ''}`}
                     className={`relative w-full rounded-[3px] overflow-hidden border-2 transition-colors ${on ? 'border-[#e5b143]' : 'border-transparent hover:border-[#66c0f4]'}`}
-                    style={{ aspectRatio: kind === 'icon' ? '1 / 1' : wide ? '1920 / 620' : '460 / 215' }}>
-                    <img src={img.thumb} alt="" loading="lazy" className="w-full h-full object-cover bg-[#101214]" />
+                    style={{ aspectRatio: kind === 'icon' ? '1 / 1' : kind === 'logo' ? '5 / 2' : wide ? '1920 / 620' : '460 / 215' }}>
+                    <img src={img.thumb} alt="" loading="lazy" className={`w-full h-full bg-[#101214] ${kind === 'logo' ? 'object-contain p-2' : 'object-cover'}`} />
                     {on && <span className="absolute top-1.5 left-1.5 chip !h-[18px] !bg-[#e5b143] !text-[#101214] !border-[#e5b143] tag-up"><Check size={10} />Picked</span>}
-                    <span className="absolute bottom-1.5 left-1.5 text-[10px] text-white bg-black/65 px-1.5 rounded-[2px] tabular-nums">{img.width}×{img.height}</span>
+                    {kind !== 'logo' && <span className="absolute bottom-1.5 left-1.5 text-[10px] text-white bg-black/65 px-1.5 rounded-[2px] tabular-nums">{img.width}×{img.height}</span>}
                 </button>
                 {/* Full size: its own button so a tap on the image still picks it */}
                 <button onClick={() => setZoom({ img, kind })} title="View full size"
@@ -2581,7 +2606,7 @@ function RAArtModule() {
                     <img src={zoom.img.url} alt="" className="max-w-full max-h-[80vh] object-contain rounded-[3px] shadow-2xl anim-pop" onClick={e => e.stopPropagation()} />
                     <div className="flex items-center gap-3 text-[12px] text-[#c6d4df]" onClick={e => e.stopPropagation()}>
                         <span>{zoom.img.width}×{zoom.img.height}{zoom.img.style ? ` · ${zoom.img.style}` : ''}{zoom.img.author ? ` · by ${zoom.img.author}` : ''}</span>
-                        <button className="btn btn-primary btn-sm" onClick={() => { choose(zoom.kind, zoom.img); setZoom(null); }}><Check size={12} />{entry?.[zoom.kind]?.id === zoom.img.id ? 'Unpick' : `Pick as ${{ grid: 'banner', hero: 'hero', icon: 'icon' }[zoom.kind]}`}</button>
+                        <button className="btn btn-primary btn-sm" onClick={() => { choose(zoom.kind, zoom.img); setZoom(null); }}><Check size={12} />{entry?.[zoom.kind]?.id === zoom.img.id ? 'Unpick' : `Pick as ${{ grid: 'banner', hero: 'hero', logo: 'logo', icon: 'icon' }[zoom.kind]}`}</button>
                         <button className="btn btn-ghost btn-sm" onClick={() => setZoom(null)}><X size={12} />Close</button>
                     </div>
                 </div>
@@ -2609,22 +2634,31 @@ function RAArtModule() {
                                 {isMarked(g.id) && <span className="lrow-s !text-[#e5b143]">{marks[g.id].join(' · ')}</span>}
                             </span>
                             {withArt(g.id) && <img src={art.games[g.id].grid?.thumb || art.games[g.id].hero?.thumb} alt="" className="w-[52px] h-[24px] rounded-[2px] object-cover shrink-0 border border-[#101214]" />}
+                            {/* Banner, hero, logo: gold picked, red missing (played games), dim for the ones that wait on the want-to-play list */}
+                            <span className="flex gap-1 shrink-0">{RA_KINDS.map(k => {
+                                const on = !!art.games[g.id]?.[k.id];
+                                return <i key={k.id} title={`${k.label}: ${on ? 'picked' : 'none'}`} className="block w-[7px] h-[14px] rounded-[1px]" style={{ background: on ? '#e5b143' : g.played ? '#ff6b6b' : '#2a475e' }} />;
+                            })}</span>
                         </button>
                     ))}
                 </div>
                 <div className="pane-f">
-                    <ImageIcon size={12} /><span className="flex-1">{counts.with} games with art</span>
+                    {fill?.busy ? <><span className="flex-1 h-1.5 rounded-[1px] bg-[#101214] overflow-hidden"><i className="block h-full bg-[#66c0f4] transition-[width]" style={{ width: `${Math.max(3, fill.done / fill.total * 100)}%` }} /></span><span className="tabular-nums">{fill.done} / {fill.total}</span></>
+                        : <><span className="flex-1 min-w-0 truncate" title={fill?.none ? `${fill.none} games have no exact name match on SteamGridDB: pick those by hand` : undefined}>{fill ? `${fill.picks} picked${fill.none ? ` · ${fill.none} by hand` : ''}` : `${counts.with} with art`}</span>
+                            {games.some(g => g.played && missOf(g).length) && <button className="btn btn-primary btn-sm" onClick={fillGaps} title="Take the first fitting banner, hero and logo for every played game that lacks one. Only games with exactly the same name are matched. Nothing is saved until you press Save"><Check size={12} />Fill the gaps</button>}</>}
+                </div>
+                {(noIcon.length > 0 || markedDone > 0) && <div className="pane-f">
                     {/* Games RA shows its placeholder icon for (RA's blank controller): pick a stand-in in the Icon section */}
                     {noIcon.length > 0 && <button className={`btn btn-sm ${filter === 'noicon' ? 'chip-gold border' : 'btn-ghost'}`} aria-pressed={filter === 'noicon'}
                         onClick={() => setFilter(f => f === 'noicon' ? 'marked' : 'noicon')} title={`RA games without an icon: ${noIconLeft} of ${noIcon.length} have none picked yet`}>
                         <Gamepad2 size={12} />{noIconLeft} no icon</button>}
                     {markedDone > 0 && <button className="btn btn-ghost btn-sm" onClick={unmarkDone} title="Remove the mark from every game that already has art (saves at once)"><Check size={12} />Unmark {markedDone} done</button>}
-                </div>
+                </div>}
             </div>
 
             {/* ── Right: the selected game ── */}
             {!selected ? (
-                <Empty icon={ImageIcon} title="Pick an RA game" hint="RA games only have a square icon and a screenshot. Pick a banner (rows, tiles, Playing) and optionally a hero (blurred behind sheet headers) from SteamGridDB, and an icon for games RA has none for." />
+                <Empty icon={ImageIcon} title="Pick an RA game" hint="RA games only have a square icon and a screenshot. Pick a banner (rows, tiles, Playing), a hero (the big picture a game opens on) and a logo (in place of the written name) from SteamGridDB, and an icon for games RA has none for." />
             ) : (
                 <div key={selected.id} className="pane flex-1 anim-fade">
                     <div className="flex items-center gap-3 px-4 py-3 border-b border-[#2a475e]">
@@ -2636,12 +2670,13 @@ function RAArtModule() {
                         {/* Current pick, at row size and as the header background */}
                         {entry?.grid && <img src={entry.grid.thumb} alt="" title="Banner (rows, tiles)" className="w-[120px] h-[56px] rounded-[2px] object-cover border border-[#e5b143]" />}
                         {entry?.hero && <img src={entry.hero.thumb} alt="" title="Hero (header background)" className="w-[150px] h-[48px] rounded-[2px] object-cover border border-[#e5b143]" />}
+                        {entry?.logo && <img src={entry.logo.thumb} alt="" title="Logo (in place of the written name)" className="w-[96px] h-[48px] object-contain" />}
                         <button className={`btn btn-sm ${isMarked(selected.id) ? 'chip-gold border' : 'btn-outline'}`} onClick={toggleMark} title={isMarked(selected.id) ? marks[selected.id].join(' · ') : 'Add to the Marked list'}>
                             <Bookmark size={12} fill={isMarked(selected.id) ? 'currentColor' : 'none'} />{isMarked(selected.id) ? 'Marked' : 'Mark'}
                         </button>
                         {/* An icon picked earlier for a game RA has since given an icon: it no longer shows anywhere */}
                         {entry?.icon && !selected.noIcon && <button className="chip chip-gold" onClick={() => setEntry({ icon: null })} title="RA has its own icon for this game now, so the picked one isn't used. Remove it from art.json"><X size={11} />RA has an icon now · remove ours</button>}
-                        {entry && <button className="icon-btn hover:!text-[#ff6b6b]" onClick={() => setEntry({ grid: null, hero: null, icon: null })} title="Remove the picked art and icon"><Trash2 size={14} /></button>}
+                        {entry && <button className="icon-btn hover:!text-[#ff6b6b]" onClick={() => setEntry({ grid: null, hero: null, logo: null, icon: null })} title="Remove the picked art and icon"><Trash2 size={14} /></button>}
                     </div>
 
                     <div className="flex flex-1 overflow-hidden">
@@ -2688,10 +2723,16 @@ function RAArtModule() {
                                         <div className="grid grid-cols-3 gap-2">{grids?.map(img => <Thumb key={img.id} img={img} kind="grid" />)}</div>
                                     </div>
                                     <div>
-                                        <SectionHeader color="#66c0f4" right={<span className="hint">blurred behind sheet headers · optional</span>}>Hero · {heroes ? heroes.length : '…'}</SectionHeader>
+                                        <SectionHeader color="#66c0f4" right={<span className="hint">the big picture a game opens on</span>}>Hero · {heroes ? heroes.length : '…'}</SectionHeader>
                                         {!heroes && <div className="grid grid-cols-2 gap-2">{[0, 1].map(i => <div key={i} className="shimmer" style={{ aspectRatio: '1920 / 620' }} />)}</div>}
                                         {heroes?.length === 0 && <div className="hint">No heroes for this game.</div>}
                                         <div className="grid grid-cols-2 gap-2">{heroes?.map(img => <Thumb key={img.id} img={img} kind="hero" wide />)}</div>
+                                    </div>
+                                    <div>
+                                        <SectionHeader color="#66c0f4" right={<span className="hint">in place of the written name · light ones read best</span>}>Logo · {logos ? logos.length : '…'}</SectionHeader>
+                                        {!logos && <div className="grid grid-cols-4 gap-2">{[0, 1, 2, 3].map(i => <div key={i} className="shimmer" style={{ aspectRatio: '5 / 2' }} />)}</div>}
+                                        {logos?.length === 0 && <div className="hint">No logos for this game.</div>}
+                                        <div className="grid grid-cols-4 gap-2">{logos?.map(img => <Thumb key={img.id} img={img} kind="logo" />)}</div>
                                     </div>
                                 </>
                             )}
@@ -2937,7 +2978,7 @@ const MODULES = [
     { id: 'ra-series',            label: 'Series',         icon: Layers,    group: 'RetroAchievements', component: RASeriesModule,
       desc: 'Series on the RA profile', file: 'data/ra/series.json' },
     { id: 'ra-art',               label: 'Art',            icon: ImageIcon, group: 'RetroAchievements', component: RAArtModule,
-      desc: 'Wide art and missing icons from SteamGridDB for RA games', file: 'data/ra/art.json' },
+      desc: 'Banners, wide art, logos and missing icons from SteamGridDB for RA games', file: 'data/ra/art.json' },
     { id: 'steam-win-conditions', label: 'Win Conditions', icon: Trophy,    group: 'Steam', component: SteamWinConditionsModule,
       desc: 'The achievements that mean a Steam game is beaten', file: 'data/steam/win-conditions.json' },
     { id: 'steam-series',         label: 'Series',         icon: Layers,    group: 'Steam', component: SteamSeriesModule,

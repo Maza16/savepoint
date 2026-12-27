@@ -2,7 +2,12 @@
 
 ## v26.12.28
 
-Proper art for old Steam games that never had any
+Proper art for old Steam games that never had any, and logos for RetroAchievements games
+
+### RetroAchievements
+
+- new: **Logos** in place of the written name, in the preview
+  Pick them from SteamGridDB in the admin. They show on the console page, in every game's sheet and on Completions; a game without one keeps its name in text.
 
 ### Steam
 
@@ -13,6 +18,8 @@ Proper art for old Steam games that never had any
 
 - new: **Art** page for Steam games missing a cover, wide art or a logo
   Shows what each game lacks, suggests pictures from SteamGridDB and can fill all the gaps in one go. Steam's own picture stays unless you pick another.
+- new: **Logos** and **Fill the gaps** on the RetroAchievements Art page
+  Finds a banner, wide art and a logo for every played game that lacks one, by its exact name. Three small bars show what each game has.
 
 ## v26.12.27
 

@@ -20,7 +20,7 @@ import { Roll } from '../../assets/roll.js';
 import { YearVsYear } from '../../assets/year-vs-year.js';
 import { useBatch, batchCls, BatchMeter } from '../../assets/batch.js';
 import { ConsolePreview, PreviewSkeleton, useProfPreview, pvTab, pvTabs, pvPeeks } from '../../assets/console-preview.js';
-import { SheetGame, SheetUnlock } from '../../assets/preview-kit.js';
+import { SheetGame, SheetUnlock, logoPick } from '../../assets/preview-kit.js';
 
 // --- JSX Helpers ---
 const renderTildeTags = (tags) => {
@@ -1186,7 +1186,7 @@ const SeriesSheet = ({ card: series, awards, onOpenGame, onClose, onScope, pvGam
 };
 
 // The preview build's art and name of a game
-const pvArt = (id, artData) => { const a = artData[id]; return { p: 'ra', id, hero: a?.hero?.url ?? null, strip: a?.hero?.thumb, banner: a?.grid?.thumb, focus: a?.hero?.focus, open: () => openGameById(id) }; };
+const pvArt = (id, artData) => { const a = artData[id]; return { p: 'ra', id, hero: a?.hero?.url ?? null, strip: a?.hero?.thumb, banner: a?.grid?.thumb, focus: a?.hero?.focus, ...logoPick(a), open: () => openGameById(id) }; };
 const pvName = g => ({ name: g.baseTitle || g.title, full: g.title, sub: g.subsetName || null, tags: g.tags });
 
 export default function App() {

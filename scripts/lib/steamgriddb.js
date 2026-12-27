@@ -56,6 +56,8 @@ function createClient(apiKey) {
         // Wide hero art (blurred behind headers)
         heroes: async gameId => (await get(`/heroes/game/${gameId}`, { nsfw: 'false', humor: 'false' }))
             .map(image).sort((a, b) => b.score - a.score),
+        // See-through logos with the game's name
+        logos: async gameId => (await get(`/logos/game/${gameId}`, SAFE)).map(image),
         // Square art and icons, for RA games RA has no icon for yet
         squares: async gameId => (await get(`/grids/game/${gameId}`, { dimensions: SQUARE_DIMENSIONS.join(','), nsfw: 'false', humor: 'false' }))
             .map(image).sort((a, b) => b.score - a.score),

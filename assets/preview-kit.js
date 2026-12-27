@@ -3,7 +3,7 @@
 // for all of them, remembered on the device (gh:profPreview); off, every page is the current design.
 //   const pv = useProfPreview();
 //   pv ? <SeriesPreview … /> : …current header and main…
-// A page opens on a stage: one game's art behind the header, its name (Steam: its logo) and numbers, then the page's lists.
+// A page opens on a stage: one game's art behind the header, its logo or name and numbers, then the page's lists.
 import { createElement as h, Fragment, useState, useEffect, useRef } from 'react';
 import { Roll } from './roll.js';
 import { shortAgo } from './game-view.js';
@@ -113,7 +113,7 @@ export const artOf = g => { const k = `${g.p}:${g.id}`;
   })());
   return arts.get(k); };
 const logos = new Map();
-export const logoOf = g => { if (!logos.has(g.id)) logos.set(g.id, g.logo ? loads(g.logo.src).then(ok => ok ? g.logo : loadLogo(g.logos)) : loadLogo(g.logos)); return logos.get(g.id); };
+export const logoOf = g => { const k = `${g.p}:${g.id}`, own = () => g.logos?.length ? loadLogo(g.logos) : null; if (!logos.has(k)) logos.set(k, g.logo ? loads(g.logo.src).then(ok => ok ? g.logo : own()) : Promise.resolve(own())); return logos.get(k); };
 // A game's title: undefined while its logo loads, then the logo, or null for its written name (it has none, or it took longer than
 // `ms`). Decided once per game (`key`)
 export function useLogo(key, want, ready, g, ms = 2500) {
@@ -134,7 +134,7 @@ export function useAsync(key, run) {
 export function Stage({ g, kicker, title, extra, facts = [], pct = null, big = false, open, swipe, size, part = 1, cls = '', foot, children }) {
   const wide = useWide();
   const art = useAsync(g ? `${g.p}:${g.id}` : null, () => artOf(g));
-  const wantLogo = g?.logos?.length && title == null && !children;
+  const wantLogo = (g?.logo || g?.logos?.length) && title == null && !children;
   const id = g ? `${g.p}:${g.id}` : null, logo = useLogo(id, !!wantLogo, true, g);
   const [ph, dh] = size ?? (big ? [500, 540] : [392, 430]), H = wide ? dh : ph * part;
   const pos = art?.focus ? art.focus((document.documentElement.clientWidth || 450) / H) : art?.pos ?? '50%';
@@ -143,8 +143,7 @@ export function Stage({ g, kicker, title, extra, facts = [], pct = null, big = f
   const main = !children && h(Fragment, null,
     title == null && logo === undefined ? h('span', { key: `w${id}`, className: 'cp-hd wait', 'aria-label': g.name }, h('span', { className: 'shimmer', style: { width: 96, height: 12, marginBottom: 10 } }), h('span', { className: 'shimmer', style: { width: '56%', height: 44 } }))
       : h('span', { key: id, className: `cp-hd${swipe ? '' : ' anim-fade'}` }, h('span', { className: 'cp-k' }, kicker),
-        title ?? (logo ? h('img', { src: logo.src, alt: g.name, className: 'cp-logo' })
-          : h(Fragment, null, h('span', { className: 'cp-t' }, g.name, h(Tags, { tags: g.tags })), g.sub && h('span', { className: 'cp-sub' }, g.sub)))),
+        title ?? h(Fragment, null, logo ? h('img', { src: logo.src, alt: g.name, className: 'cp-logo' }) : h('span', { className: 'cp-t' }, g.name, h(Tags, { tags: g.tags })), g.sub && h('span', { className: 'cp-sub' }, g.sub))),
     extra,
     h('span', { key: `f${id}`, className: `cp-f${swipe ? '' : ' anim-fade'}` }, facts.filter(Boolean).map(([v, l, col], i) => h('span', { key: i }, h('b', { style: col ? { color: col } : undefined }, v), h('small', null, l)))),
     pct != null && h('span', { key: 'bar', className: 'cp-bar st' }, h('i', { className: 'pv-x', style: { width: `${Math.max(1.5, pct)}%`, background: pct >= 100 ? GOLD : BLUE } })));
@@ -219,13 +218,14 @@ export const xboxImg = (url, w) => !url ? url : url.includes('store-images.s-mic
 export const raName = t => { const tags = [], bare = (t ?? '').replace(/~([^~]+)~\s*/g, (_, x) => { tags.push(x); return ''; }).trim(), m = bare.match(/^(.+?)\s*\[Subset\s*[-–]\s*(.+?)\]$/); return { name: m ? m[1].trim() : bare, sub: m ? m[2].trim() : null, tags, full: t }; };
 // A Steam game's pictures picked in the admin, over the ones at Steam's addresses (steam-art.js: await steamArtReady first).
 // `focus` also says the hero can't be read (artOf); the logo is shown as it is
-export const picked = id => { const k = steamPick(id); return !k ? {} : { ...(k.hero ? { hero: k.hero.url, strip: k.hero.thumb, focus: k.hero.focus ?? '50%' } : {}), ...(k.cover ? { cover: k.cover.thumb } : {}), ...(k.logo ? { logo: { src: k.logo.thumb, w: k.logo.width, h: k.logo.height } } : {}) }; };
+export const logoPick = k => k?.logo ? { logo: { src: k.logo.thumb, w: k.logo.width, h: k.logo.height } } : {};
+export const picked = id => { const k = steamPick(id); return !k ? {} : { ...(k.hero ? { hero: k.hero.url, strip: k.hero.thumb, focus: k.hero.focus ?? '50%' } : {}), ...(k.cover ? { cover: k.cover.thumb } : {}), ...logoPick(k) }; };
 export const gameOf = (p, id, d, art) => { d ??= {}; id = String(id);
   if (p === 'steam') { const at = `https://cdn.akamai.steamstatic.com/steam/apps/${id}/`;
     return { p, id, name: d.gameName ?? d.name, icon: d.iconUrl, cover: d.coverUrl ?? `${at}library_600x900.jpg`, banner: d.headerUrl ?? `${at}header.jpg`, hero: d.heroUrl ?? `${at}library_hero.jpg`, logos: [d.logoUrl, `${at}logo_2x.png`, `${at}logo.png`].filter(Boolean), ...picked(id), e: d.unlocked ?? 0, n: d.total ?? 0, min: d.playtimeForever ?? 0 }; }
   if (p === 'xbox') return { p, id, name: d.gameName ?? d.name, icon: xboxImg(d.iconUrl, 208), cover: xboxImg(d.posterUrl ?? d.iconUrl, 300), hero: d.heroUrl ? xboxImg(d.heroUrl, 1600) : null, strip: d.heroUrl ? xboxImg(d.heroUrl, 640) : null, e: d.unlocked ?? 0, n: d.total ?? 0, min: 0 };
   const a = art?.[id], shot = [d.imageIngame, d.imageTitle].find(x => x && !x.endsWith('/000002.png'));
-  return { p, id, ...raName(d.title), icon: raIcon(d.imageIcon ? RA + d.imageIcon : null, id, art), shot: shot ? RA + shot : null, con: d.consoleName, hero: a?.hero?.url ?? null, strip: a?.hero?.thumb, banner: a?.grid?.thumb, focus: a?.hero?.focus, e: d.numAwardedToUser ?? 0, n: d.numAchievements ?? 0, min: (d.userTotalPlaytime ?? 0) / 60 }; };
+  return { p, id, ...raName(d.title), icon: raIcon(d.imageIcon ? RA + d.imageIcon : null, id, art), shot: shot ? RA + shot : null, con: d.consoleName, hero: a?.hero?.url ?? null, strip: a?.hero?.thumb, banner: a?.grid?.thumb, focus: a?.hero?.focus, ...logoPick(a), e: d.numAwardedToUser ?? 0, n: d.numAchievements ?? 0, min: (d.userTotalPlaytime ?? 0) / 60 }; };
 // `hint`: what's known already (a name, an icon), for a game that has no file (never played, want to play)
 export const pvGame = async (p, id, hint = {}) => { const [d, art] = await Promise.all([getJson(`data/${p}/games/${id}.json`), p === 'ra' ? getJson('data/ra/art.json') : steamArtReady]), g = gameOf(p, id, d, art?.games);
   if (!d) { if (hint.name) Object.assign(g, p === 'ra' ? raName(hint.name) : { name: hint.name }); g.icon = hint.icon ?? g.icon; } return g; };
@@ -261,7 +261,7 @@ export function SeriesStrip({ name, faces, back, line, done, beat, pct, on, href
 // A game of the shared series (data/hub/series-games.json) in this file's shape
 export const seriesGame = (x, art) => { const a = x.p === 'ra' ? art?.[x.id] : null, ra = x.p === 'ra', full = x.p === 'xbox' ? x.art?.replace(/([?&]w=)\d+/, '$11600') : x.art;
   return { p: x.p, id: x.id, ...(ra ? raName(x.title) : { name: x.title }), icon: x.square ?? x.icon, banner: ra ? a?.grid?.thumb : x.p === 'steam' ? x.icon : null, hero: ra ? a?.hero?.url : full, strip: ra ? a?.hero?.thumb : x.art, focus: a?.hero?.focus,
-    shot: ra && !x.wide ? x.art : null, ...(x.p === 'steam' ? picked(x.id) : {}), e: x.unlocked ?? 0, n: x.total ?? 0, min: x.minutes ?? 0, last: x.lastMs ?? 0, off: !x.unlocked && !x.minutes }; };
+    shot: ra && !x.wide ? x.art : null, ...(x.p === 'steam' ? picked(x.id) : logoPick(a)), e: x.unlocked ?? 0, n: x.total ?? 0, min: x.minutes ?? 0, last: x.lastMs ?? 0, off: !x.unlocked && !x.minutes }; };
 
 // ── Rows of the series sheets (the consoles' and the Series page's; .pg, .pa.lt) ──
 // A game (this file's shape): its wide picture, name and facts, how far it is. `on`: a tap (button or link props), null: it

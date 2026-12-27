@@ -1,4 +1,4 @@
-// Steam games whose library pictures are missing, and pictures for them from SteamGridDB. Used by the admin (Steam → Art) and
+// Steam games whose library pictures are missing, and pictures for them and for RA games from SteamGridDB. Used by the admin (Art) and
 // scripts/art-focus.js. Old games never got the hero (library_hero.jpg), the portrait cover and the logo Steam's library asks
 // for: 106 of 720 on 2026-12-27, all of them with a store banner.
 const sharp = require('sharp');
@@ -60,8 +60,10 @@ async function readable(url) {
 }
 
 const keep = x => ({ id: x.id, url: x.url, thumb: x.thumb, width: x.width, height: x.height });
+// A square logo comes last: for a PlayStation game it is often a photo of the disc
+const square = x => x.width < x.height * 1.15;
 // "Fill the gaps": SteamGridDB's own order, English first, with the ones that wouldn't work passed over. `art`: { heroes, covers,
-// logos } from lib/steamgriddb.js. A kind with nothing fitting is left out
+// grids, logos } from lib/steamgriddb.js. A kind with nothing fitting is left out
 async function suggest(miss, art) {
     const out = {}, en = l => [...l].sort((a, b) => (b.language === 'en') - (a.language === 'en'));
     if (miss.includes('hero')) {
@@ -71,9 +73,22 @@ async function suggest(miss, art) {
         if (x) out.hero = { ...keep(x), focus: await focusOf(x.thumb ?? x.url).catch(() => '50%') };
     }
     if (miss.includes('cover')) { const x = en(art.covers).find(x => x.style !== 'no_logo') ?? art.covers[0]; if (x) out.cover = keep(x); }
-    if (miss.includes('logo')) for (const x of en(art.logos).sort((a, b) => (b.language === 'en') - (a.language === 'en') || (b.style === 'official') - (a.style === 'official')).slice(0, 6))
+    // The wide banner (RA games: rows, tiles, Playing), with the game's name on it
+    if (miss.includes('grid')) { const x = en(art.grids).find(x => x.style !== 'no_logo') ?? art.grids[0]; if (x) out.grid = keep(x); }
+    if (miss.includes('logo')) for (const x of en(art.logos).sort((a, b) => square(a) - square(b) || (b.language === 'en') - (a.language === 'en') || (b.style === 'official') - (a.style === 'official')).slice(0, 6))
         if (await readable(x.thumb ?? x.url).catch(() => false)) { out.logo = keep(x); break; }
     return out;
 }
 
-module.exports = { pool, gapsOf, focusOf, suggest };
+// The SteamGridDB game an RA game is, out of the results of a search by its name (RA has no id SteamGridDB knows): only one with
+// exactly that name, the closest in year, and at most 6 years off (ports). A hack, homebrew or prototype shares its name with
+// another game more often than not ("2048"), so those are left to a pick by hand
+const MADE = ['Arduboy', 'WASM-4', 'Uzebox', 'Standalone'], plain = s => s.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
+const raBase = t => t.replace(/\s*\[Subset[^\]]*\]\s*$/, '').trim();
+function raMatch(g, results) {
+    if (/^~/.test(g.title) || MADE.includes(g.consoleName)) return null;
+    const name = plain(raBase(g.title)), year = Number(String(g.released ?? '').slice(0, 4)) || null, off = r => r.year && year ? Math.abs(r.year - year) : 0;
+    return results.filter(r => plain(r.name) === name && off(r) <= 6).sort((a, b) => off(a) - off(b))[0] ?? null;
+}
+
+module.exports = { pool, gapsOf, focusOf, suggest, raBase, raMatch };

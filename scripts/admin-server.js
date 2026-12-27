@@ -502,7 +502,30 @@ const server = http.createServer(async (req, res) => {
         return;
     }
 
-    // GET /api/sgdb/search?q=  ·  GET /api/sgdb/images?gameId=&kind=grid|hero|square|icon
+    // GET /api/ra-art/suggest?ids=668:grid,logo;724:hero — first fitting picture for each gap of an RA game, by its name, or by the
+    // SteamGridDB game picked for it before (669:logo:5249689). Nothing is saved; `none`: no game with exactly that name
+    if (method === 'GET' && pathname === '/api/ra-art/suggest') {
+        try {
+            const key = envValue('SGDB_API_KEY');
+            if (!key) { send(res, 400, { error: 'SGDB_API_KEY is not set (Credentials)' }); return; }
+            const sgdb = sgdbClient(key), index = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/ra/games/index.json'), 'utf8')).games;
+            const want = (query.ids || '').split(';').filter(x => /^\d+:(grid|hero|logo)(,(grid|hero|logo))*(:\d+)?$/.test(x)).slice(0, 12).map(x => x.split(':'));
+            const picks = {}, none = [], failed = [];
+            await gameArt.pool(want, 6, async ([id, miss, known]) => {
+                try {
+                    const g = index[id], hit = known ? { id: Number(known) } : g && gameArt.raMatch(g, await sgdb.search(gameArt.raBase(g.title)));
+                    if (!hit) { none.push(id); return; }
+                    const [art, grids] = await Promise.all([sgdb.library(hit.id), miss.includes('grid') ? sgdb.grids(hit.id) : []]);
+                    const p = await gameArt.suggest(miss.split(','), { ...art, grids });
+                    if (Object.keys(p).length) picks[id] = { ...(known ? {} : { sgdbGameId: hit.id, sgdbName: hit.name }), ...p };
+                } catch (e) { failed.push(`${id}: ${e.message}`); }
+            });
+            send(res, 200, { picks, none, failed });
+        } catch (e) { send(res, 502, { error: e.message }); }
+        return;
+    }
+
+    // GET /api/sgdb/search?q=  ·  GET /api/sgdb/images?gameId=&kind=grid|hero|logo|square|icon
     // SteamGridDB lookups for the RA Art module (scripts/lib/steamgriddb.js). The key is read from .env
     // on every call, so a key saved in Credentials works at once; it never goes to the page.
     if (method === 'GET' && (pathname === '/api/sgdb/search' || pathname === '/api/sgdb/images')) {
@@ -516,7 +539,7 @@ const server = http.createServer(async (req, res) => {
                 send(res, 200, await sgdb.search(query.q));
             } else {
                 if (!/^\d+$/.test(query.gameId || '')) { send(res, 400, { error: 'Invalid gameId' }); return; }
-                const kinds = { grid: sgdb.grids, hero: sgdb.heroes, square: sgdb.squares, icon: sgdb.icons };
+                const kinds = { grid: sgdb.grids, hero: sgdb.heroes, logo: sgdb.logos, square: sgdb.squares, icon: sgdb.icons };
                 send(res, 200, await (kinds[query.kind] ?? sgdb.grids)(query.gameId));
             }
         } catch (e) {

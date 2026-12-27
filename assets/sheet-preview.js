@@ -20,7 +20,7 @@ const show = e => { e.currentTarget.dataset.ok = ''; }, shown = el => { if (el?.
 export function SheetStage({ pv, title, sub, meta, tags, stats, bar, more, meters, fade }) {
   const series = !!pv.games, key = series ? pv.games.slice(0, 5).map(x => `${x.p}:${x.id}`).join() : `${pv.p}:${pv.id}`;
   // A game with no file of its own (never played, want to play) gets its icon from the sheet, which may learn it later
-  const [soon, setSoon] = useState(null), got = useAsync(key, () => face(pv, g => setSoon({ key, g }))), g = got && !got.icon && pv.icon ? { ...got, icon: pv.icon } : got ?? (soon?.key === key ? soon.g : undefined), art = useAsync(got ? key : null, () => artOf(g)), logos = !series && pv.p === 'steam';
+  const [soon, setSoon] = useState(null), got = useAsync(key, () => face(pv, g => setSoon({ key, g }))), g = got && !got.icon && pv.icon ? { ...got, icon: pv.icon } : got ?? (soon?.key === key ? soon.g : undefined), art = useAsync(got ? key : null, () => artOf(g)), logos = !series && pv.p !== 'xbox';
   const logo = useLogo(key, logos, !!g, g, 1500);
   const flat = art?.flat, H = Math.min(270, Math.max(190, innerHeight * .29)), W = Math.min(576, document.documentElement.clientWidth || 450);
   const pos = art?.focus ? art.focus(W / H) : art?.pos ?? '50%', back = g && (flat || !g.hero ? g.shot || g.banner || g.icon : g.strip || g.banner);
