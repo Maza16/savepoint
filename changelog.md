@@ -44,6 +44,8 @@ One Preview button for the whole app, new navigation bars, a pull to refresh of 
 
 ### Structure
 
+- improved: **Badge art** share card shows the game first
+  The badges you earned are much fainter now, so faces and titles are clear again. Look closer and they're still there.
 - new: **Top bar** on desktop and tablets with every page in it, in the preview
   Home, Activity, Completions, Analytics, Series and your consoles are one click away from anywhere. Before, every page only led back to the hub. It lies over the game's art and turns solid once you scroll.
 - new: **Console menu** on the phone shows what you played last on each, in the preview

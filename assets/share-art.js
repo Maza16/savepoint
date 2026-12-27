@@ -45,7 +45,7 @@ const files = (g, kind, ctx) => { const all = saves(g), wide = kind === 'wide', 
         : `<div class="card ${kind} xs" style="--c:${col(g)}">${art}<div class="safe">${top}<div class="sp"></div>${list}<div class="sp"></div>${facts}${ident(ctx)}</div></div>`; };
 
 // ── Badge art: the game's art painted with the badges you earned. Every tile is an unlock, picked by colour for its place and
-// tinted a little towards the art; a set still in progress has only as many tiles as its share, the rest stays a dark ghost
+// laid faintly over it (14%), so the game reads first; a set still in progress has only as many tiles as its share, the rest stays a dark ghost
 const loadIm = u => new Promise(ok => { if (!u) return ok(null); const i = new Image(); i.crossOrigin = 'anonymous'; const t = setTimeout(() => ok(null), 9000);
     i.onload = () => { clearTimeout(t); ok(i); }; i.onerror = () => { clearTimeout(t); ok(null); }; i.src = u; });
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -66,7 +66,7 @@ async function paint(img, badges, W, H, cell, share, vis = 1, top = 0) {
         if (on) { B.forEach((t, j) => { const d = Math.hypot(t.m[0] - T[0], t.m[1] - T[1], t.m[2] - T[2]) + t.n * 260 / (N * share / B.length) * .5 + (at[q - 1] === j || at[q - cols] === j ? 120 : 0) + rnd(q * 7 + j) * 18; if (d < bs) { bs = d; best = j; } }); at[q] = best; B[best].n++; }
         const t = B[best];
         for (let y = 0; y < cell; y++) for (let X = 0; X < cell; X++) { const i = ((cy + y) * W + cx + X) * 4, j = (y * cell + X) * 4, edge = X === cell - 1 || y === cell - 1, L = on ? .3 * t.d[j] + .59 * t.d[j + 1] + .11 * t.d[j + 2] : 0;
-            for (let p = 0; p < 3; p++) O[i + p] = on ? (.42 * S[i + p] + .58 * (T[p] + (L - t.l) * .75 + (t.d[j + p] - t.m[p] - L + t.l) * .3)) * (edge ? .7 : 1) : S[i + p] * (edge ? .2 : .28) + [8, 12, 20][p] * .6; O[i + 3] = 255; } }
+            for (let p = 0; p < 3; p++) O[i + p] = on ? (.86 * S[i + p] + .14 * (T[p] + (L - t.l) * .75 + (t.d[j + p] - t.m[p] - L + t.l) * .15)) * (edge ? .94 : 1) : S[i + p] * (edge ? .2 : .28) + [8, 12, 20][p] * .6; O[i + 3] = 255; } }
     x.putImageData(out, 0, 0); return c.toDataURL('image/jpeg', .9); }
 const BOX = { story: g => g.p === 'ra' || !g.art.cover ? [1080, 1080, 45, .93] : [1080, 1620, 45, .74], post: g => g.p === 'ra' || !g.art.cover ? [1080, 990, 45, .8] : [1080, 1125, 45, .8], wide: g => wideArt(g) ? [1200, 630, 30, 1, .3] : [630, 630, 30, 1] };
 const wideArt = g => g.p !== 'ra' && [].concat(g.art.hero ?? [])[0];
