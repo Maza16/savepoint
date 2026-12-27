@@ -481,20 +481,12 @@ const Img = ({ list, ...rest }) => {
     const l = list.filter(Boolean), [i, setI] = useState(0);
     return l[i] ? <Pic key={l[i]} src={l[i]} onError={() => setI(i + 1)} {...rest} /> : null;
 };
-// The first picture of the list that loads, else the whole banner on its own blur (as Steam does), never a slice of it
-const Cover = ({ list, head }) => {
-    const l = list.filter(Boolean), [i, setI] = useState(0);
-    return l[i] ? <Pic key={l[i]} className="ar" src={l[i]} onError={() => setI(i + 1)} /> : <><Img className="ar bl vb" list={head} /><Img className="wh" list={head} /></>;
-};
 // One game's picture filling its box: Steam's and Xbox's own art, RA's picked hero, else the icon sharp on its own blur.
-// `wide` for lying boxes, `banner` for the store banner's shape; `whole` keeps a banner uncut where there's no other art
-const Art = ({ g, wide, banner, whole, icon = true }) => {
+// `wide` for key art, `banner` for the store banner's shape
+const Art = ({ g, wide, banner, icon = true }) => {
     if (!g) return null;
     const head = [g.header, `${CDN}/${g.id}/header.jpg`];
-    if (g.p === 'steam') {
-        const list = banner ? [] : wide ? [`${CDN}/${g.id}/library_hero.jpg`] : [g.cover, `${CDN}/${g.id}/library_600x900.jpg`];
-        return banner || (wide && !whole) ? <Img className="ar" list={[...list, ...head]} /> : <Cover list={list} head={head} />;
-    }
+    if (g.p === 'steam') return <Img className="ar" list={[!banner && `${CDN}/${g.id}/library_hero.jpg`, ...head]} />;
     if (g.p === 'xbox') return <Img className="ar" list={[g.art, g.icon]} />;
     if (wide && g.hero) return <Img className="ar" list={[banner ? g.grid : null, g.hero]} />;
     return <><Img className="ar bl" list={[g.icon]} />{icon && <Img className="ic" list={[g.icon]} />}</>;
@@ -533,44 +525,13 @@ const ChapterCard = ({ c, metric }) => (
     </div>
 );
 
-// Squarified treemap: every tile's area is its game's share
-const squarify = (items, W, H) => {
-    const out = [], tot = items.reduce((a, x) => a + x.v, 0);
-    let r = { x: 0, y: 0, w: W, h: H }, left = items.map(x => ({ x, a: x.v / tot * W * H }));
-    const sum = (row) => row.reduce((a, n) => a + n.a, 0);
-    const worst = (row, s) => { const S = sum(row); return Math.max(...row.map(n => Math.max(s * s * n.a / (S * S), S * S / (s * s * n.a)))); };
-    while (left.length) {
-        const s = Math.min(r.w, r.h), row = [left[0]];
-        while (row.length < left.length && worst([...row, left[row.length]], s) <= worst(row, s)) row.push(left[row.length]);
-        const t = sum(row) / s; let o = 0;
-        for (const n of row) { const l = n.a / t; out.push({ ...n.x, ...(r.w <= r.h ? { x: r.x + o, y: r.y, w: l, h: t } : { x: r.x, y: r.y + o, w: t, h: l }) }); o += l; }
-        r = r.w <= r.h ? { x: r.x, y: r.y + t, w: r.w, h: r.h - t } : { x: r.x + t, y: r.y, w: r.w - t, h: r.h };
-        left = left.slice(row.length);
-    }
-    return out;
-};
-// The biggest games as tiles (never so many that a name is cut to nothing), edge to edge under the header and the tabs: the areas
-// are true below them, and the top row's pictures run on up behind. The other games are a line under it (GamesRest)
-const TM_H = [370, 430];
-const tmCut = (items, desk) => { const tot = items.reduce((a, x) => a + x.v, 0) || 1; return Math.max(1, items.filter((x, i) => i < (desk ? 11 : 7) && x.v / tot >= (desk ? 0.025 : 0.045)).length); };
-const TreeMap = ({ items, format }) => {
-    const desk = useDesk(), H = TM_H[+desk], [W, setW] = useState(document.documentElement.clientWidth);
-    useEffect(() => { const f = () => setW(document.documentElement.clientWidth); f(); addEventListener('resize', f); return () => removeEventListener('resize', f); }, []);
-    return (
-        <section className="tm anim-fade" style={{ height: `calc(var(--top) + ${H}px)` }}>
-            {squarify(items.slice(0, tmCut(items, desk)), W, H).map(t => { const up = t.y < 1, h = t.h - (t.y + t.h > H - 1 ? 0 : 3); return (
-                <a key={`${t.p}-${t.id}`} className={`tm-t ${t.w < 90 || t.h < 70 ? 's' : ''} ${t.x < 1 ? 'l' : ''}`} {...open(t)}
-                    style={{ left: t.x, top: up ? 0 : `calc(var(--top) + ${t.y}px)`, width: t.w - (t.x + t.w > W - 1 ? 0 : 3), height: up ? `calc(var(--top) + ${h}px)` : h }}>
-                    <Art g={t} wide={t.w / t.h > 1.15} whole={t.w / t.h < 2.1 && !up} /><span className="tm-n"><b>{format(t.v)}</b><em>{t.name}</em></span>
-                </a>); })}
-        </section>
-    );
-};
+// Under the Most played list: the games it doesn't show, in one line
+const TOP_N = 6;
 const GamesRest = ({ items, format }) => {
-    const desk = useDesk(), rest = items.slice(tmCut(items, desk)), tot = items.reduce((a, x) => a + x.v, 0) || 1, rv = rest.reduce((a, x) => a + x.v, 0);
-    return rest.length > 0 && <div className="tm-r">
+    const desk = useDesk(), rest = items.slice(TOP_N), tot = items.reduce((a, x) => a + x.v, 0) || 1, rv = rest.reduce((a, x) => a + x.v, 0);
+    return rest.length > 0 && <div className="more-g anim-fade">
         <span><b>{format(rv)}</b><small>{plural(rest.length, 'more game')} · {Math.round(rv / tot * 100)}%</small></span>
-        <span className="tm-i">{rest.slice(0, desk ? 10 : 5).map(g => g.icon && <a key={`${g.p}-${g.id}`} aria-label={g.name} title={g.name} {...open(g)}><img src={g.icon} alt="" className={g.p === 'ra' ? 'px' : ''} /></a>)}</span>
+        <span>{rest.slice(0, desk ? 8 : 5).map(g => g.icon && <a key={`${g.p}-${g.id}`} aria-label={g.name} title={g.name} {...open(g)}><img src={g.icon} alt="" className={g.p === 'ra' ? 'px' : ''} /></a>)}</span>
     </div>;
 };
 // A tab's opening: one game's art behind the header and the tabs (the kit's stage), with what the tab has to say over it. The last
@@ -723,7 +684,7 @@ const Skeleton = ({ tab }) => {
     );
     if (tab === 'games') return (
         <div className="flex flex-col gap-5" aria-busy="true">
-            <div><div className="hd"><S w={150} h={27} /></div><div className="tm-r"><S w={130} h={40} /><S w={224} h={40} /></div></div>
+            <div className="hd hd-g"><S w={150} h={27} /></div>
             <div className="two"><div><SkTitle /><div className="rk">{[...Array(6)].map((_, i) => <S key={i} h={48} />)}</div></div><div><SkTitle /><div className="fr">{[...Array(6)].map((_, i) => <div key={i}><S h="auto" style={{ aspectRatio: '460/215' }} /><S w="70%" h={11} cls="mt-[11px]" /><S w="45%" h={11} cls="mt-[9px]" /></div>)}</div></div></div>
         </div>
     );
@@ -1304,7 +1265,7 @@ const App = () => {
     const [metricPick, setMetric] = useState('hours');
     const metric = hasPlay ? metricPick : 'unlocks';
     const [pick, setPick] = useState(null);
-    const [topList, setTopList] = useState('days');
+    const [topList, setTopList] = useState('top');
     const [newList, setNewList] = useState('new');
     const [consoleList, setConsoleList] = useState('hours');
     const fmtShort = (v) => (v >= 60 ? `${Math.round(v / 60)}h` : `${Math.round(v)}m`);
@@ -1355,7 +1316,15 @@ const App = () => {
                 <span className="cp-l2">{b.games.slice(0, 2).map((g, i) => <React.Fragment key={`${g.p}-${g.id}`}>{i > 0 && ', '}<a {...open(g)}><b>{g.name}</b></a></React.Fragment>)}{b.games.length > 2 && ` and ${b.games.length - 2} more`}</span><DayLine d={b} /></Opening>;
             return u && !hasPlay ? <Opening g={view.byMetric.unlocks[0]} swipe={swipeDir === 'swipe'}><span className="cp-k">Peak time</span><span className="cp-bn">{u.label.replace(/^(\w{3})\w*/, '$1')}</span><span className="cp-l2"><b>{u.share}%</b> of unlocks</span></Opening>
                 : <NoStage size={SIZE} text={hasPlay ? 'Nothing played in this period' : 'No unlocks in this period'} />; },
-        games: () => { const items = view.byMetric[hasPlay ? 'hours' : 'unlocks']; return items.length > 0 ? <TreeMap key={`${period}-${platform}`} items={items} format={hasPlay ? fmtMinutes : fmtNum} /> : <NoStage size={SIZE} text={hasPlay ? 'Nothing played in this period' : 'No unlocks in this period'} />; },
+        // The new game played most, so it isn't Overview's picture again; without one (and for all time, where every game was
+        // new once) the longest break that ended, then the game played most
+        games: () => { const items = view.byMetric[hasPlay ? 'hours' : 'unlocks'], n = period !== 'all' && view.newRows[0], c = !n && view.comebackRows[0], x = n || c, g = x ? view.gx(x.game.p, x.game.id) : items[0];
+            if (!g) return <NoStage size={SIZE} text={hasPlay ? 'Nothing played in this period' : 'No unlocks in this period'} />;
+            const [big, ...unit] = (x ? x.big : plural(g.v, 'unlock')).split(' '), min = n ? x.value : x ? 0 : hasPlay ? g.v : 0;
+            return <Opening g={g} swipe={swipeDir === 'swipe'}>
+                <span className="cp-k">{n ? `${view.newCount > 1 ? 'Top new game' : 'New game'} · ${x.long.replace('Started', 'started')}` : c ? 'Longest break' : hasPlay ? 'Most played' : 'Most unlocks'}</span>
+                {min >= 1 ? <Big min={min} /> : <span className="cp-bn">{big} <em>{unit.join(' ')}</em></span>}
+                <span className="cp-l2"><a {...open(g)}><b>{g.name}</b></a>{c && ` · ${x.long}`}</span></Opening>; },
         achievements: () => { const u = view.rarestEach[0], g = u && view.gx(u.platform, u.g); return !u ? <NoStage size={SIZE} text="No unlocks in this period" />
             : <Opening g={g} swipe={swipeDir === 'swipe'}><span className="cp-k">Rarest unlock</span><a className="an-ul" style={{ '--c': rarityTier(u.r).color }} {...open(g)}><Badge src={badges[badgeKey(u)]} big /><span><b>{u.r}%</b><strong>{u.n}</strong><em>{g.name}</em></span></a></Opening>; },
     };
@@ -1401,7 +1370,10 @@ const App = () => {
 
     const Tabs2 = (items, value, onChange) => <div className="tabs2">{items.map(([id, label, n]) => <button key={id} aria-pressed={id === value} className={id === value ? 'on' : ''} onClick={() => onChange(id)}>{label}{n != null && <i> {n}</i>}</button>)}</div>;
     const gamesTab = () => {
+        const items = view.byMetric[hasPlay ? 'hours' : 'unlocks'], fmtV = hasPlay ? fmtMinutes : fmtNum;
         const lists = [
+            { id: 'top', label: hasPlay ? 'Most played' : 'Most unlocks', format: fmtV,
+                rows: items.map(g => ({ key: `${g.p}-${g.id}`, game: g, label: g.name, marks: <TitleMarks platform={g.p} name={g.full} />, value: g.v })) },
             { id: 'days', label: 'Most days', rows: view.mostDays, format: v => plural(v, 'day') },
             { id: 'progress', label: 'Progress', rows: view.mostProgress, format: v => `${Math.round(v)}%`, max: 100, none: 'No game with a set of 10+ moved on in this period.' },
             hasPlay && { id: 'binged', label: 'Binged', rows: view.binged, format: v => `${fmtMinutes(Math.round(v))} a day`, none: 'None yet: a game needs 2 days and 2 hours.' },
@@ -1412,17 +1384,14 @@ const App = () => {
             hasPlay && { id: 'dropped', label: 'Dropped', n: view.droppedCount, rows: view.droppedRows, none: 'None yet: a game needs 30 idle days to count.' },
         ].filter(Boolean);
         const list = lists.find(l => l.id === topList) ?? lists[0], fresh = news.find(l => l.id === newList) ?? news[0];
-        const items = view.byMetric[hasPlay ? 'hours' : 'unlocks'];
         return (
             <div className="flex flex-col gap-5">
-                {items.length > 0 && <div>
-                    <div className="hd"><b className="big">{hasPlay ? fmtHours(view.cur.minutes) : fmtNum(view.cur.unlocks)}</b><small>{hasPlay ? '' : 'unlocks '}in {plural(items.length, 'game')}</small><small className="ml-auto">{(hasPlay && view.playNote) || fmtSpan(range.startKey, range.endKey, true)}</small></div>
-                    <GamesRest items={items} format={hasPlay ? fmtMinutes : fmtNum} />
-                </div>}
+                {items.length > 0 && <div className="hd hd-g"><b className="big">{hasPlay ? fmtHours(view.cur.minutes) : fmtNum(view.cur.unlocks)}</b><small>{hasPlay ? '' : 'unlocks '}in {plural(items.length, 'game')}</small><small className="ml-auto">{(hasPlay && view.playNote) || fmtSpan(range.startKey, range.endKey, true)}</small></div>}
                 <div className="two">
                     <div>
                         {Tabs2(lists.map(l => [l.id, l.label]), list.id, setTopList)}
-                        {list.rows.length > 0 ? <RankRows key={list.id} rows={list.rows.slice(0, 6)} format={list.format} max={list.max} gx={view.gx} /> : <Empty>{list.none ?? 'Nothing in this period.'}</Empty>}
+                        {list.rows.length > 0 ? <RankRows key={list.id} rows={list.rows.slice(0, TOP_N)} format={list.format} max={list.max} gx={view.gx} /> : <Empty>{list.none ?? 'Nothing in this period.'}</Empty>}
+                        {list.id === 'top' && <GamesRest items={items} format={fmtV} />}
                     </div>
                     <div>
                         {Tabs2(news.map(l => [l.id, l.label, l.n]), fresh.id, setNewList)}
@@ -1505,7 +1474,7 @@ const App = () => {
                 {/* The swipe listener sits on the stable wrapper. The stage changes with the tab, and in place with the filters; the body
                     is replaced on every tab, period, platform or list change, so each fades in */}
                 <div className="cp-clip"><main ref={tabContentRef} className="cp-content">
-                    <div key={`s-${tab}`}>{view ? openings[tab]() : <NoStage size={tab === 'games' ? TM_H.map((h, i) => h + [106, 122][i]) : SIZE} />}</div>
+                    <div key={`s-${tab}`}>{view ? openings[tab]() : <NoStage size={SIZE} />}</div>
                     <div className="cp-body an" title={`Days and hours are shown in your timezone (${TZ})`}>
                         {filterRow}
                         {!view ? <Skeleton tab={tab} /> : (

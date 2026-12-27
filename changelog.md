@@ -42,6 +42,13 @@ One Preview button for the whole app, new navigation bars, a pull to refresh of 
 - improved: **Past year** opens flat, without a box, in the preview
 - improved: **Total time** counts to its new number when you change the filter, in the preview
 
+### Analytics
+
+- improved: **Games** opens on one game, in the preview
+  The new game you played most, or the longest break you came back from. The wall of pictures that ran behind the title is gone.
+- new: **Most played** list on Games, in the preview
+  Every game's hours side by side as rows, with the ones that don't fit in one line under it.
+
 ### Structure
 
 - improved: **Badge art** share card shows the game first

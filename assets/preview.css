@@ -295,7 +295,7 @@
    below); wide things give less, chart columns sink towards their foot, a name inside a line of text only dims (it can't be scaled) */
 :where(.pv .cp) :where(button, a[href]) { transition: scale 120ms ease-out, opacity 120ms; -webkit-tap-highlight-color: transparent; }
 .pv .cp :is(.cmp-more, .subbar, .ptab, .vtoggle button, .cp-rail > *, .ov-n button, .shf button, .stg-y nav button) { transition: color 150ms, background-color 150ms, border-color 150ms, opacity 150ms, box-shadow 150ms, scale 120ms ease-out; }
-.pv .cp :is(button, a[href]):active:not(:disabled, .press, .fchip, .share-btn, .scard, .grow, .gtile, .tcard-head, .urow, .subrow, .cmp-row, .stop, .stg-n, .tm-t, .rc, .an-ul, .rk a, .fr a, .dn a, .mini6 a, .tm-i a, .cp-l2 a) { scale: .97; }
+.pv .cp :is(button, a[href]):active:not(:disabled, .press, .fchip, .share-btn, .scard, .grow, .gtile, .tcard-head, .urow, .subrow, .cmp-row, .stop, .stg-n, .rc, .an-ul, .rk a, .fr a, .dn a, .mini6 a, .more-g a, .cp-l2 a) { scale: .97; }
 .pv .cp :is(.cp-now, .cp-nb, .cp-bl, .cp-un, .al-gr, .hp-more, .hp-30, .hp-mc, .hp-pl a, .cl-h, .cl-e > button, .al-py > .q, .cmp-more, .subbar, .cmp-f, .chp-g, .al-st, .al-mo):active { scale: .985; }
 .pv .cp :is(.al-14 > button, .al-30 button, .shf button):active:not(:disabled) { scale: .94; transform-origin: 50% 100%; }
 .pv .cp .cp-l2 a:active { opacity: .6; }
