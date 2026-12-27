@@ -27,6 +27,8 @@ console.log(`data/ updated from the data branch (${ref})`);
 
 // The shared series progress file is built from this data (deploy.yml builds it for the site)
 execFileSync('node', [path.join(__dirname, 'build-series.js')], { cwd: ROOT, stdio: 'inherit' });
+// The navigation's small file, after the series it counts
+execFileSync('node', [path.join(__dirname, 'build-nav.js')], { cwd: ROOT, stdio: 'inherit' });
 // Beaten Steam / Xbox games (deploy.yml builds it for the site too)
 execFileSync('node', [path.join(__dirname, 'build-beaten.js')], { cwd: ROOT, stdio: 'inherit' });
 // The hub's Next up and On this day files (deploy.yml builds them for the site too)

@@ -102,14 +102,14 @@
         :where(#root) .end { position: relative; z-index: 2; width: max-content; margin: 10px auto 0; padding: 5px 10px; border: 1px solid #2a475e; border-radius: 2px; background: #1b2838; font-size: 11px; color: #8f98a0; }
         @media (max-width: 389px) { .pan .stg-a img { display: none; } .pan .stg-a { max-width: calc(100% - 136px); padding-left: 12px; } .beat .case { width: 52px; } .yr { font-size: 11px; gap: 6px; } .yr h2 button { font-size: 34px; } .stop img { width: 24px; height: 36px; } .yr-s { display: none; } }
         @media (min-width: 768px) {
-            .ruler { top: 26px; margin: 0; } .yr, .stop { scroll-margin-top: 90px; } .yr h2 button { font-size: 60px; } .stop img { width: 40px; height: 60px; } .stop > b { font-size: 22px; }
+            .ruler { top: var(--nv); margin: 0; } .yr, .stop { scroll-margin-top: 118px; } .yr h2 button { font-size: 60px; } .stop img { width: 40px; height: 60px; } .stop > b { font-size: 22px; }
             .ti.open .body { left: 0; right: 0; } .big .gn { font-size: 15px; line-height: 19px; } .big .fa { height: 240px; } .big .fx { left: 18px; right: 18px; bottom: 15px; } .big .fx .gn { font-size: 26px; line-height: 30px; } .big .fx .ln, .big .fx .ln small { font-size: 13px; } .big .fx .ach { font-size: 12px; } .big .fa .ic { right: 32px; top: 34px; width: 160px; height: 160px; }
             .big .pan { height: 500px; } .big .pan .stg-l > .h, .big .pan .stg-l .f { height: 370px; } .big .pan .stg-l .i { top: 170px; height: 290px; } .big .pan .stg-l .i.px { height: 288px; } .big .pan .stg-l .i.wd { height: auto; }
             .big .pan .stg-m { left: 24px; right: 24px; bottom: 22px; } .big .pan h2 { font-size: 36px; line-height: 40px; } .big .beat .case { width: 100px; }
         }
 
         /* Desktop: the stage */
-        .stg { position: relative; display: flex; flex-direction: column; min-height: clamp(770px, 100vh - 68px, 900px); overflow: hidden; }
+        .stg { position: relative; display: flex; flex-direction: column; min-height: clamp(824px, 100vh - 41px, 927px); overflow: hidden; }
         .stg-bg, .stg-l { position: absolute; inset: 0; } .stg-bg { bottom: 120px; } .stg-l { overflow: hidden; background: #171a21; opacity: 0; transition: opacity 300ms ease-out; } .stg-l.on { opacity: 1; } .stg-l > img { position: absolute; max-width: none; }
         .stg-l .h { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; } .stg-l .art-icon { inset: 0; width: 100%; height: 100%; }
         .stg-l .b { inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; image-rendering: auto; filter: blur(30px) saturate(1.15) brightness(.7); }

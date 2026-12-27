@@ -95,6 +95,8 @@ jobs:
           node scripts/build-jsx.js _site
           # Shared series progress, from the hand-made data/hub/series.json and the platform data
           node scripts/build-series.js _site
+          # The preview build's navigation: the game played last on each platform, how many series there are
+          node scripts/build-nav.js _site
           # Beaten Steam / Xbox games, from the win conditions and the per-game files
           node scripts/build-beaten.js _site
           # Hub: Next up (sets close to done, this year's finished count) and On this day (earlier years' unlocks

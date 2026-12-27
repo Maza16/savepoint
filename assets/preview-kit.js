@@ -265,6 +265,6 @@ export const TitleHead = ({ t, headRef, children }) => h('header', { ref: headRe
 // Tabs over the stage that pin when it scrolls away: true once pinned (they need their own ground then)
 export function useStuck(ref) {
   const [stuck, set] = useState(false);
-  useEffect(() => { const io = new IntersectionObserver(e => set(!e[0].isIntersecting), { rootMargin: matchMedia('(min-width: 768px)').matches ? '-27px 0px 0px' : '0px' }); io.observe(ref.current); return () => io.disconnect(); }, []);
+  useEffect(() => { const io = new IntersectionObserver(e => set(!e[0].isIntersecting), { rootMargin: matchMedia('(min-width: 768px)').matches ? '-55px 0px 0px' : '0px' }); io.observe(ref.current); return () => io.disconnect(); }, []);
   return stuck;
 }

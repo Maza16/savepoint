@@ -524,7 +524,7 @@ const Timeline = ({ years, open, setOpen, rare, ask, logged, onShare }) => {
         setBig(to ? id : null);
         if (to) want.current = years.find(y => y.items.some(i => keyOf(i) === id)).year;   // lit even where the page ends too soon to bring it up
         requestAnimationFrame(() => {
-            const bar = document.querySelector('.ruler'), under = bar ? parseFloat(getComputedStyle(bar).top) + bar.offsetHeight : 26;
+            const bar = document.querySelector('.ruler'), under = bar ? parseFloat(getComputedStyle(bar).top) + bar.offsetHeight : 54;
             scrollBy({ top: top(me) - (to ? under + 10 : at), behavior: 'instant' });
             if (!e.detail) me.querySelector('.pan-x, .frame, .beat')?.focus({ preventScroll: true });   // from the keyboard: keep its place
             if (smooth() === 'auto') return;

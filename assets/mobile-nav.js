@@ -2,6 +2,8 @@
  * Mobile bottom navigation bar
  * Injected into every page via a <script> tag in index.html.
  * Visible only on screens < 768px (md breakpoint).
+ * While the Preview switch is on (class pv on <html>) it has its next look, the Profile menu is three console
+ * rows with the game played last on each, and from 768px a top bar (.tnav) replaces the breadcrumb.
  */
 (function () {
   // Derive the site root from the script's own URL so this works on any host
@@ -27,6 +29,8 @@
   const PLATFORM_META = {
     retroachievements: {
       label: 'RetroAchievements',
+      key: 'ra',
+      order: 2,
       short: 'RA',
       href: BASE + '/profile/ra/',
       icon: BASE + '/assets/icon-ra.png',
@@ -35,6 +39,8 @@
     },
     steam: {
       label: 'Steam',
+      key: 'steam',
+      order: 1,
       short: 'Steam',
       href: BASE + '/profile/steam/',
       icon: BASE + '/assets/icon-steam.png',
@@ -43,6 +49,8 @@
     },
     xbox: {
       label: 'Xbox',
+      key: 'xbox',
+      order: 3,
       short: 'Xbox',
       href: BASE + '/profile/xbox/',
       icon: BASE + '/assets/icon-xbox.png',
@@ -64,6 +72,8 @@
   // Going back to a page the browser kept as it was, after the Preview switch (on the hub) changed: load it again in the other design
   const preview = () => { try { return localStorage.getItem('gh:profPreview') === '1'; } catch { return false; } };
   const drawnIn = preview();
+  // The class every preview style hangs on, before the page's own code (the hub sets and clears it itself)
+  if (drawnIn && !document.getElementById('preview-btn')) document.documentElement.classList.add('pv');
   if (!document.getElementById('preview-btn')) window.addEventListener('pageshow', e => { if (e.persisted && preview() !== drawnIn) location.reload(); });
 
   const profileActiveColor = currentPlatform ? currentPlatform.color : '#66c0f4';
@@ -108,6 +118,7 @@
     {
       id: 'completions',
       label: 'Done',
+      pvLabel: 'Completions',
       href: BASE + '/completions/',
       active: path.includes('/completions'),
       color: '#e5b143',
@@ -124,6 +135,7 @@
       // The changelog is linked from the hub header on mobile instead
       id: 'analytics',
       label: 'Stats',
+      pvLabel: 'Analytics',
       href: BASE + '/analytics/',
       active: path.includes('/analytics'),
       color: '#57cbde',
@@ -362,6 +374,62 @@
     .mnav-popup-sk i { display: block; width: 148px; height: 40px; border-radius: 9999px; background: #1b2838; animation: mnav-sk 1.2s ease-in-out infinite alternate; }
     @keyframes mnav-sk { to { opacity: 0.45; } }
     @media (prefers-reduced-motion: reduce) { .mnav-popup-sk i { animation: none; } }
+
+    /* ── The preview build's look (Preview switch, html.pv) ── */
+    .mnav-pv, .mnav-popup-last, .mnav-popup-art, .mnav-popup-ic, .tnav { display: none; }
+    .pv .mnav { background: #12171f; border-top-color: #26323f; }
+    .pv .mnav-item { gap: 5px; padding: 8px 0; color: #8f98a0; }
+    .pv .mnav-label { font-size: 11px; text-transform: none; letter-spacing: 0; }
+    .pv .mnav-label:has(.mnav-pv) > span:first-child { display: none; } .pv .mnav-pv { display: inline; }
+    .pv .mnav-item.mnav-active, .pv .mnav-item.mnav-open { color: #fff; }
+    .pv .mnav-item.mnav-active .mnav-icon svg, .pv .mnav-item.mnav-open .mnav-icon svg { stroke: #fff; }
+    .pv .mnav-ind { top: -1px; left: 0; right: 0; height: 3px; border-radius: 0; background: #66c0f4; }
+
+    /* The consoles: a row each, sliding up from behind the bar; the one you're on tinted, the art of the others dimmed */
+    .pv .mnav-popup {
+      left: 0 !important; right: 0; bottom: calc(60px + env(safe-area-inset-bottom, 0px)); min-width: 0; padding: 0; gap: 0;
+      background: #12171f; border: 0; border-top: 1px solid #2a475e; border-radius: 0; box-shadow: 0 -14px 40px rgba(0,0,0,.6), 0 30px 0 0 #12171f;
+      backdrop-filter: none; -webkit-backdrop-filter: none;
+      opacity: 1; visibility: hidden; transform: translateY(105%); transition: transform 160ms ease-in, visibility 0s 160ms;
+    }
+    .pv .mnav-popup.open { visibility: visible; transform: none; transition: transform var(--spring-ms, 0.25s) var(--spring, ease); }
+    .pv .mnav-popup-item { position: relative; order: var(--order); gap: 14px; height: 76px; padding: 0 16px; border-radius: 0; border-top: 1px solid #0d1116; overflow: hidden; color: #fff; }
+    .pv .mnav-popup-item:active { background: #1b2838; }
+    .pv .mnav-popup-item.mnav-popup-active { background: #1d3345; color: #fff; }
+    .pv .mnav-popup-item.mnav-popup-active::before { content: ''; position: absolute; z-index: 2; left: 0; top: 0; bottom: 0; width: 4px; background: #66c0f4; }
+    .pv .mnav-popup-icon, .pv .mnav-popup-icon img { position: relative; width: 34px; height: 34px; filter: none; }
+    .pv .mnav-popup-tx { position: relative; flex: 1; min-width: 0; text-shadow: 0 1px 3px #000, 0 0 10px #12171f; }
+    .pv .mnav-popup-item-label { display: block; font-size: 15px; font-weight: 700; line-height: 19px; text-transform: none; letter-spacing: 0; }
+    .pv .mnav-popup-active .mnav-popup-item-label { color: #66c0f4; }
+    .pv .mnav-popup-last { display: flex; max-width: 62vw; min-height: 17px; margin-top: 1px; font: 400 12.5px/17px 'Segoe UI', Arial, sans-serif; color: #c6d4df; animation: motion-fade 240ms ease-out backwards; }
+    .pv .mnav-popup-last:not(.wait):empty { display: none; }
+    .pv .mnav-popup-last b { font-weight: 400; overflow: hidden; text-overflow: ellipsis; } .pv .mnav-popup-last i { flex-shrink: 0; font-style: normal; color: #a9b3bc; white-space: pre; }
+    .pv .mnav-popup-last.wait::before { content: ''; width: 130px; height: 10px; margin-top: 4px; border-radius: 2px; background: #22303e; animation: mnav-sk 1.2s ease-in-out infinite alternate; }
+    .pv .mnav-popup-item:has(.mnav-popup-ic) .mnav-popup-tx { padding-right: 62px; }
+    .pv .mnav-popup-art { display: block; position: absolute; inset: 0 0 0 auto; width: 62%; overflow: hidden; opacity: 0; transition: opacity 240ms ease-out; -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0,0,0,.85) 62%); mask-image: linear-gradient(90deg, transparent, rgba(0,0,0,.85) 62%); }
+    .pv .mnav-popup-art.ok { opacity: 1; } .pv .mnav-popup.on .mnav-popup-item:not(.mnav-popup-active) .mnav-popup-art.ok { opacity: .45; }
+    .pv .mnav-popup-art img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; } .pv .mnav-popup-art.blur img { filter: blur(5px); transform: scale(1.15); }
+    .pv .mnav-popup-ic { display: block; position: absolute; right: 16px; top: 14px; width: 48px; height: 48px; border-radius: 2px; box-shadow: 0 0 0 1px #101214, 0 3px 12px #000; }
+    .pv .mnav-popup-sk { gap: 0; } .pv .mnav-popup-sk i { width: 100%; height: 76px; border-radius: 0; }
+
+    @media (min-width: 768px) {
+      .pv .mnav-popup, .pv .mnav-popup-backdrop, .pv .page-topbar { display: none !important; }
+      /* Over the page's art (its height is --nv in preview.css); on its own ground once the page moves under it */
+      .pv .tnav {
+        display: flex; position: fixed; z-index: 50; inset: 0 0 auto; height: 54px; box-sizing: border-box; padding: 0 max(32px, calc((100vw - 79rem) / 2 + 32px));
+        font: 600 14px/1 'Segoe UI', Arial, sans-serif; view-transition-name: page-topbar;
+      }
+      .tnav::before { content: ''; position: absolute; z-index: -1; inset: 0; background: #12171f; border-bottom: 1px solid #2a475e; opacity: 0; transition: opacity 150ms; }
+      .tnav.solid::before { opacity: 1; }
+      .tnav a { position: relative; display: flex; align-items: center; height: 54px; color: #c6d4df; text-decoration: none; text-shadow: 0 1px 3px #000; transition: color 150ms, opacity 150ms; }
+      .tnav a:focus-visible { outline: 2px solid #66c0f4; outline-offset: -4px; }
+      .tnav a.sp-brand { gap: 9px; margin-right: 34px; font-size: 17px; color: #fff; } .tnav .sp-brand img { width: 20px; height: 20px; }
+      .tnav-l { margin-right: 28px; } .tnav a.on { color: #fff; } .tnav .mnav-ind { top: auto; bottom: 0; } .tnav-l[hidden] { display: none !important; }
+      .tnav-c { display: flex; gap: 6px; margin: 0 -9px 0 auto; } .tnav-c a { justify-content: center; width: 40px; } .tnav-c img { width: 22px; height: 22px; object-fit: contain; }
+      .tnav-c.some a:not(.on) { opacity: .5; }
+    }
+    @media (min-width: 768px) and (hover: hover) { .tnav a:hover { color: #fff; } .tnav-c.some a:not(.on):hover { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .pv .mnav-popup, .pv .mnav-popup.open { transform: none; transition: opacity 150ms, visibility 150ms; opacity: 0; } .pv .mnav-popup.open { opacity: 1; } .pv .mnav-popup-last.wait::before { animation: none; } }
   `;
   document.head.appendChild(style);
 
@@ -380,17 +448,55 @@
           style="--mnav-color: ${t.color};"
           data-id="${t.id}"
           ${t.active ? 'aria-current="page"' : ''}
-          aria-label="${t.label}"
+          aria-label="${drawnIn && t.pvLabel || t.label}"
         >
           ${t.active ? '<i class="mnav-ind" aria-hidden="true"></i>' : ''}<span class="mnav-icon">${t.icon}</span>
           ${t.href === null
             ? `<span class="mnav-lbl"><span class="mnav-label">${t.label}</span><svg class="mnav-caret" viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 5.5 4 3l2.5 2.5"/></svg></span>`
-            : `<span class="mnav-label">${t.label}</span>`}
+            : `<span class="mnav-label">${t.pvLabel ? `<span>${t.label}</span><span class="mnav-pv">${t.pvLabel}</span>` : t.label}</span>`}
         </${tag}>`;
     })
     .join('');
 
   document.body.appendChild(nav);
+
+  // ── DOM: the preview build's top bar (from 768px) ──────────────────────────
+  // The hub, the four pages and the consoles, one tap from every page; the breadcrumb only led to the hub
+  const isSeries = path.includes('/series'), isHome = tabs[0].active && !isSeries;
+  const ind = '<i class="mnav-ind" aria-hidden="true"></i>';
+  const link = (cls, href, on, inner, extra = '') => `<a class="${cls}${on ? ' on' : ''}" href="${href}"${on ? ' aria-current="page"' : ''}${extra}>${inner}${on ? ind : ''}</a>`;
+  const tnav = document.createElement('nav');
+  tnav.className = 'tnav';
+  tnav.setAttribute('aria-label', 'Main navigation');
+  tnav.innerHTML = `<a class="sp-brand" href="${BASE}/"><img src="${BASE}/assets/favicon.svg" alt="">Savepoint</a>`
+    + link('tnav-l', BASE + '/', isHome, 'Home')
+    + tabs.slice(2).map(t => link('tnav-l', t.href, t.active, t.pvLabel ?? t.label)).join('')
+    + link('tnav-l', BASE + '/series/', isSeries, 'Series', ' data-id="series"')
+    + '<span class="tnav-c"></span>';
+  document.body.prepend(tnav);
+  const ground = () => tnav.classList.toggle('solid', window.scrollY > 8);
+  window.addEventListener('scroll', ground, { passive: true });
+  ground();
+
+  // What the bar shows beside its fixed links, kept from the last page so it's there at once: the platforms, whether there are series
+  const kept = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+  const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } };
+  function drawConsoles(keys) {
+    const c = tnav.querySelector('.tnav-c'), list = keys.map(k => PLATFORM_META[k]).filter(Boolean).sort((a, b) => a.order - b.order);
+    c.innerHTML = list.map(p => link('', p.href, p.active, `<img src="${p.icon}" alt="">`, ` aria-label="${p.label}" title="${p.label}"`)).join('');
+    c.classList.toggle('some', list.some(p => p.active));
+  }
+  const drawSeries = (n) => { tnav.querySelector('[data-id="series"]').hidden = n === 0 && !isSeries; };
+  drawConsoles(kept('sp:platforms') ?? []);
+  drawSeries(kept('sp:series'));
+
+  // data/hub/nav.json (scripts/build-nav.js): the game played last on each platform, how many series there are
+  let navFile = null;
+  const loadNav = () => navFile ??= fetch(BASE + '/data/hub/nav.json').then(r => r.ok ? r.json() : Promise.reject())
+    .then(d => { keep('sp:series', d.series); drawSeries(d.series); return d; }).catch(() => null);
+  const pvOn = () => document.documentElement.classList.contains('pv');
+  if (preview() && window.matchMedia('(min-width: 768px)').matches) loadNav();
+  document.getElementById('preview-btn')?.addEventListener('click', loadNav);   // the hub's switch turns it on without a reload
 
   // ── DOM: profile popup + backdrop ─────────────────────────────────────────
   const backdrop = document.createElement('div');
@@ -418,6 +524,7 @@
 
   function openPopup() {
     popupOpen = true;
+    fillLast();
     placePopup();
     popup.classList.add('open');
     backdrop.classList.add('open');
@@ -434,6 +541,38 @@
   }
 
   backdrop.addEventListener('click', closePopup);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && popupOpen) { closePopup(); profileBtn?.focus(); } });
+
+  // The console rows' second line and art, asked for when a finger lands on the tab and drawn once
+  const ago = (t) => {
+    const m = Math.max(0, (Date.now() - t) / 60000), d = m / 1440;
+    return m < 60 ? `${Math.max(1, Math.floor(m))}m` : d < 1 ? `${Math.floor(m / 60)}h` : d < 7 ? `${Math.floor(d)}d` : d < 30 ? `${Math.floor(d / 7)}w` : d < 365 ? `${Math.floor(d / 30)}mo` : `${Math.floor(d / 365)}y`;
+  };
+  let filled = false;
+  async function fillLast() {
+    const rows = popup.querySelectorAll('.mnav-popup-item');
+    if (filled || !pvOn() || !rows.length) return;
+    filled = true;
+    const last = (await loadNav())?.last ?? {};
+    rows.forEach(row => {
+      const g = last[row.dataset.key], line = document.createElement('span');
+      line.className = 'mnav-popup-last';
+      if (g) { const b = document.createElement('b'), i = document.createElement('i'); b.textContent = g.title; i.textContent = ` · ${ago(g.at)} ago`; line.append(b, i); }
+      row.querySelector('.mnav-popup-last').replaceWith(line);
+      if (!g) return;
+      if (g.icon) { const ic = new Image(); ic.className = 'mnav-popup-ic'; ic.alt = ''; ic.onerror = () => ic.remove(); ic.src = g.icon; row.append(ic); }
+      // Each picture that fails gives way to the next
+      const box = row.querySelector('.mnav-popup-art'), img = new Image(), art = [...g.art];
+      img.alt = '';
+      if (g.focus) img.style.objectPosition = `${g.focus} 25%`; else img.style.objectPosition = '50% 25%';
+      box.classList.toggle('blur', !!g.icon);
+      img.onload = () => box.classList.add('ok');
+      img.onerror = () => { const next = art.shift(); if (next) img.src = next; else img.remove(); };
+      box.append(img);
+      img.onerror();
+    });
+  }
+  profileBtn?.addEventListener('pointerdown', () => { if (pvOn()) loadNav(); }, { passive: true });
 
   // Profile tab click
   if (profileBtn) {
@@ -462,8 +601,9 @@
   // Tapping the tab you're on scrolls the page back to the top instead of reloading it (as in phone apps).
   // Already at the top, it follows the link as before, which resets the page (drops ?view=, ?tab=).
   // Series sits under Home but isn't the hub: Home there still goes to the hub.
-  const activeLink = nav.querySelector('a.mnav-item.mnav-active');
-  if (activeLink && !(activeLink.dataset.id === 'home' && path.includes('/series'))) {
+  const activeLinks = [nav.querySelector('a.mnav-item.mnav-active'), tnav.querySelector('.tnav-l.on')];
+  for (const activeLink of activeLinks) {
+    if (!activeLink || (activeLink.dataset.id === 'home' && path.includes('/series'))) continue;
     activeLink.addEventListener('click', (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       if (window.scrollY < 4) return;
@@ -483,9 +623,11 @@
         if (!document.getElementById('page-title')) document.title = document.title.replace(/^[^·]+·/, `${cfg.username} ·`);
       }
       const platforms = cfg.platforms || {};
-      const visible = Object.entries(platforms)
-        .filter(([, v]) => v.visible)
-        .map(([key]) => PLATFORM_META[key])
+      const shown = Object.entries(platforms).filter(([, v]) => v.visible).map(([key]) => key);
+      keep('sp:platforms', shown);
+      drawConsoles(shown);
+      const visible = shown
+        .map(key => PLATFORM_META[key])
         .filter(Boolean); // skip unknown platforms
 
       popup.querySelector('.mnav-popup-sk')?.remove();
@@ -498,16 +640,20 @@
         const a = document.createElement('a');
         a.href = p.href;
         a.className = 'mnav-popup-item' + (p.active ? ' mnav-popup-active' : '');
-        if (p.active) a.style.setProperty('--item-color', p.color);
+        if (p.active) { a.style.setProperty('--item-color', p.color); a.setAttribute('aria-current', 'page'); popup.classList.add('on'); }
+        a.dataset.key = p.key;
+        a.style.setProperty('--order', p.order);
         a.innerHTML = `
+          <span class="mnav-popup-art" aria-hidden="true"></span>
           <span class="mnav-popup-icon">
             <img src="${p.icon}" alt="${p.short}" onerror="this.style.display='none'">
           </span>
-          <span class="mnav-popup-item-label">${p.label}</span>
+          <span class="mnav-popup-tx"><span class="mnav-popup-item-label">${p.label}</span><span class="mnav-popup-last wait"></span></span>
         `;
         a.addEventListener('click', closePopup);
         popup.appendChild(a);
       });
+      if (popupOpen) fillLast();   // opened before the platforms were known
       // One platform: the tab goes straight to it, so no menu caret
       if (visible.length > 1) profileBtn?.classList.add('mnav-menu');
     })
