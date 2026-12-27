@@ -20,7 +20,23 @@
         a.btn:hover { background: #8fd3ff; }
         @keyframes in { from { opacity: 0; transform: translateY(6px); } }
         @media (prefers-reduced-motion: reduce) { .card { animation: none; } }
+
+        /* The preview build's look (the app's own), while its switch is on; the card above is hidden then */
+        #pv { display: none; }
+        .pv, .pv body { background: #171a21; } .pv main { display: none; }
+        .pv #pv { position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; overflow: hidden; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; color: #c6d4df; }
+        #pv .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .16; filter: grayscale(.3); }
+        #pv .sh { position: absolute; inset: 0; background: linear-gradient(0deg, #171a21 8%, rgba(23,26,33,.86) 40%, rgba(23,26,33,.3)); }
+        #pv .in { position: relative; display: flex; flex-direction: column; justify-content: center; flex: 1; width: 100%; max-width: 560px; margin: 0 auto; padding: 40px 16px; box-sizing: border-box; animation: pv-in 240ms ease-out; } @keyframes pv-in { from { opacity: 0; } }
+        #pv svg { width: 98px; height: 147px; margin-bottom: 22px; } #pv b { font: 700 92px/.9 Oxanium, 'Segoe UI', Arial, sans-serif; color: #fff; }
+        #pv h1 { letter-spacing: 0; text-transform: none; margin: 12px 0 0; font-size: 24px; line-height: 30px; font-weight: 700; color: #fff; } #pv p { margin: 8px 0 24px; font-size: 14.5px; line-height: 21px; color: #aab4bd; }
+        #pv nav { display: flex; gap: 10px; } #pv nav a { display: flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 2px; border: 1px solid #2a475e; background: #1b2838; font-size: 14px; font-weight: 600; color: #c6d4df; text-decoration: none; transition: transform 120ms; } #pv nav a:first-child { border-color: #66c0f4; background: #66c0f4; color: #101214; } #pv nav a:active { transform: scale(.97); } #pv nav a:focus-visible { outline: 2px solid #66c0f4; outline-offset: 3px; }
+        @media (min-width: 768px) { #pv .in { max-width: 640px; } #pv b { font-size: 128px; } #pv h1 { font-size: 30px; line-height: 36px; } }
     </style>
+    <script>
+        // The Preview switch of the app (gh:profPreview): on before the first paint, so the other look never shows
+        try { if (localStorage.getItem('gh:profPreview') === '1') { document.documentElement.classList.add('pv'); document.querySelector('meta[name=theme-color]').content = '#171a21'; } } catch { /* private mode */ }
+    </script>
 </head>
 <body>
     <main>
@@ -32,5 +48,22 @@
             <a class="btn" href="__BASE__">Back to the hub</a>
         </div>
     </main>
+    <div id="pv">
+        <img class="bg" alt="" data-src="__BASE__assets/art-fallback.webp"><div class="sh"></div>
+        <div class="in">
+            <svg viewBox="26 10 48 72" aria-hidden="true"><path fill="#f5d27a" d="M50 12v18H37.6z"/><path fill="#e5b143" d="M50 12l12.4 18H50z"/><path fill="#8fd0f7" d="M34.2 35H50v20H34.7L28 44z"/><path fill="#66c0f4" d="M50 35h15.8L72 44l-6.7 11H50z"/><path fill="#6cc85e" d="M37.8 60H50v20z"/><path fill="#52b043" d="M50 60h12.2L50 80z"/></svg>
+            <b>404</b>
+            <h1>No save data here</h1>
+            <p>This page doesn't exist in Savepoint. It may have moved, or the link is wrong.</p>
+            <nav aria-label="Go to"><a href="__BASE__">Savepoint</a></nav>
+        </div>
+    </div>
+    <script>
+        // The app's font and bottom bar, only for that look
+        if (document.documentElement.classList.contains('pv')) {
+            const bg = document.querySelector('#pv .bg'), nav = document.createElement('script');
+            bg.src = bg.dataset.src; nav.src = '__BASE__assets/mobile-nav.js'; document.body.append(nav);
+        }
+    </script>
 </body>
 </html>

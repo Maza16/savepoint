@@ -182,7 +182,7 @@ export function GameSheet({ g: hint, backLabel, onBack, onClose, profileLink = t
             !g.want && !g.missing && info && h(ShareButton, { p: g.p, id: g.id }),
             onBack && h('button', { onClick: onBack, className: 'sheet-back', 'aria-label': `Back to ${backLabel}` }, h(ChevronLeft, { size: 14 }), backLabel),
             h(SheetHead, {
-                dragRef, back: !!onBack,
+                dragRef, back: !!onBack, pv: { p: hint.p, id: hint.id, name: g.title, icon: g.icon },
                 art: art.src && h('div', { className: 'art-bg art-sheet' }, h('img', { src: art.src, alt: '', ref: art.ref, onLoad: art.onLoad, onError: art.onError,
                     className: `${g.p === 'ra' && !g.wide ? 'px' : ''} ${art.src === g.icon && art.src !== g.artFallback ? 'art-icon' : ''} ${art.loaded ? 'loaded' : ''}` })),
                 cover: h(Cover, { g }),

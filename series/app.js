@@ -193,7 +193,7 @@ const SeriesSheet = ({ c: series, onClose, onOpenGame, onScope }) => {
                 <button onClick={close} className="sheet-close" aria-label="Close"><X size={15} /></button>
                 {/* Share cards of the series, or of the sub-series picked (assets/share-series.js); only once something is started */}
                 {c.started + c.beaten + c.done > 0 && <ShareButton spec={{ kind: 'series', id: series.id, sub: sub != null ? series.subs[sub].groupId : undefined }} />}
-                <SheetHead dragRef={dragRef}
+                <SheetHead dragRef={dragRef} pv={{ games: [...c.games].sort((a, b) => !!b.unlocked - !!a.unlocked || (b.lastMs ?? 0) - (a.lastMs ?? 0)).map(g => ({ p: g.p, id: g.id, name: g.title, icon: g.square ?? g.icon })) }}
                     art={art.src && <div className="art-bg art-sheet"><img src={art.src} alt="" ref={art.ref} onLoad={art.onLoad} onError={art.onError} className={`${c.cover?.p === 'ra' && !c.cover?.wide ? 'px' : ''} ${art.src === c.cover?.icon && c.cover?.p !== 'steam' ? 'art-icon' : ''} ${art.loaded ? 'loaded' : ''}`} /></div>}
                     cover={<Cover g={c.cover} cls={c.cover?.p === 'steam' ? 'relative w-32 h-16 rounded-[2px] border border-[#101214] object-cover shrink-0 shadow-[0_6px_18px_rgba(0,0,0,0.55)]' : 'relative w-16 h-16 rounded-[3px] border-2 border-white/20 object-cover shrink-0 shadow-[0_6px_18px_rgba(0,0,0,0.55)]'} />}
                     title={c.name}

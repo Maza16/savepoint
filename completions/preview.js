@@ -1,11 +1,13 @@
-// The Completions page's next design, shown while the header's Preview build switch is on (see CLAUDE.md here)
+// The Completions page's preview build, shown while the Preview switch is on (gh:profPreview, one for the whole app; see CLAUDE.md here).
+// The header, the phone's stage and the logos come from ../assets/preview-kit.js (styles in preview.css), the rest is in index.html
 import React, { useState, useMemo, useEffect, useLayoutEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Star, Gem, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Flame, Feather, Check, Plus, Medal, Clock, Share2, Trophy, FlaskConical } from 'lucide-react';
+import { Star, Gem, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Flame, Feather, Check, Plus, Medal, Clock, Share2 } from 'lucide-react';
 import { TZ, fmtDate, yearOf, keyToDate, dayKey, toMs, splitByDay } from '../assets/time.js';
 import { raIcon } from '../assets/ra-icon.js';
 import { gameProps, openGame } from '../assets/game-sheet.js';
 import { Roll } from '../assets/roll.js';
+import { TitleHead, NoStage, Stage as KitStage, pvGame, logoOf, useAsync } from '../assets/preview-kit.js';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -247,14 +249,6 @@ const Img = ({ src, cls = '', none = null, eager, onReady }) => {
     return <img key={list[k]} src={list[k]} alt="" loading={eager ? 'eager' : 'lazy'} className={`img-in ${cls}`} ref={fadeIn.ref}
         onLoad={e => { fadeIn.onLoad(e); e.currentTarget.classList.toggle('wd', e.currentTarget.naturalWidth > e.currentTarget.naturalHeight * 1.5); onReady?.(e); }} onError={() => setK(n => n + 1)} />;
 };
-// Blurred behind the page header: the latest finish's wide art
-const HeadArt = ({ item }) => {
-    const src = !item ? [] : item.platform === 'steam' ? [steamArt(item, 'library_hero.jpg'), item.artUrl] : [item.wideArt, item.artUrl].filter(Boolean);
-    const [k, setK] = useState(0), [ok, setOk] = useState(false), key = src.join();
-    useEffect(() => { setK(0); setOk(false); }, [key]);
-    return <div className="art-bg art-header">{src[k] && <img key={src[k]} src={src[k]} alt="" className={ok ? 'loaded' : ''} onLoad={() => setOk(true)} onError={() => setK(n => n + 1)} />}</div>;
-};
-
 // Lying down: the store banner (Steam, RA with a picked one, Xbox's wide art); an RA game without one shows its icon on its own
 // blurred screenshot
 const Banner = ({ item }) => {
@@ -372,8 +366,16 @@ const StageArt = ({ item }) => {
 };
 
 const stageName = item => nameOf(item).replace(/[®™©]/g, '').replace(/\s+(for|-|–)\s+Xbox.*$/i, '').trim();
+// The game in the shape the kit's stage reads (its own file: moved art and logo addresses)
+const useGame = item => useAsync(item ? keyOf(item) : null, async () => ({ ...await pvGame(item.platform, item.gameId, { name: item.gameName, icon: item.iconUrl }), name: stageName(item) }));
+// A Steam game's own logo; its name when it has none, or when the logo takes longer than a second
+const Title = ({ item }) => {
+    const steam = item.platform === 'steam', g = useGame(steam ? item : null), logo = useAsync(g ? keyOf(item) : null, () => logoOf(g)), name = stageName(item), [late, setLate] = useState(false);
+    useEffect(() => { const t = setTimeout(() => setLate(true), 1000); return () => clearTimeout(t); }, []);
+    return <div className="stg-h">{logo ? <img src={logo.src} alt={name} className="cp-logo anim-fade" /> : (!steam || logo === null || late) && <h2 className={name.length > 34 ? 'long' : ''}>{name}</h2>}</div>;
+};
 const StageInfo = ({ item, rare }) => {
-    const top = isComplete(item), f = factOf(item, rare), name = stageName(item), xb = item.platform === 'xbox';
+    const top = isComplete(item), f = factOf(item, rare), xb = item.platform === 'xbox';
     const facts = [
         item.playtime > 0 && [formatPlaytime(item.playtime), 'Played'],
         top && item.total != null && [item.total, 'Achievements'],
@@ -384,7 +386,7 @@ const StageInfo = ({ item, rare }) => {
     return <div className="stg-m">
         <p className={`stg-k ${top ? 'top' : ''}`}>{top ? <Star size={14} fill="currentColor" /> : <Medal size={15} />}{top ? STATUS_LABEL[item.type] : 'Beaten'}
             {item.platform === 'ra' && item.hardcore && <Flame size={14} color="#ff6b6b" aria-label="Hardcore" />}<i>{fmtDate(item.completedAt, { day: 'numeric', month: 'long', year: 'numeric' })}</i></p>
-        <h2 className={name.length > 34 ? 'long' : ''}>{name}</h2>
+        <Title item={item} />
         {(item.subsetName || item.tags?.length > 0) && <p className="stg-s">{item.subsetName}<TildeTags tags={item.tags ?? []} /></p>}
         <div className="stg-f">{facts.map(([v, l]) => <span key={l}><b>{v}</b>{l}</span>)}</div>
         {f ? <div className={`stg-a ${top ? 'anim-fade' : ''}`}>{f.icon && <img src={f.icon} alt="" />}<span><small>{f.k}</small><b>{f.n}</b></span>
@@ -433,18 +435,18 @@ const StageRow = ({ items, item, pick }) => {
 };
 // A year's finished games as a small bar, gold over silver, against the busiest year
 const YearBar = ({ items, max }) => { const d = items.filter(isComplete).length; return <span className="yb"><i className="s" style={{ height: (items.length - d) / max * 26 }} /><i className="g" style={{ height: d / max * 26 }} /></span>; };
-const Stage = ({ years, rare, ask, logged, onShare }) => {
+const Stage = ({ years, rare, ask, logged, onShare, chips }) => {
     const [y, setY] = useState(null), [k, setK] = useState(null);
     const cur = years.find(a => a.year === y) ?? years[0], item = cur.items.find(i => keyOf(i) === k) ?? cur.items[0];
     const max = Math.max(...years.map(a => a.items.length));
     useEffect(() => { ask([item]); }, [item]);
     return <div className="stg"><StageArt item={item} />
-        <div className="stg-in">
+        <div className="stg-in">{chips}
             <StageInfo key={keyOf(item)} item={item} rare={rare(item)} />
             <div className="stg-y"><nav aria-label="Years">{years.map(a => <button key={a.year} className={a.year === cur.year ? 'on' : ''} aria-pressed={a.year === cur.year} onClick={() => { setY(a.year); setK(null); }}><YearBar items={a.items} max={max} /><b>{a.year}</b>{a.year === cur.year && <Counts items={a.items} />}</button>)}</nav>
                 <YearHours logged={logged} year={cur.year} items={cur.items} />
                 <button className="share-btn" aria-label={`Share ${cur.year}`} title={`Share ${cur.year}`} onClick={() => onShare(+cur.year)}><Share2 size={14} /></button></div>
-            <StageRow key={cur.year} items={cur.items} item={item} pick={i => setK(keyOf(i))} />
+            <StageRow key={`${cur.year}-${cur.items.length}`} items={cur.items} item={item} pick={i => setK(keyOf(i))} />
         </div></div>;
 };
 
@@ -466,6 +468,8 @@ const Frame = ({ item, rare, onOpen }) => <button className="press frame" onClic
     <span className="fx"><Name item={item} /><span className="ln"><Tier item={item} /><Played item={item} /><Ach item={item} rare={rare} /></span></span></span></button>;
 const Beat = ({ item, onOpen }) => <button className="press beat" onClick={onOpen} aria-expanded="false"><Case item={item} />
     <span className="tx"><Name item={item} /><span className="ln"><Tier item={item} /><Played item={item} /></span><Ach item={item} /></span></button>;
+// The newest finish's own place on the spine: its art already opens the page, so just its words
+const Slim = ({ item, onOpen }) => <button className="press beat slim" onClick={onOpen} aria-expanded="false"><span className="tx"><Name item={item} /><span className="ln"><Tier item={item} /><Played item={item} /></span></span></button>;
 const Panel = ({ item, rare, onFold }) => <div className="pan"><div className="stg-bg" aria-hidden="true"><ArtLayer item={item} flat onReady={() => {}} /></div>
     <button className="pan-x" onClick={onFold} aria-expanded="true" aria-label={`Fold ${nameOf(item)}`}><ChevronUp size={18} /></button><StageInfo item={item} rare={rare} /></div>;
 
@@ -480,15 +484,16 @@ const Ruler = ({ years, on, go }) => {
 };
 // One open year: drawn once to measure the cards (names wrap, so heights differ), then each placed in date order. Beaten games
 // alternate sides within a run, whatever is open, so opening one never moves its neighbours across the spine
-const Sides = ({ items, side, rare, big, onBig }) => {
+const Sides = ({ items, side, rare, big, onBig, first }) => {
     const box = useRef(null), [pos, setPos] = useState(null);
-    const lefts = useMemo(() => { let n = 0; return items.map(i => (isComplete(i) ? (n = 0, true) : n++ % 2 === 0)); }, [items]);
+    const slim = i => first && i === items[0], lies = i => isComplete(i) && !slim(i);
+    const lefts = useMemo(() => { let n = 0; return items.map(i => (lies(i) ? (n = 0, true) : n++ % 2 === 0)); }, [items]);
     const key = items.map(i => rare(i)?.n ?? '').join();
     useLayoutEffect(() => {
         let l = 0, r = 0, last = -NODE - 8;
         const at = [...box.current.children].map((el, k) => {
             const h = el.lastElementChild.offsetHeight, open = keyOf(items[k]) === big;
-            if (open || isComplete(items[k])) { const y = Math.max(last + NODE + 10, l, r); l = r = y + (open ? 19 : 26) + h + 18; last = y; return y; }
+            if (open || lies(items[k])) { const y = Math.max(last + NODE + 10, l, r); l = r = y + (open ? 19 : 26) + h + 18; last = y; return y; }
             const y = Math.max(last + NODE + 8, lefts[k] ? l : r);
             if (lefts[k]) l = y + h + 16; else r = y + h + 16;
             return last = y;
@@ -496,11 +501,11 @@ const Sides = ({ items, side, rare, big, onBig }) => {
         setPos({ at, h: Math.max(l, r, last + NODE + 22) });
     }, [items, side, big, key]);
     return <div className="sides" ref={box} style={{ height: pos?.h, visibility: pos ? undefined : 'hidden' }}>{items.map((item, k) => {
-        const id = keyOf(item), top = isComplete(item), open = id === big;
-        return <div key={id} data-g={id} className={`ti ${open ? 'open' : top ? 'wide' : lefts[k] ? 'l' : 'r'} ${top ? 'top' : ''}`} style={{ top: pos?.at[k] ?? 0 }}>
-            <span className="node"><b>{fmtDate(item.completedAt, { day: 'numeric' })}</b><small>{fmtDate(item.completedAt, { month: 'short' }).slice(0, 3)}</small></span>{!open && !top && <i className="arm" />}
-            <div className="body" style={{ width: open || top ? undefined : side }}>{open ? <Panel item={item} rare={rare(item)} onFold={e => onBig(id, false, e)} />
-                : top ? <Frame item={item} rare={rare(item)} onOpen={e => onBig(id, true, e)} /> : <Beat item={item} onOpen={e => onBig(id, true, e)} />}</div></div>;
+        const id = keyOf(item), top = isComplete(item), wide = lies(item), open = id === big;
+        return <div key={id} data-g={id} className={`ti ${open ? 'open' : wide ? 'wide' : lefts[k] ? 'l' : 'r'} ${top ? 'top' : ''}`} style={{ top: pos?.at[k] ?? 0 }}>
+            <span className="node"><b>{fmtDate(item.completedAt, { day: 'numeric' })}</b><small>{fmtDate(item.completedAt, { month: 'short' }).slice(0, 3)}</small></span>{!open && !wide && <i className="arm" />}
+            <div className="body" style={{ width: open || wide ? undefined : side }}>{open ? <Panel item={item} rare={rare(item)} onFold={e => onBig(id, false, e)} />
+                : slim(item) ? <Slim item={item} onOpen={e => onBig(id, true, e)} /> : top ? <Frame item={item} rare={rare(item)} onOpen={e => onBig(id, true, e)} /> : <Beat item={item} onOpen={e => onBig(id, true, e)} />}</div></div>;
     })}</div>;
 };
 // A closed year's covers beside its number: up to four, then +N
@@ -510,11 +515,11 @@ const Timeline = ({ years, open, setOpen, rare, ask, logged, onShare }) => {
     const [ref, W] = useWidth(), side = Math.floor(Math.min(320, (W - GUTTER) / 2));
     const [on, setOn] = useState(years[0].year), want = useRef(null), tapped = useRef(new Set());
     useEffect(() => { ask(years.filter(y => open.has(y.year)).flatMap(y => y.items)); }, [years, open]);
-    // The game open as the big panel: the newest at first. An opened one glides up to sit right under the years bar; a folded one
+    // The game open as the big panel: none at first (the page opens on the newest one). An opened one glides up to sit right under the years bar; a folded one
     // stays where it is. The page jumps to its new place at once and every part in sight glides there from its old one
-    const [big, setBig] = useState(() => keyOf(years[0].items[0]));
+    const [big, setBig] = useState(null);
     const onBig = (id, to, e) => {
-        const parts = () => [...document.querySelectorAll('.ahead, .frow, .ruler, .ti, .yr, .stop, .gap, .end, .spine .yh')], top = e => e.getBoundingClientRect().top;
+        const parts = () => [...document.querySelectorAll('.cp-stage, .cp-nums, .frow, .ruler, .ti, .yr, .stop, .gap, .end, .spine .yh')], top = e => e.getBoundingClientRect().top;
         const from = new Map(parts().map(e => [e, top(e)])), me = ref.current.querySelector(`[data-g="${id}"]`), at = top(me);
         setBig(to ? id : null);
         if (to) want.current = years.find(y => y.items.some(i => keyOf(i) === id)).year;   // lit even where the page ends too soon to bring it up
@@ -560,22 +565,33 @@ const Timeline = ({ years, open, setOpen, rare, ask, logged, onShare }) => {
                             <span className="s">{rest.length > 0 && <><Medal size={13} />{rest.length} beaten</>}</span>
                             <button className="yr-s" onClick={() => onShare(+year)} aria-label={`Share ${year}`}><Share2 size={14} /></button></div>
                         <YearHours logged={logged} year={year} items={items} />
-                        <Sides items={items} side={side} rare={rare} big={big} onBig={onBig} /></div>}
+                        <Sides items={items} side={side} rare={rare} big={big} onBig={onBig} first={k === 0} /></div>}
             </section>;
         })}<div className="end">First finish</div></div></>;
 };
 
 // ── Loading ───────────────────────────────────────────────────────────────────
 
-const StageSkeleton = () => <div className="stg" aria-busy="true"><div className="stg-in">
-    <div className="stg-m"><div className="shimmer h-[14px] w-48" /><div className="shimmer h-[42px] w-96 mt-3 mb-[22px]" /><div className="flex gap-7">{[60, 74, 90].map(w => <div key={w} className="shimmer h-[42px]" style={{ width: w }} />)}</div>
+// The phone's stage: the newest finish, its achievement as a line of its own
+const Opening = ({ item, rare }) => {
+    const g = useGame(item), top = isComplete(item), f = factOf(item, rare), open = () => openGame({ p: item.platform, id: String(item.gameId), title: item.gameName, icon: item.iconUrl });
+    if (!g) return <NoStage big size={SIZE} />;
+    return <KitStage g={g} big size={SIZE} open={open} kicker={<span className={`cmp-k ${top ? 'top' : ''}`}>{top ? <Star size={13} fill="currentColor" /> : <Medal size={14} />}{top ? STATUS_LABEL[item.type] : 'Beaten'}<i>{fmtDate(item.completedAt, { day: 'numeric', month: 'long', year: 'numeric' })}</i></span>}
+        facts={[item.playtime > 0 && [formatPlaytime(item.playtime), 'Played'], g.n > 0 && [top || !g.e ? g.n : <>{g.e}<i> / {g.n}</i></>, 'Achievements'], item.platform === 'xbox' && item.gamerscore > 0 && [item.gamerscore.toLocaleString('en-US'), 'Gamerscore'], item.console && [item.console, 'Console']]}
+        foot={<button className="cmp-f" onClick={open}>{f ? <>{f.icon && <img src={f.icon} alt="" className="anim-fade" />}<span className="anim-fade"><small>{f.k}</small><b>{f.n}</b></span>{f.r != null && <em style={{ color: rarityColor(f.r) }}>{f.r}%</em>}</>
+            : top && rare === undefined ? <><span className="shimmer h-[44px] w-[44px]" /><span><span className="shimmer block h-[12px] w-24" /><span className="shimmer block h-[15px] w-40 mt-1" /></span></> : null}</button>} />;
+};
+const SIZE = [470, 500];
+
+const StageSkeleton = ({ chips }) => <div className="stg" aria-busy="true"><div className="stg-in">{chips}
+    <div className="stg-m"><div className="shimmer h-[14px] w-48" /><div className="shimmer h-[84px] w-80 mt-5 mb-[22px]" /><div className="flex gap-7">{[60, 74, 90].map(w => <div key={w} className="shimmer h-[42px]" style={{ width: w }} />)}</div>
         <div className="shimmer h-[62px] w-72 mt-5" /><div className="shimmer h-[38px] w-36 mt-[18px]" /></div>
     <div className="stg-y"><div className="flex gap-3">{[...Array(6)].map((_, i) => <div key={i} className="shimmer h-[22px] w-14" />)}</div></div>
     <div className="stg-w"><div className="flex gap-[10px] overflow-hidden">{[1, 0, 0, 1, 0, 1].map((w, i) => <div key={i} className="shimmer shrink-0 h-[150px]" style={{ width: w ? 321 : 100 }} />)}</div></div>
 </div></div>;
 const TimelineSkeleton = () => <div aria-busy="true"><div className="shimmer h-[56px]" /><div className="spine">
     <div className="yr"><span className="g"><span className="shimmer h-[14px] w-20" /></span><h2><span className="shimmer block h-[40px] w-24" /></h2><span className="s"><span className="shimmer h-[14px] w-16" /></span></div>
-    <div className="sides" style={{ height: 960 }}>{[['open', 0, 404], ['l', 445, 110], ['r', 491, 110], ['wide', 617, 180], ['l', 841, 110]].map(([c, y, h], i) => <div key={i} className={`ti ${c}`} style={{ top: y }}>
+    <div className="sides" style={{ height: 960 }}>{[['l', 0, 60], ['r', 46, 110], ['wide', 180, 180], ['l', 404, 110], ['r', 450, 110]].map(([c, y, h], i) => <div key={i} className={`ti ${c}`} style={{ top: y }}>
         <span className="node shimmer" /><div className="body" style={{ width: c.length < 2 ? 'calc(50% - 29px)' : undefined }}><div className="shimmer" style={{ height: h }} /></div></div>)}</div></div></div>;
 
 // Rarest achievement of completed games that don't carry it yet: Steam / Xbox from the game's
@@ -719,6 +735,48 @@ const App = () => {
     }, [completions, loading, platform, rarest, logged]);
     const openShareFor = year => shareShelf && import('../assets/share.js').then(m => m.openShare({ kind: 'recap', recap: shareShelf, year }));
 
+    // The three totals: in the header on desktop, over the chips below it
+    const totals = <div className="cp-nums" title={`Dates are in your timezone (${TZ})`}>
+        {[['Finished', completions.length, '#fff'], ['Completed', completions.filter(isComplete).length, '#e5b143'], ['Beaten', completions.filter(c => !isComplete(c)).length, '#b8c4ce']].map(([l, v, c]) => (
+            <div key={l}>{loading ? <span className="shimmer block h-[22px] w-10" /> : <b className="anim-fade" style={{ color: c }}><Roll id={`cmp:${l}`} value={v} /></b>}<small>{l}</small></div>
+        ))}
+    </div>;
+    // Filters: platform, then what to include; one row that scrolls sideways (styles in assets/ui.css)
+    const chips = (
+        <div className="frow" role="group" aria-label="Filter completions">
+            {[
+                { value: 'all',   label: 'All'   },
+                { value: 'ra',    label: 'RA'    },
+                { value: 'steam', label: 'Steam' },
+                { value: 'xbox',  label: 'Xbox'  },
+            ].map(opt => (
+                <button key={opt.value} onClick={() => setPlatform(opt.value)} aria-pressed={platform === opt.value}
+                    className={`fchip ${platform === opt.value ? 'on' : ''}`}>{opt.label}{!loading && <span className="n">{platformCounts[opt.value]}</span>}</button>
+            ))}
+            <span className="fsep" />
+            <button onClick={() => setShowBeaten(v => !v)} aria-pressed={showBeaten} title="Include beaten games"
+                className={`fchip ${showBeaten ? 'on' : ''}`}>
+                {showBeaten ? <Check size={12} /> : <Plus size={12} />}Beaten
+            </button>
+            {[['Hack', 'Hacks'], ['Homebrew', 'Homebrew'], ['Prototype', 'Prototypes']].map(([tag, label]) => {
+                const shown = !hiddenTags.has(tag);
+                return (
+                    <button key={tag} aria-pressed={shown} title={`Include ${label.toLowerCase()}`}
+                        onClick={() => setHiddenTags(prev => {
+                            const next = new Set(prev);
+                            next.has(tag) ? next.delete(tag) : next.add(tag);
+                            return next;
+                        })}
+                        className={`fchip ${shown ? 'on' : ''}`}>
+                        {shown ? <Check size={12} /> : <Plus size={12} />}{label}
+                    </button>
+                );
+            })}
+        </div>
+    );
+    const newest = completions[0];
+    useEffect(() => { if (newest && !wide) ask([newest]); }, [newest, wide]);
+
     return (
         <div className="bg-[#171a21] text-[#c6d4df] min-h-screen flex flex-col font-sans selection:bg-[#66c0f4] selection:text-[#171a21]">
 
@@ -731,71 +789,22 @@ const App = () => {
                 <span className="text-[#c6d4df]">Completions</span>
             </div>
 
-            {/* Header: the latest finish's art behind the title and the totals (.ahead in assets/ui.css) */}
-            <header className="ahead cmp-head">
-                <HeadArt item={loading ? null : pool[0]} />
-                <div className="ahead-in">
-                    <div className="ahead-row">
-                        <h1><Trophy size={20} className="text-[#e5b143]" /> Completions</h1>
-                        {!loading && <button className="share-btn bld anim-fade" role="switch" aria-checked="true" title="Preview build is on: back to the current design" onClick={() => window.cmpSwitch()}><FlaskConical size={14} />Preview</button>}
-                        {shareShelf && <button className="share-btn anim-fade" aria-label="Share these games" title="Share these games" onClick={() => openShareFor(null)}><Share2 size={14} /></button>}
-                    </div>
-                    <div className="tots" title={`Dates are in your timezone (${TZ})`}>
-                        {[['Finished', completions.length, '#fff'], ['Completed', completions.filter(isComplete).length, '#e5b143'], ['Beaten', completions.filter(c => !isComplete(c)).length, '#b8c4ce']].map(([l, v, c]) => (
-                            <span key={l}>{loading ? <span className="h-[22px] w-10 rounded-[2px] bg-[#2a475e]" /> : <b className="anim-fade" style={{ color: c }}><Roll id={`cmp:${l}`} value={v} /></b>}<small>{l}</small></span>
-                        ))}
-                    </div>
-                </div>
-            </header>
-
-            <main className="w-full max-w-[79rem] mx-auto px-4 md:px-8 pt-4 pb-6 lg:pb-0 flex-1">
-
-                {/* Filters: platform, then what to include; one row that scrolls sideways (styles in assets/ui.css) */}
-                <div className="frow mb-3" role="group" aria-label="Filter completions">
-                    {[
-                        { value: 'all',   label: 'All'   },
-                        { value: 'ra',    label: 'RA'    },
-                        { value: 'steam', label: 'Steam' },
-                        { value: 'xbox',  label: 'Xbox'  },
-                    ].map(opt => (
-                        <button key={opt.value} onClick={() => setPlatform(opt.value)} aria-pressed={platform === opt.value}
-                            className={`fchip ${platform === opt.value ? 'on' : ''}`}>{opt.label}{!loading && <span className="n">{platformCounts[opt.value]}</span>}</button>
-                    ))}
-                    <span className="fsep" />
-                    <button onClick={() => setShowBeaten(v => !v)} aria-pressed={showBeaten} title="Include beaten games"
-                        className={`fchip ${showBeaten ? 'on' : ''}`}>
-                        {showBeaten ? <Check size={12} /> : <Plus size={12} />}Beaten
-                    </button>
-                    {[['Hack', 'Hacks'], ['Homebrew', 'Homebrew'], ['Prototype', 'Prototypes']].map(([tag, label]) => {
-                        const shown = !hiddenTags.has(tag);
-                        return (
-                            <button key={tag} aria-pressed={shown} title={`Include ${label.toLowerCase()}`}
-                                onClick={() => setHiddenTags(prev => {
-                                    const next = new Set(prev);
-                                    next.has(tag) ? next.delete(tag) : next.add(tag);
-                                    return next;
-                                })}
-                                className={`fchip ${shown ? 'on' : ''}`}>
-                                {shown ? <Check size={12} /> : <Plus size={12} />}{label}
-                            </button>
-                        );
-                    })}
-                </div>
-
-                {/* Content */}
-                {loading ? (
-                    wide ? <StageSkeleton /> : <TimelineSkeleton />
-                ) : completions.length === 0 ? (
-                    <div className="text-center py-16 text-[#546270] text-[11px] anim-fade">No completions found.</div>
-                ) : (
-                    // Fades in over the skeleton, and again when a filter changes the list.
-                    <div key={`${platform}-${showBeaten}-${[...hiddenTags].sort().join(',')}`} className="anim-in">
-                        {wide
-                            ? <Stage years={years} rare={rare} ask={ask} logged={logged} onShare={openShareFor} />
-                            : <Timeline years={years} open={open} setOpen={saveOpen} rare={rare} ask={ask} logged={logged} onShare={openShareFor} />}
-                    </div>
-                )}
-            </main>
+            <div className="cp notabs">
+                <TitleHead t="Completions" onSwitch={() => window.cmpSwitch()}>
+                    {wide && totals}
+                    {shareShelf && <button className="share-btn anim-fade" aria-label="Share these games" title="Share these games" onClick={() => openShareFor(null)}><Share2 size={14} /></button>}
+                </TitleHead>
+                <main className="cp-content">{wide
+                    ? loading ? <StageSkeleton chips={chips} /> : !newest ? <div className="stg none"><div className="stg-in">{chips}<p className="stg-none">No finished games here</p></div></div>
+                        : <Stage years={years} rare={rare} ask={ask} logged={logged} onShare={openShareFor} chips={chips} />
+                    : <>
+                        {loading ? <NoStage big size={SIZE} /> : newest ? <Opening key={keyOf(newest)} item={newest} rare={rare(newest)} /> : <NoStage size={[300, 300]} text="No finished games here" />}
+                        <div className="cp-body lib">{totals}{chips}
+                            {loading ? <TimelineSkeleton /> : newest && <div key={`${platform}-${showBeaten}-${[...hiddenTags].sort().join(',')}`} className="anim-fade">
+                                <Timeline years={years} open={open} setOpen={saveOpen} rare={rare} ask={ask} logged={logged} onShare={openShareFor} /></div>}
+                        </div></>}
+                </main>
+            </div>
 
             {/* Footer */}
             <footer className="bg-[#1b2838] border-t-2 border-[#2a475e] px-4 md:px-8 py-2.5 flex items-center gap-3 mt-auto">

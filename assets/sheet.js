@@ -241,6 +241,18 @@ export const statusPills = ({ done = 0, doneLabel = 'completed', beaten = 0, sta
   started > 0 && pill('started', started, `${started} in progress`),
 ].filter(Boolean);
 
+// The preview build's header (sheet-preview.js), downloaded only while the Preview switch (gh:profPreview) is on. Returns it, null for
+// the current header, or undefined while it loads (the outer element is there already: a drag listens on it)
+let pvHead = null;
+const previewOn = () => { try { return localStorage.getItem('gh:profPreview') === '1'; } catch { return false; } };
+const loadHead = () => import('./sheet-preview.js').then(m => { pvHead = m.SheetStage; });
+if (previewOn()) loadHead().catch(() => {});
+const usePreviewHead = pv => {
+  const [on] = useState(() => !!pv && previewOn()), [state, set] = useState(pvHead ? 'in' : 'wait');
+  useEffect(() => { if (on && !pvHead) loadHead().then(() => set('in'), () => set('failed')); }, []);
+  return !on || state === 'failed' ? null : pvHead ?? undefined;
+};
+
 // Under 1% (shown as 0%) nothing is lit: no fill nub, no tint edge
 const lit = bar => !!bar && Math.floor(bar.pct) > 0;
 const Fill = ({ bar }) => lit(bar) && h('i', { style: { width: `max(${Math.min(100, bar.pct)}%, 8px)`, '--c': bar.color } });
@@ -248,7 +260,9 @@ const Fill = ({ bar }) => lit(bar) && h('i', { style: { width: `max(${Math.min(1
 // more   [{ value, label, color? }]          a second row of small numbers in the card (sessions, average
 //                                             session, pace, days idle: moreStats() in sheet-extras.js),
 //                                             added once the sheet has opened, so it fades in after the slide
-export function SheetHead({ dragRef, back, art, cover, title, sub, meta = [], tags = [], stats = [], bar, steps, games, more = [] }) {
+// pv     { p, id, name?, icon? } | { games }  which game's art the preview build shows (sheet-preview.js)
+export function SheetHead({ dragRef, back, art, cover, title, sub, meta = [], tags = [], stats = [], bar, steps, games, more = [], pv }) {
+  const Stage = usePreviewHead(pv);
   // Values fade in only when they replace a shimmer; on a normal open they're simply there
   const hadPending = useRef(false);
   if (stats.some(st => st.value == null) || steps?.pending) hadPending.current = true;
@@ -256,6 +270,8 @@ export function SheetHead({ dragRef, back, art, cover, title, sub, meta = [], ta
   const metaLine = meta.filter(Boolean);
   const tagLine = tags.filter(Boolean);
   const hasSteps = steps && (steps.total > 0 || steps.pending);
+  if (Stage !== null) return h('div', { ref: dragRef, className: 'sheet-head sv' }, Stage && h(Stage, { pv, title, sub, meta: metaLine, tags: tagLine, stats, bar, more, fade,
+    meters: [hasSteps && h(Steps, { key: 's', steps, fade }), games?.items.length > 0 && h(Games, { key: 'g', games })] }));
   return h('div', { ref: dragRef, className: `sheet-head shd ${back ? 'has-back' : ''}` },
     art,
     h('span', { className: 'sheet-grab' }),

@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useMemo, useContext, createContext, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
-import { BarChart3, ChevronDown, Check, EyeOff, CalendarDays, Trophy, Gamepad2, LayoutDashboard, Clock, Share2, FlaskConical } from 'lucide-react';
-import { TabBar, useSwipeTabs, scrollToTabs } from '../assets/tabs.js';
+import { ChevronDown, Check, EyeOff, CalendarDays, Gamepad2, Share2 } from 'lucide-react';
+import { TabBar, useSwipeTabs } from '../assets/tabs.js';
 import { TZ, dayKey, todayKey, addDays, keyToDate, splitByDay, fmtDayKey } from '../assets/time.js';
 import { raIcon } from '../assets/ra-icon.js';
 import { gameProps } from '../assets/game-sheet.js';
 import { Roll } from '../assets/roll.js';
+import { TitleHead, Stage, NoStage, pvGame, useAsync, useStuck } from '../assets/preview-kit.js';
 import {
     RA_MEDIA, PLATFORMS, PLATFORM_COLOR, PLATFORM_LABEL, PLATFORM_SHORT, RARITY_TIERS, rarityTier, HEAT_RAMP,
     FARM_PER_HOUR, FARM_MIN_UNLOCKS, TILDE_TAG_COLORS, DAY_PARTS, DROPPED_MAX_MINUTES, DROPPED_IDLE_DAYS,
@@ -548,29 +549,40 @@ const squarify = (items, W, H) => {
     }
     return out;
 };
-// The biggest games as tiles (never so many that a name is cut to nothing), the others in one line under them
+// The biggest games as tiles (never so many that a name is cut to nothing), edge to edge under the header and the tabs: the areas
+// are true below them, and the top row's pictures run on up behind. The other games are a line under it (GamesRest)
+const TM_H = [370, 430];
+const tmCut = (items, desk) => { const tot = items.reduce((a, x) => a + x.v, 0) || 1; return Math.max(1, items.filter((x, i) => i < (desk ? 11 : 7) && x.v / tot >= (desk ? 0.025 : 0.045)).length); };
 const TreeMap = ({ items, format }) => {
-    const desk = useDesk(), W = desk ? 1200 : 418, H = desk ? 380 : 330;
-    const tot = items.reduce((a, x) => a + x.v, 0) || 1;
-    const n = Math.max(1, items.filter((x, i) => i < (desk ? 11 : 7) && x.v / tot >= (desk ? 0.025 : 0.045)).length);
-    const rest = items.slice(n), rv = rest.reduce((a, x) => a + x.v, 0);
+    const desk = useDesk(), H = TM_H[+desk], [W, setW] = useState(document.documentElement.clientWidth);
+    useEffect(() => { const f = () => setW(document.documentElement.clientWidth); f(); addEventListener('resize', f); return () => removeEventListener('resize', f); }, []);
     return (
-        <div>
-            <div className="tm" style={{ height: H }}>
-                {squarify(items.slice(0, n), W, H).map(t => (
-                    <a key={`${t.p}-${t.id}`} className={`tm-t ${t.w < 90 || t.h < 70 ? 's' : ''}`} {...open(t)}
-                        style={{ left: `${t.x / W * 100}%`, top: t.y, width: `calc(${t.w / W * 100}% - ${t.x + t.w > W - 1 ? 0 : 3}px)`, height: t.h - (t.y + t.h > H - 1 ? 0 : 3) }}>
-                        <Art g={t} wide={t.w / t.h > 1.15} whole={t.w / t.h < 2.1} /><span className="tm-n"><b>{format(t.v)}</b><em>{t.name}</em></span>
-                    </a>
-                ))}
-            </div>
-            {rest.length > 0 && <div className="tm-r">
-                <span><b>{format(rv)}</b><small>{plural(rest.length, 'more game')} · {Math.round(rv / tot * 100)}%</small></span>
-                <span className="tm-i">{rest.slice(0, desk ? 10 : 5).map(g => g.icon && <a key={`${g.p}-${g.id}`} aria-label={g.name} title={g.name} {...open(g)}><img src={g.icon} alt="" className={g.p === 'ra' ? 'px' : ''} /></a>)}</span>
-            </div>}
-        </div>
+        <section className="tm anim-fade" style={{ height: `calc(var(--top) + ${H}px)` }}>
+            {squarify(items.slice(0, tmCut(items, desk)), W, H).map(t => { const up = t.y < 1, h = t.h - (t.y + t.h > H - 1 ? 0 : 3); return (
+                <a key={`${t.p}-${t.id}`} className={`tm-t ${t.w < 90 || t.h < 70 ? 's' : ''} ${t.x < 1 ? 'l' : ''}`} {...open(t)}
+                    style={{ left: t.x, top: up ? 0 : `calc(var(--top) + ${t.y}px)`, width: t.w - (t.x + t.w > W - 1 ? 0 : 3), height: up ? `calc(var(--top) + ${h}px)` : h }}>
+                    <Art g={t} wide={t.w / t.h > 1.15} whole={t.w / t.h < 2.1 && !up} /><span className="tm-n"><b>{format(t.v)}</b><em>{t.name}</em></span>
+                </a>); })}
+        </section>
     );
 };
+const GamesRest = ({ items, format }) => {
+    const desk = useDesk(), rest = items.slice(tmCut(items, desk)), tot = items.reduce((a, x) => a + x.v, 0) || 1, rv = rest.reduce((a, x) => a + x.v, 0);
+    return rest.length > 0 && <div className="tm-r">
+        <span><b>{format(rv)}</b><small>{plural(rest.length, 'more game')} · {Math.round(rv / tot * 100)}%</small></span>
+        <span className="tm-i">{rest.slice(0, desk ? 10 : 5).map(g => g.icon && <a key={`${g.p}-${g.id}`} aria-label={g.name} title={g.name} {...open(g)}><img src={g.icon} alt="" className={g.p === 'ra' ? 'px' : ''} /></a>)}</span>
+    </div>;
+};
+// A tab's opening: one game's art behind the header and the tabs (the kit's stage), with what the tab has to say over it. The last
+// picture stays while the next game's file loads
+const Opening = ({ g, cls = '', swipe, children }) => {
+    const full = useAsync(g ? `${g.p}-${g.id}` : null, () => pvGame(g.p, g.id, { name: g.full, icon: g.icon })), last = useRef(null);
+    if (full) last.current = full;
+    return <Stage g={(g && (full ?? last.current)) || undefined} size={SIZE} swipe={swipe} cls={cls}><>{children}</></Stage>;
+};
+const SIZE = [430, 480];
+// "5h 37m" with small units
+const Big = ({ min }) => { const h = Math.floor(Math.round(min) / 60), m = Math.round(min) % 60; return <span className="cp-bn">{h > 0 && <>{h}<em>h</em> </>}{(m > 0 || !h) && <>{m}<em>m</em></>}</span>; };
 
 // Shades of play per hour, √ so one long evening doesn't dim the rest (as HEAT_RAMP, darker at the start)
 const HEAT = ['#1d2630', '#12324a', '#1a5275', '#2a7bba', '#66c0f4'];
@@ -653,16 +665,9 @@ const ClockWedge = ({ h, v, d, fill }) => {
     return <path d={d} fill={fill} className="outline-none hover:brightness-150 focus:brightness-150" {...tip} />;
 };
 
-const DayCard = ({ d }) => (
-    <div>
-        <h3 className="sh">Busiest day <i>{fmtDayKey(d.key)}</i></h3>
-        <div className="dayc"><Art g={d.top} wide />
-            <span className="dayc-t"><b>{fmtMinutes(d.minutes)}</b><em>{d.games.map(g => g.name).slice(0, 2).join(', ')}{d.games.length > 2 && ` +${d.games.length - 2} more`}</em></span>
-            <div className="dayc-l">{d.segs.map((s, i) => <i key={i} style={{ left: `${s.a / 14.4}%`, width: `${Math.max(0.6, (s.b - s.a) / 14.4)}%` }} />)}</div>
-        </div>
-        <div className="dayc-x">{['00', '06', '12', '18', '24'].map(x => <small key={x}>{x}</small>)}</div>
-    </div>
-);
+// The busiest day's sessions on a line from midnight to midnight
+const DayLine = ({ d }) => <span className="dayl"><span>{d.segs.map((s, i) => <i key={i} style={{ left: `${s.a / 14.4}%`, width: `${Math.max(0.6, (s.b - s.a) / 14.4)}%` }} />)}</span>
+    <span className="x">{['00', '06', '12', '18', '24'].map(x => <small key={x}>{x}</small>)}</span></span>;
 // Left-aligned bars with their count: session lengths, rarity tiers
 const CountBars = ({ rows }) => {
     const max = Math.max(...rows.map(r => r.n)) || 1;
@@ -712,19 +717,19 @@ const Skeleton = ({ tab }) => {
     if (tab === 'time') return (
         <div className="flex flex-col gap-5" aria-busy="true">
             <div><div className="hd"><S w={150} h={43} /><span className="ml-auto"><S w={124} h={32} /></span></div><S h={321} cls="lg:!h-[435px]" /></div>
-            <div className="trio"><div className="dial"><S w={156} h={156} r={999} /><div className="dial-f">{[0, 1, 2].map(i => <span key={i}><S w={64} h={22} /><S w={90} h={9} cls="mt-2" /></span>)}</div></div>
-                <div><SkTitle /><S h={150} /></div><div><SkTitle /><SkLines n={6} h={16} gap={7} /></div></div>
+            <div className="two"><div className="dial"><S w={156} h={156} r={999} /><div className="dial-f">{[0, 1, 2].map(i => <span key={i}><S w={64} h={22} /><S w={90} h={9} cls="mt-2" /></span>)}</div></div>
+                <div><SkTitle /><SkLines n={6} h={16} gap={7} /></div></div>
         </div>
     );
     if (tab === 'games') return (
         <div className="flex flex-col gap-5" aria-busy="true">
-            <div><div className="hd"><S w={150} h={27} /></div><S h={330} cls="lg:!h-[380px]" /><div className="tm-r"><S w={130} h={40} /><S w={224} h={40} /></div></div>
+            <div><div className="hd"><S w={150} h={27} /></div><div className="tm-r"><S w={130} h={40} /><S w={224} h={40} /></div></div>
             <div className="two"><div><SkTitle /><div className="rk">{[...Array(6)].map((_, i) => <S key={i} h={48} />)}</div></div><div><SkTitle /><div className="fr">{[...Array(6)].map((_, i) => <div key={i}><S h="auto" style={{ aspectRatio: '460/215' }} /><S w="70%" h={11} cls="mt-[11px]" /><S w="45%" h={11} cls="mt-[9px]" /></div>)}</div></div></div>
         </div>
     );
     if (tab === 'achievements') return (
         <div className="flex flex-col gap-5" aria-busy="true">
-            <div className="ach"><S h={136} cls="lg:!h-[190px]" /><div className="mini6">{[...Array(5)].map((_, i) => <div key={i} className="grid gap-2 justify-items-center"><S w={52} h={52} /><S w={40} h={12} /><S w="90%" h={20} /></div>)}</div></div>
+            <div><SkTitle /><div className="mini6">{[...Array(5)].map((_, i) => <div key={i} className="grid gap-2 justify-items-center"><S w={52} h={52} /><S w={40} h={12} /><S w="90%" h={20} /></div>)}</div></div>
             <div className="two"><div><SkTitle /><SkLines n={5} h={16} gap={7} /></div><div><SkTitle /><div className="dn">{[...Array(6)].map((_, i) => <S key={i} h="auto" style={{ aspectRatio: '460/260' }} />)}</div></div></div>
             <div className="two"><div><SkTitle /><SkLines n={3} h={40} /></div><div><SkTitle /><SkLines n={4} h={36} gap={6} /></div></div>
         </div>
@@ -732,12 +737,12 @@ const Skeleton = ({ tab }) => {
     return (
         <div className="flex flex-col gap-5" aria-busy="true">
             <div className="ov">
-                <div><div className="ov-n">{[0, 1].map(i => <div key={i} className="pt-[6px] pb-[12px] pr-4"><S w={120} h={38} /><S w={80} h={10} cls="mt-[9px]" /></div>)}</div>
-                    <div className="flex items-end gap-[5px] mt-[14px] h-[222px] lg:h-[294px]">{[40, 62, 30, 78, 55, 100, 70].map((h, i) => <S key={i} cls="flex-1" h={`${h}%`} />)}</div></div>
+                <div>
+                    <div className="flex items-end gap-[5px] h-[222px] lg:h-[294px]">{[40, 62, 30, 78, 55, 100, 70].map((h, i) => <S key={i} cls="flex-1" h={`${h}%`} />)}</div></div>
                 <div className="chp"><S h={42} r={0} />{[0, 1, 2, 3].map(i => <div key={i} className="chp-g"><S w={84} h={39} /><div className="flex-1"><S w="60%" h={12} /><S h={3} cls="mt-[9px]" /></div></div>)}</div>
             </div>
             <SkStrip />
-            <div className="rec">{[0, 1, 2, 3, 4].map(i => <S key={i} h={i ? 132 : 168} cls={i ? 'lg:!h-[180px]' : 'col-span-2 lg:!col-span-1 lg:!h-[180px]'} />)}</div>
+            <div className="rec">{[0, 1, 2, 3].map(i => <S key={i} h={138} cls="lg:!h-[180px]" />)}</div>
         </div>
     );
 };
@@ -1247,29 +1252,29 @@ const App = () => {
 
     // Tabs (assets/tabs.js): sticky bar, swipe on phones, kept in the URL as ?tab= (absent = overview)
     const TABS = [
-        { id: 'overview', label: 'Overview', icon: <LayoutDashboard size={15} />, color: '#66c0f4' },
-        { id: 'time',     label: 'Time',     icon: <Clock size={15} />,           color: '#66c0f4' },
-        { id: 'games',    label: 'Games',    icon: <Gamepad2 size={15} />,        color: '#66c0f4' },
-        { id: 'achievements', label: 'Achievements', icon: <Trophy size={15} />,  color: '#e5b143' },
+        { id: 'overview', label: 'Overview', color: '#66c0f4' },
+        { id: 'time',     label: 'Time', color: '#66c0f4' },
+        { id: 'games',    label: 'Games', color: '#66c0f4' },
+        { id: 'achievements', label: 'Achievements', color: '#e5b143' },
     ];
     const [tab, setTabState] = useState(() => {
         const q = new URLSearchParams(location.search).get('tab');
         return TABS.some(t => t.id === q) ? q : 'overview';
     });
-    const tabBarRef = useRef(null);
+    const headRef = useRef(null), stuck = useStuck(headRef);
     const tabContentRef = useRef(null);
     const setTab = (id) => {
         setTabState(id);
         const url = new URL(location.href);
         if (id === 'overview') url.searchParams.delete('tab'); else url.searchParams.set('tab', id);
         history.replaceState(null, '', url);
-        scrollToTabs(tabBarRef);
+        window.scrollTo(0, 0);   // every tab opens on its stage
     };
     const tabPeeks = {
-        overview: ['heatmap', 'stats'],
-        time: ['heatmap', 'heatmap'],
-        games: ['stats', 'list'],
-        achievements: ['heatmap', 'list'],
+        overview: ['stage', 'chips', 'heatmap'],
+        time: ['stage', 'chips', 'heatmap'],
+        games: ['stage', 'chips', 'list'],
+        achievements: ['stage', 'chips', 'list'],
     };
     const [swipeDir, setSwipeDir] = useSwipeTabs(tabContentRef, TABS.map(t => t.id), tab, setTab, !!view, tabPeeks);
     const pickTab = (id) => { setSwipeDir(null); setTab(id); };
@@ -1328,11 +1333,10 @@ const App = () => {
     };
     // The period's records, each opening its game or the tab with the detail
     const records = () => {
-        const top = view.byMetric[hasPlay ? 'hours' : 'unlocks'][0], r = view.rarest[0], lg = view.longest, bd = view.busiestDay;
+        const r = view.rarest[0], lg = view.longest, bd = view.busiestDay;
         const lgg = lg && view.gx(lg.platform, lg.gameId), rc = r && rarityTier(r.r).color;
         return (
             <div className="rec">
-                {top && <a className="rc w" {...open(top)}><Art g={top} wide /><span className="rc-t"><small>{hasPlay ? 'Most played' : 'Most unlocks'}</small><b>{hasPlay ? fmtMinutes(top.v) : fmtNum(top.v)}</b><em>{top.name}</em></span></a>}
                 {r && <button className="rc rare" style={{ '--c': rc }} onClick={() => pickTab('achievements')}><Art g={view.gx(r.platform, r.g)} wide icon={false} /><Badge src={badges[badgeKey(r)]} /><span className="rc-t"><small>Rarest unlock</small><b style={{ color: rc }}>{r.r}%</b><em>{r.n}</em></span></button>}
                 {lgg && <a className="rc" {...open(lgg)}><Art g={lgg} wide /><span className="rc-t"><small>Longest session</small><b>{fmtMinutes(lg.minutes)}</b><em>{lgg.name}</em></span></a>}
                 {bd && <button className="rc" onClick={() => pickTab('time')}><Art g={bd.top} wide /><span className="rc-t"><small>Busiest day</small><b>{fmtMinutes(bd.minutes)}</b><em>{fmtDayKey(bd.key)}</em></span></button>}
@@ -1340,16 +1344,31 @@ const App = () => {
             </div>
         );
     };
+    // What each tab opens on
+    const openings = {
+        overview: () => { const g = view.byMetric[metric][0]; return <Opening g={g} swipe={swipeDir === 'swipe'}>
+            <span className="cp-k">{PERIODS.find(p => p.id === period).label} · {fmtSpan(range.startKey, range.endKey, true)}</span>
+            {topNumbers()}
+            {g ? <a className="cp-l2" {...open(g)}>{metric === 'hours' ? 'Most played' : 'Most unlocks'} <b>{g.name}</b>, {metric === 'hours' ? fmtMinutes(g.v) : fmtNum(g.v)}</a> : <span className="cp-l2">Nothing in this period</span>}</Opening>; },
+        time: () => { const b = view.busiestDay, u = view.unlockPeak;
+            if (b) return <Opening g={b.top} swipe={swipeDir === 'swipe'}><span className="cp-k">Busiest day · {fmtDayKey(b.key)}</span><Big min={b.minutes} />
+                <span className="cp-l2">{b.games.slice(0, 2).map((g, i) => <React.Fragment key={`${g.p}-${g.id}`}>{i > 0 && ', '}<a {...open(g)}><b>{g.name}</b></a></React.Fragment>)}{b.games.length > 2 && ` and ${b.games.length - 2} more`}</span><DayLine d={b} /></Opening>;
+            return u && !hasPlay ? <Opening g={view.byMetric.unlocks[0]} swipe={swipeDir === 'swipe'}><span className="cp-k">Peak time</span><span className="cp-bn">{u.label.replace(/^(\w{3})\w*/, '$1')}</span><span className="cp-l2"><b>{u.share}%</b> of unlocks</span></Opening>
+                : <NoStage size={SIZE} text={hasPlay ? 'Nothing played in this period' : 'No unlocks in this period'} />; },
+        games: () => { const items = view.byMetric[hasPlay ? 'hours' : 'unlocks']; return items.length > 0 ? <TreeMap key={`${period}-${platform}`} items={items} format={hasPlay ? fmtMinutes : fmtNum} /> : <NoStage size={SIZE} text={hasPlay ? 'Nothing played in this period' : 'No unlocks in this period'} />; },
+        achievements: () => { const u = view.rarestEach[0], g = u && view.gx(u.platform, u.g); return !u ? <NoStage size={SIZE} text="No unlocks in this period" />
+            : <Opening g={g} swipe={swipeDir === 'swipe'}><span className="cp-k">Rarest unlock</span><a className="an-ul" style={{ '--c': rarityTier(u.r).color }} {...open(g)}><Badge src={badges[badgeKey(u)]} big /><span><b>{u.r}%</b><strong>{u.n}</strong><em>{g.name}</em></span></a></Opening>; },
+    };
+    const unlocksOnly = !hasPlay && <Crits items={[{ icon: Gamepad2, text: 'Unlocks only: Xbox reports no playtime' }]} />;
     const overview = () => {
         const list = view.chapters[metric], cur = list.find(b => b.key === pick && b.total) ?? [...list].reverse().find(b => b.total > 0);
         return (
             <div className="flex flex-col gap-5">
+                {unlocksOnly}
                 <div className={cur ? 'ov' : ''}>
                     <div>
-                        {topNumbers()}
-                        {!hasPlay && <div className="mt-3"><Crits items={[{ icon: Gamepad2, text: 'Unlocks only: Xbox reports no playtime' }]} /></div>}
                         {cur ? <Shelf key={metric} list={list} cur={cur} onPick={setPick} format={metric === 'hours' ? fmtShort : fmtNum} />
-                            : <div className="mt-3"><Empty>{metric === 'hours' ? 'No play in this period.' : 'No unlocks in this period.'}</Empty></div>}
+                            : <Empty>{metric === 'hours' ? 'No play in this period.' : 'No unlocks in this period.'}</Empty>}
                     </div>
                     {cur && <ChapterCard key={`${metric}-${cur.key}`} c={cur} metric={metric} />}
                 </div>
@@ -1364,8 +1383,8 @@ const App = () => {
         return (
             <div className="flex flex-col gap-5">
                 <WeekBoard view={view} hasPlay={hasPlay} />
-                {!hasPlay && <Crits items={[{ icon: Gamepad2, text: 'Unlocks only: Xbox reports no playtime' }]} />}
-                {hasPlay && view.sessionCount > 0 && <div className="trio">
+                {unlocksOnly}
+                {hasPlay && view.sessionCount > 0 && <div className="two mid">
                     <div className="dial">
                         <PlayClock byHour={view.hourAll} start={view.typicalStart} />
                         <div className="dial-f">
@@ -1374,7 +1393,6 @@ const App = () => {
                             <span><b>{fmtMinutes(view.medianSession)}</b><small>Median session</small></span>
                         </div>
                     </div>
-                    {view.busiestDay && <DayCard d={view.busiestDay} />}
                     <div><h3 className="sh">Session length <i>{plural(view.sessionCount, 'session')}</i></h3><CountBars rows={lengths} /></div>
                 </div>}
             </div>
@@ -1397,10 +1415,10 @@ const App = () => {
         const items = view.byMetric[hasPlay ? 'hours' : 'unlocks'];
         return (
             <div className="flex flex-col gap-5">
-                <div>
-                    <div className="hd"><b className="big">{hasPlay ? fmtHours(view.cur.minutes) : fmtNum(view.cur.unlocks)}</b><small>{hasPlay ? '' : 'unlocks '}in {plural(items.length, 'game')}</small></div>
-                    {items.length > 0 ? <TreeMap items={items} format={hasPlay ? fmtMinutes : fmtNum} /> : <Empty>{hasPlay ? 'No play in this period.' : 'No unlocks in this period.'}</Empty>}
-                </div>
+                {items.length > 0 && <div>
+                    <div className="hd"><b className="big">{hasPlay ? fmtHours(view.cur.minutes) : fmtNum(view.cur.unlocks)}</b><small>{hasPlay ? '' : 'unlocks '}in {plural(items.length, 'game')}</small><small className="ml-auto">{(hasPlay && view.playNote) || fmtSpan(range.startKey, range.endKey, true)}</small></div>
+                    <GamesRest items={items} format={hasPlay ? fmtMinutes : fmtNum} />
+                </div>}
                 <div className="two">
                     <div>
                         {Tabs2(lists.map(l => [l.id, l.label]), list.id, setTopList)}
@@ -1416,22 +1434,15 @@ const App = () => {
     };
 
     const achievementsTab = () => {
-        const [hero, ...rest] = view.rarestEach, days = view.daysToComplete, last = view.lastDone;
+        const rest = view.rarestEach.slice(1), days = view.daysToComplete, last = view.lastDone;
         const tiers = RARITY_TIERS.map(t => ({ label: t.label, color: t.color, n: view.rarity.reduce((a, r) => a + r.counts[t.id], 0) }));
         const byHours = consoleList === 'hours' && view.consoleHours.length > 0, consoles = byHours ? view.consoleHours : view.consoleUnlocks;
-        const heroGame = hero && view.gx(hero.platform, hero.g);
         const libs = units.filter(p => data.funnel[p].some(([, n]) => n > 0));   // a platform with no games has no row
         const done = (c, label) => { const g = view.gx(c.platform, c.id); return <a key={c.key} {...open(g)} aria-label={g.name}><span className="gf"><Art g={g} wide banner /></span><small>{label}</small></a>; };
         return (
             <div className="flex flex-col gap-5">
-                {hero ? <div className={rest.length ? 'ach' : ''}>
-                    <a className="tro" style={{ '--c': rarityTier(hero.r).color }} {...open(heroGame)}>
-                        <Art g={heroGame} wide icon={false} />
-                        <Badge src={badges[badgeKey(hero)]} big />
-                        <span className="tro-t"><small>Rarest unlock</small><b>{hero.r}%</b><strong>{hero.n}</strong><em>{heroGame.name}</em></span>
-                    </a>
-                    {rest.length > 0 && <div className="mini6">{rest.slice(0, 5).map(u => <a key={badgeKey(u)} style={{ '--c': rarityTier(u.r).color }} {...open(view.gx(u.platform, u.g))}><Badge src={badges[badgeKey(u)]} /><b>{u.r}%</b><small>{u.n}</small></a>)}</div>}
-                </div> : <Empty>No unlocks in this period.</Empty>}
+                {rest.length > 0 && <div><h3 className="sh gold">Next rarest</h3>
+                    <div className="mini6">{rest.map(u => <a key={badgeKey(u)} style={{ '--c': rarityTier(u.r).color }} {...open(view.gx(u.platform, u.g))}><Badge src={badges[badgeKey(u)]} /><b>{u.r}%</b><small>{u.n}</small></a>)}</div></div>}
                 <div className="two">
                     {view.cur.unlocks > 0 && <div><h3 className="sh">Rarity <i>{plural(view.cur.unlocks, 'unlock')}</i></h3><CountBars rows={tiers} /></div>}
                     <div><h3 className="sh gold">Completed {days.length > 0 && <i>median {plural(Math.round(median(days)), 'day')}</i>}</h3>
@@ -1451,8 +1462,25 @@ const App = () => {
         );
     };
 
-    // The period's top game, blurred behind the header
-    const headGame = view?.byMetric[hasPlay ? 'hours' : 'unlocks'][0];
+    // One row: the period (a picker below 1024px, inline from there), the platforms as logos, Hide; they scope every tab
+    const filterRow = <div className="frow">
+        <PeriodMenu period={period} spans={spans} onPick={choosePeriod} />
+        <PeriodSeg period={period} spans={spans} onPick={choosePeriod} />
+        <span className="fsep" />
+        <span className="contents" role="group" aria-label="Platform">
+            <button onClick={() => choosePlatform('all')} aria-pressed={platform === 'all'} className={`fchip ${platform === 'all' ? 'on' : ''}`}>All</button>
+            {PLATFORMS.map(p => (
+                <button key={p} onClick={() => choosePlatform(p)} aria-pressed={platform === p} aria-label={PLATFORM_SHORT[p]} title={PLATFORM_SHORT[p]}
+                    className={`fchip plat ${platform === p ? 'on' : ''}`}><img src={`../assets/icon-${p}.png`} alt="" /></button>
+            ))}
+        </span>
+        <span className="fsep" />
+            <HideMenu options={[
+                { id: 'farms', label: 'Achievement farms', on: hideFarms, toggle: toggleFarms, count: data?.farms.size, names: hideNames?.farms },
+                { id: 'idle',  label: 'Idle games’ playtime', on: hideIdle,  toggle: toggleIdle,  count: data?.idle.size,  names: hideNames?.idle },
+                { id: 'hidden', label: 'Hidden games',     on: hideHidden, toggle: toggleHidden, count: data?.hidden.size, names: hideNames?.hidden },
+            ]} />
+    </div>;
 
     return (
         <TipContext.Provider value={tipApi}>
@@ -1467,55 +1495,30 @@ const App = () => {
                 <span className="text-[#c6d4df]">Analytics</span>
             </div>
 
-            {/* Header: title and the dates, then period and platform, which scope every tab */}
-            <header className="ahead">
-                {headGame && <div key={headGame.id} className="hd-art anim-fade"><Art g={headGame} wide icon={false} /></div>}
-                <div className="ahead-in">
-                    <div className="ahead-row">
-                        <h1><BarChart3 size={20} className="text-[#66c0f4]" /> Analytics</h1>
-                        {view && <button className="share-btn bld anim-fade" role="switch" aria-checked="true" title="Preview build is on: back to the current design" onClick={() => window.anSwitch()}><FlaskConical size={14} />Preview</button>}
-                        {view?.shareRecap && <button className="share-btn anim-fade" aria-label="Share this period" title="Share this period"
-                            onClick={() => import('../assets/share.js').then(m => m.openShare({ kind: 'recap', recap: view.shareRecap }))}><Share2 size={14} /></button>}
-                    </div>
-                    <div className="hd-d" title={`Days and hours are shown in your timezone (${TZ})`}>{fmtSpan(range.startKey, range.endKey, true)}</div>
-                    {/* One row: the period (a picker below 1024px, inline from there), the platforms as logos, Hide */}
-                    <div className="frow">
-                        <PeriodMenu period={period} spans={spans} onPick={choosePeriod} />
-                        <PeriodSeg period={period} spans={spans} onPick={choosePeriod} />
-                        <span className="fsep" />
-                        <span className="contents" role="group" aria-label="Platform">
-                            <button onClick={() => choosePlatform('all')} aria-pressed={platform === 'all'} className={`fchip ${platform === 'all' ? 'on' : ''}`}>All</button>
-                            {PLATFORMS.map(p => (
-                                <button key={p} onClick={() => choosePlatform(p)} aria-pressed={platform === p} aria-label={PLATFORM_SHORT[p]} title={PLATFORM_SHORT[p]}
-                                    className={`fchip plat ${platform === p ? 'on' : ''}`}><img src={`../assets/icon-${p}.png`} alt="" /></button>
-                            ))}
-                        </span>
-                        <span className="fsep" />
-                            <HideMenu options={[
-                                { id: 'farms', label: 'Achievement farms', on: hideFarms, toggle: toggleFarms, count: data?.farms.size, names: hideNames?.farms },
-                                { id: 'idle',  label: 'Idle games’ playtime', on: hideIdle,  toggle: toggleIdle,  count: data?.idle.size,  names: hideNames?.idle },
-                                { id: 'hidden', label: 'Hidden games',     on: hideHidden, toggle: toggleHidden, count: data?.hidden.size, names: hideNames?.hidden },
-                            ]} />
-                    </div>
-                </div>
-            </header>
-
-            <main className="max-w-5xl lg:max-w-[79rem] mx-auto px-4 md:px-8 pt-3 md:pt-5 pb-6 flex-1 w-full">
+            <div className="cp">
+                <TitleHead t="Analytics" headRef={headRef} onSwitch={() => window.anSwitch()}>
+                    {view?.shareRecap && <button className="share-btn anim-fade" aria-label="Share this period" title="Share this period"
+                        onClick={() => import('../assets/share.js').then(m => m.openShare({ kind: 'recap', recap: view.shareRecap }))}><Share2 size={14} /></button>}
+                </TitleHead>
                 <div className="ptabs-anchor" />
-                <TabBar barRef={tabBarRef} active={tab} onChange={pickTab} tabs={TABS} />
-                {/* The swipe listener sits on the stable wrapper; the keyed child is replaced on every tab,
-                    period, platform or farm change, so each fades in */}
-                <div ref={tabContentRef}>
-                    {!view ? <Skeleton tab={tab} /> : (
-                        <div key={`${tab}-${period}-${platform}-${hideFarms}-${hideIdle}-${hideHidden}`} className={swipeDir === 'swipe' ? '' : 'anim-in'}>
-                            {tab === 'overview' && overview()}
-                            {tab === 'time' && timeTab()}
-                            {tab === 'games' && gamesTab()}
-                            {tab === 'achievements' && achievementsTab()}
-                        </div>
-                    )}
-                </div>
-            </main>
+                <div className={`cp-tabs ${stuck ? 'stuck' : ''}`}><TabBar active={tab} onChange={pickTab} tabs={TABS} /></div>
+                {/* The swipe listener sits on the stable wrapper. The stage changes with the tab, and in place with the filters; the body
+                    is replaced on every tab, period, platform or list change, so each fades in */}
+                <div className="cp-clip"><main ref={tabContentRef} className="cp-content">
+                    <div key={`s-${tab}`}>{view ? openings[tab]() : <NoStage size={tab === 'games' ? TM_H.map((h, i) => h + [106, 122][i]) : SIZE} />}</div>
+                    <div className="cp-body an" title={`Days and hours are shown in your timezone (${TZ})`}>
+                        {filterRow}
+                        {!view ? <Skeleton tab={tab} /> : (
+                            <div key={`${tab}-${period}-${platform}-${hideFarms}-${hideIdle}-${hideHidden}`} className={swipeDir === 'swipe' ? '' : 'anim-in'}>
+                                {tab === 'overview' && overview()}
+                                {tab === 'time' && timeTab()}
+                                {tab === 'games' && gamesTab()}
+                                {tab === 'achievements' && achievementsTab()}
+                            </div>
+                        )}
+                    </div>
+                </main></div>
+            </div>
 
             {/* Footer */}
             <footer className="bg-[#1b2838] border-t-2 border-[#2a475e] px-4 md:px-8 py-2.5 flex items-center gap-3 mt-auto">

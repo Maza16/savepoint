@@ -30,12 +30,16 @@ The next design of the whole site is ready to try with a switch, and share cards
 ### Hub
 
 - new: **Preview** button: the next design of the hub, opening on the game you're playing
-  Its art fills the top of the screen, with every other game you're playing in a row below. Tap one to switch. Next up, Backlog, On this day and Series follow as strips of art. The button turns the next design on for the hub, the profiles, Activity, Series and the Changelog at once, and your device remembers it.
+  Its art fills the top of the screen, with every other game you're playing in a row below. Tap one to switch. Next up, Backlog, On this day and Series follow as strips of art. Your device remembers the button.
+- improved: **Preview** covers every page now, and every game's own sheet
+  A game or series opens on its art and logo, with its numbers right below. One button turns it on or off everywhere.
 
 ### Completions
 
 - fix: **Beaten** covers are flat, in the preview
   They had a fold drawn down the left side to look like a game box, which showed as a ridge on bright covers.
+- improved: **Preview** opens on the game you finished last
+  Its art fills the top on a phone, with the achievement that closed it. On desktop the picked game fills the whole screen, with its logo.
 
 ### Activity
 
@@ -51,6 +55,8 @@ The next design of the whole site is ready to try with a switch, and share cards
 - improved: **Dropped** shows its games in grey, in the preview
   With how long you tried them and how many days they've been idle.
 - fix: **Games** without a tall cover show their whole banner, in the preview
+- improved: **Preview** opens each tab on its own record
+  The most played game, the busiest day hour by hour, the map of what you played, and the rarest unlock, each with its art. The filters are in one place on every tab.
 
 ### Structure
 
@@ -92,6 +98,7 @@ The next design of the whole site is ready to try with a switch, and share cards
 - fix: **Clock** card's label no longer runs over the ring
 - fix: **Series** cards leave space between the pictures and the text
 - fix: **Sharing** always opens, even when a picture is slow to load
+- new: **Page not found** has the Preview look too
 
 ## v26.12.25
 
