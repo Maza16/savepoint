@@ -109,18 +109,19 @@
         }
 
         /* Desktop: the stage */
-        .stg { position: relative; height: clamp(770px, 100vh - 68px, 900px); overflow: hidden; }
+        .stg { position: relative; display: flex; flex-direction: column; min-height: clamp(770px, 100vh - 68px, 900px); overflow: hidden; }
         .stg-bg, .stg-l { position: absolute; inset: 0; } .stg-bg { bottom: 120px; } .stg-l { overflow: hidden; background: #171a21; opacity: 0; transition: opacity 300ms ease-out; } .stg-l.on { opacity: 1; } .stg-l > img { position: absolute; max-width: none; }
         .stg-l .h { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; } .stg-l .art-icon { inset: 0; width: 100%; height: 100%; }
         .stg-l .b { inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; image-rendering: auto; filter: blur(30px) saturate(1.15) brightness(.7); }
         .stg-l .i { top: 43%; right: max(110px, calc(50% - 32rem)); height: min(380px, 68%); width: auto; border-radius: 3px; box-shadow: 0 18px 60px rgba(0,0,0,.65); transform: translateY(-50%); } .stg-l .i.px { height: 288px; border: 2px solid #101214; }
         .stg-l .f { top: 0; right: 0; width: max(66%, 780px); aspect-ratio: 16/9; object-fit: cover; -webkit-mask: linear-gradient(90deg, transparent, #000 26%), linear-gradient(0deg, transparent, #000 30%); -webkit-mask-composite: source-in; mask-composite: intersect; }
         .stg::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(23,26,33,.96), rgba(23,26,33,.76) 32%, rgba(23,26,33,.1) 66%), linear-gradient(0deg, #171a21 17%, rgba(23,26,33,.86) 33%, transparent 56%), linear-gradient(180deg, rgba(18,21,27,.85), rgba(18,21,27,.5) 100px, transparent 180px); }
-        .stg-in { position: relative; z-index: 2; display: flex; flex-direction: column; max-width: 79rem; height: 100%; margin: 0 auto; padding: calc(var(--top) + 6px) 32px 24px; } .stg-in > .frow { flex-shrink: 0; margin-bottom: 30px; } .stg-in .fchip:not(.on) { background: rgba(19,26,34,.72); }
-        .stg.none { height: 420px; } .stg-none { margin-top: 72px; font-size: 15px; color: #8f98a0; animation: motion-fade 240ms ease-out backwards; }
-        .stg-m { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 26px; max-width: 510px; animation: motion-fade 240ms ease-out backwards; }
+        .stg-in { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 79rem; margin: 0 auto; padding: calc(var(--top) + 6px) 32px 24px; } .stg-in > .frow { flex-shrink: 0; margin-bottom: 30px; } .stg-in .fchip:not(.on) { background: rgba(19,26,34,.72); }
+        .stg.none { min-height: 420px; } .stg-none { margin-top: 72px; font-size: 15px; color: #8f98a0; animation: motion-fade 240ms ease-out backwards; }
+        .stg-m { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 26px; max-width: 510px; animation: motion-fade 240ms ease-out backwards; }
         .stg-k { display: flex; align-items: center; gap: 6px; font: 700 14px/1 var(--num); letter-spacing: .04em; text-transform: uppercase; color: #c6d4df; } .stg-k.top { color: #e5b143; } .stg-k i { margin-left: 8px; font-style: normal; letter-spacing: 0; text-transform: none; color: #a9b6c2; }
         .stg-h { margin: 12px 0 18px; } .stg-h:empty { height: 84px; } .stg-h .cp-logo { max-height: 130px; } .stg h2 { font-size: 42px; line-height: 46px; font-weight: 700; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.6); } .stg h2.long { font-size: 32px; line-height: 37px; }
+        @media (max-height: 900px) { .stg-in > .frow { margin-bottom: 14px; } .stg-m { padding-bottom: 16px; } .stg-h .cp-logo { max-height: 96px; } }
         .stg-s { display: flex; align-items: center; gap: 8px; margin: -10px 0 18px; font-size: 16px; line-height: 20px; color: #c8a84b; }
         .stg-f { display: flex; gap: 28px; } .stg-f span { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #a9b6c2; } .stg-f b { font: 700 22px/1 var(--num); color: #fff; } .stg-f i { margin-left: 1px; font-style: normal; font-size: .72em; color: #a9b6c2; }
         .stg-a { display: flex; align-items: center; gap: 12px; width: max-content; max-width: 100%; margin-top: 20px; padding: 9px 14px 9px 9px; border: 1px solid rgba(198,212,223,.14); border-radius: 3px; background: rgba(16,18,20,.7); } .stg-a img { width: 42px; height: 42px; border-radius: 2px; } .stg-a > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -144,20 +145,13 @@
     </style>
 
     <script>
-        // Two builds on one page: app.js (stable) and preview.js. Each hands its mount function to cmpBuild; the switch each draws in its
-        // header swaps them in place and remembers the choice on this device (gh:profPreview, one for the whole app)
+        // Two builds on one page: app.js (stable) and preview.js. Each hands its mount function to cmpBuild; the one the Preview switch
+        // names (gh:profPreview, set on the hub) is drawn, and the preview's styles count only then
         (() => {
-            const mounts = {}, css = document.getElementById('preview-css'), read = () => { try { return localStorage.getItem('gh:profPreview') === '1'; } catch { return false; } };
-            let on = read(), root = null;
-            const show = () => {
-                css.media = on ? 'all' : 'not all';
-                const mount = mounts[on ? 'preview' : 'stable'];
-                root?.unmount();
-                root = mount ? mount(document.getElementById('root')) : null;
-            };
-            css.media = on ? 'all' : 'not all';
-            window.cmpBuild = (name, mount) => { mounts[name] = mount; if (name === (on ? 'preview' : 'stable')) show(); };
-            window.cmpSwitch = () => { on = !on; try { localStorage.setItem('gh:profPreview', on ? '1' : '0'); } catch { /* private mode */ } show(); scrollTo(0, 0); };
+            let on = false;
+            try { on = localStorage.getItem('gh:profPreview') === '1'; } catch { /* private mode */ }
+            document.getElementById('preview-css').media = on ? 'all' : 'not all';
+            window.cmpBuild = (name, mount) => { if (name === (on ? 'preview' : 'stable')) mount(document.getElementById('root')); };
         })();
     </script>
 

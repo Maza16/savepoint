@@ -261,20 +261,13 @@
     </style>
 
     <script>
-        // Two builds on one page: app.js (stable) and preview.js. Each hands its mount function to anBuild; the switch each draws in its
-        // header swaps them in place and remembers the choice on this device (gh:profPreview)
+        // Two builds on one page: app.js (stable) and preview.js. Each hands its mount function to anBuild; the one the Preview switch
+        // names (gh:profPreview, set on the hub) is drawn, and the preview's styles count only then
         (() => {
-            const mounts = {}, css = document.getElementById('preview-css'), read = () => { try { return localStorage.getItem('gh:profPreview') === '1'; } catch { return false; } };
-            let on = read(), root = null;
-            const show = () => {
-                css.media = on ? 'all' : 'not all';
-                const mount = mounts[on ? 'preview' : 'stable'];
-                root?.unmount();
-                root = mount ? mount(document.getElementById('root')) : null;
-            };
-            css.media = on ? 'all' : 'not all';
-            window.anBuild = (name, mount) => { mounts[name] = mount; if (name === (on ? 'preview' : 'stable')) show(); };
-            window.anSwitch = () => { on = !on; try { localStorage.setItem('gh:profPreview', on ? '1' : '0'); } catch { /* private mode */ } show(); scrollTo(0, 0); };
+            let on = false;
+            try { on = localStorage.getItem('gh:profPreview') === '1'; } catch { /* private mode */ }
+            document.getElementById('preview-css').media = on ? 'all' : 'not all';
+            window.anBuild = (name, mount) => { if (name === (on ? 'preview' : 'stable')) mount(document.getElementById('root')); };
         })();
     </script>
 

@@ -15,7 +15,7 @@ import { useSheetExtras, moreStats, SeriesRow, SheetList, Mark, TierPct, tierTex
 import { Roll } from '../../assets/roll.js';
 import { YearVsYear } from '../../assets/year-vs-year.js';
 import { useBatch, batchCls, BatchMeter } from '../../assets/batch.js';
-import { ConsolePreview, PreviewButton, PreviewSkeleton, useProfPreview, pvTab, pvTabs, pvPeeks } from '../../assets/console-preview.js';
+import { ConsolePreview, PreviewSkeleton, useProfPreview, pvTab, pvTabs, pvPeeks } from '../../assets/console-preview.js';
 import { backlogPlaying } from '../../assets/playing.js';
 const fmtHrs = n => `${Math.round(n).toLocaleString()}h`;
 // Set by App: opens a game's sheet by id (used by components outside App, e.g. the Activity tab)
@@ -1209,7 +1209,7 @@ const App = () => {
     const [seriesData,        setSeriesData]        = useState([]);
     const [selectedSeries,    setSelectedSeries]    = useState(null);   // series sheet
     const [seriesBack,        setSeriesBack]        = useState(null);   // series to return to from a game opened in it
-    const [pv, switchPv] = useProfPreview();   // the preview build (assets/console-preview.js)
+    const pv = useProfPreview();   // the preview build (assets/console-preview.js)
     const VALID_TABS = ['overview', 'library', 'recent', 'progress', 'backlog', 'series', 'activity'];
     const initialTab = (() => {
         const p = new URLSearchParams(window.location.search).get('tab');
@@ -1237,7 +1237,6 @@ const App = () => {
         window.history.replaceState({}, '', url);
         if (pv) window.scrollTo({ top: 0, behavior: 'instant' }); else scrollToTabs(tabBarRef);
     };
-    const switchBuild = () => { setTab(pvTab(activeTab, !pv)); switchPv(); };
 
     useEffect(() => {
         const onScroll = () => setShowScrollTop(window.scrollY > 400);
@@ -1480,7 +1479,7 @@ const App = () => {
         doneTitle: 'Completions', doneWord: 'Perfect', backlog: pvBacklog,
         row: g => { const d = achProgress[g.id]; return <GameListRow game={{ appId: Number(g.id), name: g.name, storeUrl: `https://store.steampowered.com/app/${g.id}`, playtimeForever: g.min, playtime2Weeks: d?.playtime2Weeks ?? 0, lastPlayedTs: d?.lastPlayedTs ?? null }} achievementData={d} onViewDetails={handleViewDetails} beatenInfo={beatenMap.get(Number(g.id)) ?? null} />; },
         games: pvGames, game: id => pvById.get(String(id)), open: openGameById, series: gamesData && beatenLoaded ? seriesCards : null, seriesGame: x => pvById.get(String(x.id)), openSeries: setSelectedSeries,
-        done: completionItems, doneReady: beatenLoaded && !!gamesData, tab: activeTab, tabs: pvTabs('steam', hasSeries || activeTab === 'series'), onTab: pickTab, swipe: swipeDir === 'swipe', barRef: tabBarRef, bodyRef: tabContentRef, onSwitch: switchBuild,
+        done: completionItems, doneReady: beatenLoaded && !!gamesData, tab: activeTab, tabs: pvTabs('steam', hasSeries || activeTab === 'series'), onTab: pickTab, swipe: swipeDir === 'swipe', barRef: tabBarRef, bodyRef: tabContentRef,
     };
 
     return (
@@ -1521,7 +1520,6 @@ const App = () => {
                                 </div>
                                 <div className="phead-sub phone-only">Last change <b>{formatDate(metadata.extractionTimestamp)}</b></div>
                             </div>
-                            <PreviewButton on={false} onClick={switchBuild} />
                         </div>
                     </div>
 

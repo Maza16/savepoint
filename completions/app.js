@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Star, Gem, ChevronDown, Flame, Feather, Check, Plus, Medal, Clock, Share2, FlaskConical } from 'lucide-react';
+import { Star, Gem, ChevronDown, Flame, Feather, Check, Plus, Medal, Clock, Share2 } from 'lucide-react';
 import { TZ, fmtDate, monthKey, yearOf, keyToDate, dayKey, toMs, splitByDay } from '../assets/time.js';
 import { raIcon } from '../assets/ra-icon.js';
 import { gameProps } from '../assets/game-sheet.js';
@@ -694,8 +694,6 @@ const App = () => {
                             <span className="ml-1 hidden min-[400px]:inline whitespace-nowrap text-[12px] text-[#8f98a0] anim-fade"><Roll id="cmp:total" value={completions.length} className="text-[#c6d4df] font-semibold tabular-nums" /> total</span>
                         )}
                         <span className="ml-auto text-[10px] text-[#546270]" title="Dates are shown in your timezone"><span className="hidden sm:inline">{TZ}</span></span>
-                        {/* Swaps in the page's next design (preview.js) */}
-                        {!loading && <button className="share-btn bld anim-fade" role="switch" aria-checked="false" title="Preview build: try the next design" onClick={() => window.cmpSwitch()}><FlaskConical size={14} />Preview</button>}
                         {shareShelf && (
                             <button className="share-btn anim-fade" aria-label="Share these games" title="Share these games"
                                 onClick={() => openShareFor(null)}>

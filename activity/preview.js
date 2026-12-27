@@ -3,7 +3,7 @@
 // Preview switch is on. Playtime and Unlocks open on the last 14 days over the art of the game most played / unlocked in them,
 // then the past year and the log; Playing on the last played game, then the games in rotation.
 //   c: { chunks, playtime (null while loading), playing, view, views, pick(view), filter, setFilter, day, setDay, heat, streakMin,
-//        share, swipe, bodyRef, onSwitch }
+//        share, swipe, bodyRef }
 import { createElement as h, Fragment, useMemo, useRef } from 'react';
 import { TabBar } from '../assets/tabs.js';
 import { fmtMin } from '../assets/sheet-extras.js';
@@ -64,7 +64,7 @@ const TABS = [['playtime', 'Playtime'], ['achievements', 'Unlocks'], ['playing',
 export const pvPeeks = { playtime: ['stage', 'chips', 'log'], achievements: ['stage', 'chips', 'log'], playing: ['stage', 'chips', 'list'] };
 export function ActivityPreview({ c }) {
   const wide = useWide(), headRef = useRef(null), stuck = useStuck(headRef);
-  return h('div', { className: 'cp' }, h(TitleHead, { t: 'Activity', headRef, onSwitch: c.onSwitch }, c.share && c.view !== 'playing' && h('button', { className: 'share-btn anim-fade', 'aria-label': 'Share the last 7 days', onClick: c.share }, h(Icon, { n: 'share', s: 14 }))),
+  return h('div', { className: 'cp' }, h(TitleHead, { t: 'Activity', headRef }, c.share && c.view !== 'playing' && h('button', { className: 'share-btn anim-fade', 'aria-label': 'Share the last 7 days', onClick: c.share }, h(Icon, { n: 'share', s: 14 }))),
     h('div', { className: 'ptabs-anchor' }), h('div', { className: `cp-tabs${stuck ? ' stuck' : ''}` }, h(TabBar, { active: c.view, onChange: c.pick, tabs: TABS.map(([id, label]) => ({ id, label, color: BLUE })) })),
     h('div', { className: 'cp-clip' }, h('div', { ref: c.bodyRef, className: 'cp-content' }, h('div', { key: c.view }, h(c.view === 'playing' ? Playing : Log, { c, wide })))));
 }

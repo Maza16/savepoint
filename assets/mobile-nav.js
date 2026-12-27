@@ -61,6 +61,11 @@
 
   const isProfilePage = path.includes('/profile/');
   const currentPlatform = Object.values(PLATFORM_META).find(p => p.active);
+  // Going back to a page the browser kept as it was, after the Preview switch (on the hub) changed: load it again in the other design
+  const preview = () => { try { return localStorage.getItem('gh:profPreview') === '1'; } catch { return false; } };
+  const drawnIn = preview();
+  if (!document.getElementById('preview-btn')) window.addEventListener('pageshow', e => { if (e.persisted && preview() !== drawnIn) location.reload(); });
+
   const profileActiveColor = currentPlatform ? currentPlatform.color : '#66c0f4';
 
   // ── Nav tab definitions ───────────────────────────────────────────────────

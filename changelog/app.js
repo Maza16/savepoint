@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ChevronDown, GitCommit, RefreshCw } from 'lucide-react';
-import { useProfPreview, PreviewButton } from '../assets/preview-kit.js';
+import { useProfPreview } from '../assets/preview-kit.js';
 import { ChangelogPreview } from './preview.js';
 
 // ── Parser ─────────────────────────────────────────────────────────────────────
@@ -246,7 +246,7 @@ const groupByMonth = (releases) => {
 // ── App ───────────────────────────────────────────────────────────────────────
 
 const App = () => {
-    const [pv, switchPv] = useProfPreview();   // the preview build (preview.js)
+    const pv = useProfPreview();   // the preview build (preview.js)
     const [releases, setReleases] = useState(null);
     const [refreshing, setRefreshing] = useState(false);
 
@@ -286,7 +286,7 @@ const App = () => {
             </div>
 
             {/* The preview build, or the current design */}
-            {pv ? <ChangelogPreview c={{ releases, parseVersion, sortSections, sectionColor, refresh: refreshApp, refreshing, onSwitch: switchPv }} /> : <>
+            {pv ? <ChangelogPreview c={{ releases, parseVersion, sortSections, sectionColor, refresh: refreshApp, refreshing }} /> : <>
             {/* Header */}
             <header className="bg-[#1b2838] border-b border-[#2a475e] px-4 md:px-8 pt-8 pb-5 md:pt-5 shadow-md">
                 <div className="max-w-3xl mx-auto">
@@ -310,7 +310,6 @@ const App = () => {
                             <RefreshCw size={10} className={refreshing ? 'animate-spin' : ''} />
                             <span className="hidden sm:inline">{refreshing ? 'Refreshing…' : 'Refresh app'}</span>
                         </button>
-                        <PreviewButton on={false} onClick={switchPv} />
                     </div>
                 </div>
             </header>

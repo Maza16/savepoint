@@ -11,7 +11,7 @@ import { raIcon } from '../assets/ra-icon.js';
 import { Roll } from '../assets/roll.js';
 import { gameProps } from '../assets/game-sheet.js';
 import { useSwipeTabs } from '../assets/tabs.js';
-import { getJson, useProfPreview, PreviewButton } from '../assets/preview-kit.js';
+import { getJson, useProfPreview } from '../assets/preview-kit.js';
 import { ActivityPreview, pvPeeks } from './preview.js';
 
 // The three views in swipe order, and the skeleton each shows while it slides in (PEEK_PARTS in assets/tabs.js)
@@ -773,7 +773,7 @@ const App = () => {
         return v === 'unlocks' || v === 'achievements' ? 'achievements' : v === 'playing' ? 'playing' : 'playtime';
     });
     // Playing view: games in rotation (assets/playing.js), loaded the first time the view opens
-    const [pv, switchPv] = useProfPreview();   // the preview build (preview.js)
+    const pv = useProfPreview();   // the preview build (preview.js)
     const [playing,     setPlaying]     = useState(null);   // { games, groups } | { error: true }
     // Playtime view: sessions for this UTC year and last (covers the 365-day heatmap)
     const [playtime,    setPlaytime]    = useState(null);   // { ra: [...sessions], steam: [...] }
@@ -1205,7 +1205,7 @@ const App = () => {
             {/* The preview build, or the current design */}
             {pv ? <ActivityPreview c={{ chunks, playtime, playing, view, pick: next => { setSwipeDir(null); if (next !== view) window.scrollTo({ top: 0, behavior: 'instant' }); switchView(next); }, filter, setFilter, day: selectedDay, setDay: setSelectedDay,
                 heat: heatmapData, streakMin: view === 'playtime' ? PLAYTIME_STREAK_MIN : 1, share: shareWeek && (() => import('../assets/share.js').then(m => m.openShare({ kind: 'recap', recap: shareWeek }))),
-                swipe: swipeDir === 'swipe', bodyRef: viewWrapRef, onSwitch: switchPv }} /> : <>
+                swipe: swipeDir === 'swipe', bodyRef: viewWrapRef }} /> : <>
             {/* Header */}
             <header className="ahead">
                 <HeadArt sources={headArt} />
@@ -1216,7 +1216,6 @@ const App = () => {
                             <button className="share-btn anim-fade" aria-label="Share the last 7 days"
                                 onClick={() => import('../assets/share.js').then(m => m.openShare({ kind: 'recap', recap: shareWeek }))}><Share2 size={14} /></button>
                         )}
-                        <PreviewButton on={false} onClick={switchPv} />
                         {/* View switch */}
                         {/* Its own full-width row on mobile (three segments don't fit beside the title) */}
                         <div ref={switchRef} className="relative grid grid-cols-3 aswitch md:flex p-[2px] rounded-[3px] border border-[#2a475e] bg-[rgba(16,18,20,0.75)]" role="tablist">

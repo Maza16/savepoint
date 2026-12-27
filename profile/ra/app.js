@@ -19,7 +19,7 @@ import { TZ, toMs, dayKey, addDays, keyToDate, fmtDate, fmtClock, buildHeatmap }
 import { Roll } from '../../assets/roll.js';
 import { YearVsYear } from '../../assets/year-vs-year.js';
 import { useBatch, batchCls, BatchMeter } from '../../assets/batch.js';
-import { ConsolePreview, PreviewButton, PreviewSkeleton, useProfPreview, pvTab, pvTabs, pvPeeks } from '../../assets/console-preview.js';
+import { ConsolePreview, PreviewSkeleton, useProfPreview, pvTab, pvTabs, pvPeeks } from '../../assets/console-preview.js';
 
 // --- JSX Helpers ---
 const renderTildeTags = (tags) => {
@@ -1197,7 +1197,7 @@ export default function App() {
   const [loadingGames,   setLoadingGames]   = useState(false);
   const [error, setError] = useState(null);
 
-  const [pv, switchPv] = useProfPreview();   // the preview build (assets/console-preview.js)
+  const pv = useProfPreview();   // the preview build (assets/console-preview.js)
   const VALID_TABS = ['overview', 'library', 'recent', 'progress', 'series', 'activity', 'backlog'];
   const initialTab = (() => {
     const p = new URLSearchParams(window.location.search).get('tab');
@@ -1253,7 +1253,6 @@ export default function App() {
     window.history.replaceState({}, '', url);
     if (pv) window.scrollTo({ top: 0, behavior: 'instant' }); else scrollToTabs(tabBarRef);
   };
-  const switchBuild = () => { setTab(pvTab(activeTab, !pv)); switchPv(); };
 
   const toggleGroup = (key) => setCollapsedGroups(prev => {
     const next = new Set(prev); next.has(key) ? next.delete(key) : next.add(key); return next;
@@ -1497,7 +1496,7 @@ export default function App() {
     row: g => { const x = ALL_GAMES.find(y => y.id === g.id); return x && <GameListRow game={x} onViewDetails={openGame} />; },
     games: pvGames, game: id => pvById.get(String(id)), open: openGameById, series: pvSeries, openSeries: setSelectedSeries,
     seriesGame: x => pvById.get(String(x.id)) ?? { ...pvArt(x.id, artData), name: x.title, con: x.console, icon: x.icon, e: x.awarded, n: x.numAchs, min: x.minutes ?? 0, last: x.lastMs, done: x.isMastered, beaten: x.beaten },
-    done: awardItems, doneReady: true, tab: activeTab, tabs: pvTabs('ra', hasSeries || activeTab === 'series'), onTab: pickTab, swipe: swipeDir === 'swipe', barRef: tabBarRef, bodyRef: tabContentRef, onSwitch: switchBuild,
+    done: awardItems, doneReady: true, tab: activeTab, tabs: pvTabs('ra', hasSeries || activeTab === 'series'), onTab: pickTab, swipe: swipeDir === 'swipe', barRef: tabBarRef, bodyRef: tabContentRef,
   };
 
   return (
@@ -1540,7 +1539,6 @@ export default function App() {
                 </div>
                 <div className="phead-sub">Last active {PROFILE_DATA.lastActivity}<span className="md:hidden"> · member since {PROFILE_DATA.memberSince}</span></div>
               </div>
-              <PreviewButton on={false} onClick={switchBuild} />
             </div>
             {PROFILE_DATA.bio && <p className="phead-motto">"{PROFILE_DATA.bio}"</p>}
           </div>

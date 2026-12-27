@@ -1,7 +1,7 @@
 // The next design ("game first"): what its pages share (ES module, no JSX; styles .cp-* in preview.css). Used by the consoles
 // (console-preview.js), the hub (hub-preview.js), activity/preview.js, series/preview.js and changelog/preview.js. One switch
 // for all of them, remembered on the device (gh:profPreview); off, every page is the current design.
-//   const [pv, switchPv] = useProfPreview();
+//   const pv = useProfPreview();
 //   pv ? <SeriesPreview … /> : …current header and main…
 // A page opens on a stage: one game's art behind the header, its name (Steam: its logo) and numbers, then the page's lists.
 import { createElement as h, Fragment, useState, useEffect, useRef } from 'react';
@@ -21,12 +21,9 @@ export const NEARLY = 75, STALE_MS = 30 * 864e5;   // the Progress tab's rules
 // ── The switch ──────────────────────────────────────────────────────────────
 const KEY = 'gh:profPreview';
 const readOn = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
-export function useProfPreview() {
-  const [on, set] = useState(readOn);
-  return [on, () => { set(!on); try { localStorage.setItem(KEY, on ? '0' : '1'); } catch { /* private mode */ } window.scrollTo(0, 0); }];
-}
+export const useProfPreview = () => useState(readOn)[0];   // set on the hub only; a page keeps what it opened with
 export const PreviewButton = ({ on, onClick }) => h('button', { className: 'share-btn bld anim-fade', role: 'switch', 'aria-checked': on, onClick,
-  title: on ? 'Preview build is on: back to the current design' : 'Preview build: try the next design' }, h(Icon, { n: 'flask', s: 14 }), 'Preview');
+  title: on ? 'Preview build is on, for the whole app: back to the current design' : 'Preview build: try the next design of the whole app' }, h(Icon, { n: 'flask', s: 14 }), 'Preview');
 
 // ── Small pieces ────────────────────────────────────────────────────────────
 const P = {
@@ -243,7 +240,7 @@ export const seriesGame = (x, art) => { const a = x.p === 'ra' ? art?.[x.id] : n
     shot: ra && !x.wide ? x.art : null, e: x.unlocked ?? 0, n: x.total ?? 0, min: x.minutes ?? 0, last: x.lastMs ?? 0, off: !x.unlocked && !x.minutes }; };
 
 // The header of a page that isn't a console: its title, its buttons (children), the Preview switch
-export const TitleHead = ({ t, onSwitch, headRef, children }) => h('header', { ref: headRef, className: 'cp-head' }, h('h1', { className: 'cp-title' }, t), children, h(PreviewButton, { on: true, onClick: onSwitch }));
+export const TitleHead = ({ t, headRef, children }) => h('header', { ref: headRef, className: 'cp-head' }, h('h1', { className: 'cp-title' }, t), children);
 // Tabs over the stage that pin when it scrolls away: true once pinned (they need their own ground then)
 export function useStuck(ref) {
   const [stuck, set] = useState(false);

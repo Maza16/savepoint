@@ -1,5 +1,23 @@
 # Changelog
 
+## v26.12.27
+
+One Preview button for the whole app, and a simpler list of the days you played
+
+### Hub
+
+- improved: **Preview** button lives only here now, top right
+  It switches every page at once, so the other pages no longer carry their own. Going back to a page you had open shows it in the design you picked.
+
+### Completions
+
+- fix: **Filters** no longer run into the game's date on a small desktop window, in the preview
+
+### Activity
+
+- improved: **Days in a row** is a small tag now, in the preview
+  A game you played several days running says so on its newest day, and every day is a normal row with its picture and hours. The line that tied those days together is gone.
+
 ## v26.12.26
 
 The next design of the whole site is ready to try with a switch, and share cards show more of the game

@@ -13,9 +13,9 @@ import { SubFold, subsMatch } from './subseries.js';
 import { tierText, tierOf, pctLabel } from './sheet-extras.js';
 import { toMs, dayKey, todayKey, addDays } from './time.js';
 import { ActivityLog, PastYear, Month30, DayChip, LogSkeleton, buildDays, heatOf } from './activity-log.js';
-import { COLOR, BLUE, GOLD, NEARLY, STALE_MS, PreviewButton, Icon, num, fold, hours, ago, pctOf, pctText, byName, gone, useWide, Bar, Head, More, Chips, Find, Empty, Cover, Tile, shelfLine,
+import { COLOR, BLUE, GOLD, NEARLY, STALE_MS, Icon, num, fold, hours, ago, pctOf, pctText, byName, gone, useWide, Bar, Head, More, Chips, Find, Empty, Cover, Tile, shelfLine,
   useAsync, Stage, NoStage, SeriesStrip, SkGrid, chunk, history, newest, withBadges, rarest, loadLog, useStuck } from './preview-kit.js';
-export { useProfPreview, PreviewButton } from './preview-kit.js';
+export { useProfPreview } from './preview-kit.js';
 // The preview folds Recent and Progress into Library: the tab to show after a switch, or for an old ?tab= link
 export const pvTab = (tab, on) => on ? (tab === 'recent' || tab === 'progress' ? 'library' : tab) : tab === 'library' ? 'progress' : tab;
 
@@ -258,7 +258,7 @@ export const pvPeeks = { overview: ['stage', 'tiles'], library: ['stage', 'chips
 //      series: the page's series cards (null while loading), seriesGame(x), openSeries(card),
 //      done: the Completions panel's items, doneReady, doneTitle, doneWord, img?(url, width),
 //      backlog?: { queue, unplayed, owned, playing }, watch?: [game],
-//      tab, tabs, onTab, swipe (the tab arrived by a swipe), barRef, bodyRef, onSwitch }
+//      tab, tabs, onTab, swipe (the tab arrived by a swipe), barRef, bodyRef }
 // game: { p, id, name, full?, sub?, tags?, con?, icon, cover?, ext?, banner?, hero?, strip?, focus?, shot?, logos?, e, n, min, last (ms), done, beaten, pts?, tp?, gs?, tg?, open }
 export function ConsolePreview({ c }) {
   const wide = useWide(), headRef = useRef(null), stuck = useStuck(headRef), [sys, setSys] = useState(null);
@@ -268,7 +268,7 @@ export function ConsolePreview({ c }) {
     h('header', { ref: headRef, className: 'cp-head' },
       h('a', { className: 'cp-av', href: c.url, target: '_blank', rel: 'noreferrer', 'aria-label': `${c.name}’s profile` }, h('img', { src: c.avatar, alt: '' }), c.dot && h('i', { title: c.dot.label, style: { background: c.dot.color } })),
       h('div', { className: 'cp-id' }, h('h1', null, h('span', null, c.name), h('img', { src: c.logo, alt: '' })), h('p', null, c.status)),
-      wide && h(Nums, { c }), h(PreviewButton, { on: true, onClick: c.onSwitch })),
+      wide && h(Nums, { c })),
     h('div', { className: 'ptabs-anchor' }),
     h('div', { className: `cp-tabs${stuck ? ' stuck' : ''}` }, h(TabBar, { barRef: c.barRef, active: c.tab, onChange: c.onTab, tabs: c.tabs.map(id => ({ id, label: id === 'backlog' && c.p === 'ra' ? 'Watchlist' : TABS[id][0], color: COLOR[c.p] })) })),
     h('div', { className: 'cp-clip' }, h('div', { ref: c.bodyRef, className: 'cp-content' }, h('div', { key: c.tab }, h(View, { c, go, wide, swipe: c.swipe, sys, setSys })))));

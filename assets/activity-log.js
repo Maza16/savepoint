@@ -12,7 +12,7 @@ import { dayKey, todayKey, addDays, keyToDate, fmtClock, fmtDayKey, splitByDay }
 import { COLOR, ROOT, Icon, num, Tags, gone, useAsync, WidePic, BLUE, GOLD } from './preview-kit.js';
 
 const GRACE = 5 * 6e4;     // an unlock this close to a session belongs to it
-const RUN = 3;             // days in a row from which a game's days are drawn as one run
+const RUN = 3;             // days in a row from which a game's newest day says so
 const dm = { day: 'numeric', month: 'short' };
 const pctTxt = p => p < 1 ? '<1%' : `${Math.round(p)}%`;
 const uns = n => `${num(n)} unlock${n === 1 ? '' : 's'}`;
@@ -51,7 +51,7 @@ function UnlockRows({ un, wide }) {
 const Sessions = ({ r }) => h('div', { className: 'al-se anim-fade' }, r.sess.map((s, i) => h('div', { key: i, className: s.un.length ? 'u' : '' }, h('span', { className: 't' }, range(s, r.day)), h(Badges, { un: s.un, n: 4 }), h('b', null, fmtMin(s.min)))));
 
 // ── One game on one day ─────────────────────────────────────────────────────
-function Row({ r, mode, game, mixed, wide, badges }) {
+function Row({ r, row, mode, game, mixed, wide, badges }) {
   const g = game(r.p, r.g), [openS, setS] = useState(false), [openU, setU] = useState(false), play = mode === 'play', hub = mode === 'hub', all = mode === 'all';
   const un = useAsync(r.un.some(u => !u.icon) ? r.key : null, () => badges(r.un)) ?? r.un, n = un.length, many = r.sess.length > 1;
   // On a phone one badge goes beside the name, more get a strip of their own; the hub and desktop keep them beside it
@@ -64,7 +64,7 @@ function Row({ r, mode, game, mixed, wide, badges }) {
   const kids = [
     hub ? h(WidePic, { key: 'p', g, cls: 'al-pic' }) : h('button', { key: 'p', className: 'al-pic press', tabIndex: -1, ...link }, h(WidePic, { g })),
     h('div', { key: 't', className: 'al-tx' }, h('div', { className: 'al-nm' }, h(hub ? 'b' : 'button', hub ? null : link, g.name, g.tags?.length ? h(Tags, { tags: g.tags }) : null), r.tag && h('u', { className: r.tag[1] }, r.tag[0])), g.sub && h('em', null, g.sub),
-      h('div', { className: 'al-fa' }, mixed && h('img', { src: `${ROOT}assets/icon-${r.p}.png`, alt: '' }), facts.map((f, i) => h(Fragment, { key: i }, i > 0 && h('i', null, '·'), f)))),
+      h('div', { className: 'al-fa' }, mixed && h('img', { src: `${ROOT}assets/icon-${r.p}.png`, alt: '' }), facts.map((f, i) => h(Fragment, { key: i }, i > 0 && h('i', null, '·'), f))), row && h('span', { className: 'al-run' }, `${row} days in a row`)),
     side ? h(Badges, { key: 's', un, n: max }) : play ? h('strong', { key: 's' }, fmtMin(r.min)) : null,
     play && h('div', { key: 'k', className: 'al-tk' }, r.sess.map((s, i) => { const t0 = keyToDate(r.day).getTime(), t1 = keyToDate(addDays(r.day, 1)).getTime(), a = Math.max(s.a, t0), b = Math.min(s.b, t1), W = t1 - t0; return h('i', { key: i, style: { left: `${(a - t0) / W * 100}%`, width: `${Math.max(1.2, (b - a) / W * 100)}%` } }); })),
     !hub && openS && mode !== 'un' && h(Sessions, { key: 'l', r }),
@@ -84,27 +84,11 @@ function BySession({ r, un, wide }) {
 }
 
 // ── The same game day after day ─────────────────────────────────────────────
-// Its art once, on the newest day, then a line per day down one vertical line. Longest runs first; a day belongs to one run
+// Row key → how many days in a row, for the newest day of each run: only that row says it, every day stays a full row
 function runsOf(days) {
-  const by = {}; days.forEach((d, i) => d.rows.forEach(r => (by[r.id] ??= []).push(i)));
-  const runs = [];
-  for (const [id, l] of Object.entries(by)) { let from = 0; for (let i = 1; i <= l.length; i++) if (i === l.length || l[i] !== l[i - 1] + 1 || days[l[i]].day !== addDays(days[l[i - 1]].day, -1)) { if (i - from >= RUN) runs.push({ id, a: l[from], b: l[i - 1] }); from = i; } }
-  const of = Array(days.length).fill(null);
-  for (const r of runs.sort((x, y) => (y.b - y.a) - (x.b - x.a) || x.a - y.a)) { if (of.slice(r.a, r.b + 1).some(Boolean)) continue;
-    const l = days.slice(r.a, r.b + 1).map(d => d.rows.find(x => x.id === r.id));
-    for (let i = r.a; i <= r.b; i++) of[i] = { ...r, i, n: l.length, min: l.reduce((n, x) => n + x.min, 0), un: l.reduce((n, x) => n + x.un.length, 0) }; }
-  return of;
-}
-const RunHead = ({ run, r, game, mixed }) => { const g = game(r.p, r.g), link = { onClick: g.open, 'aria-label': g.full ?? g.name };
-  return h('div', { className: 'al-gr', style: { '--p': COLOR[r.p] } }, h('button', { className: 'al-pic press', tabIndex: -1, ...link }, h(WidePic, { g })),
-    h('div', { className: 'al-tx' }, h('div', { className: 'al-nm' }, h('button', link, g.name, g.tags?.length ? h(Tags, { tags: g.tags }) : null)), g.sub && h('em', null, g.sub),
-      h('div', { className: 'al-fa' }, mixed && h('img', { src: `${ROOT}assets/icon-${r.p}.png`, alt: '' }), run.min >= 1 && h('b', null, fmtMin(run.min)), run.min >= 1 && run.un > 0 && h('i', null, '·'), run.un > 0 && h('span', { className: 'n' }, uns(run.un))),
-      h('span', { className: 'al-run' }, `${run.n} days in a row`))); };
-function RunLine({ r, mode, badges }) {
-  const [openS, setS] = useState(false), [openU, setU] = useState(false), un = useAsync(r.un.some(u => !u.icon) ? r.key : null, () => badges(r.un)) ?? r.un, all = mode === 'all';
-  return h(Fragment, null, h('div', { className: `al-sl${un.length ? ' u' : ''}` }, r.sess.length > 1 ? h(Fold, { open: openS, on: () => setS(!openS) }, `${r.sess.length} sessions`) : h('span', { className: 't' }, r.sess.length ? range(r.sess[0], r.day) : unRange(un)),
-    un.length > 0 && (all ? h('button', { className: 'al-sb', 'aria-expanded': openU, 'aria-label': uns(un.length), onClick: () => setU(!openU) }, h(Badges, { un, n: 3 })) : h(Badges, { un, n: 3 })), r.tag && h('u', { className: r.tag[1] }, r.tag[0]), r.min >= 1 && h('b', null, fmtMin(r.min))),
-    openS && h('div', { className: 'al-in' }, h(Sessions, { r })), openU && h('div', { className: 'al-in al-ul anim-fade' }, h(Unlocks, { un })));
+  const m = new Map(), run = {};
+  for (const d of [...days].reverse()) for (const r of d.rows) { const x = run[r.id], n = x && x.day === addDays(d.day, -1) ? x.n + 1 : 1; if (n > RUN) m.delete(x.key); if (n >= RUN) m.set(r.key, n); run[r.id] = { day: d.day, key: r.key, n }; }
+  return m;
 }
 
 // ── The log ─────────────────────────────────────────────────────────────────
@@ -113,18 +97,18 @@ function RunLine({ r, mode, badges }) {
 export function ActivityLog({ days, mode, game, mixed, wide, badges = l => Promise.resolve(l), day = null, id = '' }) {
   const SIZE = 24, [limit, more] = useBatch(`${id}-${mode}-${day}`, SIZE), hub = mode === 'hub';
   const list = useMemo(() => days.map(d => { const rows = d.rows.filter(r => mode === 'play' ? r.min >= 1 : mode !== 'un' || r.un.length); return rows.length === d.rows.length ? d : rows.length && { ...d, rows, min: rows.reduce((n, r) => n + r.min, 0) }; }).filter(d => d && (!day || d.day === day)), [days, mode, day]);
-  const months = useMemo(() => { const m = []; for (const d of list) { const k = d.day.slice(0, 7); if (m.at(-1)?.k !== k) m.push({ k, days: [], min: 0, un: 0 }); const x = m.at(-1); x.days.push(d); x.min += d.min; x.un += d.un; }
-    for (const x of m) x.run = mode === 'all' || mode === 'play' ? runsOf(x.days) : []; return m; }, [list, mode]);
+  const months = useMemo(() => { const m = []; for (const d of list) { const k = d.day.slice(0, 7); if (m.at(-1)?.k !== k) m.push({ k, days: [], min: 0, un: 0 }); const x = m.at(-1); x.days.push(d); x.min += d.min; x.un += d.un; } return m; }, [list]);
+  const runs = useMemo(() => mode === 'all' || mode === 'play' ? runsOf(list) : new Map(), [list, mode]);
   const today = todayKey(), p = { mode, game, mixed, wide, badges }; let left = limit;
   if (!list.length) return h('div', { className: 'cp-empty' }, mode === 'play' ? 'No play sessions here' : mode === 'un' ? 'No unlocks here' : 'Nothing here yet');
   return h('div', { className: `al ${mode}${wide ? ' w' : ''}` }, months.map(m => { const l = m.days.slice(0, Math.max(0, left)); left -= m.days.length; if (!l.length) return null;
     return h('section', { key: m.k }, !hub && h('header', null, h('b', null, keyToDate(`${m.k}-01`).toLocaleDateString('en-GB', m.k.slice(0, 4) === today.slice(0, 4) ? { month: 'long' } : { month: 'long', year: 'numeric' })),
       mode === 'play' && h('p', null, ['', '06', '12', '18', '24'].map((x, i) => h('s', { key: i }, x))),
       h('span', null, mode !== 'un' && m.min >= 1 && h('b', null, mode === 'play' && m.min >= 60 ? `${num(m.min / 60)}h` : fmtMin(m.min)), mode === 'all' && m.min >= 1 && m.un > 0 && ' · ', mode !== 'play' && m.un > 0 && h(Fragment, null, h('b', { className: 'n' }, num(m.un)), m.un === 1 ? ' unlock' : ' unlocks'))),
-    l.map((d, i) => { const run = m.run[i], date = keyToDate(d.day), mine = run && d.rows.find(r => r.id === run.id), first = run && i === run.a;
-      return h('div', { key: d.day, className: `al-dy${d.day === today ? ' td' : ''}${run ? ` run${first ? ' x' : ''}${i === run.b ? ' z' : ''}` : ''}${i && m.run[i - 1] && m.run[i - 1].b === i - 1 ? ' nx' : ''}`, style: run ? { '--p': COLOR[mine.p] } : undefined },
+    l.map(d => { const date = keyToDate(d.day);
+      return h('div', { key: d.day, className: `al-dy${d.day === today ? ' td' : ''}` },
         h('div', { className: 'al-dn' }, h('span', null, h('b', null, date.getDate()), h('small', null, d.day === today ? 'Today' : date.toLocaleDateString('en-GB', { weekday: 'short' })))),
-        h('div', { className: 'al-rs' }, run && h('div', { className: 'al-rn' }, first && h(RunHead, { run, r: mine, game, mixed }), h(RunLine, { r: mine, mode, badges })), d.rows.map(r => r !== mine && h(Row, { key: r.key, r, ...p })))); })); }),
+        h('div', { className: 'al-rs' }, d.rows.map(r => h(Row, { key: r.key, r, row: runs.get(r.key), ...p })))); })); }),
     !hub && list.length > SIZE && h(BatchMeter, { shown: Math.min(limit, list.length), total: list.length, onMore: more }));
 }
 export const LogSkeleton = ({ n = 5 }) => h('div', { className: 'al' }, Array.from({ length: n }, (_, i) => h('div', { key: i, className: 'al-dy' }, h('div', { className: 'al-dn' }, h('span', { className: 'shimmer', style: { height: 30, width: 28, margin: '0 auto' } })), h('div', { className: 'al-rs' }, h('div', { className: 'al-gr' }, h('span', { className: 'cp-wide al-pic shimmer' }), h('div', null, h('div', { className: 'shimmer', style: { height: 13, width: '70%', marginBottom: 8 } }), h('div', { className: 'shimmer', style: { height: 10, width: '45%' } })))))));

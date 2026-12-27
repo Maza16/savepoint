@@ -1,7 +1,7 @@
 // The Changelog's preview build ("game first"; ES module, no JSX; pieces in ../assets/preview-kit.js, the days in the activity log's
 // style). app.js parses changelog.md and renders this in place of its header and main while the Preview switch is on: the latest
 // update on the stage, then every release by month, with a filter by page.
-//   c: { releases (null while loading), parseVersion, sortSections, sectionColor, refresh, refreshing, onSwitch }
+//   c: { releases (null while loading), parseVersion, sortSections, sectionColor, refresh, refreshing }
 import { createElement as h, Fragment, useState, useMemo, useRef } from 'react';
 import { useBatch, batchCls, BatchMeter } from '../assets/batch.js';
 import { ROOT, Icon, num, TitleHead, Chips, Empty, NoStage } from '../assets/preview-kit.js';
@@ -32,7 +32,7 @@ function Release({ c, r, page, open, toggle, cls }) {
 export function ChangelogPreview({ c }) {
   const [page, setPage] = useState('all'), [open, setOpen] = useState({}), [limit, more] = useBatch(page, BATCH), first = useRef(null), R = c.releases;
   const pages = useMemo(() => { const n = {}; for (const r of R ?? []) for (const s of r.sections) n[s.title] = 1; return c.sortSections(Object.keys(n).map(title => ({ title }))).map(s => s.title); }, [R]);
-  const head = h(TitleHead, { t: 'Changelog', onSwitch: c.onSwitch }, h('button', { className: 'share-btn', onClick: c.refresh, disabled: c.refreshing, 'aria-label': 'Refresh app', title: 'Fetch the latest app files. Your data is not affected.' }, h(Icon, { n: 'refresh', s: 14, className: c.refreshing ? 'animate-spin' : '' })));
+  const head = h(TitleHead, { t: 'Changelog' }, h('button', { className: 'share-btn', onClick: c.refresh, disabled: c.refreshing, 'aria-label': 'Refresh app', title: 'Fetch the latest app files. Your data is not affected.' }, h(Icon, { n: 'refresh', s: 14, className: c.refreshing ? 'animate-spin' : '' })));
   const wrap = (stage, body) => h('div', { className: 'cp notabs cl' }, head, h('div', { className: 'cp-content' }, stage, h('div', { className: 'cp-body lib anim-in' }, body)));
   if (!R) return wrap(h(NoStage, { size: SIZE }), Array.from({ length: 6 }, (_, i) => h('div', { key: i, className: 'shimmer', style: { height: 62, marginBottom: 12 } })));
   if (!R.length) return wrap(h(NoStage, { size: SIZE, text: 'Could not load the changelog' }), null);

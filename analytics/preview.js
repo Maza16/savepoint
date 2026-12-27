@@ -1496,7 +1496,7 @@ const App = () => {
             </div>
 
             <div className="cp">
-                <TitleHead t="Analytics" headRef={headRef} onSwitch={() => window.anSwitch()}>
+                <TitleHead t="Analytics" headRef={headRef}>
                     {view?.shareRecap && <button className="share-btn anim-fade" aria-label="Share this period" title="Share this period"
                         onClick={() => import('../assets/share.js').then(m => m.openShare({ kind: 'recap', recap: view.shareRecap }))}><Share2 size={14} /></button>}
                 </TitleHead>

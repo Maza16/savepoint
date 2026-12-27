@@ -2,7 +2,7 @@
 // filter, the sort and the sheets, and renders this in place of its header and main while the Preview switch is on: the series
 // played last on the stage with all its games, then every other as a strip of art, the ones not started as small tiles.
 //   c: { cards (null while loading), failed, shown (filtered and sorted), limit, more, batch, search, setSearch, sort, setSort, sorts,
-//        filter, setFilter, counts, isStarted(card), open(card), openGame(game, card), onSwitch }
+//        filter, setFilter, counts, isStarted(card), open(card), openGame(game, card) }
 import { createElement as h, Fragment, useMemo } from 'react';
 import { SubFold } from '../assets/subseries.js';
 import { batchCls, BatchMeter } from '../assets/batch.js';
@@ -16,7 +16,7 @@ export function SeriesPreview({ c }) {
   // Each series with its games newest first; the started ones with key art stand for it
   const look = useMemo(() => { const m = new Map(); if (art) for (const s of c.cards ?? []) { const G = [...s.games].sort((a, b) => (b.lastMs ?? 0) - (a.lastMs ?? 0) || (b.unlocked ?? 0) - (a.unlocked ?? 0)).map(x => ({ ...seriesGame(x, art), x }));
     m.set(s.id, { G, faces: [...G.filter(g => g.e > 0 && g.hero), ...G.filter(g => !g.e && g.hero)], started: G.filter(g => g.e > 0).length }); } return m; }, [c.cards, art]);
-  const head = h(TitleHead, { t: 'Series', onSwitch: c.onSwitch }), page = (stage, ...kids) => h('div', { className: 'cp notabs' }, head, h('div', { className: 'cp-content' }, stage, h('div', { className: 'cp-body lib anim-in' }, kids.map((k, i) => h(Fragment, { key: i }, k)))));
+  const head = h(TitleHead, { t: 'Series' }), page = (stage, ...kids) => h('div', { className: 'cp notabs' }, head, h('div', { className: 'cp-content' }, stage, h('div', { className: 'cp-body lib anim-in' }, kids.map((k, i) => h(Fragment, { key: i }, k)))));
   if (c.failed) return page(h(NoStage, { size: SIZE, text: 'Could not load the series' }));
   if (!c.cards || !art) return page(h(NoStage, { size: SIZE }), Array.from({ length: 6 }, (_, i) => h('div', { key: i, className: 'shimmer', style: { height: 88, marginBottom: 8 } })));
   if (!c.cards.length) return page(h(NoStage, { size: SIZE, text: 'No series yet' }));

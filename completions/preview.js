@@ -790,7 +790,7 @@ const App = () => {
             </div>
 
             <div className="cp notabs">
-                <TitleHead t="Completions" onSwitch={() => window.cmpSwitch()}>
+                <TitleHead t="Completions">
                     {wide && totals}
                     {shareShelf && <button className="share-btn anim-fade" aria-label="Share these games" title="Share these games" onClick={() => openShareFor(null)}><Share2 size={14} /></button>}
                 </TitleHead>
