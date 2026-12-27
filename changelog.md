@@ -54,6 +54,8 @@ One Preview button for the whole app, new navigation bars, a pull to refresh of 
   The save crystal is Home and a gamepad is Consoles. The page you're on has a solid icon on a soft blue ground.
 - new: **Pull down to refresh** with the save crystal, in the preview
   The game's art stretches as you pull and the crystal's three pieces come together. It then tells you what came in, like "+2 unlocks", or when the last change was.
+- improved: **Pull down to refresh** moves much smoother, in the preview
+  Let go and the page carries on at your finger's speed, and you can catch it on its way back. The crystal's pieces arrive one after another and beat while it checks.
 - new: **Coming back** to the app checks for new saves by itself, in the preview
   After five minutes away. A small note shows up only when there is something new, on the phone and on desktop.
 - improved: **Filters, search and dropdowns** are taller and the same shade everywhere, in the preview

@@ -23,32 +23,39 @@
 
   const PULL = 84;         // px the page is down when the crystal is whole and a release checks
   const HOLD = 104;        // px it rests at while checking
-  const MIN = 700;         // the check shows at least this long, so the light crosses the crystal once
+  const MIN = 800;         // the check shows at least this long, so the light crosses the crystal once
   const READ = 1300;       // how long the answer stays
   const AWAY = 5 * 60000;  // coming back to the page less than this after the last check doesn't ask again
   const WAIT = 8000;       // no answer by then is no connection
   const SHOWN = 10000;     // how long the note about new activity stays
 
+  // The save crystal: a box per shard, cut to shape, so each is a layer the graphics chip moves by itself (as one SVG every
+  // step was a repaint). The light is a band in each, crossing all three as one
   const SHARDS = [['c1', '50,12 62.4,30 37.6,30'], ['c2', '34.2,35 65.8,35 72,44 65.3,55 34.7,55 28,44'], ['c3', '37.8,60 62.2,60 50,80']];
   const COLOR = ['#e5b143', '#66c0f4', '#52b043'];
-  let n = 0;
-  // The save crystal; the light is a white band crossing behind the shards' outline (.spr-on)
-  const crystal = () => { const id = `spr${++n}`; return `<svg class="spr-cr" viewBox="20 9 60 74" aria-hidden="true">${SHARDS.map(([c, p], i) => `<polygon class="${c}" points="${p}" fill="${COLOR[i]}"/>`).join('')}
-    <clipPath id="${id}">${SHARDS.map(([, p]) => `<polygon points="${p}"/>`).join('')}</clipPath><g clip-path="url(#${id})"><polygon class="spr-li" points="0,0 16,0 -8,92 -24,92" fill="#fff"/></g></svg>`; };
+  const cutTo = pts => pts.split(' ').map(p => { const [x, y] = p.split(','); return `${((x - 20) / .6).toFixed(2)}% ${((y - 9) / .74).toFixed(2)}%`; }).join(', ');
+  const crystal = () => `<span class="spr-cr" aria-hidden="true">${SHARDS.map(([c]) => `<i class="${c}"></i>`).join('')}</span>`;
 
   const css = document.createElement('style');
   css.textContent = `
     @media (max-width: 767px) { html.pv, html.pv body { overscroll-behavior-y: contain; } }
-    .spr-cr { display: block; width: 45px; height: 56px; overflow: visible; } .spr-li { opacity: 0; }
-    .spr-on .spr-li { opacity: .8; animation: spr-li 1000ms cubic-bezier(.45,0,.55,1) infinite; }
-    @keyframes spr-li { from { transform: translateX(6px); } 70%, to { transform: translateX(106px); } }
-    /* The room above the page while it's pulled down: a shade that goes on from the stage's own, and the crystal */
-    .spr { position: absolute; left: 0; right: 0; top: 0; z-index: 1; pointer-events: none; }
-    .spr-sh { position: absolute; left: 0; right: 0; top: 0; height: 1px; transform-origin: 0 0; background: linear-gradient(rgba(18,21,27,.62), rgba(18,21,27,var(--sh, .93))); }
-    .spr-in { position: relative; height: ${HOLD}px; box-sizing: content-box; padding-top: env(safe-area-inset-top, 0px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; }
-    .spr p { margin: 0; max-width: calc(100% - 32px); height: 17px; font: 13px/17px 'Segoe UI', Arial, sans-serif; color: #c6d4df; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity 120ms ease-out; } .spr p.on { opacity: 1; }
+    .spr-cr { position: relative; display: block; width: 45px; height: 56px; }
+    .spr-cr i { position: absolute; inset: 0; overflow: hidden; } ${SHARDS.map(([c, p], i) => `.spr-cr .${c} { background: ${COLOR[i]}; clip-path: polygon(${cutTo(p)}); }`).join(' ')}
+    .spr-cr i::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 44%; background: linear-gradient(100deg, transparent 12%, rgba(255,255,255,.9) 38%, rgba(255,255,255,.9) 58%, transparent 84%); transform: translateX(-110%); }
+    /* Checking, a beat of 1.4s: the light crosses, then the shards part a little and meet */
+    .spr-on .spr-cr i::after { animation: spr-li 1400ms cubic-bezier(.4,0,.3,1) infinite; }
+    @keyframes spr-li { 55%, to { transform: translateX(240%); } }
+    .spr-on .spr-cr .c1, .spr-on .spr-cr .c3 { animation: spr-beat 1400ms cubic-bezier(.45,0,.4,1) infinite; } .spr-on .c1 { --b: -9%; } .spr-on .c3 { --b: 9%; }
+    @keyframes spr-beat { 0%, 48%, to { transform: none; } 72% { transform: translateY(var(--b)); } }
+    /* Whole (a release checks), and something came in: a small jump with the light crossing once */
+    .spr-met .spr-cr, .spr-ok .spr-cr { animation: spr-met 360ms cubic-bezier(.3,.6,.4,1); } @keyframes spr-met { 30% { transform: scale(1.2); } 66% { transform: scale(.96); } }
+    .spr-met .spr-cr i::after, .spr-ok .spr-cr i::after { animation: spr-lit 460ms cubic-bezier(.4,0,.3,1); } @keyframes spr-lit { to { transform: translateX(240%); } }
+    /* The room above the page while it's pulled down. The stage's art grows into it, its shade goes on above it (shadeUp) */
+    .cp-stage[data-pull] { overflow: clip visible !important; box-shadow: 0 -300px 0 var(--pull-bg); }
+    .spr { position: absolute; left: 0; right: 0; top: 0; z-index: 1; height: ${HOLD}px; pointer-events: none; padding-top: env(safe-area-inset-top, 0px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; box-sizing: content-box; }
+    .spr-mv, .spr-mv i { will-change: transform; }
+    .spr p { margin: 0; max-width: calc(100% - 32px); height: 17px; font: 13px/17px 'Segoe UI', Arial, sans-serif; color: #c6d4df; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .spr b, .spn b { font-weight: 600; color: #66c0f4; }
-    .spr-met .spr-cr { animation: spr-met 220ms ease-out; } @keyframes spr-met { 45% { transform: scale(1.16); } }
     /* The Refresh button's note, and what came in while a desktop tab was away */
     .spn { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 204; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; box-sizing: border-box; max-width: calc(100% - 32px); min-height: 46px; padding: 8px 16px 8px 14px; background: #12171f; border: 1px solid #2a475e; border-radius: 3px; box-shadow: 0 10px 28px rgba(0,0,0,.6); font: 14px/18px 'Segoe UI', Arial, sans-serif; color: #c6d4df; animation: spn-in .24s cubic-bezier(.2,.7,.3,1) backwards; }
     .spn .spr-cr { width: 23px; height: 28px; flex-shrink: 0; } .spn p { margin: 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .spn.out { animation: spn-out .18s ease-in forwards; }
@@ -59,7 +66,7 @@
     .tnav .sp-brand.spr-part polygon { animation: spr-part 900ms cubic-bezier(.45,0,.55,1) infinite; } .sp-brand .c1 { --x: -9px; --y: -7px; } .sp-brand .c2 { --x: 10px; --y: 0px; } .sp-brand .c3 { --x: -7px; --y: 8px; }
     @keyframes spr-part { 50% { transform: translate(var(--x), var(--y)); } }
     @media (prefers-reduced-motion: reduce) {
-      .spr-on .spr-li, .spr-met .spr-cr, .tnav .sp-brand.spr-part polygon { animation: none; } .spr-on .spr-li { opacity: 0; } .spn button:active { scale: none; }
+      .spr-cr, .spr-cr i, .spr-cr i::after, .tnav .sp-brand.spr-part polygon { animation: none !important; } .spn button:active { scale: none; }
       .spn { animation: motion-fade 150ms ease-out backwards; } .spn.out { animation: none; opacity: 0; transition: opacity 150ms; }
     }
   `;
@@ -69,7 +76,8 @@
   // What this page was drawn with: asked for once its own requests are out, or by the first check
   let drawn = null, last = Date.now();
   const mine = () => drawn ??= Promise.resolve(window.spNav ? window.spNav() : null).then(d => d?.now ?? (drawn = null));
-  const idle = () => { if (pv()) mine(); };
+  let springs = null;   // assets/spring.js, there before the first pull
+  const idle = () => { if (!pv()) return; mine(); import(BASE + '/assets/spring.js').then(m => { springs = m.spring; }, () => {}); };
   if (document.readyState === 'complete') setTimeout(idle, 800); else addEventListener('load', () => setTimeout(idle, 800));
 
   const get = url => fetch(BASE + url, { cache: 'no-cache' });
@@ -145,59 +153,113 @@
 
   // ── The pull ───────────────────────────────────────────────────────────────
   const page = () => document.getElementById(document.getElementById('hub-preview') ? 'hub-preview' : 'root');
-  let box = null, el = null, art = null, g = null, at = 0;
-  const words = (html, on = true) => { const p = box.querySelector('p'); if (html != null) p.innerHTML = html; p.classList.toggle('on', on); };
+  let box = null, el = null, art = null, g = null, at = 0, moving = null;
+  const words = html => {
+    const p = document.createElement('p'); p.innerHTML = html; box.querySelector('p').replaceWith(p);
+    p.animate([{ opacity: 0, transform: STILL.matches ? 'none' : 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: STILL.matches ? 150 : 240, easing: 'cubic-bezier(.2,.7,.3,1)' });
+  };
+  // A blurred picture is blurred again on every step it's scaled, so a still copy of it stands in, blurred once
+  const still = img => {
+    const c = document.createElement('canvas'), x = c.getContext('2d'), q = .4, w = img.offsetWidth, h = img.offsetHeight;
+    if (!x || !('filter' in x) || !img.complete || !img.naturalWidth) return img;
+    c.width = w * q; c.height = h * q;
+    x.filter = getComputedStyle(img).filter.replace(/([\d.]+)px/g, (_, n) => `${n * q}px`);
+    const f = Math.max(w / img.naturalWidth, h / img.naturalHeight) * q, dw = img.naturalWidth * f, dh = img.naturalHeight * f;
+    x.drawImage(img, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh);
+    c.style.cssText = `position:absolute;left:${img.offsetLeft}px;top:${img.offsetTop}px;width:${w}px;height:${h}px`;
+    img.after(c); img.style.visibility = 'hidden';
+    return c;
+  };
+  // The stage's shade drawn UP px taller, as one piece: two pieces meeting at the page's edge show a line there on every step
+  // that isn't a whole pixel. Its first gradient (dark at the top) goes on upwards and lightens, the others keep their place
+  const UP = 300;
+  const shadeUp = (e, h) => {
+    const [first, ...others] = getComputedStyle(e).backgroundImage.split(/,\s*(?=linear-gradient)/), m = first.match(/^linear-gradient\((?:180deg,\s*)?(rgba?\([^)]*\)),\s*(.+)\)$/);
+    if (!m) return;
+    const down = m[2].replace(/(-?[\d.]+)px/g, (_, n) => `${+n + UP}px`);
+    e.style.top = `${-UP}px`;
+    e.style.setProperty('background', [`linear-gradient(rgba(18,21,27,.62) ${UP - 110}px, ${m[1]} ${UP}px, ${down})`, ...others.map(o => `${o} 0 100% / 100% ${h}px no-repeat`)].join(', '), 'important');
+  };
   const open = () => {
     el = page(); drop();
     box = document.createElement('div'); box.className = 'spr'; box.setAttribute('role', 'status');
-    box.innerHTML = `<div class="spr-sh"></div><div class="spr-in">${crystal()}<p></p></div>`;
+    box.innerHTML = `<div class="spr-mv">${crystal()}</div><p></p>`;
     document.body.prepend(box);
     document.body.style.position ||= 'relative';
     el.style.position ||= 'relative';
-    // The stage at the top of the page (preview-kit.js) and its pictures, which grow upwards from their own foot. Without
+    el.style.willChange = 'transform';   // a layer of its own: without it every step repaints the page
+    // The stage at the top of the page (preview-kit.js) and its picture, which grows upwards from its own foot. Without
     // one, or with reduced motion, the room above stays plain
     const st = STILL.matches ? null : el.querySelector('.cp-stage'), top = st?.getBoundingClientRect().top;
-    const pics = st && top < 8 ? [...st.children].filter(e => e.tagName === 'IMG' && e.offsetHeight) : [];
-    art = pics.length ? { st, top, pics: pics.map(e => [e, e.offsetHeight]) } : null;
-    if (art) {   // set once, only the scale changes while the finger moves
-      Object.assign(st.style, { overflow: 'clip visible', boxShadow: `0 -200px 0 ${getComputedStyle(st).backgroundColor}` });
-      pics.forEach(e => Object.assign(e.style, { transformOrigin: '50% 100%', willChange: 'scale' }));
+    if (st && top < 8) {
+      const all = [...st.children].filter(e => e.tagName === 'IMG' && e.offsetHeight), sharp = all.filter(e => !e.classList.contains('cp-blur'));
+      const pics = sharp.length ? sharp : all.map(still);   // behind a sharp one the blurred one can't be seen
+      if (pics.length) {
+        const shade = st.querySelector(':scope > .cp-shade');
+        art = { st, top, all, shade, pics: pics.map(e => [e, e.offsetHeight]) };
+        if (shade) shadeUp(shade, st.offsetHeight);
+        st.style.setProperty('--pull-bg', getComputedStyle(st).backgroundColor);
+        st.dataset.pull = '';
+        pics.forEach(e => Object.assign(e.style, { transformOrigin: '50% 100%', willChange: 'transform' }));
+      }
     }
-    box.firstChild.hidden = !art;
-    box.style.setProperty('--sh', st?.classList.contains('hubst') ? .9 : st?.classList.contains('cl-st') ? .8 : .93);
-  };
-  const FROM = [[-30, -8], [34, 0], [-24, 12]];
-  // The page `y` px down; the shards as far apart as the pull is short of whole
-  const set = y => {
-    y = at = Math.round(y * devicePixelRatio) / devicePixelRatio;   // whole pixels, or the seam shows as a line
-    el.style.transform = y ? `translateY(${y}px)` : '';
-    if (art) {
-      const up = y + art.top;
-      for (const [e, h] of art.pics) e.style.scale = (h + up) / h;
-      box.firstChild.style.transform = `scaleY(${up})`;
-    }
-    const k = Math.min(1, y / PULL), left = (1 - k) ** 1.4;
-    const cr = box.querySelector('.spr-cr');
-    if (!STILL.matches) cr.querySelectorAll('polygon[class^=c]').forEach((s, i) => { s.style.transform = `translate(${FROM[i][0] * left}px, ${FROM[i][1] * left}px)`; });
-    cr.style.opacity = .25 + .75 * k;
-    // Its centre: the middle of the room, 39 (its place in the box, the words under it) from there to HOLD.
-    // Its size: whatever fits, 56px tall when whole, 15 more with the shards apart
-    const mid = Math.min(39, y / 2) + Math.max(0, y - HOLD) * .4;
-    if (!STILL.matches) cr.style.scale = Math.min(1, mid * 1.88 / (56 + 15 * left));
-    box.lastChild.style.transform = `translateY(${mid - 39}px)`;
   };
   const rest = () => {
-    if (art) { art.st.style.overflow = art.st.style.boxShadow = ''; art.pics.forEach(([e]) => { e.style.scale = e.style.transformOrigin = e.style.willChange = ''; }); }
-    box.remove(); box = el = art = null; busy = false;
+    if (art) {
+      if (art.shade) art.shade.style.top = art.shade.style.background = '';
+      delete art.st.dataset.pull; art.st.style.removeProperty('--pull-bg');
+      art.pics.forEach(([e]) => { if (e.tagName === 'CANVAS') e.remove(); else e.style.transform = e.style.transformOrigin = e.style.willChange = ''; });
+      art.all.forEach(e => { e.style.visibility = ''; });
+    }
+    el.style.transform = el.style.willChange = '';
+    box.remove(); box = el = art = null; at = 0; busy = false;
   };
-  // To `y` by itself: quick at first, no bounce
-  const glide = (y, ms = 260) => new Promise(done => {
-    if (STILL.matches || at === y) { set(y); return done(); }
-    const a = at, t0 = performance.now();
-    const step = t => { const k = Math.min(1, Math.max(0, t - t0) / ms); set(a + (y - a) * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(step); else done(); };
-    requestAnimationFrame(step);
-  });
-  const close = async () => { words(null, false); await glide(0); rest(); };
+  // Where everything is with the page `y` px down: [element, transform, opacity]. The shards arrive one after another, gold
+  // first and the blue one last, whole at PULL
+  const FROM = [[-30, -8], [34, 0], [-24, 12]], WHEN = [[0, .7], [.22, 1], [.1, .86]];
+  const pose = y => {
+    const k = Math.min(1, y / PULL), left = WHEN.map(([a, b]) => (1 - Math.min(1, Math.max(0, (k - a) / (b - a)))) ** 1.5);
+    // The crystal's centre: the middle of the room, 39 (its place in the box, the words under it) from there to HOLD.
+    // Its size: whatever fits, 56px tall when whole, 15 more with the shards apart
+    const mid = Math.min(39, y / 2) + Math.max(0, y - HOLD) * .4, size = Math.min(1, mid * 1.88 / (56 + 15 * Math.max(...left)));
+    const out = [[el, `translate3d(0, ${y}px, 0)`]];
+    if (art) for (const [e, h] of art.pics) out.push([e, `scale(${((h + y + art.top) / h).toFixed(5)})`]);
+    const mv = box.firstChild;
+    if (STILL.matches) out.push([mv, 'none', k]);
+    else {
+      out.push([mv, `translateY(${(mid - 39).toFixed(2)}px) scale(${size.toFixed(4)})`, .25 + .75 * k]);
+      mv.querySelectorAll('i').forEach((s, i) => out.push([s, `translate(${(FROM[i][0] * left[i]).toFixed(2)}px, ${(FROM[i][1] * left[i]).toFixed(2)}px)`]));
+    }
+    return out;
+  };
+  // On whole pixels: at a fraction the stage's shade and its part above would show their seam as a line
+  const set = y => { y = at = Math.round(y * devicePixelRatio) / devicePixelRatio; for (const [e, t, o] of pose(y)) { e.style.transform = t; if (o != null) e.style.opacity = o; } };
+  // To `y` by itself, on a spring that starts at the finger's speed (`v`, px/ms towards it). Handed to the browser whole, so
+  // it runs on even while the page is busy. False when a finger took over on the way
+  const glide = async (y, v = 0, soft) => {
+    if (STILL.matches || at === y) { set(y); return true; }
+    const a = pose(at), sp = springs ? springs({ zeta: soft ? .8 : 1, k: soft ? 320 : 380, v0: Math.max(0, v), distance: Math.abs(at - y), clamp: !soft, maxMs: 700 }) : { easing: 'cubic-bezier(.2,.8,.3,1)', ms: 340 };
+    set(y);
+    const b = pose(y), run = moving = a.flatMap(([e, t, o], i) => {   // what stays as it is gets no animation: it would keep the browser from moving that part's next one by itself
+      const from = {}, to = {};
+      if (t !== b[i][1]) { from.transform = t; to.transform = b[i][1]; }
+      if (o !== b[i][2]) { from.opacity = o; to.opacity = b[i][2]; }
+      return Object.keys(from).length ? [e.animate([from, to], { duration: sp.ms, easing: sp.easing })] : [];
+    });
+    try { await Promise.all(run.map(x => x.finished)); } catch { return false; }
+    if (moving === run) moving = null;
+    return true;
+  };
+  // Back up; the page can be caught again on the way
+  let closing = false;
+  const close = async v => {
+    closing = true;
+    box.querySelector('p').animate([{ opacity: 0 }], { duration: 110, fill: 'forwards' });
+    if (await glide(0, v)) { closing = false; rest(); return true; }
+    return false;
+  };
+  // How far the page follows a finger that went `x`: iOS's own curve, about half at first and less and less
+  const far = x => { const d = innerHeight; return .55 * x * d / (d + .55 * x); }, back = y => { const d = innerHeight; return y * d / (.55 * (d - y)); };
 
   // Something open over the page, or a part under the finger that scrolls or takes input by itself
   const blocked = t => {
@@ -210,9 +272,16 @@
   };
   document.addEventListener('touchstart', e => {
     g = null;
+    if (closing && moving && e.touches.length === 1) {   // caught on its way back
+      const y = new DOMMatrixReadOnly(getComputedStyle(el).transform).f;
+      closing = false; moving.forEach(a => a.cancel()); moving = null; set(y); box.querySelector('p').replaceWith(document.createElement('p'));
+      g = { x: e.touches[0].clientX, y: e.touches[0].clientY, y0: -back(y), on: true, met: false, want: y, seen: [] };
+      return;
+    }
     if (busy || !pv() || !PHONE.matches || e.touches.length !== 1 || scrollY > 0 || blocked(e.target) || !page()) return;
-    g = { x: e.touches[0].clientX, y: e.touches[0].clientY, on: false, met: false };
+    g = { x: e.touches[0].clientX, y: e.touches[0].clientY, on: false, met: false, want: 0, seen: [] };
   }, { passive: true });
+  let frame = 0;
   document.addEventListener('touchmove', e => {
     if (!g) return;
     if (e.touches.length !== 1) return end();
@@ -224,24 +293,31 @@
       g.on = busy = true; g.y0 = dy; open();
     }
     e.preventDefault();
-    set(150 * (1 - Math.exp(-Math.max(0, dy - g.y0) / 200)));   // follows less and less
-    const met = at >= PULL;
+    g.want = far(Math.max(0, dy - g.y0));
+    g.seen.push([e.timeStamp, g.want]); if (g.seen.length > 6) g.seen.shift();
+    frame ||= requestAnimationFrame(() => { frame = 0; if (g) set(g.want); });   // once a frame, however often the finger reports
+    const met = g.want >= PULL;
     if (met !== g.met) {
       g.met = met; box.classList.toggle('spr-met', met);
       if (met) try { navigator.vibrate?.(10); } catch { /* not allowed */ }
     }
   }, { passive: false });
-  async function end() {
+  async function end(e) {
     const was = g; g = null;
     if (!was?.on) return;
-    if (!was.met) return close();
-    words('Checking for new saves'); box.classList.add('spr-on');
-    const [r] = await Promise.all([look(), glide(HOLD), sleep(MIN)]);
-    box.classList.remove('spr-on');
+    cancelAnimationFrame(frame); frame = 0; set(was.want);
+    // The finger's speed over its last moves, px/ms downwards; none if it rested before letting go
+    const [t0, y0] = was.seen[0] ?? [0, 0], [t1, y1] = was.seen.at(-1) ?? [0, 0], v = t1 > t0 && (e?.timeStamp ?? t1) - t1 < 60 ? (y1 - y0) / (t1 - t0) : 0;
+    if (!was.met) return close(-v);
+    box.classList.remove('spr-met'); box.classList.add('spr-on'); words('Checking for new saves');
+    const [r] = await Promise.all([look(), glide(HOLD, at > HOLD ? -v : v, true), sleep(MIN)]);
+    // The beat ends where it is instead of jumping back
+    const shards = [...box.querySelectorAll('i')], now = shards.map(s => getComputedStyle(s).transform), neu = r.kind === 'data' || r.kind === 'app';
+    box.classList.remove('spr-on'); if (neu) box.classList.add('spr-ok');
+    if (!STILL.matches) shards.forEach((s, i) => now[i] !== 'none' && s.animate([{ transform: now[i] }, { transform: 'none' }], { duration: 200, easing: 'ease-out' }));
     words(r.html);
-    await sleep(r.kind === 'data' || r.kind === 'app' ? 900 : READ);
-    if (r.kind === 'data' || r.kind === 'app') return load(r);
-    close();
+    await sleep(neu ? 1000 : READ);
+    if (await close() && neu) load(r);   // back in place first, so the new page fades in over the same picture
   }
   document.addEventListener('touchend', end, { passive: true });
   document.addEventListener('touchcancel', () => { if (g?.on) g.met = false; end(); }, { passive: true });
