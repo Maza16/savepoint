@@ -13,6 +13,7 @@ import { useSheet, useArtSrc, useAnimatedHeight, SheetHead, ShareButton } from '
 import { parseT, TAGS, SUBSET } from './share-title.js';
 import { shortAgo } from './game-view.js';
 import { raIcon } from './ra-icon.js';
+import { steamHero, steamArtReady } from './steam-art.js';
 import { useSheetExtras, moreStats, SeriesRow, SheetList, Mark, TierPct, tierText, pctLabel } from './sheet-extras.js';
 
 const h = React.createElement;
@@ -33,7 +34,6 @@ const xboxImg = (url, width) => {
     return url;
 };
 const steamHeader = (id, url) => url ?? `https://cdn.akamai.steamstatic.com/steam/apps/${id}/header.jpg`;
-const steamHero = id => `https://cdn.akamai.steamstatic.com/steam/apps/${id}/library_hero.jpg`;
 const baseTitle = t => (t ?? '').replace(/~([^~]+)~\s*/g, '').trim();
 const fmtMin = m => m >= 600 ? `${Math.round(m / 60).toLocaleString()}h` : m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
 const toMs = s => { if (!s) return 0; if (typeof s === 'number') return s < 1e12 ? s * 1000 : s; const t = Date.parse(/^\d{4}-\d{2}-\d{2} \d/.test(s) ? s.replace(' ', 'T') + 'Z' : s); return isNaN(t) ? 0 : t; };
@@ -70,7 +70,7 @@ const normalize = (p, id, d) => {
 
 // Everything the sheet shows, from the game's file (or the want-to-play list); null fields stay as the caller gave them
 async function loadGame(p, id) {
-    const d = await getJson(`data/${p}/games/${id}.json`);
+    const [d] = await Promise.all([getJson(`data/${p}/games/${id}.json`), steamArtReady]);
     if (p === 'ra') {
         const [art, profile] = await Promise.all([getJson('data/ra/art.json'), getJson('data/ra/profile.json')]);
         const picks = art?.games ?? {};

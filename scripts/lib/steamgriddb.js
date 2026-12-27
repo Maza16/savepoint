@@ -21,7 +21,7 @@ const SQUARE_DIMENSIONS = ['512x512', '1024x1024'];
 
 const image = x => ({
     id: x.id, url: x.url, thumb: x.thumb, width: x.width, height: x.height,
-    style: x.style, mime: x.mime, score: x.score ?? 0, nsfw: !!x.nsfw, humor: !!x.humor,
+    style: x.style, language: x.language ?? null, mime: x.mime, score: x.score ?? 0, nsfw: !!x.nsfw, humor: !!x.humor,
     author: x.author?.name ?? null,
 });
 
@@ -34,8 +34,18 @@ function createClient(apiKey) {
         if (!res.ok || !body?.success) throw new Error(body?.errors?.join(', ') || `SteamGridDB ${res.status}`);
         return body.data;
     };
+    const SAFE = { types: 'static', nsfw: 'false', humor: 'false' };
+    // The three pictures of Steam's library, for `at` = steam/{appId} or game/{SteamGridDB id}, in the site's own order (the API
+    // no longer sends votes). A game it doesn't know: none
+    const library = async at => {
+        const list = (kind, extra) => get(`/${kind}/${at}`, { ...SAFE, ...extra }).then(l => l.map(image), e => { if (/404|not found/i.test(e.message)) return []; throw e; });
+        const [heroes, covers, logos] = await Promise.all([list('heroes'), list('grids', { dimensions: '600x900' }), list('logos')]);
+        return { heroes, covers, logos };
+    };
     return {
-        // Game search by name (RA games have no SteamGridDB id; Steam games could use /games/steam/{appId})
+        steam: appId => library(`steam/${appId}`),
+        library: gameId => library(`game/${gameId}`),
+        // Game search by name (RA games have no SteamGridDB id; Steam games are looked up by app id: `steam` above)
         search: async term => (await get(`/search/autocomplete/${encodeURIComponent(term)}`)).map(g => ({
             id: g.id, name: g.name, verified: !!g.verified,
             year: g.release_date ? new Date(g.release_date * 1000).getUTCFullYear() : null,

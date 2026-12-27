@@ -5,6 +5,7 @@ import { ChevronDown, Check, EyeOff, CalendarDays, Gamepad2, Share2 } from 'luci
 import { TabBar, useSwipeTabs } from '../assets/tabs.js';
 import { TZ, dayKey, todayKey, addDays, keyToDate, splitByDay, fmtDayKey } from '../assets/time.js';
 import { raIcon } from '../assets/ra-icon.js';
+import { steamHero, steamArtReady } from '../assets/steam-art.js';
 import { gameProps } from '../assets/game-sheet.js';
 import { Roll } from '../assets/roll.js';
 import { TitleHead, Pic, Stage, NoStage, pvGame, useAsync, useStuck } from '../assets/preview-kit.js';
@@ -338,6 +339,7 @@ async function loadAll() {
     ]);
     // RA wide art picked in the admin (hero, else banner), behind the top game card
     const raArt = (await fetchJson('../data/ra/art.json'))?.games ?? {};
+    await steamArtReady;
     // Idle games (marked in the admin, General → Idle Games): left running, so their playtime isn't play.
     // Ids are "ra:45053" in the file, "ra-45053" here like every other game key
     const idle = new Set(((await fetchJson('../data/hub/idle-games.json'))?.games ?? []).map(id => String(id).replace(':', '-')));
@@ -486,7 +488,7 @@ const Img = ({ list, ...rest }) => {
 const Art = ({ g, wide, banner, icon = true }) => {
     if (!g) return null;
     const head = [g.header, `${CDN}/${g.id}/header.jpg`];
-    if (g.p === 'steam') return <Img className="ar" list={[!banner && `${CDN}/${g.id}/library_hero.jpg`, ...head]} />;
+    if (g.p === 'steam') return <Img className="ar" list={[!banner && steamHero(g.id), ...head]} />;
     if (g.p === 'xbox') return <Img className="ar" list={[g.art, g.icon]} />;
     if (wide && g.hero) return <Img className="ar" list={[banner ? g.grid : null, g.hero]} />;
     return <><Img className="ar bl" list={[g.icon]} />{icon && <Img className="ic" list={[g.icon]} />}</>;
@@ -1088,7 +1090,7 @@ const App = () => {
             .map(([name, v]) => ({ key: name, label: name, value: v[field], color: PLATFORM_COLOR.ra }));
 
         // ── Highlights: wide art for the top game, play per hour of the day (all days), icons of new games
-        const artOf = (p, id) => (p === 'steam' ? [`${STEAM_CDN}/${id}/library_hero.jpg`, data.meta.steam[id]?.header ?? `${STEAM_CDN}/${id}/header.jpg`]
+        const artOf = (p, id) => (p === 'steam' ? [steamHero(id), data.meta.steam[id]?.header ?? `${STEAM_CDN}/${id}/header.jpg`]
             : p === 'ra' ? [data.raArt[id]?.hero?.thumb, data.raArt[id]?.grid?.thumb] : [data.meta.xbox[id]?.art]);
         const topGameFull = topHours[0] ? { ...topHours[0], platform: topHours[0].key.split('-')[0], id: topHours[0].key.split('-').slice(1).join('-') } : null;
         // ── Games with their art, the shelf's columns, the records

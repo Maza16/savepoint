@@ -805,6 +805,9 @@
     const _jsonCache = {};
     const fetchJsonOnce = (url) => (_jsonCache[url] ??= fetch(url).then(r => r.ok ? r.json() : null).catch(() => null));
 
+    // A Steam game's key art, or the one picked in the admin (data/steam/art.json; assets/steam-art.js on the other pages)
+    const steamHero = async (id, size = 'thumb') => (await fetchJsonOnce('./data/steam/art.json'))?.games?.[id]?.hero?.[size] ?? `https://cdn.akamai.steamstatic.com/steam/apps/${id}/library_hero.jpg`;
+
     async function loadHubProfile() {
       try {
         const res = await fetch('./data/hub/config.json');
@@ -953,7 +956,7 @@
 
         const latestSteam = (d.recentlyPlayed ?? [])[0];
         if (latestSteam?.lastPlayedTs) offerHeaderArt(latestSteam.lastPlayedTs, [
-          `https://cdn.akamai.steamstatic.com/steam/apps/${latestSteam.appId}/library_hero.jpg`,
+          await steamHero(latestSteam.appId),
           latestSteam.headerUrl ?? `https://cdn.akamai.steamstatic.com/steam/apps/${latestSteam.appId}/header.jpg`,
         ], false);
 
@@ -1619,10 +1622,10 @@
 
       const total = left.reduce((n, g) => n + (g.hours || 0), 0);
       document.getElementById('bl-chip').innerHTML = `<b>${left.length}</b> game${left.length === 1 ? '' : 's'}${total ? ` · <b>${hrs(total)}</b>` : ''}`;
-      const [top, ...rest] = shown;
+      const [top, ...rest] = shown, topHero = await steamHero(top.appId, 'url');
       document.getElementById('bl-list').innerHTML = `
         <a class="bl-card" ${tap(top)}>
-          <img src="${cdn(top.appId, 'library_hero.jpg')}" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${cdn(top.appId, 'header.jpg')}'}else this.style.visibility='hidden'">
+          <img src="${topHero}" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${cdn(top.appId, 'header.jpg')}'}else this.style.visibility='hidden'">
           <span class="bl-in"><span class="bl-k">PLAY NEXT</span><span class="bl-t">${escHtml(top.name)}</span>${top.note ? `<span class="bl-s">${escHtml(top.note)}</span>` : ''}
             <span class="crits">${top.hours ? `<span class="crit">${CLK}<b>${hrs(top.hours)}</b></span>` : ''}<span class="crit">${minutes[0] ? `${hm(minutes[0])} played` : 'Not started'}</span></span></span>
         </a>` + (rest.length ? `<div class="bl-rows" style="--i:1">${rest.map((g, i) => {
@@ -1680,7 +1683,7 @@
     // screenshot (px: pixel art, scaled sharp), Xbox's hero. RA and Xbox read the game's own file
     const wideArt = async (p, id) => {
       const cdn = `https://cdn.akamai.steamstatic.com/steam/apps/${id}`;
-      if (p === 'steam') return [{ url: `${cdn}/library_hero.jpg` }, { url: `${cdn}/header.jpg` }];
+      if (p === 'steam') return [{ url: await steamHero(id, 'url') }, { url: `${cdn}/header.jpg` }];
       const g = await fetchJsonOnce(`./data/${p}/games/${id}.json`).catch(() => null);
       if (p === 'xbox') return [g?.heroUrl && { url: xboxImg(g.heroUrl, 800) }].filter(Boolean);
       const pick = (await fetchJsonOnce('./data/ra/art.json').catch(() => null))?.games?.[id];

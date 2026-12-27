@@ -35,8 +35,8 @@ function steam() {
     const g = latest('steam', [...(d.recentlyPlayed ?? []), ...(d.mostRecentGame ? [d.mostRecentGame] : []), ...Object.values(index)]
         .map(x => ({ id: x.appId, title: x.name ?? x.gameName, headerUrl: x.headerUrl, at: ms(x.lastPlayedTs ?? x.lastPlayed) })));
     if (!g) return null;
-    const own = read(`data/steam/games/${g.id}.json`) ?? index[g.id] ?? {};
-    return { id: g.id, title: g.title, at: g.at, art: [own.heroUrl ?? `${STEAM_CDN}/${g.id}/library_hero.jpg`, own.headerUrl ?? g.headerUrl ?? `${STEAM_CDN}/${g.id}/header.jpg`] };
+    const own = read(`data/steam/games/${g.id}.json`) ?? index[g.id] ?? {}, pick = read('data/steam/art.json', {}).games?.[g.id]?.hero;   // picked in the admin
+    return { id: g.id, title: g.title, at: g.at, ...(pick ? { focus: pick.focus } : {}), art: [pick?.thumb ?? own.heroUrl ?? `${STEAM_CDN}/${g.id}/library_hero.jpg`, own.headerUrl ?? g.headerUrl ?? `${STEAM_CDN}/${g.id}/header.jpg`] };
 }
 
 function xbox() {

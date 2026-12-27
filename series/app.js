@@ -7,6 +7,7 @@ import { SubFold, SubStrip, SubChips, subsMatch } from '../assets/subseries.js';
 import { GameSheet } from '../assets/game-sheet.js';
 import { useBatch, batchCls, BatchMeter } from '../assets/batch.js';
 import { useProfPreview, useAsync, getJson, seriesGame, SheetGame, SheetUnlock } from '../assets/preview-kit.js';
+import { steamArtReady } from '../assets/steam-art.js';
 import { SeriesPreview } from './preview.js';
 
 // ── Shared series (every platform) ─────────────────────────────────────────────
@@ -171,7 +172,7 @@ const GameRow = ({ g, onOpen }) => {
 // series.__sub: the sub-series picked (index into series.subs) or null for All; the page keeps it on the
 // series it opened, so a game opened from a sub-series comes back to it
 const SeriesSheet = ({ c: series, onClose, onOpenGame, onScope, pv }) => {
-    const raArt = useAsync(pv ? 'art' : null, async () => (await getJson('data/ra/art.json'))?.games ?? {});   // for the preview build's wide pictures
+    const raArt = useAsync(pv ? 'art' : null, async () => { await steamArtReady; return (await getJson('data/ra/art.json'))?.games ?? {}; });   // for the preview build's wide pictures
     const sub = series.subs && series.__sub != null ? series.__sub : null;
     const c = sub != null ? series.subs[sub] : series;
     const panelRef = useRef(null), rootRef = useRef(null), dragRef = useRef(null);

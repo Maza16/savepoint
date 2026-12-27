@@ -6,13 +6,14 @@
 import { createElement as h, Fragment, useMemo } from 'react';
 import { SubFold } from '../assets/subseries.js';
 import { batchCls, BatchMeter } from '../assets/batch.js';
+import { steamArtReady } from '../assets/steam-art.js';
 import { ROOT, GOLD, BLUE, SILVER, num, hours, pctText, getJson, useAsync, Stage, NoStage, TitleHead, Head, Chips, Find, Empty, Rail, WidePic, SeriesStrip, seriesGame } from '../assets/preview-kit.js';
 
 const SIZE = [430, 480];
 const Platforms = ({ list }) => list.map(([p, n]) => h('span', { key: p, className: 'pl' }, h('img', { src: `${ROOT}assets/icon-${p}.png`, alt: p }), n));
 
 export function SeriesPreview({ c }) {
-  const art = useAsync('art', async () => (await getJson('data/ra/art.json'))?.games ?? {});
+  const art = useAsync('art', async () => { await steamArtReady; return (await getJson('data/ra/art.json'))?.games ?? {}; });
   // Each series with its games newest first; the started ones with key art stand for it
   const look = useMemo(() => { const m = new Map(); if (art) for (const s of c.cards ?? []) { const G = [...s.games].sort((a, b) => (b.lastMs ?? 0) - (a.lastMs ?? 0) || (b.unlocked ?? 0) - (a.unlocked ?? 0)).map(x => ({ ...seriesGame(x, art), x }));
     m.set(s.id, { G, faces: [...G.filter(g => g.e > 0 && g.hero), ...G.filter(g => !g.e && g.hero)], started: G.filter(g => g.e > 0).length }); } return m; }, [c.cards, art]);

@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { Star, Gem, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Flame, Feather, Check, Plus, Medal, Clock, Share2 } from 'lucide-react';
 import { TZ, fmtDate, yearOf, keyToDate, dayKey, toMs, splitByDay } from '../assets/time.js';
 import { raIcon } from '../assets/ra-icon.js';
+import { steamPick, steamArtReady } from '../assets/steam-art.js';
 import { gameProps, openGame } from '../assets/game-sheet.js';
 import { Roll } from '../assets/roll.js';
 import { TitleHead, NoStage, Stage as KitStage, pvGame, useAsync, useLogo } from '../assets/preview-kit.js';
@@ -212,6 +213,9 @@ const keyOf = item => `${item.platform}-${item.gameId}`;
 const nameOf = item => item.baseTitle || item.gameName;
 const linkOf = item => gameProps(item.platform, item.gameId, { title: item.gameName, icon: item.iconUrl });
 const steamArt = (item, file) => `https://cdn.akamai.steamstatic.com/steam/apps/${item.gameId}/${file}`;
+// The box art, or the one picked in the admin (`size`: thumb is 267px wide, url the original). Looked up here, never written on the
+// item: the share cards read its coverUrl and can't use a pick
+const steamCover = (item, size = 'thumb') => steamPick(item.gameId)?.cover?.[size] ?? (item.coverUrl || steamArt(item, 'library_600x900.jpg'));
 const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 const fmtDayMonth = v => fmtDate(v, { day: 'numeric', month: 'short' });
 
@@ -259,12 +263,12 @@ const Banner = ({ item }) => {
 };
 // Standing up: the portrait box art; without one, the square icon or banner on its own blurred art
 const Case = ({ item }) => {
-    const src = item.platform === 'steam' ? (item.coverUrl || steamArt(item, 'library_600x900.jpg')) : item.poster;
+    const src = item.platform === 'steam' ? steamCover(item) : item.poster;
     const own = item.platform === 'steam' ? item.artUrl : item.iconUrl;
     return <span className="case"><Img src={[src]} cls="full" none={<>
         <Img src={[item.wideArt, item.artUrl, own]} cls="blur" /><Img src={[own]} cls={`mid ${item.platform === 'ra' ? 'px' : ''}`} /><span className="nm">{nameOf(item)}</span></>} /></span>;
 };
-const Mini = ({ item }) => <Img src={[item.platform === 'steam' ? (item.coverUrl || steamArt(item, 'library_600x900.jpg')) : item.poster, item.platform === 'steam' ? item.artUrl : item.iconUrl]}
+const Mini = ({ item }) => <Img src={[item.platform === 'steam' ? steamCover(item) : item.poster, item.platform === 'steam' ? item.artUrl : item.iconUrl]}
     cls={`${isComplete(item) ? 'top' : ''} ${item.platform === 'ra' ? 'px' : ''}`} />;
 
 const Name = ({ item }) => <b className="gn">{nameOf(item)}{item.subsetName && <span className="ss">{item.subsetName}</span>}{item.tags?.length > 0 && <span className="tg"><TildeTags tags={item.tags} /></span>}</b>;
@@ -345,14 +349,14 @@ const isPlain = img => {
 // picture stands on the right, over a blurred copy of itself. Without usable wide art: the box art or RA icon, large, over a blur (`flat`, the phone's panel: Steam's
 // store banner instead, which has the panel's shape)
 const ArtLayer = ({ item, onReady, flat }) => {
-    const p = item.platform, hero = p === 'steam' ? steamArt(item, 'library_hero.jpg') : p === 'ra' ? item.heroArt : null;
+    const p = item.platform, pick = p === 'steam' ? steamPick(item.gameId)?.hero : null, hero = pick ? pick.url : p === 'steam' ? steamArt(item, 'library_hero.jpg') : p === 'ra' ? item.heroArt : null;
     const [soft, setSoft] = useState(!hero && !item.xHero), [on, setOn] = useState(false), seen = useRef(false);
     const ready = () => { if (!seen.current) { seen.current = true; setOn(true); onReady(); } };
-    const own = p === 'steam' ? flat ? [item.artUrl] : [(item.coverUrl || steamArt(item, 'library_600x900.jpg')), item.artUrl] : [item.poster, item.iconUrl];
+    const own = p === 'steam' ? flat ? [item.artUrl] : [steamCover(item, 'url'), item.artUrl] : [item.poster, item.iconUrl];
     return <div className={`stg-l ${on ? 'on' : ''} ${soft ? 'soft' : item.xHero ? 'xb' : ''}`}>{soft
         ? <><Img src={[item.artUrl, ...own]} cls="b" eager none={<img src={item.iconUrl} alt="" className="art-icon" />} /><Img src={own} cls={`i ${p === 'ra' ? 'px' : ''}`} eager onReady={ready} /></>
         : item.xHero ? <><img src={xboxImg(item.xHero, 320)} alt="" className="b" /><img src={xboxImg(item.xHero, 1600)} alt="" className="f" onLoad={ready} onError={() => setSoft(true)} /></>
-        : p === 'ra' ? <><img src={item.wideArt} alt="" className="h" onLoad={ready} /><Img src={[hero]} cls="h" eager onReady={ready} none={<Nothing then={() => seen.current || setSoft(true)} />} /></>
+        : p === 'ra' || pick ? <><img src={pick ? pick.thumb : item.wideArt} alt="" className="h" onLoad={ready} /><Img src={[hero]} cls="h" eager onReady={ready} none={<Nothing then={() => seen.current || setSoft(true)} />} /></>
         : <img src={hero} alt="" crossOrigin="anonymous" className="h" onLoad={e => (isPlain(e.currentTarget) ? setSoft(true) : ready())} onError={() => setSoft(true)} />}</div>;
 };
 const Nothing = ({ then }) => { useEffect(() => { then(); }, []); return null; };
@@ -457,10 +461,11 @@ const Stage = ({ years, rare, ask, logged, onShare, chips }) => {
 const NODE = 38, GUTTER = 58;
 // A frame's art: wide art without a logo; without usable art Steam's store banner (the frame's shape), else the icon beside the name
 const FrameArt = ({ item }) => {
-    const p = item.platform, wideSrc = p === 'steam' ? steamArt(item, 'library_hero.jpg') : p === 'ra' ? item.heroArt && item.wideArt : item.xHero && xboxImg(item.xHero, 960);
+    const p = item.platform, pick = p === 'steam' ? steamPick(item.gameId)?.hero : null, own = p === 'steam' && !pick;   // own: Steam's file, readable (a pick isn't)
+    const wideSrc = pick ? pick.thumb : own ? steamArt(item, 'library_hero.jpg') : p === 'ra' ? item.heroArt && item.wideArt : item.xHero && xboxImg(item.xHero, 960);
     const [plain, setPlain] = useState(!wideSrc);
-    if (!plain) return <img src={wideSrc} alt="" loading="lazy" className="img-in full" ref={fadeIn.ref} crossOrigin={p === 'steam' ? 'anonymous' : undefined}
-        onLoad={e => (p === 'steam' && isPlain(e.currentTarget) ? setPlain(true) : fadeIn.onLoad(e))} onError={() => setPlain(true)} />;
+    if (!plain) return <img src={wideSrc} alt="" loading="lazy" className="img-in full" ref={fadeIn.ref} crossOrigin={own ? 'anonymous' : undefined}
+        onLoad={e => (own && isPlain(e.currentTarget) ? setPlain(true) : fadeIn.onLoad(e))} onError={() => setPlain(true)} />;
     return p === 'steam' ? <Img src={[item.artUrl]} cls="full bn" />
         : <><Img src={[item.artUrl]} cls="blur" none={<img src={item.iconUrl} alt="" className="art-icon" />} /><Img src={[item.iconUrl]} cls={`ic ${p === 'ra' ? 'px' : ''}`} /></>;
 };
@@ -669,7 +674,7 @@ const App = () => {
         fetch('../data/ra/art.json')
             .then(r => r.ok ? r.json() : {}).then(d => setRaArt(d?.games ?? {})).catch(() => setRaArt({}));
         fetch('../data/steam/profile.json')
-            .then(r => r.json()).then(setSteamProfile).catch(() => setSteamProfile({}));
+            .then(r => r.json()).then(d => steamArtReady.then(() => setSteamProfile(d))).catch(() => setSteamProfile({}));
         fetch('../data/xbox/profile.json')
             .then(r => r.json()).then(setXboxProfile).catch(() => setXboxProfile({}));
         loadBeaten('xbox').then(setBeatenXboxGames);

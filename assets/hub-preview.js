@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import { Roll } from './roll.js';
 import { loadPlaying, backlogPlaying } from './playing.js';
 import { fmtMin } from './sheet-extras.js';
+import { steamArtReady } from './steam-art.js';
 import { toMs, dayKey, todayKey, addDays, keyToDate, splitByDay } from './time.js';
 import { ROOT, COLOR, BLUE, GOLD, SILVER, LOG_FIRST_YEAR, Icon, num, hours, ago, useWide, pctText, gone, getJson, useAsync, artOf, Pic, Tags, Head, Stage, NoStage, PreviewButton, Rail, WidePic, SeriesStrip, seriesGame, gameOf, pvGame, openOut, xboxImg, chunk, newest, loadDone } from './preview-kit.js';
 import { buildDays, ActivityLog, LogSkeleton } from './activity-log.js';
@@ -53,7 +54,7 @@ const loadNext = async () => { const d = await getJson('data/hub/next-up.json'),
   return Promise.all((d?.games ?? []).filter(g => g.n > 0 && g.e < g.n && now - Date.parse(g.last) <= 183 * 864e5).slice(0, 3).map(async x => Object.assign(await game(x.p, x.id, { name: x.title, icon: x.icon }), { e: x.e, n: x.n, last: Date.parse(x.last) }))); };
 // The Steam Backlog without the games finished since and the ones being played now (the same rule as the current hub's)
 const loadBacklog = async () => {
-  const [bl, pf, bt, un] = await Promise.all(['backlog', 'profile', 'beaten', 'unplayed'].map(f => getJson(`data/steam/${f}.json`)));
+  const [bl, pf, bt, un] = await Promise.all([...['backlog', 'profile', 'beaten', 'unplayed'].map(f => getJson(`data/steam/${f}.json`)), steamArtReady]);
   const done = new Set([...(pf?.perfectGames ?? []), ...(bt?.games ?? [])].map(g => String(g.appId))), open = (bl?.games ?? []).filter(g => !done.has(String(g.appId)));
   const now = open.length ? await backlogPlaying(fetchJson, './', open.map(g => g.appId)).catch(() => new Set()) : new Set(), left = open.filter(g => !now.has(String(g.appId)));
   keep('sp:backlog', left.length ? '1' : '0');
@@ -75,7 +76,7 @@ const loadRecent = async rows => {
 // The viewer's date in earlier years, most unlocks first (scripts/build-on-this-day.js)
 const loadThisDay = async () => { const t = new Date(), y = t.getFullYear(), d = await getJson('data/hub/on-this-day.json'), l = (d?.days?.[`${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`] ?? []).filter(r => r.y < y).sort((a, b) => b.n - a.n || b.y - a.y).slice(0, 3);
   return Promise.all(l.map(async r => ({ r, g: await game(r.p, r.id, { name: r.t }) }))); };
-const loadSeries = async () => { const [d, a] = await Promise.all([getJson('data/hub/series-games.json'), getJson('data/ra/art.json')]);
+const loadSeries = async () => { const [d, a] = await Promise.all([getJson('data/hub/series-games.json'), getJson('data/ra/art.json'), steamArtReady]);
   return (d?.series ?? []).filter(x => x.games.length >= 3).map(x => { const G = [...x.games].sort((p, q) => (q.lastMs ?? 0) - (p.lastMs ?? 0) || (q.unlocked ?? 0) - (p.unlocked ?? 0)).map(g => seriesGame(g, a?.games)), t = x.games.filter(g => g.total > 0), e = t.reduce((n, g) => n + g.unlocked, 0), n = t.reduce((m, g) => m + g.total, 0);
     return { id: x.id, name: x.name, back: G[0], faces: [...G.filter(g => g.e > 0 && g.hero), ...G.filter(g => !g.e && g.hero)], started: G.filter(g => g.e > 0).length, total: G.length, pct: n ? e / n * 100 : 0, last: Math.max(0, ...G.map(g => g.last)) }; }).sort((p, q) => q.last - p.last); };
 // The last 30 days by Analytics' default rules (farms and hidden games out, idle games' playtime out), and the 30 before

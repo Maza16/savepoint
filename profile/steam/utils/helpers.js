@@ -1,3 +1,6 @@
+import { steamHero } from '../../../assets/steam-art.js';
+
+
 export const formatPlaytime = (minutes) => {
     if (!minutes) return '0m';
     const h = Math.floor(minutes / 60);
@@ -81,5 +84,5 @@ export const rarityBorderColor = (globalPct) => {
 };
 
 // Store hero art (wide, no logo); not every game has one, so fall back to headerUrl
-export const heroUrl = (appId) =>
-    `https://cdn.akamai.steamstatic.com/steam/apps/${appId}/library_hero.jpg`;
+// (or the one picked in the admin; heroUrl(id, true): the original, where it stands large and sharp)
+export const heroUrl = steamHero;

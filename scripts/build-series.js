@@ -85,6 +85,7 @@ const lastOfRA = d => {
 function indexGames(platform) {
     const idx = read(`data/${platform}/games/index.json`, {})?.achievementProgress ?? {};
     const wc = read(`data/${platform}/win-conditions.json`, {}) ?? {};
+    const steamPicks = platform === 'steam' ? read('data/steam/art.json', {})?.games ?? {} : {};   // key art picked in the admin
     const beaten = new Set();
     for (const [id, w] of Object.entries(wc)) {
         if (beatenBy(w, read(`data/${platform}/games/${id}.json`)?.achievements)) beaten.add(id);
@@ -97,7 +98,7 @@ function indexGames(platform) {
             icon: steam ? d.headerUrl ?? `${STEAM_CDN}/${id}/header.jpg` : d.iconUrl ?? null,   // headerUrl: banner Steam moved
             // Square game icon for the small icon strips (Steam's icon is the community one; the header is wide)
             ...(steam && d.iconUrl ? { square: d.iconUrl } : {}),
-            art: steam ? `${STEAM_CDN}/${id}/library_hero.jpg` : d.heroUrl ?? null,
+            art: steam ? steamPicks[id]?.hero?.thumb ?? `${STEAM_CDN}/${id}/library_hero.jpg` : d.heroUrl ?? null,
             unlocked: d.hasAchievements ? d.unlocked ?? 0 : 0, total: d.hasAchievements ? d.total ?? 0 : 0,
             minutes: steam ? d.playtimeForever ?? 0 : undefined, beaten: beaten.has(id),
             ...(!steam && d.totalGamerscore > 0 ? { pts: [d.gamerscore ?? 0, d.totalGamerscore] } : {}),

@@ -7,6 +7,7 @@ import { TZ, toMs, dayKey, todayKey, addDays, keyToDate, buildHeatmap } from '..
 import { useSheet, useArtSrc, useAnimatedHeight, SheetHead, seriesTags, statusPills, ShareButton, seriesShare } from '../../assets/sheet.js';
 import { SubFold, SubStrip, SubChips, subsMatch } from '../../assets/subseries.js';
 import { useGameView, shortAgo } from '../../assets/game-view.js';
+import { steamArtReady } from '../../assets/steam-art.js';
 import { CompletionsPanel } from '../../assets/completions.js';
 import { TabBar, useSwipeTabs, scrollToTabs } from '../../assets/tabs.js';
 import { computeStreak, useSummaryOpen, ActivitySummary, yearOf, DayHead, RunCard, RunCount, UnlockRow, ActivitySkeleton } from '../../assets/activity-ui.js';
@@ -16,7 +17,7 @@ import { Roll } from '../../assets/roll.js';
 import { YearVsYear } from '../../assets/year-vs-year.js';
 import { useBatch, batchCls, BatchMeter } from '../../assets/batch.js';
 import { ConsolePreview, PreviewSkeleton, useProfPreview, pvTab, pvTabs, pvPeeks } from '../../assets/console-preview.js';
-import { SheetGame, SheetUnlock } from '../../assets/preview-kit.js';
+import { SheetGame, SheetUnlock, picked } from '../../assets/preview-kit.js';
 import { backlogPlaying } from '../../assets/playing.js';
 const fmtHrs = n => `${Math.round(n).toLocaleString()}h`;
 // Set by App: opens a game's sheet by id (used by components outside App, e.g. the Activity tab)
@@ -1113,7 +1114,7 @@ const BacklogTab = ({ data, achProgress, beatenMap, seriesData, openGame }) => {
                 ) : (
                     <div className={`bl-top ${rest.length ? '' : 'solo'} ${open ? 'open' : ''}`}>
                         <a ref={heroRef} {...link(top.appId)} className="bl-hero press wide" style={open && heroH ? { '--bl-h': `${heroH}px` } : undefined}>
-                            <img src={heroUrl(top.appId)} alt="" onError={e => { const i = e.currentTarget; if (!i.dataset.f) { i.dataset.f = 1; i.src = headerUrl(top.appId); } else i.style.visibility = 'hidden'; }} />
+                            <img src={heroUrl(top.appId, true)} alt="" onError={e => { const i = e.currentTarget; if (!i.dataset.f) { i.dataset.f = 1; i.src = headerUrl(top.appId); } else i.style.visibility = 'hidden'; }} />
                             <div className="bl-hero-in">
                                 <span className="bl-hero-t">{top.name}</span>
                                 {(top.note || top.minutes > 0) && <span className="bl-hero-s">
@@ -1196,7 +1197,7 @@ const BacklogSkeleton = () => (
 
 // The preview build's art of a game: Steam's fixed addresses, or the moved ones the pipeline found
 const pvArt = (id, d) => { const at = `https://cdn.akamai.steamstatic.com/steam/apps/${id}/`;
-    return { p: 'steam', id: String(id), cover: d.coverUrl ?? libraryPortraitUrl(id), banner: headerUrl(id), hero: d.heroUrl ?? heroUrl(id), logos: [d.logoUrl, `${at}logo_2x.png`, `${at}logo.png`].filter(Boolean), open: () => openGameOut(id) }; };
+    return { p: 'steam', id: String(id), cover: d.coverUrl ?? libraryPortraitUrl(id), banner: headerUrl(id), hero: d.heroUrl ?? heroUrl(id), logos: [d.logoUrl, `${at}logo_2x.png`, `${at}logo.png`].filter(Boolean), ...picked(id), open: () => openGameOut(id) }; };
 
 const App = () => {
     const [profileData,       setProfileData]       = useState(null);
@@ -1296,7 +1297,7 @@ const App = () => {
     useEffect(() => {
         fetch('../../data/steam/profile.json')
             .then(r => { if (!r.ok) throw new Error('It shows up after the first Fetch Data run'); return r.json(); })
-            .then(p => { setProfileData(p); setLoading(false); })
+            .then(async p => { await steamArtReady; setProfileData(p); setLoading(false); })
             .catch(e => { setError(e.message); setLoading(false); });
     }, []);
 

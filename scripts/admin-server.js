@@ -9,10 +9,12 @@ const path   = require('path');
 const { spawn } = require('child_process');
 const crypto = require('crypto');
 const { createClient: sgdbClient } = require('./lib/steamgriddb');
+const gameArt = require('./lib/game-art');
 
 const PORT       = Number(process.env.PORT) || 3131;   // PORT=3200 npm run admin to use another
 const ROOT       = path.join(__dirname, '..');
 const ADMIN_HTML = path.join(ROOT, 'admin', 'index.html');
+const STEAM_GAPS = path.join(require('os').tmpdir(), 'savepoint-steam-art-gaps.json');
 
 // Whitelist of JSON files the admin is allowed to read/write
 const ALLOWED = [
@@ -30,6 +32,7 @@ const ALLOWED = [
     'data/xbox/win-conditions.json',
     'data/steam/win-conditions.json',
     'data/steam/backlog.json',
+    'data/steam/art.json',
     'data/steam/unplayed.json',
 ];
 
@@ -319,8 +322,9 @@ const server = http.createServer(async (req, res) => {
                 fs.writeFileSync(filePath, JSON.stringify(data, null, 2) + '\n', 'utf8');
                 // Shared series: rebuild the site's progress file (deploy.yml does the same)
                 if (query.file === 'data/hub/series.json') require('child_process').execFile('node', [path.join(ROOT, 'scripts/build-series.js')], () => {});
-                // RA art: where a phone crops a newly picked hero
-                if (query.file === 'data/ra/art.json') require('child_process').execFile('node', [path.join(ROOT, 'scripts/ra-art-focus.js')], () => {});
+                // Picked art: where a phone crops a new hero, then the files built with it
+                if (/^data\/(ra|steam)\/art\.json$/.test(query.file)) require('child_process').execFile('node', [path.join(ROOT, 'scripts/art-focus.js')], () =>
+                    require('child_process').execFile('node', [path.join(ROOT, 'scripts/build-series.js')], () => {}));
                 // Win conditions: rebuild the beaten lists, then the series (they show beaten too)
                 if (/^data\/(steam|xbox)\/win-conditions\.json$/.test(query.file)) {
                     require('child_process').execFile('node', [path.join(ROOT, 'scripts/build-beaten.js')], () =>
@@ -458,6 +462,43 @@ const server = http.createServer(async (req, res) => {
             });
             });
         });
+        return;
+    }
+
+    // GET /api/steam-art/games[?fresh=1] — every played Steam game and the Backlog's, with the library pictures Steam lacks (`miss`).
+    // Asking Steam takes ~15 s for the whole library, so the answers are kept in a temp file; fresh=1 asks again
+    if (method === 'GET' && pathname === '/api/steam-art/games') {
+        try {
+            const json = (f, or) => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')); } catch { return or; } };
+            const index = json('data/steam/games/index.json', {}).achievementProgress ?? {}, all = new Map(Object.entries(index).map(([id, d]) => [id, { id, name: d.gameName, minutes: d.playtimeForever ?? 0, unlocked: d.unlocked ?? 0, last: d.lastUnlockedAt ?? null }]));
+            for (const g of json('data/steam/backlog.json', {}).games ?? []) { const id = String(g.appId); all.set(id, { ...(all.get(id) ?? { id, name: g.name, minutes: 0, unlocked: 0, last: null }), backlog: true }); }
+            let known = {}; try { if (!query.fresh) known = JSON.parse(fs.readFileSync(STEAM_GAPS, 'utf8')); } catch { /* first time */ }
+            const ask = [...all.keys()].filter(id => !known[id]);
+            await gameArt.pool(ask, 40, async id => { const m = await gameArt.gapsOf(id, index[id]); if (m) known[id] = m; });
+            fs.writeFileSync(STEAM_GAPS, JSON.stringify(known));
+            send(res, 200, [...all.values()].map(g => ({ ...g, miss: known[g.id] ?? [], unknown: !known[g.id] })));
+        } catch (e) { send(res, 500, { error: e.message }); }
+        return;
+    }
+
+    // GET /api/steam-art/images?appId= | ?gameId= — SteamGridDB's heroes, covers and logos of one game
+    // GET /api/steam-art/suggest?ids=620:hero,logo;730:cover — first fitting picture for each gap; nothing is saved
+    if (method === 'GET' && (pathname === '/api/steam-art/images' || pathname === '/api/steam-art/suggest')) {
+        try {
+            const key = envValue('SGDB_API_KEY');
+            if (!key) { send(res, 400, { error: 'SGDB_API_KEY is not set (Credentials)' }); return; }
+            const sgdb = sgdbClient(key);
+            if (pathname === '/api/steam-art/images') {
+                if (/^\d+$/.test(query.appId || '')) send(res, 200, await sgdb.steam(query.appId));
+                else if (/^\d+$/.test(query.gameId || '')) send(res, 200, await sgdb.library(query.gameId));
+                else send(res, 400, { error: 'Invalid id' });
+                return;
+            }
+            const want = (query.ids || '').split(';').filter(x => /^\d+:(hero|cover|logo)(,(hero|cover|logo))*$/.test(x)).slice(0, 12).map(x => x.split(':'));
+            const out = {}, failed = [];
+            await gameArt.pool(want, 6, async ([id, miss]) => { try { out[id] = await gameArt.suggest(miss.split(','), await sgdb.steam(id)); } catch (e) { failed.push(`${id}: ${e.message}`); } });
+            send(res, 200, { picks: out, failed });
+        } catch (e) { send(res, 502, { error: e.message }); }
         return;
     }
 

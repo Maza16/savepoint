@@ -8,6 +8,7 @@ import { TZ, toMs, dayKey, todayKey, addDays, keyToDate, buildHeatmap, splitByDa
 import { loadPlaying, PLAYING_GROUPS } from '../assets/playing.js';
 import { SummarySkeleton } from '../assets/activity-ui.js';
 import { raIcon } from '../assets/ra-icon.js';
+import { steamHero, steamArtReady } from '../assets/steam-art.js';
 import { Roll } from '../assets/roll.js';
 import { gameProps } from '../assets/game-sheet.js';
 import { useSwipeTabs } from '../assets/tabs.js';
@@ -459,7 +460,7 @@ const GameSession = ({ session, raArt, steamHeaders }) => {
     const ra = session.platform === 'ra' ? raArt?.[session.gameId] : null;
     const wideArt = session.platform === 'steam'
         // a moved store banner (the games index's headerUrl) 404s at the fixed address
-        ? [`${STEAM_CDN}/${session.gameId}/library_hero.jpg`, steamHeaders?.[session.gameId] ?? `${STEAM_CDN}/${session.gameId}/header.jpg`]
+        ? [steamHero(session.gameId), steamHeaders?.[session.gameId] ?? `${STEAM_CDN}/${session.gameId}/header.jpg`]
         : [ra?.hero?.thumb, ra?.grid?.thumb].filter(Boolean);
     const rest = sorted.slice(shown.length);
     return (
@@ -658,7 +659,7 @@ const HeadArt = ({ sources }) => {
 // The game played last: its art (without any, the icon on the library mosaic), with the progress as the headline
 const PlayingLead = ({ game: g, raArt }) => {
     const ra = g.platform === 'ra' ? raArt?.[g.gameId] : null;
-    const src = (g.platform === 'steam' ? [`${STEAM_CDN}/${g.gameId}/library_hero.jpg`, g.cover] : [ra?.hero?.url, ra?.grid?.url]).filter(Boolean);
+    const src = (g.platform === 'steam' ? [steamHero(g.gameId, true), g.cover] : [ra?.hero?.url, ra?.grid?.url]).filter(Boolean);
     const [k, setK] = useState(0);
     const pct = pctOf(g);
     return (
@@ -861,7 +862,7 @@ const App = () => {
 
     useEffect(() => {
         if (view !== 'playing' || playing) return;
-        loadPlaying(fetchJsonOnce, '../').then(setPlaying).catch(() => setPlaying({ error: true, games: [], groups: {} }));
+        Promise.all([loadPlaying(fetchJsonOnce, '../'), steamArtReady]).then(([p]) => setPlaying(p)).catch(() => setPlaying({ error: true, games: [], groups: {} }));
     }, [view]);
     const playingShown = useMemo(
         () => (playing?.games ?? []).filter(g => filter === 'all' || g.platform === filter),
@@ -903,10 +904,10 @@ const App = () => {
                 .then(r => r.ok ? r.json() : null)
                 .catch(() => null)
         )).then(files => files.flatMap(f => (f?.sessions ?? []).map(s => normalizeSession(platform, s, f.games))));
-        Promise.all([playtimeOf('ra'), playtimeOf('steam')]).then(([ra, steam]) => setPlaytime({ ra, steam }));
+        Promise.all([playtimeOf('ra'), playtimeOf('steam'), steamArtReady]).then(([ra, steam]) => setPlaytime({ ra, steam }));
 
         const all = platform => Promise.all([1, 2, 3, 4].map(i => fetchChunk(platform, i)));
-        Promise.all([all('ra'), all('steam'), all('xbox')]).then(([ra, steam, xbox]) => {
+        Promise.all([all('ra'), all('steam'), all('xbox'), steamArtReady]).then(([ra, steam, xbox]) => {
             setChunks({ ra, steam, xbox });
             setLoading(false);
         });
@@ -1177,7 +1178,7 @@ const App = () => {
     const headArt = useMemo(() => {
         const s = [...sessions.ra, ...sessions.steam].sort((a, b) => b.endMs - a.endMs)[0];
         if (!s) return [];
-        return (s.platform === 'steam' ? [`${STEAM_CDN}/${s.gameId}/library_hero.jpg`, steamHeaders?.[s.gameId], `${STEAM_CDN}/${s.gameId}/header.jpg`]
+        return (s.platform === 'steam' ? [steamHero(s.gameId), steamHeaders?.[s.gameId], `${STEAM_CDN}/${s.gameId}/header.jpg`]
             : [raArt?.[s.gameId]?.hero?.url, raArt?.[s.gameId]?.grid?.url]).filter(Boolean);
     }, [sessions, raArt, steamHeaders]);
 

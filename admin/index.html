@@ -2132,7 +2132,7 @@ const CREDENTIAL_FIELDS = [
         { key: 'XBOX_API_KEY', label: 'OpenXBL API key', type: 'password', hint: 'xbl.io dashboard' },
         { key: 'XBOX_XUID',    label: 'XUID (optional)', type: 'text',     hint: 'Read from the account; only compared with this when set' },
     ]},
-    { group: 'SteamGridDB', icon: ImageIcon, uses: 'Admin → RetroAchievements → Art', fields: [
+    { group: 'SteamGridDB', icon: ImageIcon, uses: 'Admin → RetroAchievements → Art, Steam → Art', fields: [
         { key: 'SGDB_API_KEY', label: 'API key', type: 'password', hint: 'steamgriddb.com → Preferences → API' },
     ]},
     { group: 'Scheduling', icon: Clock, uses: 'cron-job.org and Admin → Pipelines', fields: [
@@ -2703,6 +2703,220 @@ function RAArtModule() {
     );
 }
 
+// ═══════════════════════════════════════════════════════════════════════════════
+// MODULE: Steam Art (SteamGridDB)
+// Old Steam games never got the pictures Steam's library shows: the key art (hero), the portrait cover and the logo. Pick them
+// here. data/steam/art.json stores addresses only: { games: { [appId]: { hero, cover, logo } } }; a pick wins over Steam's own
+// picture everywhere but on share cards (assets/steam-art.js). SteamGridDB finds a Steam game by its app id, so there's nothing to
+// match; the search is for the few it doesn't know. The server checks which pictures Steam lacks (scripts/lib/game-art.js).
+// ═══════════════════════════════════════════════════════════════════════════════
+
+const STEAM_APPS = 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps';
+const STEAM_KINDS = [
+    { id: 'hero',  label: 'Key art', list: 'heroes', file: 'library_hero.jpg',    ratio: '1920 / 620', grid: 'grid-cols-2', hint: 'the big picture a game opens on' },
+    { id: 'cover', label: 'Cover',   list: 'covers', file: 'library_600x900.jpg', ratio: '2 / 3',      grid: 'grid-cols-6', hint: 'tiles and shelves' },
+    { id: 'logo',  label: 'Logo',    list: 'logos',  file: 'logo.png',            ratio: '5 / 2',      grid: 'grid-cols-4', hint: 'in place of the written name' },
+];
+
+function SteamArtModule() {
+    const [games,  setGames]  = useState(null);
+    const [art,    setArt]    = useState(null);
+    const [filter, setFilter] = useState('gaps');
+    const [search, setSearch] = useState('');
+    const [selected, setSelected] = useState(null);
+    const [dirty,  setDirty]  = useState(false);
+    const [saving, setSaving] = useState(false);
+    const [saved,  setSaved]  = useState(false);
+    const [images, setImages] = useState(null);    // { heroes, covers, logos } of the selected game
+    const [query,  setQuery]  = useState('');
+    const [found,  setFound]  = useState(null);    // name search, for a game SteamGridDB doesn't know by app id
+    const [error,  setError]  = useState(null);
+    const [zoom,   setZoom]   = useState(null);
+    const [fill,   setFill]   = useState(null);    // { done, total, picks, none } while the gaps are being filled, and after
+
+    const call = p => apiGet(`${API}/${p}`).then(d => { if (d?.error) throw new Error(d.error); return d; });
+    const loadGames = fresh => { setGames(null); call(`steam-art/games${fresh ? '?fresh=1' : ''}`).then(setGames).catch(e => { setGames([]); setError(e.message); }); };
+    useEffect(() => {
+        loadGames();
+        apiData('data/steam/art.json').then(a => setArt(a?.games ? a : { metadata: {}, games: {} })).catch(() => setArt({ metadata: {}, games: {} }));
+    }, []);
+    useEffect(() => {
+        if (!zoom) return;
+        const onKey = e => { if (e.key === 'Escape') setZoom(null); };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [zoom]);
+    useEffect(() => {
+        if (!selected) return;
+        let live = true;
+        setImages(null); setFound(null); setError(null); setQuery(selected.name);
+        call(`steam-art/images?appId=${selected.id}`).then(d => live && setImages(d)).catch(e => live && setError(e.message));
+        return () => { live = false; };
+    }, [selected?.id]);
+
+    const picksOf = id => art?.games?.[id] ?? {};
+    const left = g => g.miss.filter(k => !picksOf(g.id)[k]);
+    const patch = byId => {
+        setArt(a => {
+            const all = { ...a.games };
+            for (const [id, p] of Object.entries(byId)) {
+                const next = Object.fromEntries(Object.entries({ ...all[id], ...p }).filter(([, v]) => v));
+                if (Object.keys(next).length) all[id] = next; else delete all[id];
+            }
+            return { ...a, games: all };
+        });
+        setDirty(true); setSaved(false);
+    };
+    const choose = (kind, img) => patch({ [selected.id]: { [kind]: picksOf(selected.id)[kind]?.id === img.id ? null : pickImage(img) } });   // tap the picked one again to clear it
+    const save = async () => {
+        setSaving(true);
+        const r = await apiSave('data/steam/art.json', { ...art, metadata: { ...(art.metadata ?? {}), updatedAt: new Date().toISOString() } }).catch(() => null);
+        setSaving(false);
+        if (r?.ok) { setDirty(false); setSaved(true); } else setError('Not saved');
+    };
+    // The first fitting picture for every gap, 12 games a call. Nothing is saved until Save
+    const fillGaps = async () => {
+        const todo = games.map(g => [g.id, left(g)]).filter(([, l]) => l.length), total = todo.length;
+        let picks = 0, none = 0;
+        setError(null); setFill({ done: 0, total, busy: true });
+        try {
+            for (let i = 0; i < todo.length; i += 12) {
+                const part = todo.slice(i, i + 12), d = await call(`steam-art/suggest?ids=${encodeURIComponent(part.map(([id, l]) => `${id}:${l.join(',')}`).join(';'))}`);
+                patch(d.picks);
+                for (const [id, l] of part) { const n = Object.keys(d.picks[id] ?? {}).length; picks += n; none += l.length - n; }
+                setFill({ done: Math.min(total, i + 12), total, busy: true });
+            }
+        } catch (e) { setError(e.message); }
+        setFill({ done: total, total, picks, none });
+    };
+
+    if (!art || !games) return <SkSplit side={320} />;
+
+    const gaps = games.filter(g => g.miss.length), open = gaps.filter(g => left(g).length), withPick = games.filter(g => art.games[g.id]);
+    const list = (filter === 'gaps' ? gaps : filter === 'open' ? open : filter === 'picked' ? withPick : games)
+        .filter(g => !search || g.name.toLowerCase().includes(search.toLowerCase()))
+        // The ones you'll see most first: the Backlog's, then by play time
+        .sort((a, b) => (!!b.backlog - !!a.backlog) || b.minutes - a.minutes || a.name.localeCompare(b.name));
+    const entry = selected ? picksOf(selected.id) : null;
+
+    // One picture: tap to pick, its corner button shows it large
+    const Thumb = ({ img, kind }) => {
+        const on = entry?.[kind.id]?.id === img.id;
+        return (
+            <div className="relative group">
+                <button onClick={() => choose(kind.id, img)} title={`${img.width}×${img.height}${img.style ? ` · ${img.style}` : ''}${img.language && img.language !== 'en' ? ` · ${img.language}` : ''}${img.author ? ` · by ${img.author}` : ''}`}
+                    className={`relative w-full rounded-[3px] overflow-hidden border-2 transition-colors ${on ? 'border-[#e5b143]' : 'border-transparent hover:border-[#66c0f4]'}`} style={{ aspectRatio: kind.ratio }}>
+                    <img src={img.thumb} alt="" loading="lazy" className={`w-full h-full bg-[#101214] ${kind.id === 'logo' ? 'object-contain p-2' : 'object-cover'}`} />
+                    {on && <span className="absolute top-1.5 left-1.5 chip !h-[18px] !bg-[#e5b143] !text-[#101214] !border-[#e5b143] tag-up"><Check size={10} />Picked</span>}
+                </button>
+                <button onClick={() => setZoom({ img, kind })} title="View full size"
+                    className="absolute bottom-1.5 right-1.5 w-7 h-7 grid place-items-center rounded-[3px] bg-black/70 text-white opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-[#66c0f4] hover:text-[#101214] transition"><Maximize2 size={13} /></button>
+            </div>
+        );
+    };
+
+    return (
+        <div className="flex h-full overflow-hidden">
+            <SaveBar dirty={dirty} saving={saving} saved={saved} onSave={save} />
+            {zoom && (
+                <div className="fixed inset-0 z-50 bg-black/85 flex flex-col items-center justify-center gap-3 p-6 anim-backdrop" onClick={() => setZoom(null)}>
+                    <img src={zoom.img.url} alt="" className="max-w-full max-h-[80vh] object-contain rounded-[3px] shadow-2xl anim-pop" onClick={e => e.stopPropagation()} />
+                    <div className="flex items-center gap-3 text-[12px] text-[#c6d4df]" onClick={e => e.stopPropagation()}>
+                        <span>{zoom.img.width}×{zoom.img.height}{zoom.img.author ? ` · by ${zoom.img.author}` : ''}</span>
+                        <button className="btn btn-primary btn-sm" onClick={() => { choose(zoom.kind.id, zoom.img); setZoom(null); }}><Check size={12} />{entry?.[zoom.kind.id]?.id === zoom.img.id ? 'Unpick' : `Pick as ${zoom.kind.label.toLowerCase()}`}</button>
+                        <button className="btn btn-ghost btn-sm" onClick={() => setZoom(null)}><X size={12} />Close</button>
+                    </div>
+                </div>
+            )}
+
+            {/* ── Left: the games ── */}
+            <div className="pane pane-side w-[320px] shrink-0">
+                <div className="p-3 flex flex-col gap-2 border-b border-[#2a475e]">
+                    <SearchInput value={search} onChange={setSearch} placeholder={`Search ${games.length} Steam games`} />
+                    <div className="seg w-full">
+                        {[['gaps', 'Gaps', gaps.length], ['open', 'To do', open.length], ['picked', 'Picked', withPick.length], ['all', 'All', games.length]].map(([v, l, n]) => (
+                            <button key={v} onClick={() => setFilter(v)} className={`flex-1 justify-center !px-1.5 whitespace-nowrap ${filter === v ? 'on' : ''}`}>{l}<span className="text-[10px] opacity-60 tabular-nums">{n}</span></button>
+                        ))}
+                    </div>
+                </div>
+                <div key={filter} className="flex-1 overflow-y-auto anim-fade">
+                    {list.length === 0 && <Empty icon={ImageIcon} title={filter === 'open' ? 'Every gap is filled' : 'No games here'} />}
+                    {list.map(g => (
+                        <button key={g.id} onClick={() => setSelected(g)} className={`lrow ${selected?.id === g.id ? 'on' : ''}`}>
+                            <img src={`${STEAM_APPS}/${g.id}/header.jpg`} alt="" loading="lazy" className="w-[60px] h-[28px] rounded-[2px] object-cover shrink-0 border border-[#101214]" onError={e => { e.currentTarget.style.visibility = 'hidden'; }} />
+                            <span className="lrow-b">
+                                <span className="lrow-t">{g.name}</span>
+                                <span className="lrow-s">{g.backlog ? 'Backlog · ' : ''}{g.minutes ? `${Math.round(g.minutes / 60).toLocaleString()}h` : 'Never played'}</span>
+                            </span>
+                            {/* Key art, cover, logo: gold picked, red missing, dim Steam's own */}
+                            <span className="flex gap-1 shrink-0">{STEAM_KINDS.map(k => {
+                                const st = picksOf(g.id)[k.id] ? 'picked here' : g.miss.includes(k.id) ? 'missing' : 'Steam’s own';
+                                return <i key={k.id} title={`${k.label}: ${st}`} className="block w-[7px] h-[14px] rounded-[1px]" style={{ background: st === 'picked here' ? '#e5b143' : st === 'missing' ? '#ff6b6b' : '#2a475e' }} />;
+                            })}</span>
+                        </button>
+                    ))}
+                </div>
+                <div className="pane-f">
+                    {fill?.busy ? <><span className="flex-1 h-1.5 rounded-[1px] bg-[#101214] overflow-hidden"><i className="block h-full bg-[#66c0f4] transition-[width]" style={{ width: `${Math.max(3, fill.done / fill.total * 100)}%` }} /></span><span className="tabular-nums">{fill.done} / {fill.total}</span></>
+                        : <><span className="flex-1 min-w-0 truncate">{fill ? `${fill.picks} picked${fill.none ? ` · ${fill.none} not found` : ''}` : `${open.length} games to do`}</span>
+                            <button className="btn btn-ghost btn-sm" onClick={() => loadGames(true)} title="Ask Steam again which pictures it has"><RotateCw size={12} />Recheck</button>
+                            {open.length > 0 && <button className="btn btn-primary btn-sm" onClick={fillGaps} title="Take the first fitting picture for everything Steam lacks. Nothing is saved until you press Save"><Check size={12} />Fill the gaps</button>}</>}
+                </div>
+            </div>
+
+            {/* ── Right: the selected game ── */}
+            {!selected ? (
+                <Empty icon={ImageIcon} title="Pick a Steam game" hint="Old games have no key art, cover or logo on Steam. Fill the gaps in one go, then change the ones you don't like. Share cards keep Steam's own pictures.">{error && <div className="chip chip-red mt-3">{error}</div>}</Empty>
+            ) : (
+                <div key={selected.id} className="pane flex-1 anim-fade">
+                    <div className="flex items-center gap-3 px-4 py-3 border-b border-[#2a475e]">
+                        <div className="flex flex-col min-w-0 flex-1">
+                            <a href={`https://store.steampowered.com/app/${selected.id}`} target="_blank" rel="noreferrer" className="text-[15px] text-white font-semibold truncate hover:text-[#66c0f4]">{selected.name}</a>
+                            <span className="text-[12px] text-[#8f98a0] truncate">{selected.miss.length ? `Steam has no ${selected.miss.map(k => STEAM_KINDS.find(x => x.id === k).label.toLowerCase()).join(', ')}` : 'Steam has every picture'}</span>
+                        </div>
+                        {Object.keys(entry).length > 0 && <button className="icon-btn hover:!text-[#ff6b6b]" onClick={() => patch({ [selected.id]: { hero: null, cover: null, logo: null } })} title="Remove the picked pictures"><Trash2 size={14} /></button>}
+                    </div>
+                    <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-5">
+                        {/* What the app will show: the pick, else Steam's own */}
+                        {(() => { const src = k => entry[k]?.url ?? (selected.miss.includes(k) ? null : `${STEAM_APPS}/${selected.id}/${STEAM_KINDS.find(x => x.id === k).file}`), hero = src('hero'), cover = src('cover'), logo = entry.logo?.thumb ?? src('logo');
+                            return (
+                                <div className="flex gap-3 h-[190px] shrink-0">
+                                    <div className="relative flex-1 min-w-0 rounded-[3px] overflow-hidden bg-[#101214] border border-[#2a475e]">
+                                        {hero ? <img key={hero} src={hero} alt="" className="w-full h-full object-cover anim-fade" /> : <img src={`${STEAM_APPS}/${selected.id}/header.jpg`} alt="" className="w-full h-full object-cover blur-lg opacity-60" />}
+                                        <div className="absolute inset-0" style={{ background: 'linear-gradient(transparent 40%, rgba(23,26,33,.85))' }} />
+                                        {logo ? <img key={logo} src={logo} alt="" className="absolute left-4 bottom-4 max-w-[45%] max-h-[80px] object-contain object-left-bottom anim-fade" /> : <span className="absolute left-4 bottom-4 text-[22px] font-bold text-white">{selected.name}</span>}
+                                    </div>
+                                    <div className="w-[127px] shrink-0 rounded-[3px] overflow-hidden bg-[#101214] border border-[#2a475e] grid place-items-center">
+                                        {cover ? <img key={cover} src={cover} alt="" className="w-full h-full object-cover anim-fade" /> : <span className="text-[11px] text-[#8f98a0]">No cover</span>}
+                                    </div>
+                                </div>
+                            ); })()}
+                        {error && <div className="chip chip-red self-start">{error}</div>}
+                        {/* Not known by its app id: look it up by name */}
+                        {images && !images.heroes.length && !images.covers.length && !images.logos.length && (
+                            <div className="flex flex-col gap-2 max-w-[420px]">
+                                <form className="flex gap-2" onSubmit={e => { e.preventDefault(); call(`sgdb/search?q=${encodeURIComponent(query.trim())}`).then(setFound).catch(x => setError(x.message)); }}>
+                                    <SearchInput value={query} onChange={setQuery} placeholder="Search SteamGridDB" className="flex-1" /><button className="btn btn-primary btn-sm !h-8" type="submit">Find</button>
+                                </form>
+                                {found?.length === 0 && <div className="hint">No match. Try a shorter or English title.</div>}
+                                {found?.map(r => <button key={r.id} className="lrow" onClick={() => { setImages(null); call(`steam-art/images?gameId=${r.id}`).then(setImages).catch(x => setError(x.message)); }}><span className="lrow-b"><span className="lrow-t">{r.name}</span>{r.year && <span className="lrow-s">{r.year}</span>}</span></button>)}
+                            </div>
+                        )}
+                        {STEAM_KINDS.map(k => (
+                            <div key={k.id}>
+                                <SectionHeader color={selected.miss.includes(k.id) ? '#e5b143' : '#66c0f4'} right={<span className="hint">{k.hint}</span>}>{k.label} · {images ? images[k.list].length : '…'}</SectionHeader>
+                                {!images && !error && <div className={`grid ${k.grid} gap-2`}>{[0, 1].map(i => <div key={i} className="shimmer" style={{ aspectRatio: k.ratio }} />)}</div>}
+                                {images && images[k.list].length === 0 && <div className="hint">None on SteamGridDB.</div>}
+                                {images && <div className={`grid ${k.grid} gap-2`}>{images[k.list].map(img => <Thumb key={img.id} img={img} kind={k} />)}</div>}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
 const MODULES = [
     { id: 'config',      label: 'Site Config',   icon: Settings,  group: 'General', component: SiteConfigModule,
       desc: 'Name, motto, genre tags and which platforms and pages show', file: 'data/hub/config.json' },
@@ -2730,6 +2944,8 @@ const MODULES = [
       desc: 'Series on the Steam profile', file: 'data/steam/series.json' },
     { id: 'steam-backlog',        label: 'Backlog',        icon: ListOrdered, group: 'Steam', component: SteamBacklogModule,
       desc: 'Games to play next, in order: the Steam profile\'s Backlog tab and the hub\'s Backlog section', file: 'data/steam/backlog.json' },
+    { id: 'steam-art',            label: 'Art',            icon: ImageIcon, group: 'Steam', component: SteamArtModule,
+      desc: 'Key art, covers and logos from SteamGridDB for games Steam has none for', file: 'data/steam/art.json' },
     { id: 'xbox-win-conditions',  label: 'Win Conditions', icon: Trophy,    group: 'Xbox', component: XboxWinConditionsModule,
       desc: 'The achievements that mean an Xbox game is beaten', file: 'data/xbox/win-conditions.json' },
     { id: 'xbox-series',          label: 'Series',         icon: Layers,    group: 'Xbox', component: XboxSeriesModule,

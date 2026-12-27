@@ -31,7 +31,7 @@ export function SheetStage({ pv, title, sub, meta, tags, stats, bar, more, meter
   const pct = bar && Math.floor(bar.pct);
   return h(Fragment, null,
     h('div', { className: 'sv-top' },
-      back && h('img', { key: back, src: back, alt: '', ref: shown, onLoad: show, onError: gone, className: `sv-b${g.p === 'ra' && (flat || !g.hero) ? ' px' : ''}${art && !flat && g.p === 'ra' ? ' cl' : ''}`, style: art && !flat && g.p === 'ra' ? { objectPosition: `${pos} 20%` } : undefined }),
+      back && h('img', { key: back, src: back, alt: '', ref: shown, onLoad: show, onError: gone, className: `sv-b${g.p === 'ra' && (flat || !g.hero) ? ' px' : ''}${art && !flat && !art.cors ? ' cl' : ''}`, style: art && !flat && !art.cors ? { objectPosition: `${pos} 20%` } : undefined }),
       art && !flat && h('img', { key: art.src, src: art.src, alt: '', crossOrigin: art.cors ? 'anonymous' : undefined, ref: shown, onLoad: show, onError: gone, className: 'sv-a', style: { objectPosition: `${pos} 20%` } }),
       h('span', { className: 'sv-s' }), h('span', { className: 'sheet-grab' }),
       h('div', { className: 'sv-id' }, flat && g.icon && (series || g.p !== 'steam') && h('img', { src: series && g.banner ? g.banner : g.icon, alt: '', className: `sv-i${g.p === 'ra' ? ' px' : ''}${series && g.p === 'steam' ? ' wd' : ''}`, onError: gone }),

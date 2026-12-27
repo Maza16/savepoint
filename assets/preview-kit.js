@@ -11,6 +11,7 @@ import { fmtMin } from './sheet-extras.js';
 import { toMs, dayKey, fmtDate } from './time.js';
 import { firstLoad, loadLogo, artFocus } from './art-tools.js';
 import { raIcon } from './ra-icon.js';
+import { steamPick, steamArtReady } from './steam-art.js';
 
 export const ROOT = new URL('../', import.meta.url).href;
 export const COLOR = { ra: '#e5b143', steam: '#66c0f4', xbox: '#52b043' };
@@ -99,17 +100,20 @@ export const shelfLine = g => g.p === 'xbox' ? (g.tg ? `${num(g.gs)} / ${num(g.t
 // The art behind it: the game's hero, cropped round its subject (artFocus), else (`flat`) its screenshot or banner blurred with
 // the icon or banner on top. Until the picture and its crop are known a small one lies there blurred; the logo gets 2.5 s, then
 // the name is written and stays (useLogo): a title never changes in front of you
+const loads = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(true); i.onerror = () => ok(false); i.src = src; });
 const arts = new Map();
 export const artOf = g => { const k = `${g.p}:${g.id}`;
   if (!arts.has(k)) arts.set(k, (async () => {
     if (!g.hero) return { flat: true };
-    if (g.p === 'ra') return { src: g.hero, pos: g.focus };   // SteamGridDB sends no CORS: the crop comes with the pick
+    // Picked on SteamGridDB, which sends no CORS: the crop comes with the pick
+    if (g.p === 'ra') return { src: g.hero, pos: g.focus };
+    if (g.focus) return await loads(g.hero) ? { src: g.hero, pos: g.focus } : { flat: true };
     const src = await firstLoad(g.hero);
     return src ? { src, cors: true, focus: await artFocus(src) } : { flat: true };
   })());
   return arts.get(k); };
 const logos = new Map();
-export const logoOf = g => { if (!logos.has(g.id)) logos.set(g.id, loadLogo(g.logos)); return logos.get(g.id); };
+export const logoOf = g => { if (!logos.has(g.id)) logos.set(g.id, g.logo ? loads(g.logo.src).then(ok => ok ? g.logo : loadLogo(g.logos)) : loadLogo(g.logos)); return logos.get(g.id); };
 // A game's title: undefined while its logo loads, then the logo, or null for its written name (it has none, or it took longer than
 // `ms`). Decided once per game (`key`)
 export function useLogo(key, want, ready, g, ms = 2500) {
@@ -213,21 +217,24 @@ const EDS = [64, 128, 150, 200, 208, 300, 424], RA = 'https://media.retroachieve
 export const xboxImg = (url, w) => !url ? url : url.includes('store-images.s-microsoft.com') ? `${url}${url.includes('?') ? '&' : '?'}w=${w}` : url.includes('images-eds') ? `${url}&w=${EDS.find(x => x >= w) ?? 424}` : url;
 // "~Hack~ Name [Subset - Bonus]" → its parts
 export const raName = t => { const tags = [], bare = (t ?? '').replace(/~([^~]+)~\s*/g, (_, x) => { tags.push(x); return ''; }).trim(), m = bare.match(/^(.+?)\s*\[Subset\s*[-–]\s*(.+?)\]$/); return { name: m ? m[1].trim() : bare, sub: m ? m[2].trim() : null, tags, full: t }; };
+// A Steam game's pictures picked in the admin, over the ones at Steam's addresses (steam-art.js: await steamArtReady first).
+// `focus` also says the hero can't be read (artOf); the logo is shown as it is
+export const picked = id => { const k = steamPick(id); return !k ? {} : { ...(k.hero ? { hero: k.hero.url, strip: k.hero.thumb, focus: k.hero.focus ?? '50%' } : {}), ...(k.cover ? { cover: k.cover.thumb } : {}), ...(k.logo ? { logo: { src: k.logo.thumb, w: k.logo.width, h: k.logo.height } } : {}) }; };
 export const gameOf = (p, id, d, art) => { d ??= {}; id = String(id);
   if (p === 'steam') { const at = `https://cdn.akamai.steamstatic.com/steam/apps/${id}/`;
-    return { p, id, name: d.gameName ?? d.name, icon: d.iconUrl, cover: d.coverUrl ?? `${at}library_600x900.jpg`, banner: d.headerUrl ?? `${at}header.jpg`, hero: d.heroUrl ?? `${at}library_hero.jpg`, logos: [d.logoUrl, `${at}logo_2x.png`, `${at}logo.png`].filter(Boolean), e: d.unlocked ?? 0, n: d.total ?? 0, min: d.playtimeForever ?? 0 }; }
+    return { p, id, name: d.gameName ?? d.name, icon: d.iconUrl, cover: d.coverUrl ?? `${at}library_600x900.jpg`, banner: d.headerUrl ?? `${at}header.jpg`, hero: d.heroUrl ?? `${at}library_hero.jpg`, logos: [d.logoUrl, `${at}logo_2x.png`, `${at}logo.png`].filter(Boolean), ...picked(id), e: d.unlocked ?? 0, n: d.total ?? 0, min: d.playtimeForever ?? 0 }; }
   if (p === 'xbox') return { p, id, name: d.gameName ?? d.name, icon: xboxImg(d.iconUrl, 208), cover: xboxImg(d.posterUrl ?? d.iconUrl, 300), hero: d.heroUrl ? xboxImg(d.heroUrl, 1600) : null, strip: d.heroUrl ? xboxImg(d.heroUrl, 640) : null, e: d.unlocked ?? 0, n: d.total ?? 0, min: 0 };
   const a = art?.[id], shot = [d.imageIngame, d.imageTitle].find(x => x && !x.endsWith('/000002.png'));
   return { p, id, ...raName(d.title), icon: raIcon(d.imageIcon ? RA + d.imageIcon : null, id, art), shot: shot ? RA + shot : null, con: d.consoleName, hero: a?.hero?.url ?? null, strip: a?.hero?.thumb, banner: a?.grid?.thumb, focus: a?.hero?.focus, e: d.numAwardedToUser ?? 0, n: d.numAchievements ?? 0, min: (d.userTotalPlaytime ?? 0) / 60 }; };
 // `hint`: what's known already (a name, an icon), for a game that has no file (never played, want to play)
-export const pvGame = async (p, id, hint = {}) => { const [d, art] = await Promise.all([getJson(`data/${p}/games/${id}.json`), p === 'ra' ? getJson('data/ra/art.json') : null]), g = gameOf(p, id, d, art?.games);
+export const pvGame = async (p, id, hint = {}) => { const [d, art] = await Promise.all([getJson(`data/${p}/games/${id}.json`), p === 'ra' ? getJson('data/ra/art.json') : steamArtReady]), g = gameOf(p, id, d, art?.games);
   if (!d) { if (hint.name) Object.assign(g, p === 'ra' ? raName(hint.name) : { name: hint.name }); g.icon = hint.icon ?? g.icon; } return g; };
 
 // Opens a game in the shared sheet, whatever page it's on
 export const openOut = g => import('./game-sheet.js').then(m => m.openGame({ p: g.p, id: g.id, title: g.full ?? g.name, icon: g.icon }));
 // Every played game of these platforms, from their indexes: (p, id, hint) → game
 export const loadGames = async (ps = ['ra', 'steam', 'xbox']) => {
-  const art = ps.includes('ra') ? await getJson('data/ra/art.json') : null, by = {}, made = new Map();
+  const art = ps.includes('ra') ? await getJson('data/ra/art.json') : null, by = {}, made = new Map(); await steamArtReady;
   await Promise.all(ps.map(async p => { const d = await getJson(`data/${p}/games/index.json`); by[p] = (p === 'ra' ? d?.games : d?.achievementProgress) ?? {}; }));
   return (p, id, hint = {}) => { const k = `${p}:${id}`; if (!made.has(k)) { const d = by[p]?.[id], g = gameOf(p, id, d, art?.games); if (!d) Object.assign(g, p === 'ra' ? raName(hint.name) : { name: hint.name ?? 'Unknown game' }, { icon: hint.icon ?? g.icon }); g.open = () => openOut(g); made.set(k, g); } return made.get(k); };
 };
@@ -254,7 +261,7 @@ export function SeriesStrip({ name, faces, back, line, done, beat, pct, on, href
 // A game of the shared series (data/hub/series-games.json) in this file's shape
 export const seriesGame = (x, art) => { const a = x.p === 'ra' ? art?.[x.id] : null, ra = x.p === 'ra', full = x.p === 'xbox' ? x.art?.replace(/([?&]w=)\d+/, '$11600') : x.art;
   return { p: x.p, id: x.id, ...(ra ? raName(x.title) : { name: x.title }), icon: x.square ?? x.icon, banner: ra ? a?.grid?.thumb : x.p === 'steam' ? x.icon : null, hero: ra ? a?.hero?.url : full, strip: ra ? a?.hero?.thumb : x.art, focus: a?.hero?.focus,
-    shot: ra && !x.wide ? x.art : null, e: x.unlocked ?? 0, n: x.total ?? 0, min: x.minutes ?? 0, last: x.lastMs ?? 0, off: !x.unlocked && !x.minutes }; };
+    shot: ra && !x.wide ? x.art : null, ...(x.p === 'steam' ? picked(x.id) : {}), e: x.unlocked ?? 0, n: x.total ?? 0, min: x.minutes ?? 0, last: x.lastMs ?? 0, off: !x.unlocked && !x.minutes }; };
 
 // ── Rows of the series sheets (the consoles' and the Series page's; .pg, .pa.lt) ──
 // A game (this file's shape): its wide picture, name and facts, how far it is. `on`: a tap (button or link props), null: it
