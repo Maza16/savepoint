@@ -395,7 +395,7 @@
     .pv .mnav-popup.open { visibility: visible; transform: none; transition: transform var(--spring-ms, 0.25s) var(--spring, ease); }
     .pv .mnav-popup-item { position: relative; order: var(--order); gap: 14px; height: 76px; padding: 0 16px; border-radius: 0; border-top: 1px solid #0d1116; overflow: hidden; color: #fff; }
     .pv .mnav-popup-item:active { background: #1b2838; }
-    .pv .mnav-popup-item.mnav-popup-active { background: #1d3345; color: #fff; }
+    .pv .mnav-popup-item.mnav-popup-active { background: #1d3345; color: #fff; } .pv .mnav-popup-item.mnav-popup-active:active { background: #264159; }
     .pv .mnav-popup-item.mnav-popup-active::before { content: ''; position: absolute; z-index: 2; left: 0; top: 0; bottom: 0; width: 4px; background: #66c0f4; }
     .pv .mnav-popup-icon, .pv .mnav-popup-icon img { position: relative; width: 34px; height: 34px; filter: none; }
     .pv .mnav-popup-tx { position: relative; flex: 1; min-width: 0; text-shadow: 0 1px 3px #000, 0 0 10px #12171f; }

@@ -54,7 +54,7 @@
 .cp-body .frow { margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); }
 .cp-h { display: flex; align-items: center; gap: 8px; margin: 22px 0 10px; font-size: 13px; line-height: 16px; font-weight: 500; letter-spacing: .025em; text-transform: uppercase; color: #fff; }
 .cp-h > i { color: #8f98a0; font-weight: 600; letter-spacing: 0; margin-left: -2px; } .cp-h::before { content: ''; width: 3px; height: 14px; background: #66c0f4; border-radius: 1px; } .cp-h.g::before { background: #e5b143; }
-.cp-to { display: inline-flex; align-items: center; gap: 1px; margin-left: auto; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #66c0f4; padding: 6px 0 6px 10px; margin-top: -6px; margin-bottom: -6px; } .cp-to:hover { color: #c6e6fb; }
+.cp-to { display: inline-flex; align-items: center; gap: 1px; margin-left: auto; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #66c0f4; padding: 6px 0 6px 10px; margin-top: -6px; margin-bottom: -6px; }
 .cp-pill { margin-left: auto; font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #8f98a0; border: 1px solid #2a475e; border-radius: 9px; padding: 0 8px; }
 .cp-card { background: #1b2838; border: 1px solid #2a475e; border-radius: 3px; }
 .cp-empty { grid-column: 1 / -1; padding: 36px 0; text-align: center; color: #7d8a96; font-size: 12.5px; }
@@ -178,7 +178,7 @@
 .hp-yrs { display: flex; gap: 8px; margin-top: 8px; } .hp-yrs > button { position: relative; flex: 1; min-width: 0; height: 64px; overflow: hidden; border-radius: 3px; border: 1px solid #2a475e; background: #1b2838; } .hp-yrs .cp-hero { object-position: 50% 30%; } .hp-yrs .sh { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(18,23,30,.93), rgba(18,23,30,.35)); } .hp-yrs .tx { position: absolute; left: 10px; right: 8px; top: 10px; } .hp-yrs b { display: block; font: 700 20px/22px var(--num); color: #fff; } .hp-yrs small { display: block; font-size: 11.5px; line-height: 17px; color: #c6d4df; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hp .hp-mc { display: flex; align-items: center; gap: 14px; padding: 11px 14px; border-radius: 3px; color: #0c1a29; } .hp-mc .y { font: 700 36px/38px var(--num); } .hp-mc span { flex: 1; min-width: 0; } .hp-mc span b { display: block; font: 700 19px/22px var(--num); } .hp-mc small { display: block; font-size: 12.5px; line-height: 16px; font-weight: 600; } .hp-mc em { display: inline-flex; align-items: center; font-size: 13px; font-weight: 700; }
 .hp-fin { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; } .hp-fin > button { border: 2px solid #b8c4ce; border-radius: 3px; overflow: hidden; } .hp-fin > .gold { border-color: #e5b143; } .hp-fin .cp-pic { border-radius: 0; } .hp-fin > .shimmer { aspect-ratio: 2 / 3; border-radius: 3px; }
-.hp-30 { display: block; padding: 13px 14px; } .hp-30 .cp-nums > div { flex: 1; } .hp-30 .b { display: flex; align-items: flex-end; gap: 3px; height: 56px; margin-top: 10px; } .hp-30 .b i { flex: 1; border-radius: 1px; background: #0f151c; } .hp-30 .b .on { background: #4a87ad; } .hp-30:hover { border-color: #3d6a8a; }
+.hp-30 { display: block; padding: 13px 14px; } .hp-30 .cp-nums > div { flex: 1; } .hp-30 .b { display: flex; align-items: flex-end; gap: 3px; height: 56px; margin-top: 10px; } .hp-30 .b i { flex: 1; border-radius: 1px; background: #0f151c; } .hp-30 .b .on { background: #4a87ad; }
 .hp-pl a { display: grid; grid-template-columns: 24px 1fr 1fr 1fr; gap: 10px; align-items: center; padding: 11px 0; border-top: 1px solid #2a3a48; } .hp-pl a:first-child { border: 0; padding-top: 2px; } .hp-pl img { width: 20px; height: 20px; object-fit: contain; } .hp-pl b { display: block; font: 700 16px/18px var(--num); } .hp-pl small { font-size: 11.5px; color: #8f98a0; }
 .hp-foot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 16px; margin: 20px 0 0; font-size: 12px; color: #8f98a0; } .hp-foot a, .hp-foot button { display: inline-flex; align-items: center; gap: 5px; padding: 10px 0; font-weight: 600; color: #66c0f4; }
 @media (max-width: 1023px) {
@@ -189,7 +189,7 @@
 /* The next tab while swiping: under the bar, with the page's own padding */
 .cp-clip { overflow-x: clip; } .cp .tab-peek { padding: 0 var(--pad); box-sizing: border-box; } .cp .pk-stage { height: 280px; margin: 0 calc(-1 * var(--pad)); border-radius: 0; }
 
-@media (hover: hover) and (pointer: fine) { .cp-sr:hover, .cp-sys > button:hover, .cp-off > button:hover { border-color: #3d6a8a; } .cp-tile:hover > b, .cp-bl:hover b, .cp-un:hover .m b { color: #66c0f4; } }
+@media (hover: hover) and (pointer: fine) { .cp-to:hover { color: #c6e6fb; } .cp-sr:hover, .cp-sys > button:hover, .cp-off > button:hover, .hp-30:hover { border-color: #3d6a8a; } .cp-tile:hover > b, .cp-bl:hover b, .cp-un:hover .m b { color: #66c0f4; } }
 
 @media (min-width: 768px) {
   /* --nv: the top bar (.tnav, mobile-nav.js) lies over the art, so everything measured from the top starts under it */
@@ -281,3 +281,28 @@
 :where(.pv) .subbar { min-height: 44px; } :where(.pv) .sub-chev { color: #8f98a0; transform: rotate(90deg); } :where(.pv) .subfold.open .subbar .sub-chev, :where(.pv) .sub-tog .sub-chev { transform: rotate(-90deg); }
 /* A sub-series' share: white on the art, its bar blue, gold once it's complete */
 .pv .subrow-e b { color: #fff !important; font: 700 15px/18px Oxanium, 'Segoe UI', Arial, sans-serif; text-shadow: 0 1px 4px #000; } .pv .subrow-e .gbar i { background: #66c0f4 !important; } .pv .subrow-e.full .gbar i { background: #e5b143 !important; }
+
+/* ── Motion (the rules are in motion.css; the pieces below are the preview's own) ── */
+/* A picture (Pic in preview-kit.js) is hidden until it's in, then fades. --op: its full strength */
+.pvi { opacity: 0; } .pvi[data-ok] { opacity: var(--op, 1); transition: opacity 240ms ease-out; } .pvi.go[data-ok] { animation: motion-fade 240ms ease-out backwards; } .cl-bg { --op: .13; }
+/* The stage's line and title come together, once the logo or the written name is settled; the placeholder only shows if that takes a moment */
+.cp-hd, .cp-hd > .cp-k { display: block; } .cp-hd.wait > span { display: block; border-radius: 2px; } .cp-hd.wait { animation: motion-fade 180ms ease-out 150ms backwards; }
+/* Bars grow from their start on arrival (--i: one after another), and move when what they count changes */
+.pv-x { transform-origin: 0 50%; animation: pv-gx 500ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards; } .pv-y { transform-origin: 50% 100%; animation: pv-gy 420ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards; } .pv-x, .pv-y { animation-delay: calc(min(var(--i, 0), 30) * 12ms); }
+@keyframes pv-gx { from { transform: scaleX(0); } } @keyframes pv-gy { from { transform: scaleY(0); } }
+.cp-bar.st i { transition: width 350ms cubic-bezier(0.2, 0.7, 0.3, 1); }
+/* Everything tappable gives under the finger. `scale`, not `transform`, so it never fights an animation or a piece's own press (left out
+   below); wide things give less, chart columns sink towards their foot, a name inside a line of text only dims (it can't be scaled) */
+:where(.pv .cp) :where(button, a[href]) { transition: scale 120ms ease-out, opacity 120ms; -webkit-tap-highlight-color: transparent; }
+.pv .cp :is(.cmp-more, .subbar, .ptab, .vtoggle button, .cp-rail > *, .ov-n button, .shf button, .stg-y nav button) { transition: color 150ms, background-color 150ms, border-color 150ms, opacity 150ms, box-shadow 150ms, scale 120ms ease-out; }
+.pv .cp :is(button, a[href]):active:not(:disabled, .press, .fchip, .share-btn, .scard, .grow, .gtile, .tcard-head, .urow, .subrow, .cmp-row, .stop, .stg-n, .tm-t, .rc, .an-ul, .rk a, .fr a, .dn a, .mini6 a, .tm-i a, .cp-l2 a) { scale: .97; }
+.pv .cp :is(.cp-now, .cp-nb, .cp-bl, .cp-un, .al-gr, .hp-more, .hp-30, .hp-mc, .hp-pl a, .cl-h, .cl-e > button, .al-py > .q, .cmp-more, .subbar, .cmp-f, .chp-g, .al-st, .al-mo):active { scale: .985; }
+.pv .cp :is(.al-14 > button, .al-30 button, .shf button):active:not(:disabled) { scale: .94; transform-origin: 50% 100%; }
+.pv .cp .cp-l2 a:active { opacity: .6; }
+@media (prefers-reduced-motion: reduce) {
+  .pvi[data-ok] { transition-duration: 150ms; } .pvi.go[data-ok] { animation-duration: 150ms; } .pv-x, .pv-y { animation: none; } .cp-bar.st i { transition: none; }
+  .pv .cp :is(button, a[href]):active { scale: none !important; }
+  .pv :is(.fmenu-caret, .sub-chev, .mnav-caret), .pv .cmp-more svg { transition: none; }
+}
+/* The old breadcrumb and footer, before the script that hides them has run; the page fills the window meanwhile */
+.pv .page-topbar { display: none !important; } @media (max-width: 767px) { .pv footer { display: none; } } @media (min-width: 768px) { .pv .cp { min-height: 100vh; } }

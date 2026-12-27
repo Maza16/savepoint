@@ -6,13 +6,16 @@
 //        share, swipe, bodyRef }
 import { createElement as h, Fragment, useMemo, useRef } from 'react';
 import { TabBar } from '../assets/tabs.js';
+import { Roll } from '../assets/roll.js';
 import { fmtMin } from '../assets/sheet-extras.js';
 import { toMs, todayKey, addDays } from '../assets/time.js';
 import { ActivityLog, PastYear, Fortnight, DayChip, LogSkeleton, buildDays } from '../assets/activity-log.js';
-import { ROOT, BLUE, GOLD, COLOR, Icon, num, hours, pctOf, pctText, useWide, useAsync, useStuck, loadGames, loadDone, withRarity, Stage, NoStage, TitleHead, Head, Chips, Empty, WidePic, Tags } from '../assets/preview-kit.js';
+import { ROOT, BLUE, GOLD, COLOR, Icon, num, hours, pctOf, pctText, useWide, useAsync, useFresh, useStuck, loadGames, loadDone, withRarity, Stage, NoStage, TitleHead, Head, Chips, Empty, WidePic, Tags } from '../assets/preview-kit.js';
 
 const NAME = { ra: 'RA', steam: 'Steam', xbox: 'Xbox' }, icon = p => `${ROOT}assets/icon-${p}.png`;
 const SIZE = [430, 500];
+// The big total, rolling from the last filter's to this one's: HTML for its small units (numbers only)
+const bigTime = n => { const m = Math.round(n), H = Math.floor(m / 60); return `${H ? `${num(H)}<em>h</em> ` : ''}${m % 60}<em>m</em>`; }, bigCount = n => `${num(n)}<em> unlock${Math.round(n) === 1 ? '' : 's'}</em>`;
 const agoDays = n => n === 0 ? 'Today' : n === 1 ? 'Yesterday' : `${n} days ago`;
 
 function Log({ c, wide }) {
@@ -24,22 +27,25 @@ function Log({ c, wide }) {
   const days = useMemo(() => un && c.playtime && buildDays({ done, un: un.filter(u => on(u.p)), sess: ['ra', 'steam'].filter(on).flatMap(p => c.playtime[p].map(s => ({ p, g: String(s.gameId), a: s.startMs, b: s.endMs, min: s.minutes, approx: s.approx }))) }), [un, c.playtime, done, c.filter]);
   const plats = useMemo(() => play ? ['ra', 'steam'] : ['ra', 'steam', 'xbox'].filter(p => c.chunks?.[p].some(x => x.length)), [play, c.chunks]);
   const chips = h(Chips, { label: 'Platform', on: c.filter, pick: f => { c.setFilter(f); c.setDay(null); }, items: [['all', 'All'], ...plats.map(p => [p, NAME[p], null, icon(p)])] }, c.day && h('span', { className: 'fsep' }), h(DayChip, { day: c.day, on: () => c.setDay(null) }));
-  const body = kids => h('div', { className: `cp-body lib${c.swipe ? '' : ' anim-in'}` }, kids);
+  const ready = !!(days && game), at = `${c.filter}-${c.day}`, arrive = useFresh(ready), first = useRef(at);
+  // Keyed: the lists are new when they replace their skeleton, so they fade
+  const body = kids => h('div', { key: ready ? 'in' : 'sk', className: `cp-body lib${c.swipe ? '' : ' anim-in'}` }, kids);
   if (!days || !game) return h(Fragment, null, h(NoStage, { size: SIZE }), body([h(Fragment, { key: 0 }, chips), h('div', { key: 1, style: { paddingTop: 14 } }, h(LogSkeleton))]));
 
   const look = (p, id) => game(p, id, names[`${p}:${id}`]), fmt = (n, bare) => play ? fmtMin(n) : bare ? num(n) : `${num(n)} unlock${n === 1 ? '' : 's'}`;
   // The last 14 days: the total and each game's share of them
   const today = todayKey(), from = addDays(today, -13), of = new Map(); let total = 0;
   for (const d of days) if (d.day >= from) for (const r of d.rows) { const v = play ? r.min : r.un.length; if (v > 0) { of.set(r.id, (of.get(r.id) ?? 0) + v); total += v; } }
-  const top = [...of].sort((a, b) => b[1] - a[1])[0], last = days.find(d => play ? d.min >= 1 : d.un), face = top?.[0] ?? last?.rows[0].id, g = face && look(...face.split(':')), H = Math.floor(total / 60), M = Math.round(total % 60);
+  const top = [...of].sort((a, b) => b[1] - a[1])[0], last = days.find(d => play ? d.min >= 1 : d.un), face = top?.[0] ?? last?.rows[0].id, g = face && look(...face.split(':'));
   const sel = { sel: c.day, onSel: c.setDay };
   const stage = !g ? h(NoStage, { size: SIZE, text: play ? 'Nothing played yet' : 'No unlocks yet' }) : h(Stage, { g, swipe: c.swipe, size: SIZE, cls: 'big14' }, h(Fragment, null, h('span', { className: 'cp-k' }, 'Last 14 days'),
-    h('span', { key: c.filter, className: 'cp-bn anim-fade' }, play ? h(Fragment, null, H > 0 && h(Fragment, null, H, h('em', null, 'h'), ' '), M, h('em', null, 'm')) : h(Fragment, null, num(total), h('em', null, total === 1 ? ' unlock' : ' unlocks'))),
+    h(Roll, { id: `act:${c.view}`, className: 'cp-bn', html: true, value: total, fmt: play ? bigTime : bigCount }),
     top ? h('button', { className: 'cp-l2', onClick: g.open }, h('b', null, of.size), of.size === 1 ? ' game · ' : ` games · most ${play ? 'played' : 'in'} `, h('b', null, g.name), of.size === 1 ? null : `, ${play ? fmtMin(top[1]) : num(top[1])}`) : h('span', { className: 'cp-l2' }, 'Nothing in the last two weeks'),
     h(Fortnight, { heat: c.heat, min: c.streakMin, fmt, ...sel, H: wide ? 84 : 62 })));
   const y0 = addDays(today, -364), yr = Object.entries(c.heat).filter(([k]) => k >= y0).map(([, d]) => d.count), sum = yr.reduce((a, b) => a + b, 0), act = yr.filter(n => n >= c.streakMin).length, all = play ? hours(sum) : num(sum);
   const year = h(PastYear, { key: 'y', heat: c.heat, min: c.streakMin, fmt, side: wide, ...sel, line: [[all, play ? 'played' : sum === 1 ? 'unlock' : 'unlocks'], [num(act), play ? 'days' : 'active days']], nums: [[all, play ? 'Played' : 'Unlocks', BLUE], [num(act), play ? 'Days played' : 'Active days', '#fff']] });
-  const log = h('div', { key: `${c.filter}-${c.day}`, className: 'anim-fade', style: { paddingTop: 14 } }, h(ActivityLog, { days, mode: play ? 'play' : 'un', game: look, mixed: c.filter === 'all', wide, day: c.day, id: c.filter }));
+  const seq = arrive && first.current === at; if (!seq) first.current = null;
+  const log = h('div', { key: at, className: seq ? '' : 'anim-fade', style: { paddingTop: 14 } }, h(ActivityLog, { arrive: seq, days, mode: play ? 'play' : 'un', game: look, mixed: c.filter === 'all', wide, day: c.day, id: c.filter }));
   return h(Fragment, null, stage, body(wide ? h('div', { className: 'cp-act' }, h('div', { className: 'main' }, chips, log), h('div', { className: 'side' }, year && h(Head, { t: 'Past year' }), year)) : [h(Fragment, { key: 'c' }, chips), year, log]));
 }
 
@@ -49,7 +55,7 @@ const GROUPS = [['playing', 'Playing', 'Last 2 weeks, or 5h+ in 6'], ['onhold', 
 function Playing({ c, wide }) {
   const game = useAsync('games', loadGames), P = c.playing;
   const chips = h(Chips, { label: 'Platform', on: c.filter, pick: c.setFilter, items: [['all', 'All'], ...['ra', 'steam'].map(p => [p, NAME[p], null, icon(p)])] });
-  if (!P || !game) return h(Fragment, null, h(NoStage, { size: SIZE }), h('div', { className: 'cp-body lib' }, chips, Array.from({ length: 5 }, (_, i) => h('div', { key: i, className: 'shimmer', style: { height: 66, marginTop: 12 } }))));
+  if (!P || !game) return h(Fragment, null, h(NoStage, { size: SIZE }), h('div', { key: 'sk', className: 'cp-body lib' }, chips, Array.from({ length: 5 }, (_, i) => h('div', { key: i, className: 'shimmer', style: { height: 66, marginTop: 12 } }))));
   const L = P.games.filter(x => c.filter === 'all' || x.platform === c.filter), look = x => game(x.platform, x.gameId, { name: x.name, icon: x.icon }), pct = x => x.progress?.total ? pctText(x.progress.unlocked / x.progress.total * 100) : null;
   if (!L.length) return h(Fragment, null, h(NoStage, { size: SIZE, text: P.error ? 'Could not load the games in rotation' : 'No games in rotation' }), h('div', { className: 'cp-body lib' }, chips));
   const a = L[0], g = look(a);

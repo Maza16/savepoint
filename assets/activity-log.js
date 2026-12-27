@@ -4,12 +4,12 @@
 //   ActivityLog({ days, mode, … }) mode 'all' (consoles), 'play', 'un', 'hub' (a short list, a row opens the game)
 //   PastYear({ … })                the year's numbers, streaks and heatmap, folded over the log (open beside it on desktop)
 //   Fortnight, Month30             the last 14 / 30 days as bars; a tap on one shows that day only (DayChip clears it)
-import { createElement as h, Fragment, useState, useMemo } from 'react';
+import { createElement as h, Fragment, useState, useMemo, useRef } from 'react';
 import { useBatch, BatchMeter } from './batch.js';
 import { tierText, tierOf, fmtMin } from './sheet-extras.js';
 import { computeStreak, yearOf, useSummaryOpen } from './activity-ui.js';
 import { dayKey, todayKey, addDays, keyToDate, fmtClock, fmtDayKey, splitByDay } from './time.js';
-import { COLOR, ROOT, Icon, num, Tags, gone, useAsync, WidePic, BLUE, GOLD } from './preview-kit.js';
+import { COLOR, ROOT, Icon, num, Tags, gone, useAsync, Pic, WidePic, BLUE, GOLD } from './preview-kit.js';
 
 const GRACE = 5 * 6e4;     // an unlock this close to a session belongs to it
 const RUN = 3;             // days in a row from which a game's newest day says so
@@ -37,14 +37,15 @@ export function buildDays({ un = [], sess = [], done }) {
 const range = (s, day) => `${s.approx ? '≈ ' : ''}${dayKey(new Date(s.a)) !== day ? `${new Date(s.a).toLocaleDateString('en-GB', { weekday: 'short' })} ` : ''}${fmtClock(s.a)}–${fmtClock(s.b)}`;
 // When the row's unlocks came, for a day with no session: one time, or first–last
 const unRange = un => { const a = fmtClock(un.at(-1).t), b = fmtClock(un[0].t); return a === b ? b : `${a}–${b}`; };
-const Badges = ({ un, n, cls = '' }) => h('span', { className: `al-bd ${cls}` }, un.slice(0, n).map(u => h('img', { key: `${u.a}-${u.t}`, src: u.icon, alt: '', title: u.name, loading: 'lazy', className: u.p === 'ra' ? 'px' : '', onError: gone })), un.length > n && h('i', null, `+${un.length - n}`));
+const Badges = ({ un, n, cls = '' }) => h('span', { className: `al-bd ${cls}` }, un.slice(0, n).map(u => h(Pic, { key: `${u.a}-${u.t}`, src: u.icon, title: u.name, loading: 'lazy', className: u.p === 'ra' ? 'px' : '', onError: gone })), un.length > n && h('i', null, `+${un.length - n}`));
 const Fold = ({ open, on, children, cls = '' }) => h('button', { className: `al-fold ${cls}`, 'aria-expanded': open, onClick: on }, children, h(Icon, { n: open ? 'up' : 'down', s: 13 }));
-const Unlocks = ({ un }) => un.map(u => { const c = tierText(tierOf(u.r)); return h('div', { key: `${u.a}-${u.t}`, className: 'al-u' }, h('img', { src: u.icon, alt: '', loading: 'lazy', className: u.p === 'ra' ? 'px' : '', onError: gone }),
+// `from`: the rows after it were just opened
+const Unlocks = ({ un, from = Infinity }) => un.map((u, i) => { const c = tierText(tierOf(u.r)); return h('div', { key: `${u.a}-${u.t}`, className: `al-u${i >= from ? ' anim-fade' : ''}` }, h(Pic, { src: u.icon, loading: 'lazy', className: u.p === 'ra' ? 'px' : '', onError: gone }),
   h('p', null, h('b', null, u.name), u.desc && u.desc !== u.name && h('small', null, u.desc)), h('span', null, h('b', { style: { color: u.r != null ? c : GOLD } }, u.r != null ? pctTxt(u.r) : u.pts ? `${u.pts} pt` : ''), h('small', null, fmtClock(u.t)))); });
 // Unlocks as rows: all of up to 4 (desktop, two columns: 5), else 3 (4) and the rest as small badges that open them
 function UnlockRows({ un, wide }) {
   const N = wide ? 4 : 3, [open, setOpen] = useState(false), cut = !open && un.length > N + 1;
-  return h('div', { className: 'al-ul' }, h(Unlocks, { un: cut ? un.slice(0, N) : un }), (cut || open) && h('button', { className: 'al-mo', 'aria-expanded': open, onClick: () => setOpen(!open) }, cut && un.slice(N, N + 6).map(u => h('img', { key: u.a, src: u.icon, alt: '', loading: 'lazy', onError: gone })),
+  return h('div', { className: 'al-ul' }, h(Unlocks, { un: cut ? un.slice(0, N) : un, from: N }), (cut || open) && h('button', { className: 'al-mo', 'aria-expanded': open, onClick: () => setOpen(!open) }, cut && un.slice(N, N + 6).map(u => h(Pic, { key: u.a, src: u.icon, loading: 'lazy', onError: gone })),
     h('span', null, cut ? `${un.length - N} more` : 'Show less', h(Icon, { n: cut ? 'down' : 'up', s: 13 }))));
 }
 // A game's sessions on one day: a line in its platform's colour with a dot each, filled when it has unlocks
@@ -93,20 +94,21 @@ function runsOf(days) {
 
 // ── The log ─────────────────────────────────────────────────────────────────
 // game(p, id): a game of preview-kit.js with its `open`; mixed: several platforms, so each row says which; badges: fills in the
-// icons a history unlock lacks; day: the one day picked in a chart above
-export function ActivityLog({ days, mode, game, mixed, wide, badges = l => Promise.resolve(l), day = null, id = '' }) {
-  const SIZE = 24, [limit, more] = useBatch(`${id}-${mode}-${day}`, SIZE), hub = mode === 'hub';
+// icons a history unlock lacks; day: the one day picked in a chart above; arrive: it replaces its skeleton, so the first days fade
+// in one after another (kept as it was at the first drawing)
+export function ActivityLog({ days, mode, game, mixed, wide, badges = l => Promise.resolve(l), day = null, id = '', arrive = false }) {
+  const seq = useRef(arrive).current, SIZE = 24, [limit, more] = useBatch(`${id}-${mode}-${day}`, SIZE), hub = mode === 'hub';
   const list = useMemo(() => days.map(d => { const rows = d.rows.filter(r => mode === 'play' ? r.min >= 1 : mode !== 'un' || r.un.length); return rows.length === d.rows.length ? d : rows.length && { ...d, rows, min: rows.reduce((n, r) => n + r.min, 0) }; }).filter(d => d && (!day || d.day === day)), [days, mode, day]);
   const months = useMemo(() => { const m = []; for (const d of list) { const k = d.day.slice(0, 7); if (m.at(-1)?.k !== k) m.push({ k, days: [], min: 0, un: 0 }); const x = m.at(-1); x.days.push(d); x.min += d.min; x.un += d.un; } return m; }, [list]);
   const runs = useMemo(() => mode === 'all' || mode === 'play' ? runsOf(list) : new Map(), [list, mode]);
   const today = todayKey(), p = { mode, game, mixed, wide, badges }; let left = limit;
   if (!list.length) return h('div', { className: 'cp-empty' }, mode === 'play' ? 'No play sessions here' : mode === 'un' ? 'No unlocks here' : 'Nothing here yet');
-  return h('div', { className: `al ${mode}${wide ? ' w' : ''}` }, months.map(m => { const l = m.days.slice(0, Math.max(0, left)); left -= m.days.length; if (!l.length) return null;
+  return h('div', { className: `al ${mode}${wide ? ' w' : ''}` }, months.map((m, mi) => { const l = m.days.slice(0, Math.max(0, left)); left -= m.days.length; if (!l.length) return null;
     return h('section', { key: m.k }, !hub && h('header', null, h('b', null, keyToDate(`${m.k}-01`).toLocaleDateString('en-GB', m.k.slice(0, 4) === today.slice(0, 4) ? { month: 'long' } : { month: 'long', year: 'numeric' })),
       mode === 'play' && h('p', null, ['', '06', '12', '18', '24'].map((x, i) => h('s', { key: i }, x))),
       h('span', null, mode !== 'un' && m.min >= 1 && h('b', null, mode === 'play' && m.min >= 60 ? `${num(m.min / 60)}h` : fmtMin(m.min)), mode === 'all' && m.min >= 1 && m.un > 0 && ' · ', mode !== 'play' && m.un > 0 && h(Fragment, null, h('b', { className: 'n' }, num(m.un)), m.un === 1 ? ' unlock' : ' unlocks'))),
-    l.map(d => { const date = keyToDate(d.day);
-      return h('div', { key: d.day, className: `al-dy${d.day === today ? ' td' : ''}` },
+    l.map((d, di) => { const date = keyToDate(d.day), k = seq && !mi && di < 5 ? di : -1;
+      return h('div', { key: d.day, className: `al-dy${d.day === today ? ' td' : ''}${k >= 0 ? ' anim-fade seq' : ''}`, style: k >= 0 ? { '--i': k } : undefined },
         h('div', { className: 'al-dn' }, h('span', null, h('b', null, date.getDate()), h('small', null, d.day === today ? 'Today' : date.toLocaleDateString('en-GB', { weekday: 'short' })))),
         h('div', { className: 'al-rs' }, d.rows.map(r => h(Row, { key: r.key, r, row: runs.get(r.key), ...p })))); })); }),
     !hub && list.length > SIZE && h(BatchMeter, { shown: Math.min(limit, list.length), total: list.length, onMore: more }));
@@ -134,9 +136,9 @@ export function PastYear({ heat, line, nums, min = 1, fmt, sel, onSel, side }) {
   const [on, toggle] = useSummaryOpen(), open = side || on, { best } = useMemo(() => yearOf(heat), [heat]), sk = useMemo(() => computeStreak(heat, min), [heat, min]), d = n => `${n} day${n === 1 ? '' : 's'}`;
   if (!best) return null;
   return h('section', { className: `al-py${open ? ' open' : ''}${side ? ' side' : ''}` },
-    !side && h('button', { className: 'q', onClick: toggle, 'aria-expanded': open }, h('span', null, 'Past year'), line.map(([v, w, c], i) => h('span', { key: w }, i > 0 && '· ', h('b', { style: c ? { color: c } : undefined }, v), ` ${w}`)), h('em', null, open ? 'Less' : '', h(Icon, { n: open ? 'up' : 'down', s: 14 }))),
+    !side && h('button', { className: 'q', onClick: toggle, 'aria-expanded': open }, h('span', null, 'Past year'), line.map(([v, w, c], i) => h('span', { key: w }, i > 0 && '· ', h('b', { key: v, className: 'anim-fade', style: c ? { color: c } : undefined }, v), ` ${w}`)), h('em', null, open ? 'Less' : '', h(Icon, { n: open ? 'up' : 'down', s: 14 }))),
     open && h('div', { className: `in${side ? '' : ' anim-fade'}` },
-      h('div', { className: 'cp-n3' }, [...nums, [fmt(best.count, true), `Best day, ${fmtDayKey(best.key, dm)}`, '#fff']].map(([v, l, c]) => h('div', { key: l }, h('b', { style: { color: c } }, v), h('small', null, l)))),
+      h('div', { className: 'cp-n3' }, [...nums, [fmt(best.count, true), `Best day, ${fmtDayKey(best.key, dm)}`, '#fff']].map(([v, l, c]) => h('div', { key: l }, h('b', { key: v, className: 'anim-fade', style: { color: c } }, v), h('small', null, l)))),
       h('div', { className: 'cp-n3 sk' }, h('div', null, h('b', { style: { color: sk.current ? GOLD : '#7d8a96' } }, sk.current ? d(sk.current) : 'None'), h('small', null, 'Current streak')),
         sk.longestStart && h('div', null, h('b', null, d(sk.longest)), h('small', null, `Best streak, ${fmtDayKey(sk.longestStart, dm)} – ${fmtDayKey(sk.longestEnd, dm)}`))),
       h(YearMap, { heat, best: best.key, fmt, sel, onSel }),
@@ -147,12 +149,12 @@ export function PastYear({ heat, line, nums, min = 1, fmt, sel, onSel, side }) {
 export function Fortnight({ heat, min = 1, fmt, sel, onSel, H = 62 }) {
   const sk = computeStreak(heat, min), days = sk.last14, v = days.map(d => heat[d.key]?.count ?? 0), M = Math.max(1, ...v), run = new Set(); let k = 13; if (!days[k].active) k--; while (k >= 0 && days[k].active) run.add(days[k--].key);
   return h('div', { className: 'al-14' }, days.map((d, i) => h('button', { key: d.key, disabled: !v[i], 'aria-pressed': sel === d.key, title: `${fmtDayKey(d.key, dm)} · ${fmt(v[i])}`, onClick: () => onSel(sel === d.key ? null : d.key), className: `${run.has(d.key) ? 'g' : ''}${d.isToday ? ' t' : ''}${sel === d.key ? ' sel' : ''}` },
-    h('i', { className: v[i] ? '' : 'z', style: { height: v[i] ? 8 + v[i] / M * H : 3 } }), h('small', null, keyToDate(d.key).toLocaleDateString('en-GB', { weekday: 'narrow' })))));
+    h('i', { className: `pv-y${v[i] ? '' : ' z'}`, style: { height: v[i] ? 8 + v[i] / M * H : 3, '--i': i } }), h('small', null, keyToDate(d.key).toLocaleDateString('en-GB', { weekday: 'narrow' })))));
 }
 // The last 30 days as bars with their counts on top (the consoles)
 export function Month30({ heat, fmt, sel, onSel }) {
   const today = todayKey(), d = Array.from({ length: 30 }, (_, i) => addDays(today, i - 29)), v = d.map(k => heat[k]?.count ?? 0), M = Math.max(1, ...v);
-  return h('div', { className: 'al-30' }, h('div', null, d.map((k, i) => h('button', { key: k, disabled: !v[i], 'aria-pressed': sel === k, title: `${fmtDayKey(k, dm)} · ${fmt(v[i])}`, onClick: () => onSel(sel === k ? null : k), className: `${v[i] ? 'on' : ''}${i === 29 ? ' now' : ''}${sel === k ? ' sel' : ''}` }, v[i] > 0 && h('small', null, v[i]), h('i', { style: { height: v[i] ? 6 + v[i] / M * 50 : 3 } })))),
+  return h('div', { className: 'al-30' }, h('div', null, d.map((k, i) => h('button', { key: k, disabled: !v[i], 'aria-pressed': sel === k, title: `${fmtDayKey(k, dm)} · ${fmt(v[i])}`, onClick: () => onSel(sel === k ? null : k), className: `${v[i] ? 'on' : ''}${i === 29 ? ' now' : ''}${sel === k ? ' sel' : ''}` }, v[i] > 0 && h('small', null, v[i]), h('i', { className: 'pv-y', style: { height: v[i] ? 6 + v[i] / M * 50 : 3, '--i': i } })))),
     h('p', null, h('span', null, fmtDayKey(d[0], dm)), h('span', null, 'Today')));
 }
 // The picked day, as the chip that clears it

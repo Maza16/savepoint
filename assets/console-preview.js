@@ -14,7 +14,7 @@ import { tierText, tierOf, pctLabel } from './sheet-extras.js';
 import { toMs, dayKey, todayKey, addDays } from './time.js';
 import { ActivityLog, PastYear, Month30, DayChip, LogSkeleton, buildDays, heatOf } from './activity-log.js';
 import { COLOR, BLUE, GOLD, NEARLY, STALE_MS, Icon, num, fold, hours, ago, pctOf, pctText, byName, gone, useWide, Bar, Head, More, Chips, Find, Empty, Cover, Tile, shelfLine,
-  useAsync, Stage, NoStage, SeriesStrip, SkGrid, chunk, history, newest, withBadges, rarest, loadLog, useStuck } from './preview-kit.js';
+  useAsync, useFresh, Pic, Stage, NoStage, SeriesStrip, SkGrid, chunk, history, newest, withBadges, rarest, loadLog, useStuck } from './preview-kit.js';
 export { useProfPreview } from './preview-kit.js';
 // The preview folds Recent and Progress into Library: the tab to show after a switch, or for an old ?tab= link
 export const pvTab = (tab, on) => on ? (tab === 'recent' || tab === 'progress' ? 'library' : tab) : tab === 'library' ? 'progress' : tab;
@@ -29,24 +29,24 @@ function Latest({ c, go }) {
   const u = list?.[0], g = u && c.game(u.g);
   return h('section', null, h(Head, { t: 'Latest unlocks', gold: true, to: 'Activity', on: () => go('activity') }),
     !u ? h('div', { className: 'shimmer', style: { height: 118 } }) : h('div', { className: 'anim-fade' },
-      h('button', { className: 'cp-un press wide', onClick: () => c.open(u.g) }, h('img', { src: u.icon, alt: '', className: c.p === 'ra' ? 'px' : '' }),
+      h('button', { className: 'cp-un press wide', onClick: () => c.open(u.g) }, h(Pic, { src: u.icon, className: c.p === 'ra' ? 'px' : '' }),
         h('span', { className: 'm' }, h('b', null, u.name), h('small', null, c.p === 'ra' && u.desc ? `${u.desc} · ` : '', g?.name)),
         h('span', { className: 'v', style: { color: c.p === 'ra' ? GOLD : tierText(tierOf(u.r)) } }, c.p === 'ra' ? `${u.pts} pt` : u.r != null ? `${pctLabel(u.r)}%` : '', h('small', null, ago(u.t)))),
       h('div', { className: 'cp-bd' }, list.slice(1).map(x => h('button', { key: `${x.g}-${x.a}`, className: 'press', onClick: () => c.open(x.g), title: `${x.name} · ${c.game(x.g)?.name ?? ''}`, 'aria-label': x.name },
-        h('img', { src: x.icon, alt: '', loading: 'lazy', className: c.p === 'ra' ? 'px' : '' }))))));
+        h(Pic, { src: x.icon, loading: 'lazy', className: c.p === 'ra' ? 'px' : '' }))))));
 }
 function Rarest({ c, n }) {
   const list = useAsync(`${c.p}-${n}`, () => rarest(c, n));
   if (list && !list.length) return null;
   return h('section', null, h(Head, { t: 'Rarest unlocks', gold: true }),
     h('div', { className: `cp-cols${list ? ' anim-fade' : ''}`, style: { '--n': n } }, !list ? Array.from({ length: n }, (_, i) => h('div', { key: i, className: 'shimmer', style: { aspectRatio: 1 } }))
-      : list.map(u => h('button', { key: `${u.g}-${u.a}`, className: 'cp-rare press', onClick: () => c.open(u.g), title: u.name }, h('img', { src: u.icon, alt: '', loading: 'lazy', style: { borderColor: tierOf(u.r)?.color }, onError: gone }),
+      : list.map(u => h('button', { key: `${u.g}-${u.a}`, className: 'cp-rare press', onClick: () => c.open(u.g), title: u.name }, h(Pic, { src: u.icon, loading: 'lazy', style: { borderColor: tierOf(u.r)?.color }, onError: gone }),
         h('b', { style: { color: tierText(tierOf(u.r)) } }, `${pctLabel(u.r)}%`), h('small', null, c.game(u.g)?.name ?? '')))));
 }
 // Columns with their numbers on top: [[label, value, title?]]
 const Columns = ({ data, last = BLUE, H = 112 }) => { const M = Math.max(1, ...data.map(d => d[1]));
   return h('div', { className: 'cp-years', style: { height: H + 20 } }, data.map(([l, v], i) => h('div', { key: l, className: `${i === data.length - 1 ? 'on' : ''}${v === M ? ' pk' : ''}` },
-    h('b', null, num(v)), h('i', { style: { height: Math.max(2, v / M * (H - 42)), background: i === data.length - 1 ? last : undefined } }), h('small', null, data.length > 6 ? `’${String(l).slice(2)}` : l)))); };
+    h('b', null, num(v)), h('i', { className: 'pv-y', style: { '--i': i, height: Math.max(2, v / M * (H - 42)), background: i === data.length - 1 ? last : undefined } }), h('small', null, data.length > 6 ? `’${String(l).slice(2)}` : l)))); };
 
 const SYS = 'https://static.retroachievements.org/assets/images/system/';
 const SYS_ICON = { 'PlayStation': 'ps1', 'PlayStation 2': 'ps2', 'PlayStation Portable': 'psp', 'Nintendo DS': 'ds', 'Nintendo DSi': 'dsi', 'Nintendo 3DS': '3ds', 'Nintendo 64': 'n64', 'Game Boy': 'gb', 'Game Boy Color': 'gbc', 'Game Boy Advance': 'gba',
@@ -58,10 +58,10 @@ const systems = games => { const m = {}; for (const g of games) { if (!g.e) cont
 function Systems({ c, go, wide }) {
   const all = useMemo(() => systems(c.games), [c.games]), M = all[0]?.e ?? 1;
   return h('section', null, h(Head, { t: 'Systems', to: `All ${all.length}`, on: () => go('library', { sys: null }) }),
-    h('div', { className: 'cp-sys' }, all.slice(0, wide ? 9 : 6).map(s => h('button', { key: s.con, className: 'cp-card press', onClick: () => go('library', { sys: s.con }) },
+    h('div', { className: 'cp-sys' }, all.slice(0, wide ? 9 : 6).map((s, i) => h('button', { key: s.con, className: 'cp-card press', onClick: () => go('library', { sys: s.con }) },
       h('span', { className: 'r' }, sysIcon(s.con) && h('img', { src: sysIcon(s.con), alt: '', onError: gone }), h('b', null, num(s.e))),
       h('span', { className: 't' }, sysName(s.con)), h('small', null, `${s.games} game${s.games === 1 ? '' : 's'} · ${Math.round(s.min / 60)}h`),
-      h('span', { className: 'cp-bar' }, h('i', { style: { width: `${s.e / M * 100}%`, background: GOLD } }))))));
+      h('span', { className: 'cp-bar' }, h('i', { className: 'pv-x', style: { '--i': i, width: `${s.e / M * 100}%`, background: GOLD } }))))));
 }
 const MostPlayed = ({ c, n }) => { const l = [...c.games].sort((a, b) => b.min - a.min).slice(0, n);
   return h('section', null, h(Head, { t: 'Most played' }), h('div', { className: 'cp-cols', style: { '--n': n } }, l.map(g => h('button', { key: g.id, className: 'cp-most press', onClick: g.open, title: g.name }, h(Cover, { g, bar: false }), h('b', null, `${num(Math.floor(g.min / 60))}h`), h('small', null, g.name))))); };
@@ -78,7 +78,7 @@ function Finished({ c, wide }) {
   const cut = (l, n) => open ? l : l.slice(0, n), mix = steam ? silver : [...gold, ...silver], total = c.done.length;
   const g4 = steam ? cut(gold, 4) : [], rest = cut(mix, steam ? cols : cols * rows);
   const it = (x, wd) => { const g = c.game(String(x.key)); return h('button', { key: x.key, className: `cp-done press ${x.tier}${wd ? ' wd' : ''}`, onClick: x.onOpen, title: x.title ?? x.name, 'aria-label': x.title ?? x.name },
-    wd || !g ? h('span', { className: `cp-pic ${wd ? 'wd' : ''}` }, h('img', { src: x.tile, alt: '', loading: 'lazy', className: x.pixel ? 'px' : '', onError: gone })) : h(Cover, { g, bar: false })); };
+    wd || !g ? h('span', { className: `cp-pic ${wd ? 'wd' : ''}` }, h(Pic, { src: x.tile, loading: 'lazy', className: x.pixel ? 'px' : '', onError: gone })) : h(Cover, { g, bar: false })); };
   return h('section', null, h(Head, { t: c.doneTitle, gold: true, pill: c.doneReady ? `${total} game${total === 1 ? '' : 's'}` : null }),
     !c.doneReady ? h('div', { className: 'shimmer', style: { height: 150 } }) : h('div', { key: open, className: 'anim-fade' },
       g4.length > 0 && h('div', { className: 'cp-cols', style: { '--n': wide ? 4 : 2 } }, g4.map(x => it(x, true))),
@@ -87,15 +87,15 @@ function Finished({ c, wide }) {
 }
 
 function Home({ c, go, wide, swipe }) {
-  const G = c.games, g = G?.[0];
+  const G = c.games, g = G?.[0], fresh = useFresh(!!G);
   const stage = !G ? h(NoStage, { big: true }) : !g ? h(NoStage, { big: true, text: 'Nothing played yet' }) : h(Stage, { g, big: true, swipe, kicker: `Last played${g.con ? ` · ${g.con}` : ''}`, pct: g.n ? pctOf(g) : null,
     facts: [[ago(g.last), 'Last played'], c.p !== 'xbox' && g.min > 0 && [hours(g.min), 'Played'], g.n > 0 && [`${g.e} / ${g.n}`, 'Achievements'],
       c.p === 'ra' ? g.pts != null && [num(g.pts), 'Points', GOLD] : c.p === 'xbox' ? g.tg > 0 && [`${num(g.gs)} / ${num(g.tg)}`, 'Gamerscore', GOLD] : g.n > 0 && !g.done && [g.n - g.e, 'Left']] });
   const rec = G?.slice(1, wide ? (c.p === 'ra' ? 11 : 9) : 13);
   return h(Fragment, null, stage, h('div', { className: `cp-body${swipe ? '' : ' anim-in'}` }, h('div', { className: 'cp-strip' }, h(Nums, { c })),
-    h('section', null, h(Head, { t: 'Recent games', to: 'Library', on: () => go('library') }), !G ? h('div', { className: 'cp-shelf' }, Array.from({ length: 4 }, (_, i) => h('div', { key: i, className: 'shimmer', style: { aspectRatio: c.p === 'ra' ? 1 : 2 / 3 } })))
-      : h('div', { className: `cp-shelf${c.p === 'ra' ? ' sq' : ''}` }, rec.map(x => h(Tile, { key: x.id, g: x, line: shelfLine(x) })))),
-    G && h('div', { className: 'cp-two' },
+    h('section', null, h(Head, { t: 'Recent games', to: 'Library', on: () => go('library') }), !G ? h('div', { key: 'sk', className: `cp-shelf${c.p === 'ra' ? ' sq' : ''}` }, Array.from({ length: 4 }, (_, i) => h('div', { key: i, className: 'shimmer', style: { aspectRatio: c.p === 'ra' ? 1 : 2 / 3 } })))
+      : h('div', { key: 'in', className: `cp-shelf${c.p === 'ra' ? ' sq' : ''}${fresh ? ' stagger' : ''}` }, rec.map(x => h(Tile, { key: x.id, g: x, line: shelfLine(x) })))),
+    G && h('div', { className: `cp-two${fresh ? ' anim-fade' : ''}` },
       c.p === 'xbox' ? h(Rarest, { c, n: wide ? 6 : 5 }) : h('div', null, h(Latest, { c, go }), c.p === 'ra' && wide && h(Finished, { c, wide })),
       c.p === 'ra' ? h(Systems, { c, go, wide }) : c.p === 'steam' ? h(MostPlayed, { c, n: wide ? 6 : 5 }) : h(ScoreYears, { wide })),
     G && !(c.p === 'ra' && wide) && h(Finished, { c, wide })));
@@ -162,11 +162,11 @@ function Backlog({ c, swipe, wide }) {
     : h(NoStage, { text: B.playing ? 'You’re playing everything on the list' : 'Nothing lined up yet' }),
   h('div', { className: `cp-body${swipe ? '' : ' anim-in'}` },
     rest.length > 0 && h('section', null, h(Head, { t: 'Lined up' }), h('div', { key: open, className: 'cp-line' }, shown.map((x, i) => h('button', { key: x.id, className: `cp-bl press wide${i >= FOLD - 1 ? ' anim-fade' : ''}`, onClick: x.open }, h('i', null, i + 2),
-      h('img', { src: x.banner, alt: '', loading: 'lazy', onError: gone }), h('span', { className: 'm' }, h('b', null, x.name), h('small', null, x.min > 0 ? h('span', { style: { color: BLUE } }, `${hours(x.min)} played`) : x.note || 'Not started')), h('span', { className: 'v' }, hrs(x.hours))))),
+      h(Pic, { src: x.banner, loading: 'lazy', onError: gone }), h('span', { className: 'm' }, h('b', null, x.name), h('small', null, x.min > 0 ? h('span', { style: { color: BLUE } }, `${hours(x.min)} played`) : x.note || 'Not started')), h('span', { className: 'v' }, hrs(x.hours))))),
     rest.length > FOLD - 1 && h(More, { open, total: B.queue.length, on: () => setOpen(!open) })),
     B.unplayed.length > 0 && h('section', null, h(Head, { t: 'Never played', pill: `${num(B.unplayed.length)}${B.owned ? ` of ${num(B.owned)}` : ''}` }),
       h(Find, { q, set: setQ, ph: `Search ${num(B.unplayed.length)} games` }, h('button', { className: `fchip${ach ? ' on' : ''}`, 'aria-pressed': ach, onClick: () => setAch(!ach), title: 'Only games with achievements' }, h(Icon, { n: ach ? 'check' : 'plus', s: 12 }), 'Achievements')),
-      h('div', { key: String(ach), className: 'cp-never anim-fade' }, !pool.length && h(Empty, null, 'No game matches'), pool.slice(0, limit).map((g, i) => h('button', { key: g.id, className: `cp-tile press ${batchCls(i, SIZE)}`, onClick: g.open }, h('span', { className: 'cp-pic wd' }, h('img', { src: g.banner, alt: '', loading: 'lazy', onError: g.onBad ?? gone })), h('b', null, g.name))),
+      h('div', { key: String(ach), className: 'cp-never anim-fade' }, !pool.length && h(Empty, null, 'No game matches'), pool.slice(0, limit).map((g, i) => h('button', { key: g.id, className: `cp-tile press ${batchCls(i, SIZE)}`, onClick: g.open }, h('span', { className: 'cp-pic wd' }, h(Pic, { src: g.banner, loading: 'lazy', onError: g.onBad ?? gone })), h('b', null, g.name))),
         h(BatchMeter, { shown: Math.min(limit, pool.length), total: pool.length, onMore: more })))));
 }
 
@@ -197,32 +197,34 @@ function Series({ c, swipe }) {
         !on.length && !off.length && h(Empty, null, 'No series match'),
         on.length > 0 && h('div', { className: 'cp-strips' }, on.map(strip)),
         off.length > 0 && h('section', null, view === 'all' && h(Head, { t: 'Not started', pill: `${off.length} series` }), h('div', { className: 'cp-off' }, off.map(r => h('button', { key: r.id, className: 'cp-card press', onClick: () => c.openSeries(r.s), title: r.name },
-          h('img', { src: c.p === 'steam' ? r.face.banner : r.face.icon, alt: '', loading: 'lazy', className: c.p === 'steam' ? 'wd' : c.p === 'ra' ? 'px' : '', onError: gone }), h('span', null, h('b', null, r.name), h('small', null, `${r.G.length} games`)))))))));
+          h(Pic, { src: c.p === 'steam' ? r.face.banner : r.face.icon, loading: 'lazy', className: c.p === 'steam' ? 'wd' : c.p === 'ra' ? 'px' : '', onError: gone }), h('span', null, h('b', null, r.name), h('small', null, `${r.G.length} games`)))))))));
 }
 
 // ── Activity ────────────────────────────────────────────────────────────────
 // The activity log (activity-log.js) with the last 30 days and the past year over it (beside it on desktop); Xbox: every unlock,
 // by year. A tap on a bar or a square of the year shows that day only
 function Activity({ c, swipe, wide }) {
-  const log = useAsync(c.p, () => loadLog(c.p)), xb = c.p === 'xbox', [day, setDay] = useState(null);
+  const log = useAsync(c.p, () => loadLog(c.p)), fresh = useFresh(!!(log && c.games)), picked = useRef(false), xb = c.p === 'xbox', [day, setDay] = useState(null);
   const top = log?.un[0], badge = useAsync(top ? `${top.g}-${top.a}` : null, () => withBadges(c, [top]))?.[0] ?? top;
   const days = useMemo(() => { if (!log) return null; const done = new Map(); for (const x of c.done) { const k = `${c.p}:${x.key}`, at = done.get(k) ?? {}, d = dayKey(x.at); if (x.tier === 'gold' || !at[d]) at[d] = x.tier === 'gold' ? [c.doneWord, 'gold'] : ['Beaten', 'silver']; done.set(k, at); }
     return buildDays({ ...log, done }); }, [log, c.done]);
   const heat = useMemo(() => { const from = addDays(todayKey(), -364); return days && heatOf(days.filter(d => d.day >= from)); }, [days]);
-  if (!days || !c.games) return h(Fragment, null, h(NoStage), h('div', { className: 'cp-body cp-act' }, h('div', { className: 'side' }, h('div', { className: 'shimmer', style: { height: 108, margin: '20px 0' } })), h('div', { className: 'main', style: { paddingTop: 20 } }, h(LogSkeleton))));
+  if (!days || !c.games) return h(Fragment, null, h(NoStage), h('div', { key: 'sk', className: 'cp-body cp-act' }, h('div', { className: 'side' }, h('div', { className: 'shimmer', style: { height: 108, margin: '20px 0' } })), h('div', { className: 'main', style: { paddingTop: 20 } }, h(LogSkeleton))));
+  // The first days arrive one after another; once a day was picked the list only fades
+  if (day) picked.current = true; const arrive = fresh && !picked.current;
   const game = (p, id) => { const g = c.game(id), n = log.names[id]; return { ...(g ?? { p, id, name: n?.name ?? 'Unknown game', icon: n?.icon?.startsWith('/') ? `https://media.retroachievements.org${n.icon}` : n?.icon }), open: () => c.open(id) }; };
   const g = top && game(c.p, top.g), H = Object.values(heat), sum = k => H.reduce((n, x) => n + x[k], 0), d30 = Object.keys(heat).filter(k => k > addDays(todayKey(), -30)), n30 = d30.reduce((n, k) => n + heat[k].count, 0);
   const yrs = {}; if (xb) for (const u of log.un) { const y = new Date(u.t).getFullYear(); yrs[y] = (yrs[y] ?? 0) + 1; }
   const fmt = (n, bare) => bare ? num(n) : `${num(n)} unlock${n === 1 ? '' : 's'}`, pick = { sel: day, onSel: setDay }, last = c.p === 'ra' ? [num(sum('points')), 'Points', GOLD] : [num(H.length), 'Active days', '#fff'];
   const year = H.length > 0 && h(PastYear, { heat, side: wide, fmt, ...pick, line: [[num(sum('count')), 'unlocks'], c.p === 'ra' ? [last[0], 'points', GOLD] : [last[0], 'active days']], nums: [[num(sum('count')), 'Unlocks', BLUE], last] });
   return h(Fragment, null,
-    g ? h(Stage, { g, swipe, kicker: 'Latest unlock', title: h('span', { className: 'cp-ul' }, badge?.icon ? h('img', { src: badge.icon, alt: '', className: c.p === 'ra' ? 'px' : '' }) : h('i'), h('span', null, h('span', { className: 'cp-t' }, top.name), h('small', null, g.name))),
+    g ? h(Stage, { g, swipe, kicker: 'Latest unlock', title: h('span', { className: 'cp-ul' }, badge?.icon ? h(Pic, { src: badge.icon, className: c.p === 'ra' ? 'px' : '' }) : h('i'), h('span', null, h('span', { className: 'cp-t' }, top.name), h('small', null, g.name))),
       facts: [[ago(top.t), 'Unlocked'], c.p === 'ra' ? [`${top.pts} pt`, 'Worth', GOLD] : top.r != null && [`${pctLabel(top.r)}%`, 'Of players', tierText(tierOf(top.r))], xb ? [num(log.un.length), `Since ${new Date(log.un.at(-1).t).getFullYear()}`] : [num(n30), 'Last 30 days']] }) : h(NoStage, { text: 'No unlocks in the last year' }),
-    h('div', { className: `cp-body cp-act${swipe ? '' : ' anim-in'}` },
+    h('div', { key: 'in', className: `cp-body cp-act${swipe ? '' : ' anim-in'}` },
       h('div', { className: 'side' }, xb ? h('section', null, h(Head, { t: 'Unlocks by year' }), h(Columns, { data: Object.entries(yrs), last: '#34556e' })) : h('section', null, h(Head, { t: 'Last 30 days', pill: `${d30.length} day${d30.length === 1 ? '' : 's'} with unlocks` }), h(Month30, { heat, fmt, ...pick })),
         wide && year && h(Head, { t: 'Past year' }), year, wide && h(Rarest, { c, n: 5 })),
       h('div', { className: 'main' }, h('h2', { className: 'cp-h' }, xb ? 'Unlocks' : 'Day by day', h(DayChip, { day, on: () => setDay(null) })),
-        h('div', { key: day, className: 'anim-fade' }, h(ActivityLog, { days, mode: 'all', game, wide, day, id: c.p, badges: l => withBadges(c, l) })))));
+        h('div', { key: day, className: arrive ? '' : 'anim-fade' }, h(ActivityLog, { arrive, days, mode: 'all', game, wide, day, id: c.p, badges: l => withBadges(c, l) })))));
 }
 
 // ── Watchlist (RA) ──────────────────────────────────────────────────────────
@@ -250,7 +252,16 @@ function Watchlist({ c, swipe }) {
 // ── The page ────────────────────────────────────────────────────────────────
 const TABS = { overview: ['Home', Home], library: ['Library', Library], backlog: ['Backlog', Backlog], series: ['Series', Series], activity: ['Activity', Activity] };
 // The tabs of a console, in order (the page's swipe follows it); RA's `backlog` is its Watchlist
-export const pvTabs = (p, hasSeries) => p === 'steam' ? ['overview', 'library', 'backlog', ...(hasSeries ? ['series'] : []), 'activity'] : ['overview', 'library', ...(hasSeries ? ['series'] : []), 'activity', ...(p === 'ra' ? ['backlog'] : [])];
+// Whether there are series is known only once the games are in: until then the tab shows if the last visit had it (or was none),
+// so the bar doesn't change under a finger. `known`: hasSeries is the answer
+const seen = {};
+const seriesTab = (p, has, known) => {
+  const k = `sp:hasSeries:${p}`;
+  try { if (known) { const v = has ? '1' : '0'; if (seen[p] !== v) localStorage.setItem(k, seen[p] = v); } else return has || localStorage.getItem(k) !== '0'; } catch { /* storage blocked */ }
+  return has;
+};
+export const pvTabs = (p, has, known) => { const hasSeries = seriesTab(p, has, known); return tabsOf(p, hasSeries); };
+const tabsOf = (p, hasSeries) => p === 'steam' ? ['overview', 'library', 'backlog', ...(hasSeries ? ['series'] : []), 'activity'] : ['overview', 'library', ...(hasSeries ? ['series'] : []), 'activity', ...(p === 'ra' ? ['backlog'] : [])];
 export const pvPeeks = { overview: ['stage', 'tiles'], library: ['stage', 'chips', 'fbar', 'tiles'], backlog: ['stage', 'list'], series: ['stage', 'chips', 'fbar', 'list'], activity: ['stage', 'log'] };
 
 // c: { p, name, url, avatar, logo, status, dot?: { color, label }, nums: [{ id, v, l, c, fmt?, text? }],

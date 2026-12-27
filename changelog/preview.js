@@ -4,7 +4,7 @@
 //   c: { releases (null while loading), parseVersion, sortSections, sectionColor, refresh, refreshing }
 import { createElement as h, Fragment, useState, useMemo, useRef } from 'react';
 import { useBatch, batchCls, BatchMeter } from '../assets/batch.js';
-import { ROOT, Icon, num, TitleHead, Chips, Empty, NoStage } from '../assets/preview-kit.js';
+import { ROOT, Icon, num, Pic, TitleHead, Chips, Empty, NoStage } from '../assets/preview-kit.js';
 
 const KIND = { new: ['new', 'New', '#57cbde'], improved: ['improved', 'Better', '#c6d4df'], fix: ['fixed', 'Fixed', '#ff9f5a'] };
 const SIZE = [404, 400], BATCH = 20;
@@ -33,7 +33,7 @@ export function ChangelogPreview({ c }) {
   const [page, setPage] = useState('all'), [open, setOpen] = useState({}), [limit, more] = useBatch(page, BATCH), first = useRef(null), R = c.releases;
   const pages = useMemo(() => { const n = {}; for (const r of R ?? []) for (const s of r.sections) n[s.title] = 1; return c.sortSections(Object.keys(n).map(title => ({ title }))).map(s => s.title); }, [R]);
   const head = h(TitleHead, { t: 'Changelog' }, h('button', { className: 'share-btn', onClick: c.refresh, disabled: c.refreshing, 'aria-label': 'Refresh app', title: 'Fetch the latest app files. Your data is not affected.' }, h(Icon, { n: 'refresh', s: 14, className: c.refreshing ? 'animate-spin' : '' })));
-  const wrap = (stage, body) => h('div', { className: 'cp notabs cl' }, head, h('div', { className: 'cp-content' }, stage, h('div', { className: 'cp-body lib anim-in' }, body)));
+  const wrap = (stage, body) => h('div', { className: 'cp notabs cl' }, head, h('div', { className: 'cp-content' }, stage, h('div', { key: R ? 'in' : 'sk', className: 'cp-body lib anim-in' }, body)));
   if (!R) return wrap(h(NoStage, { size: SIZE }), Array.from({ length: 6 }, (_, i) => h('div', { key: i, className: 'shimmer', style: { height: 62, marginBottom: 12 } })));
   if (!R.length) return wrap(h(NoStage, { size: SIZE, text: 'Could not load the changelog' }), null);
 
@@ -41,7 +41,7 @@ export function ChangelogPreview({ c }) {
   const months = []; for (const r of list) { const d = c.parseVersion(r.date).date, k = d ? d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : 'Older'; if (months.at(-1)?.k !== k) months.push({ k, l: [] }); months.at(-1).l.push(r); }
   const show = () => { setPage('all'); setOpen(o => ({ ...o, [top.date]: true })); requestAnimationFrame(() => first.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })); };
   let at = 0;
-  return wrap(h('section', { className: 'cp-stage cl-st anim-fade', style: { '--sh': `${SIZE[0]}px`, '--dh': `${SIZE[1]}px` } }, h('img', { className: 'cl-bg', src: `${ROOT}assets/art-fallback.webp`, alt: '' }), h('div', { className: 'cp-shade' }),
+  return wrap(h('section', { className: 'cp-stage cl-st anim-fade', style: { '--sh': `${SIZE[0]}px`, '--dh': `${SIZE[1]}px` } }, h(Pic, { className: 'cl-bg', src: `${ROOT}assets/art-fallback.webp` }), h('div', { className: 'cp-shade' }),
       h('svg', { className: 'cl-c', viewBox: '26 10 48 72', 'aria-hidden': true }, CRYSTAL.map(([p, f]) => h('polygon', { key: p, points: p, fill: f }))),
       h('div', { className: 'cp-in' }, h('button', { className: 'cp-now', onClick: show }, h('span', { className: 'cp-k' }, 'Latest update'), h('span', { className: 'cp-bn' }, v.date ? v.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : v.version), v.date && h('span', { className: 'cl-v' }, v.version),
         top.summary && h('span', { className: 'cp-note' }, text(top.summary)), h('span', { className: 'cp-f' }, [[count(E, 'new'), 'New', KIND.new[2]], [count(E, 'improved'), 'Improved', '#fff'], [count(E, 'fix'), 'Fixed', KIND.fix[2]], [R.length, 'Releases', '#8f98a0']].filter(x => x[0]).map(([n, l, col]) => h('span', { key: l }, h('b', { style: { color: col } }, num(n)), h('small', null, l))))))),

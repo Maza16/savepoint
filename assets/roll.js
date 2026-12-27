@@ -6,6 +6,7 @@
 //   rollText(el, from, to, fmt)                        plain DOM, for the hub
 // seen: also roll on a page load when the value grew since the last visit on this device
 // (localStorage sp:seen:<id>), e.g. new unlocks since the profile was last opened; otherwise still.
+// html: fmt returns markup of the page's own (small units round the number), never text from the data.
 // Reduced motion: the final value, no roll.
 import { createElement as h, useLayoutEffect, useRef } from 'react';
 
@@ -15,17 +16,17 @@ const DEF = n => Math.round(n).toLocaleString('en-US');
 const easeOut = k => 1 - Math.pow(1 - k, 3);
 
 // Animate an element's text from one number to another; returns a cancel function
-export function rollText(el, from, to, fmt = DEF, ms = 450) {
+export function rollText(el, from, to, fmt = DEF, ms = 450, as = 'textContent') {
   if (!el) return () => {};
-  if (from === to || reduced() || !Number.isFinite(from) || !Number.isFinite(to)) { el.textContent = fmt(to); return () => {}; }
+  if (from === to || reduced() || !Number.isFinite(from) || !Number.isFinite(to)) { el[as] = fmt(to); return () => {}; }
   let raf = 0;
   const t0 = performance.now();
   const step = now => {
     const k = Math.min(1, (now - t0) / ms);
-    el.textContent = fmt(k < 1 ? from + (to - from) * easeOut(k) : to);
+    el[as] = fmt(k < 1 ? from + (to - from) * easeOut(k) : to);
     if (k < 1) raf = requestAnimationFrame(step);
   };
-  el.textContent = fmt(from);
+  el[as] = fmt(from);
   raf = requestAnimationFrame(step);
   return () => cancelAnimationFrame(raf);
 }
@@ -35,7 +36,7 @@ const writeSeen = (id, v) => { try { localStorage.setItem(`sp:seen:${id}`, Strin
 
 // The span's text is written only here (it has no React children), so a re-render mid-roll never
 // snaps it to the end
-export function Roll({ id, value, fmt = DEF, ms, seen = false, className, style }) {
+export function Roll({ id, value, fmt = DEF, ms, seen = false, html = false, className, style }) {
   const ref = useRef(null);
   const shown = useRef(null);   // the number on screen now, for a roll interrupted by another
   const fmtRef = useRef(fmt);
@@ -49,7 +50,7 @@ export function Roll({ id, value, fmt = DEF, ms, seen = false, className, style 
     last.set(id, to);
     if (seen) writeSeen(id, to);
     const f = n => { shown.current = n; return fmtRef.current(n); };
-    return rollText(el, from ?? to, to, f, ms ?? (seen && shown.current == null ? 700 : 450));
+    return rollText(el, from ?? to, to, f, ms ?? (seen && shown.current == null ? 700 : 450), html ? 'innerHTML' : 'textContent');
   }, [id, value]);
-  return h('span', { ref, className, style, 'aria-label': value == null ? undefined : fmt(+value) });
+  return h('span', { ref, className, style, 'aria-label': value == null ? undefined : html ? fmt(+value).replace(/<[^>]+>/g, '') : fmt(+value) });
 }

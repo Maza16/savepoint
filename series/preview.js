@@ -16,7 +16,7 @@ export function SeriesPreview({ c }) {
   // Each series with its games newest first; the started ones with key art stand for it
   const look = useMemo(() => { const m = new Map(); if (art) for (const s of c.cards ?? []) { const G = [...s.games].sort((a, b) => (b.lastMs ?? 0) - (a.lastMs ?? 0) || (b.unlocked ?? 0) - (a.unlocked ?? 0)).map(x => ({ ...seriesGame(x, art), x }));
     m.set(s.id, { G, faces: [...G.filter(g => g.e > 0 && g.hero), ...G.filter(g => !g.e && g.hero)], started: G.filter(g => g.e > 0).length }); } return m; }, [c.cards, art]);
-  const head = h(TitleHead, { t: 'Series' }), page = (stage, ...kids) => h('div', { className: 'cp notabs' }, head, h('div', { className: 'cp-content' }, stage, h('div', { className: 'cp-body lib anim-in' }, kids.map((k, i) => h(Fragment, { key: i }, k)))));
+  const head = h(TitleHead, { t: 'Series' }), ready = !!(c.cards && art), page = (stage, ...kids) => h('div', { className: 'cp notabs' }, head, h('div', { className: 'cp-content' }, stage, h('div', { key: ready ? 'in' : 'sk', className: 'cp-body lib anim-in' }, kids.map((k, i) => h(Fragment, { key: i }, k)))));
   if (c.failed) return page(h(NoStage, { size: SIZE, text: 'Could not load the series' }));
   if (!c.cards || !art) return page(h(NoStage, { size: SIZE }), Array.from({ length: 6 }, (_, i) => h('div', { key: i, className: 'shimmer', style: { height: 88, marginBottom: 8 } })));
   if (!c.cards.length) return page(h(NoStage, { size: SIZE, text: 'No series yet' }));
@@ -28,7 +28,7 @@ export function SeriesPreview({ c }) {
   const stage = h(Stage, { g: T.faces[0] ?? T.G[0], size: SIZE }, h(Fragment, null, tap(h(Fragment, null, h('span', { className: 'cp-k' }, c.isStarted(top) ? 'Last played series' : 'Series'), h('span', { className: 'cp-t' }, top.name))),
     h(Rail, { games: T.G, label: `Games of ${top.name}`, pick: g => c.openGame(g.x, top) }),
     tap(h(Fragment, null, h('span', { className: 'cp-f' }, facts.map(([v, l, col]) => h('span', { key: l }, h('b', { style: col ? { color: col } : undefined }, v), h('small', null, l)))),
-      h('span', { className: 'cp-bar st' }, h('i', { style: { width: `${Math.max(1.5, top.pct)}%`, background: top.pct >= 100 ? GOLD : BLUE } }))))));
+      h('span', { className: 'cp-bar st' }, h('i', { className: 'pv-x', style: { width: `${Math.max(1.5, top.pct)}%`, background: top.pct >= 100 ? GOLD : BLUE } }))))));
   const strip = (s, i) => { const L = look.get(s.id), card = h(SeriesStrip, { key: s.id, name: s.name, faces: L.faces, back: L.G[0], line: h(Fragment, null, `${L.started} of ${s.total}`, h(Platforms, { list: s.byPlatform })), done: s.done, beat: s.beaten, pct: s.pct, on: () => c.open(s) });
     return s.subs ? h(SubFold, { key: s.id, subs: s.subs, names: true, className: batchCls(i, c.batch), onOpen: j => c.open({ ...s, __sub: j }) }, card) : h('div', { key: s.id, className: batchCls(i, c.batch) }, card); };
   return page(stage,

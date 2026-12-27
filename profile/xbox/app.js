@@ -1042,6 +1042,7 @@ const App = () => {
     const [beatenGames,       setBeatenGames]       = useState([]);
     const [beatenLoaded,      setBeatenLoaded]      = useState(false);   // win-condition games fetched (Completions shows a skeleton until then)
     const [seriesData,        setSeriesData]        = useState([]);
+    const [seriesLoaded, setSeriesLoaded] = useState(false);
     const [selectedSeries,    setSelectedSeries]    = useState(null);   // series sheet
     const [seriesBack,        setSeriesBack]        = useState(null);   // series to return to from a game opened in it
     const pv = useProfPreview();   // the preview build (assets/console-preview.js)
@@ -1082,7 +1083,7 @@ const App = () => {
     // Swipe between tabs on phones (assets/tabs.js); the order follows the tab bar
     // Series (admin-made); shown once SERIES_MIN of a series' games are in the library
     useEffect(() => {
-        fetch('../../data/xbox/series.json').then(r => r.ok ? r.json() : []).then(d => setSeriesData(Array.isArray(d) ? d : [])).catch(() => {});
+        fetch('../../data/xbox/series.json').then(r => r.ok ? r.json() : []).then(d => setSeriesData(Array.isArray(d) ? d : [])).catch(() => {}).finally(() => setSeriesLoaded(true));
     }, []);
     const seriesCards = useMemo(() => gamesData ? buildSeries(
         seriesData, gamesData.achievementProgress ?? {},
@@ -1100,7 +1101,7 @@ const App = () => {
         series:   ['fbar', 'chips', 'cards'],
         activity: ['h2', 'heatmap', 'h2', 'timeline'],
     };
-    const [swipeDir, setSwipeDir] = useSwipeTabs(tabContentRef, pv ? pvTabs('xbox', hasSeries) : tabIds, activeTab, setTab, !loading && (pv ? 'pv' : 'std'), pv ? pvPeeks : tabPeeks);
+    const [swipeDir, setSwipeDir] = useSwipeTabs(tabContentRef, pv ? pvTabs('xbox', hasSeries, seriesLoaded && !!gamesData) : tabIds, activeTab, setTab, !loading && (pv ? 'pv' : 'std'), pv ? pvPeeks : tabPeeks);
     // The first tab shown rises in block by block (Overview's columns, `.stagger`); from the first tab
     // change on, tabs fade or slide in as a whole. Set during render, so the new tab's render already knows
     const firstTab = useRef(activeTab), tabMoved = useRef(false);
@@ -1301,7 +1302,7 @@ const App = () => {
         doneTitle: 'Completions', doneWord: 'Completed', img: xboxImg,
         row: g => { const d = achProgress[g.id]; return <GameListRow game={{ titleId: g.id, name: g.name, storeUrl: xboxSearchUrl(g.name), lastPlayedTs: d?.lastPlayedTs ?? null, heroUrl: d?.heroUrl, iconUrl: d?.iconUrl }} achievementData={d} onViewDetails={handleViewDetails} beatenInfo={beatenMap.get(g.id) ?? beatenMap.get(Number(g.id)) ?? null} />; },
         games: pvGames, game: id => pvById.get(String(id)), open: openGameById, series: gamesData && beatenLoaded ? seriesCards : null, seriesGame: x => pvById.get(String(x.id)), openSeries: setSelectedSeries,
-        done: completionItems, doneReady: beatenLoaded && !!gamesData, tab: activeTab, tabs: pvTabs('xbox', hasSeries || activeTab === 'series'), onTab: pickTab, swipe: swipeDir === 'swipe', barRef: tabBarRef, bodyRef: tabContentRef,
+        done: completionItems, doneReady: beatenLoaded && !!gamesData, tab: activeTab, tabs: pvTabs('xbox', hasSeries || activeTab === 'series', seriesLoaded && !!gamesData && activeTab !== 'series'), onTab: pickTab, swipe: swipeDir === 'swipe', barRef: tabBarRef, bodyRef: tabContentRef,
     };
 
     return (
@@ -1544,7 +1545,7 @@ const App = () => {
             {/* Scroll-to-top button */}
             {showScrollTop && (
                 <button
-                    onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                    onClick={() => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}
                     className="scroll-top-btn anim-fade fixed right-4 z-50 w-10 h-10 bg-[#131a22] border border-[#2a475e] hover:border-[#66c0f4] hover:text-[#66c0f4] text-[#8f98a0] rounded-full flex items-center justify-center shadow-lg transition-all duration-200 active:scale-90"
                     style={{ bottom: '3.5rem' }}
                     title="Scroll to top"

@@ -7,7 +7,7 @@ import { TZ, fmtDate, yearOf, keyToDate, dayKey, toMs, splitByDay } from '../ass
 import { raIcon } from '../assets/ra-icon.js';
 import { gameProps, openGame } from '../assets/game-sheet.js';
 import { Roll } from '../assets/roll.js';
-import { TitleHead, NoStage, Stage as KitStage, pvGame, logoOf, useAsync } from '../assets/preview-kit.js';
+import { TitleHead, NoStage, Stage as KitStage, pvGame, useAsync, useLogo } from '../assets/preview-kit.js';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -319,7 +319,7 @@ const yearHours = (logged, year, items) => {
 const sinceLabel = key => keyToDate(key).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const YearHours = ({ logged, year, items }) => {
     const h = yearHours(logged, year, items);
-    return h?.mins >= 60 && <span className="yh"><Clock size={12} /><b>{Math.round(h.mins / 60).toLocaleString('en-US')}h</b> played{h.since && ` since ${sinceLabel(h.since)}`}</span>;
+    return h?.mins >= 60 && <span className="yh anim-fade"><Clock size={12} /><b>{Math.round(h.mins / 60).toLocaleString('en-US')}h</b> played{h.since && ` since ${sinceLabel(h.since)}`}</span>;
 };
 
 // ── Desktop: the stage ────────────────────────────────────────────────────────
@@ -368,11 +368,11 @@ const StageArt = ({ item }) => {
 const stageName = item => nameOf(item).replace(/[®™©]/g, '').replace(/\s+(for|-|–)\s+Xbox.*$/i, '').trim();
 // The game in the shape the kit's stage reads (its own file: moved art and logo addresses)
 const useGame = item => useAsync(item ? keyOf(item) : null, async () => ({ ...await pvGame(item.platform, item.gameId, { name: item.gameName, icon: item.iconUrl }), name: stageName(item) }));
-// A Steam game's own logo; its name when it has none, or when the logo takes longer than a second
+// A Steam game's own logo; its name when it has none, or when the logo takes longer than 1.5 s. Decided once (useLogo): a written
+// name never turns into a logo in front of you
 const Title = ({ item }) => {
-    const steam = item.platform === 'steam', g = useGame(steam ? item : null), logo = useAsync(g ? keyOf(item) : null, () => logoOf(g)), name = stageName(item), [late, setLate] = useState(false);
-    useEffect(() => { const t = setTimeout(() => setLate(true), 1000); return () => clearTimeout(t); }, []);
-    return <div className="stg-h">{logo ? <img src={logo.src} alt={name} className="cp-logo anim-fade" /> : (!steam || logo === null || late) && <h2 className={name.length > 34 ? 'long' : ''}>{name}</h2>}</div>;
+    const steam = item.platform === 'steam', g = useGame(steam ? item : null), logo = useLogo(keyOf(item), steam, !!g, g, 1500), name = stageName(item);
+    return <div className="stg-h">{logo ? <img src={logo.src} alt={name} className="cp-logo anim-fade" /> : logo === undefined ? <span className="shimmer h-[56px] w-64" aria-label={name} /> : <h2 className={`anim-fade${name.length > 34 ? ' long' : ''}`}>{name}</h2>}</div>;
 };
 const StageInfo = ({ item, rare }) => {
     const top = isComplete(item), f = factOf(item, rare), xb = item.platform === 'xbox';
@@ -434,7 +434,7 @@ const StageRow = ({ items, item, pick }) => {
     </div>;
 };
 // A year's finished games as a small bar, gold over silver, against the busiest year
-const YearBar = ({ items, max }) => { const d = items.filter(isComplete).length; return <span className="yb"><i className="s" style={{ height: (items.length - d) / max * 26 }} /><i className="g" style={{ height: d / max * 26 }} /></span>; };
+const YearBar = ({ items, max }) => { const d = items.filter(isComplete).length; return <span className="yb"><i className="s pv-y" style={{ height: (items.length - d) / max * 26 }} /><i className="g pv-y" style={{ height: d / max * 26 }} /></span>; };
 const Stage = ({ years, rare, ask, logged, onShare, chips }) => {
     const [y, setY] = useState(null), [k, setK] = useState(null);
     const cur = years.find(a => a.year === y) ?? years[0], item = cur.items.find(i => keyOf(i) === k) ?? cur.items[0];
@@ -479,7 +479,7 @@ const Ruler = ({ years, on, go }) => {
     return <nav className="ruler" aria-label="Years">{Array.from({ length: +years[0].year - first + 1 }, (_, i) => String(first + i)).map(y => {
         const it = by[y] ?? [], d = it.filter(isComplete).length;
         return <button key={y} disabled={!it.length} onClick={() => go(y)} className={on === y ? 'on' : ''} aria-label={`${y}: ${it.length} finished`}>
-            <span className="bars"><i className="s" style={{ height: `${(it.length - d) / max * 100}%` }} /><i className="g" style={{ height: `${d / max * 100}%` }} /></span><b>{y.slice(2)}</b></button>;
+            <span className="bars pv-y"><i className="s" style={{ height: `${(it.length - d) / max * 100}%` }} /><i className="g" style={{ height: `${d / max * 100}%` }} /></span><b>{y.slice(2)}</b></button>;
     })}</nav>;
 };
 // One open year: drawn once to measure the cards (names wrap, so heights differ), then each placed in date order. Beaten games

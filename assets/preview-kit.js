@@ -45,6 +45,13 @@ export const pctText = p => p > 0 && p < 1 ? '<1%' : `${Math.floor(p)}%`;
 export const nameKey = n => (/^[a-z]/i.test(n) ? '2' : /^\d/.test(n) ? '1' : '0') + n.toLowerCase();
 export const byName = (a, b) => nameKey(a.name).localeCompare(nameKey(b.name));
 export const gone = e => { e.currentTarget.style.visibility = 'hidden'; };
+// Every picture of the preview: hidden until it's in, then it fades (.pvi in preview.css); one the browser already has shows at
+// once, or fades too with `go` (a stage's art). The mark is an attribute React doesn't know, so it never rewrites it
+const shown = el => { if (el?.complete && el.naturalWidth) el.dataset.ok = ''; };
+export const Pic = ({ go, onLoad, className, ...p }) => h('img', { alt: '', ...p, ref: shown, onLoad: e => { e.currentTarget.dataset.ok = ''; onLoad?.(e); }, className: `${className ? `${className} ` : ''}pvi${go ? ' go' : ''}` });
+// True for a part whose data came after it was first drawn: its pieces may arrive one after another (.stagger), never after a tab
+// switch or a filter, where the data was there already
+export const useFresh = ready => useRef(!ready).current;
 export const useWide = (q = '(min-width: 1024px)') => { const [w, set] = useState(() => matchMedia(q).matches);
   useEffect(() => { const m = matchMedia(q), f = () => set(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []); return w; };
 
@@ -57,7 +64,7 @@ export const Bar = ({ g, min = 1.5 }) => h('span', { className: 'cp-bar' }, h('i
 
 // Section heading: `to` = a link on the right (`on` a tap, or `href`), `pill` = a fact there, `n` = a count after the title
 export const Head = ({ t, gold, to, on, href, pill, n }) => h('h2', { className: `cp-h${gold ? ' g' : ''}` }, t, n != null && h('i', null, num(n)),
-  to && h(href ? 'a' : 'button', { className: 'cp-to', onClick: on, href }, to, h(Icon, { n: 'chev', s: 13 })), pill && h('span', { className: 'cp-pill' }, pill));
+  to && h(href ? 'a' : 'button', { className: 'cp-to anim-fade', onClick: on, href }, to, h(Icon, { n: 'chev', s: 13 })), pill && h('span', { className: 'cp-pill anim-fade' }, pill));
 export const More = ({ open, total, on }) => h('button', { className: 'cmp-more', onClick: on, 'aria-expanded': open }, open ? 'Show less' : `Show all ${num(total)}`, h(Icon, { n: 'down', className: open ? 'rot' : '' }));
 export const Chips = ({ items, on, pick, label, children }) => h('div', { className: 'frow', role: 'group', 'aria-label': label ?? 'Show' }, items.map(([id, l, n, icon]) =>
   h('button', { key: id, className: `fchip${on === id ? ' on' : ''}`, 'aria-pressed': on === id, onClick: () => pick(id) }, icon && h('img', { src: icon, alt: '', className: 'cp-sys-i', onError: gone }), l, n != null && h('span', { className: 'n' }, num(n)))), children);
@@ -77,10 +84,10 @@ export const breakable = n => n.split('//').flatMap((x, i) => i ? ['//', h('wbr'
 export function Cover({ g, bar = true }) {
   const [bad, setBad] = useState(false);
   const box = (cls, ...kids) => h('span', { className: `cp-pic ${cls}` }, ...kids, bar && h(Bar, { g, min: 3 }));
-  if (g.p === 'ra') return box('sq', h('img', { src: g.icon, alt: '', loading: 'lazy', className: 'px', onError: gone }));
-  if (g.p === 'xbox' && g.ext) return box('', h('span', { className: 'ext cp-ext' }, h('img', { className: 'ext-bg', src: g.cover, alt: '' }), h('img', { className: 'ext-fg', src: g.cover, alt: '', loading: 'lazy' })));
-  if (bad) return box('bn', h('img', { src: g.banner, alt: '', className: 'b' }), h('img', { src: g.banner, alt: '', className: 'f', onError: gone }));
-  return box('', h('img', { src: g.cover, alt: '', loading: 'lazy', onError: e => { if (g.banner) setBad(true); else gone(e); } }));
+  if (g.p === 'ra') return box('sq', h(Pic, { src: g.icon, loading: 'lazy', className: 'px', onError: gone }));
+  if (g.p === 'xbox' && g.ext) return box('', h('span', { className: 'ext cp-ext' }, h(Pic, { className: 'ext-bg', src: g.cover }), h(Pic, { className: 'ext-fg', src: g.cover, loading: 'lazy' })));
+  if (bad) return box('bn', h(Pic, { src: g.banner, className: 'b' }), h(Pic, { src: g.banner, className: 'f', onError: gone }));
+  return box('', h(Pic, { src: g.cover, loading: 'lazy', onError: e => { if (g.banner) setBad(true); else gone(e); } }));
 }
 export const Tile = ({ g, line, cls = '' }) => h('button', { className: `cp-tile press ${cls}`, onClick: g.open, title: g.full ?? g.name },
   h(Cover, { g }), h('b', null, breakable(g.name), g.tags?.length ? h(Tags, { tags: g.tags }) : null), g.sub && h('small', { className: 'sub' }, g.sub), h('small', null, line));
@@ -90,8 +97,8 @@ export const shelfLine = g => g.p === 'xbox' ? (g.tg ? `${num(g.gs)} / ${num(g.t
 
 // ── The stage ───────────────────────────────────────────────────────────────
 // The art behind it: the game's hero, cropped round its subject (artFocus), else (`flat`) its screenshot or banner blurred with
-// the icon or banner on top. Until the picture and its crop are known a small one lies there blurred; the logo gets 1.5 s, then
-// the name is written and the logo takes over when it comes
+// the icon or banner on top. Until the picture and its crop are known a small one lies there blurred; the logo gets 2.5 s, then
+// the name is written and stays (useLogo): a title never changes in front of you
 const arts = new Map();
 export const artOf = g => { const k = `${g.p}:${g.id}`;
   if (!arts.has(k)) arts.set(k, (async () => {
@@ -103,6 +110,15 @@ export const artOf = g => { const k = `${g.p}:${g.id}`;
   return arts.get(k); };
 const logos = new Map();
 export const logoOf = g => { if (!logos.has(g.id)) logos.set(g.id, loadLogo(g.logos)); return logos.get(g.id); };
+// A game's title: undefined while its logo loads, then the logo, or null for its written name (it has none, or it took longer than
+// `ms`). Decided once per game (`key`)
+export function useLogo(key, want, ready, g, ms = 2500) {
+  const logo = useAsync(want && ready ? key : null, () => logoOf(g)), [late, setLate] = useState(null), is = useRef({});
+  useEffect(() => { if (!want || key == null) return; const t = setTimeout(() => setLate(key), ms); return () => clearTimeout(t); }, [key, want]);
+  if (is.current.key !== key) is.current = { key };
+  if (is.current.v === undefined) is.current.v = !want || late === key ? null : logo;
+  return is.current.v;
+}
 export function useAsync(key, run) {
   const [s, set] = useState({ key: null, v: undefined });
   useEffect(() => { let live = true; if (key == null) return; run().then(v => live && set({ key, v })); return () => { live = false; }; }, [key]);
@@ -115,26 +131,26 @@ export function Stage({ g, kicker, title, extra, facts = [], pct = null, big = f
   const wide = useWide();
   const art = useAsync(g ? `${g.p}:${g.id}` : null, () => artOf(g));
   const wantLogo = g?.logos?.length && title == null && !children;
-  const logo = useAsync(wantLogo ? g.id : null, () => logoOf(g));
-  const [late, setLate] = useState(false);
-  useEffect(() => { setLate(false); const t = setTimeout(() => setLate(true), 1500); return () => clearTimeout(t); }, [g?.id]);
+  const id = g ? `${g.p}:${g.id}` : null, logo = useLogo(id, !!wantLogo, true, g);
   const [ph, dh] = size ?? (big ? [500, 540] : [392, 430]), H = wide ? dh : ph * part;
   const pos = art?.focus ? art.focus((document.documentElement.clientWidth || 450) / H) : art?.pos ?? '50%';
   const back = g && (art?.flat || !g.hero ? g.shot || g.banner || g.icon : g.strip || g.banner);
+  // The line above the name waits with it: the name's height is known only then, and the line would jump
   const main = !children && h(Fragment, null,
-    h('span', { className: 'cp-k' }, kicker),
-    title ?? (wantLogo && logo === undefined && !late ? h('span', { className: 'cp-t ph' }) : logo ? h('img', { src: logo.src, alt: g.name, className: 'cp-logo anim-fade' })
-      : h(Fragment, null, h('span', { className: 'cp-t' }, g.name, h(Tags, { tags: g.tags })), g.sub && h('span', { className: 'cp-sub' }, g.sub))),
+    title == null && logo === undefined ? h('span', { key: `w${id}`, className: 'cp-hd wait', 'aria-label': g.name }, h('span', { className: 'shimmer', style: { width: 96, height: 12, marginBottom: 10 } }), h('span', { className: 'shimmer', style: { width: '56%', height: 44 } }))
+      : h('span', { key: id, className: `cp-hd${swipe ? '' : ' anim-fade'}` }, h('span', { className: 'cp-k' }, kicker),
+        title ?? (logo ? h('img', { src: logo.src, alt: g.name, className: 'cp-logo' })
+          : h(Fragment, null, h('span', { className: 'cp-t' }, g.name, h(Tags, { tags: g.tags })), g.sub && h('span', { className: 'cp-sub' }, g.sub)))),
     extra,
-    h('span', { className: 'cp-f' }, facts.filter(Boolean).map(([v, l, col], i) => h('span', { key: i }, h('b', { style: col ? { color: col } : undefined }, v), h('small', null, l)))),
-    pct != null && h('span', { className: 'cp-bar st' }, h('i', { style: { width: `${Math.max(1.5, pct)}%`, background: pct >= 100 ? GOLD : BLUE } })));
+    h('span', { key: `f${id}`, className: `cp-f${swipe ? '' : ' anim-fade'}` }, facts.filter(Boolean).map(([v, l, col], i) => h('span', { key: i }, h('b', { style: col ? { color: col } : undefined }, v), h('small', null, l)))),
+    pct != null && h('span', { key: 'bar', className: 'cp-bar st' }, h('i', { className: 'pv-x', style: { width: `${Math.max(1.5, pct)}%`, background: pct >= 100 ? GOLD : BLUE } })));
   const tap = open ?? g?.open;
   return h('section', { className: `cp-stage${big ? ' big' : ''}${art?.flat ? ' flat' : ''}${cls ? ` ${cls}` : ''}${swipe ? '' : ' anim-fade'}`, style: { '--sh': `${ph}px`, '--dh': `${dh}px`, '--part': part } },
-    back && h('img', { key: back, src: back, alt: '', className: `cp-blur anim-fade${g.p === 'ra' ? ' px' : ''}`, onError: gone }),
-    art && !art.flat && h('img', { key: art.src, src: art.src, alt: '', crossOrigin: art.cors ? 'anonymous' : undefined, className: 'cp-hero anim-fade', style: { objectPosition: `${pos} 20%` }, onError: gone }),
+    back && h(Pic, { key: back, go: true, src: back, className: `cp-blur${g.p === 'ra' ? ' px' : ''}`, onError: gone }),
+    art && !art.flat && h(Pic, { key: art.src, go: true, crossOrigin: art.cors ? 'anonymous' : undefined, src: art.src, className: 'cp-hero', style: { objectPosition: `${pos} 20%` }, onError: gone }),
     h('div', { className: 'cp-shade' }),
     h('div', { className: 'cp-in' },
-      art?.flat && (g.p === 'ra' ? h('img', { key: g.icon, src: g.icon, alt: '', className: 'cp-ic px anim-fade' }) : h('img', { key: g.id, src: g.banner ?? g.icon, alt: '', className: 'cp-ic wd anim-fade' })),
+      art?.flat && (g.p === 'ra' ? h(Pic, { key: g.icon, go: true, src: g.icon, className: 'cp-ic px' }) : h(Pic, { key: g.id, go: true, src: g.banner ?? g.icon, className: 'cp-ic wd' })),
       children || foot ? h('div', { className: 'cp-now' }, children ?? h('button', { className: 'cp-nb', onClick: tap }, main), foot)
         : h('button', { className: 'cp-now', onClick: tap }, main)));
 }
@@ -218,8 +234,8 @@ export const loadGames = async (ps = ['ra', 'steam', 'xbox']) => {
 // A game as a wide picture (the banner's shape): its banner, else its key art, else its icon on its blurred screenshot
 export function WidePic({ g, cls = '', children }) {
   const [bad, setBad] = useState(0), l = [g.banner && [g.banner], (g.strip || g.hero) && [g.strip || g.hero, g.focus]].filter(Boolean), s = l[bad];
-  return h('span', { className: `cp-wide ${cls}` }, s ? h('img', { key: s[0], src: s[0], alt: '', loading: 'lazy', className: 'f', style: s[1] ? { objectPosition: `${s[1]} 30%` } : undefined, onError: () => setBad(bad + 1) })
-    : (g.shot || g.icon) && h(Fragment, null, h('img', { src: g.shot || g.icon, alt: '', loading: 'lazy', className: 'b' }), g.icon && h('img', { src: g.icon, alt: '', loading: 'lazy', className: 'i', onError: gone })), children);
+  return h('span', { className: `cp-wide ${cls}` }, s ? h(Pic, { key: s[0], src: s[0], loading: 'lazy', className: 'f', style: s[1] ? { objectPosition: `${s[1]} 30%` } : undefined, onError: () => setBad(bad + 1) })
+    : (g.shot || g.icon) && h(Fragment, null, h(Pic, { src: g.shot || g.icon, loading: 'lazy', className: 'b' }), g.icon && h(Pic, { src: g.icon, loading: 'lazy', className: 'i', onError: gone })), children);
 }
 // A row of a series', a day's or a rotation's games, in the platform's edge colour; the picked one outlined
 export const Rail = ({ games, on, pick, label }) => h('div', { className: 'cp-rail', role: 'group', 'aria-label': label }, games.map((g, i) =>
@@ -230,8 +246,8 @@ export const Rail = ({ games, on, pick, label }) => h('div', { className: 'cp-ra
 export function SeriesStrip({ name, faces, back, line, done, beat, pct, on, href }) {
   const [i, set] = useState(0), g = faces[i];
   return h(href ? 'a' : 'button', { className: 'cp-sr press wide', onClick: on, href },
-    g ? h('img', { key: g.id, className: 'cp-hero', src: g.strip ?? g.hero, alt: '', loading: 'lazy', style: g.focus ? { objectPosition: `${g.focus} 30%` } : undefined, onError: () => set(i + 1) })
-      : back && h('img', { className: `cp-blur${back.p === 'ra' ? ' px' : ''}`, src: back.shot || back.banner || back.icon, alt: '', loading: 'lazy', onError: gone }),
+    g ? h(Pic, { key: g.id, className: 'cp-hero', src: g.strip ?? g.hero, loading: 'lazy', style: g.focus ? { objectPosition: `${g.focus} 30%` } : undefined, onError: () => set(i + 1) })
+      : back && h(Pic, { className: `cp-blur${back.p === 'ra' ? ' px' : ''}`, src: back.shot || back.banner || back.icon, loading: 'lazy', onError: gone }),
     h('span', { className: 'cp-shade' }), h('span', { className: 'tx' }, h('b', null, name), h('small', null, line), (done > 0 || beat > 0) && h('small', null, done > 0 && h('i', { style: { color: GOLD } }, `★ ${done} done`), beat > 0 && h('i', { style: { color: SILVER } }, `${beat} beaten`))),
     h('b', { className: 'pc' }, pctText(pct)), h('span', { className: 'cp-bar' }, h('i', { style: { width: `${Math.max(1, pct)}%`, background: pct >= 100 ? GOLD : BLUE } })));
 }

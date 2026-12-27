@@ -21,7 +21,7 @@ export function TabBar({ tabs, active, onChange, barRef }) {
     // Keep the active tab in view when the row scrolls sideways
     const l = btn.offsetLeft, r = l + btn.offsetWidth;
     if (l < row.scrollLeft + 8 || r > row.scrollLeft + row.clientWidth - 8) {
-      row.scrollTo({ left: Math.max(0, l - (row.clientWidth - btn.offsetWidth) / 2), behavior: 'smooth' });
+      row.scrollTo({ left: Math.max(0, l - (row.clientWidth - btn.offsetWidth) / 2), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
     window.addEventListener('resize', place);
     return () => window.removeEventListener('resize', place);

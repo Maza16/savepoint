@@ -7,7 +7,7 @@ import { TZ, dayKey, todayKey, addDays, keyToDate, splitByDay, fmtDayKey } from 
 import { raIcon } from '../assets/ra-icon.js';
 import { gameProps } from '../assets/game-sheet.js';
 import { Roll } from '../assets/roll.js';
-import { TitleHead, Stage, NoStage, pvGame, useAsync, useStuck } from '../assets/preview-kit.js';
+import { TitleHead, Pic, Stage, NoStage, pvGame, useAsync, useStuck } from '../assets/preview-kit.js';
 import {
     RA_MEDIA, PLATFORMS, PLATFORM_COLOR, PLATFORM_LABEL, PLATFORM_SHORT, RARITY_TIERS, rarityTier, HEAT_RAMP,
     FARM_PER_HOUR, FARM_MIN_UNLOCKS, TILDE_TAG_COLORS, DAY_PARTS, DROPPED_MAX_MINUTES, DROPPED_IDLE_DAYS,
@@ -479,12 +479,12 @@ const plural = (n, word) => `${fmtNum(n)} ${word}${n === 1 ? '' : 's'}`;
 // The first picture of the list that loads
 const Img = ({ list, ...rest }) => {
     const l = list.filter(Boolean), [i, setI] = useState(0);
-    return l[i] ? <img key={l[i]} src={l[i]} alt="" onError={() => setI(i + 1)} {...rest} /> : null;
+    return l[i] ? <Pic key={l[i]} src={l[i]} onError={() => setI(i + 1)} {...rest} /> : null;
 };
 // The first picture of the list that loads, else the whole banner on its own blur (as Steam does), never a slice of it
 const Cover = ({ list, head }) => {
     const l = list.filter(Boolean), [i, setI] = useState(0);
-    return l[i] ? <img key={l[i]} className="ar" src={l[i]} alt="" onError={() => setI(i + 1)} /> : <><Img className="ar bl vb" list={head} /><Img className="wh" list={head} /></>;
+    return l[i] ? <Pic key={l[i]} className="ar" src={l[i]} onError={() => setI(i + 1)} /> : <><Img className="ar bl vb" list={head} /><Img className="wh" list={head} /></>;
 };
 // One game's picture filling its box: Steam's and Xbox's own art, RA's picked hero, else the icon sharp on its own blur.
 // `wide` for lying boxes, `banner` for the store banner's shape; `whole` keeps a banner uncut where there's no other art
@@ -510,7 +510,7 @@ const Switch = ({ items, value, onChange }) => (
 const Shelf = ({ list, cur, onPick, format }) => {
     const H = useDesk() ? 250 : 178, max = Math.max(...list.map(b => b.total)) || 1;
     return (
-        <div className="shf" style={{ '--h': `${H}px` }}>
+        <div className="shf anim-fade" style={{ '--h': `${H}px` }}>
             {list.map((b, i) => (
                 <button key={b.key} disabled={!b.total} aria-pressed={b.key === cur.key} aria-label={`${b.long}, ${format(b.total)}`} className={`${b.key === cur.key ? 'on' : ''} ${b.total ? '' : 'none'}`} onClick={() => onPick(b.key)}>
                     <span className="shf-c"><i>{b.total > 0 && format(b.total)}</i><span className="shf-b an-grow" style={{ height: b.total ? Math.max(10, b.total / max * H) : 3, '--i': i * 3 }} /></span>
@@ -1529,7 +1529,7 @@ const App = () => {
 
             {showScrollTop && (
                 <button
-                    onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                    onClick={() => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}
                     className="scroll-top-btn anim-fade fixed bottom-14 right-4 z-50 w-10 h-10 bg-[#131a22] border border-[#2a475e] hover:border-[#66c0f4] hover:text-[#66c0f4] text-[#8f98a0] rounded-full flex items-center justify-center shadow-lg transition-all duration-200 active:scale-90"
                     title="Scroll to top"
                 >

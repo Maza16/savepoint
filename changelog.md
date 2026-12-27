@@ -2,7 +2,7 @@
 
 ## v26.12.27
 
-One Preview button for the whole app, new navigation bars and easier to read game and series sheets in the preview
+One Preview button for the whole app, new navigation bars, clearer game and series sheets and smoother loading in the preview
 
 ### RetroAchievements
 
@@ -26,6 +26,8 @@ One Preview button for the whole app, new navigation bars and easier to read gam
 
 - improved: **Preview** button lives only here now, top right
   It switches every page at once, so the other pages no longer carry their own. Going back to a page you had open shows it in the design you picked.
+- fix: **The hub** no longer jumps while it loads, in the preview
+  The old bar at the top showed for a moment and pushed the page down. Sections still loading also keep the room they'll need.
 
 ### Completions
 
@@ -36,6 +38,7 @@ One Preview button for the whole app, new navigation bars and easier to read gam
 - improved: **Days in a row** is a small tag now, in the preview
   A game you played several days running says so on its newest day, and every day is a normal row with its picture and hours. The line that tied those days together is gone.
 - improved: **Past year** opens flat, without a box, in the preview
+- improved: **Total time** counts to its new number when you change the filter, in the preview
 
 ### Structure
 
@@ -49,6 +52,12 @@ One Preview button for the whole app, new navigation bars and easier to read gam
   Easier to hit with a thumb, with counts you can read. Anything that folds open is taller too, and its arrow points down and turns over.
 - fix: **Series sheets** no longer open with an empty header, in the preview
   A small copy of the picture shows at once and the sharp one follows. Before, it waited for the full picture, which could take over ten seconds.
+- improved: **Everything you tap** gives under your finger, in the preview
+  About thirty kinds of buttons, rows and links did nothing until the next screen came.
+- improved: **Pictures and lists** fade in, and bars grow, in the preview
+  The first cards and days arrive one after another. With reduced motion switched on, only the short fades are left.
+- fix: **Game titles** at the top of a page appear once and stay put, in the preview
+  The name used to show first, then the logo took its place and moved the line above it.
 
 ## v26.12.26
 

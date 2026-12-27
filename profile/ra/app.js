@@ -1430,7 +1430,7 @@ export default function App() {
     activity: ['h2', 'heatmap', 'h2', 'timeline'],
     backlog:  ['fbar', 'chips', 'wlist'],
   };
-  const [swipeDir, setSwipeDir] = useSwipeTabs(tabContentRef, pv ? pvTabs('ra', hasSeries) : tabIds, activeTab, setTab, !loadingProfile && !!PROFILE_DATA && (pv ? 'pv' : 'std'), pv ? pvPeeks : tabPeeks);
+  const [swipeDir, setSwipeDir] = useSwipeTabs(tabContentRef, pv ? pvTabs('ra', hasSeries, seriesLoaded) : tabIds, activeTab, setTab, !loadingProfile && !!PROFILE_DATA && (pv ? 'pv' : 'std'), pv ? pvPeeks : tabPeeks);
   // The first tab shown rises in block by block (Overview's columns, `.stagger`); from the first tab
   // change on, tabs fade or slide in as a whole. Set during render, so the new tab's render already knows
   const firstTab = useRef(activeTab), tabMoved = useRef(false);
@@ -1505,7 +1505,7 @@ export default function App() {
     row: g => { const x = ALL_GAMES.find(y => y.id === g.id); return x && <GameListRow game={x} onViewDetails={openGame} />; },
     games: pvGames, game: id => pvById.get(String(id)), open: openGameById, series: pvSeries, openSeries: setSelectedSeries,
     seriesGame: x => pvById.get(String(x.id)) ?? { ...pvArt(x.id, artData), name: x.title, con: x.console, icon: x.icon, e: x.awarded, n: x.numAchs, min: x.minutes ?? 0, last: x.lastMs, done: x.isMastered, beaten: x.beaten },
-    done: awardItems, doneReady: true, tab: activeTab, tabs: pvTabs('ra', hasSeries || activeTab === 'series'), onTab: pickTab, swipe: swipeDir === 'swipe', barRef: tabBarRef, bodyRef: tabContentRef,
+    done: awardItems, doneReady: true, tab: activeTab, tabs: pvTabs('ra', hasSeries || activeTab === 'series', seriesLoaded && activeTab !== 'series'), onTab: pickTab, swipe: swipeDir === 'swipe', barRef: tabBarRef, bodyRef: tabContentRef,
   };
 
   return (
@@ -2041,7 +2041,7 @@ export default function App() {
       {/* Scroll-to-top button */}
       {showScrollTop && (
         <button
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          onClick={() => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}
           className="scroll-top-btn anim-fade fixed right-4 z-[195] w-10 h-10 bg-[#131a22] border border-[#2a475e] hover:border-[#66c0f4] hover:text-[#66c0f4] text-[#8f98a0] rounded-full flex items-center justify-center shadow-lg transition-all duration-200 active:scale-90"
           style={{ bottom: '3.5rem' }}
           title="Scroll to top"
