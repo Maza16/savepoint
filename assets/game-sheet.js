@@ -51,11 +51,12 @@ const getJson = path => once[path] ??= fetch(ROOT + path).then(r => r.ok ? r.jso
 // The game's achievements in one shape for all three platforms
 const normalize = (p, id, d) => {
     if (p === 'ra') {
-        const players = d.numDistinctPlayersCasual || 0;
+        const players = d.numDistinctPlayersCasual || 0, hcPlayers = d.numDistinctPlayersHardcore || 0;
         return Object.values(d.achievements ?? {}).map(a => ({
             key: a.id, name: a.title, desc: a.description, unlocked: !!a.dateEarned, at: a.dateEarned, hardcore: !!a.dateEarnedHardcore,
             icon: `${RA_MEDIA}/Badge/${a.badgeName}${a.dateEarned ? '' : '_lock'}.png`, value: a.points ? `${a.points} pts` : null, pts: a.points || 0,
             pct: players ? Math.min(100, (a.numAwarded / players) * 100) : null, order: a.displayOrder ?? 0, pixel: true, type: a.type,
+            badge: `${RA_MEDIA}/Badge/${a.badgeName}.png`, ratio: a.points > 0 ? a.trueRatio / a.points : 0, hc: hcPlayers > 1 ? Math.min(100, (a.numAwardedHardcore ?? 0) / hcPlayers * 100) : null,
         }));
     }
     const steam = p === 'steam';
@@ -143,7 +144,8 @@ const Note = ({ children }) => h('div', { className: 'text-center py-8 px-4 text
 
 // g: what the caller knows ({ p, id, title, icon, … }); backLabel / onBack: a back pill (the Series page's series)
 // The achievements in sheet-extras' shape (normalize() already has most of it)
-const normX = a => ({ key: a.key, name: a.name, unlocked: a.unlocked, at: toMs(a.at), pct: a.pct, type: a.type });
+const normX = a => ({ key: a.key, name: a.name, unlocked: a.unlocked, at: toMs(a.at), pct: a.pct, type: a.type,
+    icon: a.badge ?? a.icon, px: a.pixel, desc: a.desc, pts: a.value, ratio: a.ratio, hc: a.hc, soft: a.pixel && a.unlocked && !a.hardcore });
 
 // seriesRow: the series row under the header (off on the Series page, which has its back pill)
 export function GameSheet({ g: hint, backLabel, onBack, onClose, profileLink = true, seriesRow = true }) {

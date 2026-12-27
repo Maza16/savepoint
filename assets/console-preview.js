@@ -45,7 +45,7 @@ function Rarest({ c, n }) {
 }
 // Columns with their numbers on top: [[label, value, title?]]
 const Columns = ({ data, last = BLUE, H = 112 }) => { const M = Math.max(1, ...data.map(d => d[1]));
-  return h('div', { className: 'cp-card cp-years', style: { height: H + 20 } }, data.map(([l, v], i) => h('div', { key: l, className: `${i === data.length - 1 ? 'on' : ''}${v === M ? ' pk' : ''}` },
+  return h('div', { className: 'cp-years', style: { height: H + 20 } }, data.map(([l, v], i) => h('div', { key: l, className: `${i === data.length - 1 ? 'on' : ''}${v === M ? ' pk' : ''}` },
     h('b', null, num(v)), h('i', { style: { height: Math.max(2, v / M * (H - 42)), background: i === data.length - 1 ? last : undefined } }), h('small', null, data.length > 6 ? `’${String(l).slice(2)}` : l)))); };
 
 const SYS = 'https://static.retroachievements.org/assets/images/system/';
@@ -92,7 +92,7 @@ function Home({ c, go, wide, swipe }) {
     facts: [[ago(g.last), 'Last played'], c.p !== 'xbox' && g.min > 0 && [hours(g.min), 'Played'], g.n > 0 && [`${g.e} / ${g.n}`, 'Achievements'],
       c.p === 'ra' ? g.pts != null && [num(g.pts), 'Points', GOLD] : c.p === 'xbox' ? g.tg > 0 && [`${num(g.gs)} / ${num(g.tg)}`, 'Gamerscore', GOLD] : g.n > 0 && !g.done && [g.n - g.e, 'Left']] });
   const rec = G?.slice(1, wide ? (c.p === 'ra' ? 11 : 9) : 13);
-  return h(Fragment, null, stage, h('div', { className: `cp-body${swipe ? '' : ' anim-in'}` }, h('div', { className: 'cp-card cp-strip' }, h(Nums, { c })),
+  return h(Fragment, null, stage, h('div', { className: `cp-body${swipe ? '' : ' anim-in'}` }, h('div', { className: 'cp-strip' }, h(Nums, { c })),
     h('section', null, h(Head, { t: 'Recent games', to: 'Library', on: () => go('library') }), !G ? h('div', { className: 'cp-shelf' }, Array.from({ length: 4 }, (_, i) => h('div', { key: i, className: 'shimmer', style: { aspectRatio: c.p === 'ra' ? 1 : 2 / 3 } })))
       : h('div', { className: `cp-shelf${c.p === 'ra' ? ' sq' : ''}` }, rec.map(x => h(Tile, { key: x.id, g: x, line: shelfLine(x) })))),
     G && h('div', { className: 'cp-two' },

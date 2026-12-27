@@ -6,19 +6,21 @@ import { createElement as h, Fragment, cloneElement, isValidElement, useState, u
 import { ROOT, pvGame, artOf, logoOf, useAsync, gone } from './preview-kit.js';
 
 const OUT = { ra: 'RetroAchievements', steam: 'Store page', xbox: 'Xbox.com' }, NAME = { ra: 'RA', steam: 'Steam', xbox: 'Xbox' };
-const face = async pv => {
+// soon(g): a series' candidate, before its full picture is in (that can take seconds), so its small copy shows meanwhile
+const face = async (pv, soon) => {
   if (!pv.games) return pvGame(pv.p, pv.id, pv);
   let first = null;
-  for (const x of pv.games.slice(0, 5)) { const g = await pvGame(x.p, x.id, x); first ??= g; if (!(await artOf(g)).flat) return g; }
+  for (const x of pv.games.slice(0, 5)) { const g = await pvGame(x.p, x.id, x); first ??= g; if (g.hero) soon(g); if (!(await artOf(g)).flat) return g; }
   return first;
 };
-// Art fades in once it has loaded, and never while the panel still slides up (.settled, sheet.js: it blinked on Android)
-const show = e => e.currentTarget.classList.add('ok'), shown = el => { if (el?.complete && el.naturalWidth) el.classList.add('ok'); };
+// Art fades in once it has loaded, and never while the panel still slides up (.settled, sheet.js: it blinked on Android). The mark
+// is an attribute React doesn't know: as a class it was lost with the next className React wrote, and a cached picture stayed hidden
+const show = e => { e.currentTarget.dataset.ok = ''; }, shown = el => { if (el?.complete && el.naturalWidth) el.dataset.ok = ''; };
 
 export function SheetStage({ pv, title, sub, meta, tags, stats, bar, more, meters, fade }) {
   const series = !!pv.games, key = series ? pv.games.slice(0, 5).map(x => `${x.p}:${x.id}`).join() : `${pv.p}:${pv.id}`;
   // A game with no file of its own (never played, want to play) gets its icon from the sheet, which may learn it later
-  const got = useAsync(key, () => face(pv)), g = got && !got.icon && pv.icon ? { ...got, icon: pv.icon } : got, art = useAsync(g ? key : null, () => artOf(g)), logos = !series && pv.p === 'steam';
+  const [soon, setSoon] = useState(null), got = useAsync(key, () => face(pv, g => setSoon({ key, g }))), g = got && !got.icon && pv.icon ? { ...got, icon: pv.icon } : got ?? (soon?.key === key ? soon.g : undefined), art = useAsync(got ? key : null, () => artOf(g)), logos = !series && pv.p === 'steam';
   const logo = useAsync(logos && g ? key : null, () => logoOf(g)), [late, setLate] = useState(false);
   useEffect(() => { setLate(false); const t = setTimeout(() => setLate(true), 1200); return () => clearTimeout(t); }, [key]);
   const flat = art?.flat, H = Math.min(270, Math.max(190, innerHeight * .29)), W = Math.min(576, document.documentElement.clientWidth || 450);

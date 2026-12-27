@@ -152,7 +152,7 @@ export function Fortnight({ heat, min = 1, fmt, sel, onSel, H = 62 }) {
 // The last 30 days as bars with their counts on top (the consoles)
 export function Month30({ heat, fmt, sel, onSel }) {
   const today = todayKey(), d = Array.from({ length: 30 }, (_, i) => addDays(today, i - 29)), v = d.map(k => heat[k]?.count ?? 0), M = Math.max(1, ...v);
-  return h('div', { className: 'cp-card al-30' }, h('div', null, d.map((k, i) => h('button', { key: k, disabled: !v[i], 'aria-pressed': sel === k, title: `${fmtDayKey(k, dm)} · ${fmt(v[i])}`, onClick: () => onSel(sel === k ? null : k), className: `${v[i] ? 'on' : ''}${i === 29 ? ' now' : ''}${sel === k ? ' sel' : ''}` }, v[i] > 0 && h('small', null, v[i]), h('i', { style: { height: v[i] ? 6 + v[i] / M * 50 : 3 } })))),
+  return h('div', { className: 'al-30' }, h('div', null, d.map((k, i) => h('button', { key: k, disabled: !v[i], 'aria-pressed': sel === k, title: `${fmtDayKey(k, dm)} · ${fmt(v[i])}`, onClick: () => onSel(sel === k ? null : k), className: `${v[i] ? 'on' : ''}${i === 29 ? ' now' : ''}${sel === k ? ' sel' : ''}` }, v[i] > 0 && h('small', null, v[i]), h('i', { style: { height: v[i] ? 6 + v[i] / M * 50 : 3 } })))),
     h('p', null, h('span', null, fmtDayKey(d[0], dm)), h('span', null, 'Today')));
 }
 // The picked day, as the chip that clears it

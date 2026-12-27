@@ -21,6 +21,7 @@ export const NEARLY = 75, STALE_MS = 30 * 864e5;   // the Progress tab's rules
 // ── The switch ──────────────────────────────────────────────────────────────
 const KEY = 'gh:profPreview';
 const readOn = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
+if (readOn()) document.documentElement.classList.add('pv');   // what preview.css hangs the shared controls' look on (the hub sets it itself)
 export const useProfPreview = () => useState(readOn)[0];   // set on the hub only; a page keeps what it opened with
 export const PreviewButton = ({ on, onClick }) => h('button', { className: 'share-btn bld anim-fade', role: 'switch', 'aria-checked': on, onClick,
   title: on ? 'Preview build is on, for the whole app: back to the current design' : 'Preview build: try the next design of the whole app' }, h(Icon, { n: 'flask', s: 14 }), 'Preview');
@@ -238,6 +239,26 @@ export function SeriesStrip({ name, faces, back, line, done, beat, pct, on, href
 export const seriesGame = (x, art) => { const a = x.p === 'ra' ? art?.[x.id] : null, ra = x.p === 'ra', full = x.p === 'xbox' ? x.art?.replace(/([?&]w=)\d+/, '$11600') : x.art;
   return { p: x.p, id: x.id, ...(ra ? raName(x.title) : { name: x.title }), icon: x.square ?? x.icon, banner: ra ? a?.grid?.thumb : x.p === 'steam' ? x.icon : null, hero: ra ? a?.hero?.url : full, strip: ra ? a?.hero?.thumb : x.art, focus: a?.hero?.focus,
     shot: ra && !x.wide ? x.art : null, e: x.unlocked ?? 0, n: x.total ?? 0, min: x.minutes ?? 0, last: x.lastMs ?? 0, off: !x.unlocked && !x.minutes }; };
+
+// ── Rows of the series sheets (the consoles' and the Series page's; .pg, .pa.lt) ──
+// A game (this file's shape): its wide picture, name and facts, how far it is. `on`: a tap (button or link props), null: it
+// opens nothing; `facts`: words under the name; `icon`: the platform's; `won`: { at, ach?, pct? } the day it was done and its
+// rarest or last achievement
+export function SheetGame({ g, on, facts = [], icon, won }) {
+  const p = pctOf(g);
+  return h(!on ? 'div' : on.href ? 'a' : 'button', { ...on, className: `pg${on ? ' press wide' : ''}`, style: { '--p': COLOR[g.p] } }, h('span', { className: 'al-pic' }, h(WidePic, { g })),
+    h('span', { className: 'm' }, h('b', null, breakable(g.name), h(Tags, { tags: g.tags })), g.sub && h('em', null, g.sub),
+      h('small', null, icon && h('img', { src: icon, alt: '' }), [...facts, g.last ? `${shortAgo(g.last)} ago` : null].filter(Boolean).join(' · ')),
+      won?.at && h('small', { className: 'w' }, h('span', { style: { color: GOLD } }, `★ ${fmtDate(won.at)}`), won.ach && h('span', null, won.ach.replace(/^"|"$/g, '')), won.pct != null && h('span', { className: 'v' }, `${won.pct}%`)),
+      g.n > 0 && g.e > 0 && h(Bar, { g })),
+    h('span', { className: 'r' }, g.n > 0
+      ? h(Fragment, null, h('b', { style: g.done ? { color: GOLD } : undefined }, g.e ? pctText(p) : num(g.n)), h('small', null, g.e ? `${num(g.e)} / ${num(g.n)}` : 'to earn'))
+      : h('small', null, g.p === 'ra' ? 'No set' : 'None')));
+}
+// The newest unlock in the series
+export const SheetUnlock = ({ icon, px, name, game, at, on }) => h(!on ? 'div' : on.href ? 'a' : 'button', { ...on, className: 'pa on lt' },
+  icon ? h('img', { src: icon, alt: '', className: px ? 'px' : '', onError: gone }) : h('span', { className: 'ph' }),
+  h('span', { className: 'm' }, h('b', null, name), h('p', null, game)), h('span', { className: 'r' }, h('small', null, `${shortAgo(at)} ago`)));
 
 // The header of a page that isn't a console: its title, its buttons (children), the Preview switch
 export const TitleHead = ({ t, headRef, children }) => h('header', { ref: headRef, className: 'cp-head' }, h('h1', { className: 'cp-title' }, t), children);

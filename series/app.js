@@ -6,7 +6,7 @@ import { shortAgo } from '../assets/game-view.js';
 import { SubFold, SubStrip, SubChips, subsMatch } from '../assets/subseries.js';
 import { GameSheet } from '../assets/game-sheet.js';
 import { useBatch, batchCls, BatchMeter } from '../assets/batch.js';
-import { useProfPreview } from '../assets/preview-kit.js';
+import { useProfPreview, useAsync, getJson, seriesGame, SheetGame, SheetUnlock } from '../assets/preview-kit.js';
 import { SeriesPreview } from './preview.js';
 
 // ── Shared series (every platform) ─────────────────────────────────────────────
@@ -170,7 +170,8 @@ const GameRow = ({ g, onOpen }) => {
 
 // series.__sub: the sub-series picked (index into series.subs) or null for All; the page keeps it on the
 // series it opened, so a game opened from a sub-series comes back to it
-const SeriesSheet = ({ c: series, onClose, onOpenGame, onScope }) => {
+const SeriesSheet = ({ c: series, onClose, onOpenGame, onScope, pv }) => {
+    const raArt = useAsync(pv ? 'art' : null, async () => (await getJson('data/ra/art.json'))?.games ?? {});   // for the preview build's wide pictures
     const sub = series.subs && series.__sub != null ? series.__sub : null;
     const c = sub != null ? series.subs[sub] : series;
     const panelRef = useRef(null), rootRef = useRef(null), dragRef = useRef(null);
@@ -210,8 +211,9 @@ const SeriesSheet = ({ c: series, onClose, onOpenGame, onScope }) => {
                 <div key={sub ?? 'all'} className="sheet-scroll overflow-y-auto overscroll-contain flex-1 min-h-0 px-4 pt-3 flex flex-col gap-2 anim-fade">
                     {series.subs && sub == null && <SubStrip subs={series.subs} onPick={onScope} />}
                     {latest && <div className={`ssheet-sec ${series.subs && sub == null ? 'next' : ''}`} style={{ '--c': '#e5b143' }}>Latest unlock</div>}
-                    {latest && (
-                        <button onClick={() => onOpenGame(latest)} className="grow compact" style={{ borderLeftColor: '#e5b143' }} title="Latest unlock in this series">
+                    {latest && (pv
+                        ? <SheetUnlock icon={latest.p === 'xbox' ? xboxImg(latest.last.icon, 128) : latest.last.icon} px={latest.p === 'ra'} name={latest.last.name} game={baseTitle(latest.title)} at={lastMsOf(latest)} on={{ onClick: () => onOpenGame(latest) }} />
+                        : <button onClick={() => onOpenGame(latest)} className="grow compact" style={{ borderLeftColor: '#e5b143' }} title="Latest unlock in this series">
                             {latest.last.icon ? <img src={latest.p === 'xbox' ? xboxImg(latest.last.icon, 128) : latest.last.icon} alt="" className={`grow-icon ${latest.p === 'ra' ? 'px' : ''}`} onError={e => { e.target.style.visibility = 'hidden'; }} /> : <Cover g={latest} cls="grow-icon" />}
                             <div className="grow-main">
                                 <span className="grow-title" style={{ color: '#e5b143' }}><Trophy size={11} className="inline -mt-0.5 mr-1" />{latest.last.name}</span>
@@ -226,7 +228,9 @@ const SeriesSheet = ({ c: series, onClose, onOpenGame, onScope }) => {
                     {groups.map(gr => (
                         <React.Fragment key={gr.key}>
                             <div className="ssheet-group">{gr.label}<span className="n">{gr.games.length}</span></div>
-                            {gr.games.map(g => <GameRow key={g.key} g={g} onOpen={onOpenGame} />)}
+                            {gr.games.map(g => pv
+                                ? <SheetGame key={g.key} g={{ ...seriesGame(g, raArt), done: g.done, beaten: g.beatenOnly }} on={{ onClick: () => onOpenGame(g) }} icon={PLATFORMS[g.p].icon} facts={[g.console ?? PLATFORMS[g.p].label, g.minutes ? fmtMin(g.minutes) : null]} />
+                                : <GameRow key={g.key} g={g} onOpen={onOpenGame} />)}
                         </React.Fragment>
                     ))}
                 </div>
@@ -345,7 +349,7 @@ const App = () => {
                 <a href="../" className="ml-auto text-[10px] text-[#546270] hover:text-[#66c0f4] transition-colors">← Back to hub</a>
             </footer>
 
-            {open && <SeriesSheet c={open} onClose={() => setOpen(null)} onScope={i => setOpen(o => o && { ...o, __sub: i })} onOpenGame={g => { setGame({ g, from: open }); setOpen(null); }} />}
+            {open && <SeriesSheet c={open} pv={pv} onClose={() => setOpen(null)} onScope={i => setOpen(o => o && { ...o, __sub: i })} onOpenGame={g => { setGame({ g, from: open }); setOpen(null); }} />}
             {game && <GameSheet g={game.g} seriesRow={false} backLabel={game.from.name} onBack={() => { setOpen(game.from); setGame(null); }} onClose={() => setGame(null)} />}
         </div>
     );

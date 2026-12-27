@@ -13,7 +13,7 @@
 // fetched once per page when the first sheet opens (~5 KB a year compressed).
 import React, { useState, useEffect, useMemo } from 'react';
 import { toMs, dayKey, addDays, keyToDate, splitByDay, fmtClock } from './time.js';
-import { statusPills } from './sheet.js';
+import { statusPills, previewOn } from './sheet.js';
 
 const h = React.createElement;
 const ROOT = new URL('../', import.meta.url).href;
@@ -59,6 +59,7 @@ const P = {
     down:  [['path', { d: 'M12 5v14' }], ['path', { d: 'm19 12-7 7-7-7' }]],
     chev:  [['path', { d: 'm6 9 6 6 6-6' }]],
     right: [['path', { d: 'm9 18 6-6-6-6' }]],
+    lock:  [['rect', { x: 3, y: 11, width: 18, height: 11, rx: 2 }], ['path', { d: 'M7 11V7a5 5 0 0 1 10 0v4' }]],
 };
 const Icon = ({ name, size = 12, sw = 2.2, className }) => h('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: sw, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, className },
     ...P[name].map(([t, a], i) => h(t, { key: i, ...a })));
@@ -348,6 +349,33 @@ export const TierPct = ({ pct }) => {
     return t && h('span', { className: 'sx-pct', style: { color: tierText(t) } }, pctLabel(pct), '%', h('small', null, t.label));
 };
 
+// ── The preview build's rows: one look for every sheet. The badge, the words, and on the right how rare it is over the day
+// it was unlocked, or the tier's name while it's locked. norm() supplies what they show besides the fields above:
+// { icon, px? (pixel art), desc, pts? (text), ratio? (RA), hc? (hardcore %), soft? (a softcore unlock), href? } ──
+const KIND = { progression: ['Progression', GOLD], win_condition: ['Win condition', '#ff6b6b'], missable: ['Missable', '#ff9800'] };
+const ratioColor = r => r >= 30 ? '#ff6b6b' : r >= 20 ? GOLD : r >= 10 ? BLUE : '#8f98a0';
+function PvRow({ a, mark }) {
+    const t = tierOf(a.pct), kind = KIND[a.type];
+    return h('div', { className: `pa${a.unlocked ? ' on' : ''}` },
+        a.icon ? h('img', { src: a.icon, alt: '', loading: 'lazy', className: a.px ? 'px' : '', onError: e => { e.target.style.visibility = 'hidden'; } }) : h('span', { className: 'ph' }, !a.unlocked && h(Icon, { name: 'lock', size: 16, sw: 2 })),
+        h('div', { className: 'm' },
+            h('b', null, a.href ? h('a', { href: a.href, target: '_blank', rel: 'noreferrer' }, a.name) : a.name, mark && h(Mark, { kind: mark })),
+            a.desc && a.desc !== a.name && h('p', null, a.desc),
+            (a.pts || kind || a.soft) && h('small', null, a.pts && h('span', null, a.pts),
+                a.ratio > 0 && h('span', { style: { color: ratioColor(a.ratio) } }, `×${a.ratio.toFixed(1)}`),
+                kind && h('span', { style: { color: kind[1] } }, kind[0]),
+                a.hc != null && h('span', { className: 'd' }, `${a.hc > 0 && a.hc < 1 ? '<1' : Math.round(a.hc)}% hardcore`),
+                a.soft && h('span', null, 'Softcore'))),
+        h('div', { className: 'r' }, a.pct != null && h('b', { style: { color: tierText(t) } }, pctLabel(a.pct), '%'),
+            h('small', null, a.unlocked ? (a.at ? fmtDay(a.at, !thisYear(a.at)) : '') : t?.label)));
+}
+function PvGroup({ title, sort, list, cap, row }) {
+    const [open, setOpen] = useState(false), first = cap ? list.slice(0, cap) : list, rest = cap ? list.slice(cap) : [];
+    return h('section', null, h('h3', { className: 'pa-h' }, title, h('i', null, list.length.toLocaleString()), h('span', null, sort)), first.map(row),
+        rest.length > 0 && (open ? h('div', { className: 'pa-r anim-fade' }, rest.map(row))
+            : h('button', { className: 'cmp-more', onClick: () => setOpen(true) }, `Show all ${list.length}`, h(Icon, { name: 'chev', size: 13, sw: 2 }))));
+}
+
 const GroupHead = ({ n, word, sort }) => h('div', { className: 'sx-gh' },
     h('span', { className: 'n' }, n.toLocaleString(), h('small', null, word)), h('span', { className: 'ln' }),
     h('span', { className: 'crit' }, h(Icon, { name: 'down', size: 11 }), sort));
@@ -355,6 +383,7 @@ const GroupHead = ({ n, word, sort }) => h('div', { className: 'sx-gh' },
 // The list part of the sheet. filter: 'all' | 'unlocked' | 'locked'; match(a): the page's other filters
 // (RA's Progression / Missable), extras only when none is on. renderRow(src, { mark, left, tier })
 export function SheetList({ x, filter, match, extras = true, renderRow, lifetime, doneWord, empty }) {
+    const [pv] = useState(previewOn);
     const [all, setAll] = useState(false);
     const [allUnl, setAllUnl] = useState(false);
     const shown = match ? x.list.filter(a => match(a.src)) : x.list;
@@ -363,15 +392,21 @@ export function SheetList({ x, filter, match, extras = true, renderRow, lifetime
     // On All the easiest LEFT_SHOWN, the rest behind Show all (they fade in as one group)
     const capped = filter === 'all', lckFirst = capped ? lck.slice(0, LEFT_SHOWN) : lck, lckRest = capped ? lck.slice(LEFT_SHOWN) : [];
     const unlFirst = capped ? unl.slice(0, UNL_SHOWN) : unl, unlRest = capped ? unl.slice(UNL_SHOWN) : [];
+    const markOf = a => a.key === x.facts.beat?.key ? 'beaten' : a.key === x.facts.first?.key ? 'first' : null;
     const row = a => renderRow(a.src, {
-        mark: a.key === x.facts.beat?.key ? 'beaten' : a.key === x.facts.first?.key ? 'first' : null,
+        mark: markOf(a),
         left: !a.unlocked, tier: tierOf(a.pct),
     });
     const showLeft = filter !== 'unlocked' && lck.length > 0, showUnl = filter !== 'locked' && unl.length > 0;
-    return h(React.Fragment, null,
-        extras && filter !== 'locked' && h(HowItWent, { key: 'how', x, lifetime, doneWord }),
-        extras && filter === 'all' && h(RarityBar, { key: 'rar', x }),
-        extras && filter !== 'locked' && h(SessionsFold, { key: 'ses', x }),
+    const top = [extras && filter !== 'locked' && h(HowItWent, { key: 'how', x, lifetime, doneWord }), extras && filter === 'all' && h(RarityBar, { key: 'rar', x }), extras && filter !== 'locked' && h(SessionsFold, { key: 'ses', x })];
+    if (pv) {
+        const row = a => h(PvRow, { key: a.key, a, mark: markOf(a) });
+        return h(React.Fragment, null, top,
+            showLeft && h(PvGroup, { key: 'pl', title: 'Left', sort: 'Easiest first', list: lck, cap: capped && LEFT_SHOWN, row }),
+            showUnl && h(PvGroup, { key: 'pu', title: 'Unlocked', sort: 'Newest first', list: unl, cap: capped && UNL_SHOWN, row }),
+            !showLeft && !showUnl && empty);
+    }
+    return h(React.Fragment, null, top,
         showLeft && h(GroupHead, { key: 'gl', n: lck.length, word: 'left', sort: 'Easiest first' }),
         showLeft && lckFirst.map(row),
         showLeft && lckRest.length > 0 && (all

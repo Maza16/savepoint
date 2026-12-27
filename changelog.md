@@ -2,7 +2,25 @@
 
 ## v26.12.27
 
-One Preview button for the whole app, and a simpler list of the days you played
+One Preview button for the whole app, and easier to read game and series sheets in the preview
+
+### RetroAchievements
+
+- improved: **Game sheets** are one clean list with bigger text, in the preview
+  Badge, name and what to do on the left, how many players have it on the right, with the day you unlocked it or how rare it is. Points, progression, missable and hardcore are still there.
+- improved: **Series sheets** show every game with its wide picture, in the preview
+  Full names, how far you are, and how many achievements a game you haven't started has to earn.
+- improved: **Totals** on Home and the last 30 days lost their boxes, in the preview
+
+### Steam
+
+- improved: **Game and series sheets** got the same cleaner lists, in the preview
+- improved: **Totals** on Home and the last 30 days lost their boxes, in the preview
+
+### Xbox
+
+- improved: **Game and series sheets** got the same cleaner lists, in the preview
+- improved: **Totals** and Gamerscore by year lost their boxes, in the preview
 
 ### Hub
 
@@ -17,6 +35,14 @@ One Preview button for the whole app, and a simpler list of the days you played
 
 - improved: **Days in a row** is a small tag now, in the preview
   A game you played several days running says so on its newest day, and every day is a normal row with its picture and hours. The line that tied those days together is gone.
+- improved: **Past year** opens flat, without a box, in the preview
+
+### Structure
+
+- improved: **Filters, search and dropdowns** are taller and the same shade everywhere, in the preview
+  Easier to hit with a thumb, with counts you can read. Anything that folds open is taller too, and its arrow points down and turns over.
+- fix: **Series sheets** no longer open with an empty header, in the preview
+  A small copy of the picture shows at once and the sharp one follows. Before, it waited for the full picture, which could take over ten seconds.
 
 ## v26.12.26
 

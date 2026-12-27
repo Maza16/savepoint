@@ -12,7 +12,7 @@ import { SubFold, SubStrip, SubChips, subsMatch } from '../../assets/subseries.j
 import { TabBar, useSwipeTabs, scrollToTabs } from '../../assets/tabs.js';
 import { computeStreak, useSummaryOpen, ActivitySummary, yearOf, DayHead, RunCard, RunCount, UnlockRow, ActivitySkeleton } from '../../assets/activity-ui.js';
 import { openGame as openSharedGame, tapProps } from '../../assets/game-sheet.js';
-import { useSheetExtras, moreStats, SeriesRow, SheetList, Mark, TierPct } from '../../assets/sheet-extras.js';
+import { useSheetExtras, moreStats, SeriesRow, SheetList, Mark, TierPct, fmtMin } from '../../assets/sheet-extras.js';
 // Set by App: opens a game's sheet by id (used by components outside App, e.g. the Activity tab)
 let openGameById = () => {};
 import { TZ, toMs, dayKey, addDays, keyToDate, fmtDate, fmtClock, buildHeatmap } from '../../assets/time.js';
@@ -20,6 +20,7 @@ import { Roll } from '../../assets/roll.js';
 import { YearVsYear } from '../../assets/year-vs-year.js';
 import { useBatch, batchCls, BatchMeter } from '../../assets/batch.js';
 import { ConsolePreview, PreviewSkeleton, useProfPreview, pvTab, pvTabs, pvPeeks } from '../../assets/console-preview.js';
+import { SheetGame, SheetUnlock } from '../../assets/preview-kit.js';
 
 // --- JSX Helpers ---
 const renderTildeTags = (tags) => {
@@ -295,7 +296,9 @@ const RAchievementModal = ({ game, award = null, onClose, onBack = null, backLab
   const raPct = ach => game.totalPlayers > 1 ? Math.min(100, (ach.numAwardedCasual / game.totalPlayers) * 100) : null;
   // Sessions, How it went, rarity, what's left, the marks (assets/sheet-extras.js)
   const x = useSheetExtras({ p: 'ra', id: game.id, achs: game.achievements, done: !!game.isMastered,
-    norm: ach => ({ key: ach.id, name: ach.title, unlocked: ach.isUnlocked, at: toMs(ach.unlockDate), pct: raPct(ach), type: ach.type }),
+    norm: ach => ({ key: ach.id, name: ach.title, unlocked: ach.isUnlocked, at: toMs(ach.unlockDate), pct: raPct(ach), type: ach.type,
+      icon: `${MEDIA_URL}/Badge/${ach.badgeName || '00001'}.png`, px: true, desc: ach.description, pts: ach.points > 0 ? `${ach.points} pts` : null, ratio: ach.points > 0 ? ach.trueRatio / ach.points : 0,
+      hc: game.totalPlayersHC > 1 ? Math.min(100, ach.numAwardedHardcore / game.totalPlayersHC * 100) : null, soft: ach.isUnlocked && !ach.isHardcore, href: `${SITE_URL}/achievement/${ach.id}` }),
     beaten: game.isBeaten ? { at: award?.type === 'Game Beaten' ? toMs(award.awardedAt) || null : null, name: award?.winCondition?.name ?? null } : null });
   const typeMatch = ach => typeFilter === 'progression' ? ach.type === 'progression' || ach.type === 'win_condition'
     : typeFilter === 'missable' ? ach.type === 'missable' : true;
@@ -1100,7 +1103,8 @@ const MasteredRow = ({ x, award, onOpenGame }) => {
 
 // card.__sub: the sub-series picked (index into card.subs) or null for All; kept on the page's card, so a game
 // opened from a sub-series comes back to it
-const SeriesSheet = ({ card: series, awards, onOpenGame, onClose, onScope }) => {
+// pvGame(x): the preview build's game, given only while the switch is on
+const SeriesSheet = ({ card: series, awards, onOpenGame, onClose, onScope, pvGame }) => {
   const sub = series.subs && series.__sub != null ? series.__sub : null;
   const c = sub != null ? series.subs[sub] : series;
   const panelRef = useRef(null), rootRef = useRef(null), dragRef = useRef(null);
@@ -1108,6 +1112,7 @@ const SeriesSheet = ({ card: series, awards, onOpenGame, onClose, onScope }) => 
   const close = useSheet({ panelRef, dragRef, rootRef, onClose });
   const art = useArtSrc([c.coverWide?.header, c.coverArt]);
   const artIsWide = !!c.coverWide && art.src === c.coverWide.header;
+  const openLatest = id => { const x = c.games.find(y => String(y.id) === String(id)); if (x?.g) onOpenGame(x.g); else openGameById(id); };
   const groups = [
     { key: 'started',  label: 'In progress',     games: c.games.filter(x => x.isStarted && !x.beaten).sort((a, b) => b.lastMs - a.lastMs) },
     { key: 'mastered', label: 'Mastered',        games: c.games.filter(x => x.isMastered).sort((a, b) => b.lastMs - a.lastMs) },
@@ -1138,8 +1143,9 @@ const SeriesSheet = ({ card: series, awards, onOpenGame, onClose, onScope }) => 
         <div key={sub ?? 'all'} className="sheet-scroll overflow-y-auto overscroll-contain flex-1 min-h-0 px-4 pt-3 flex flex-col gap-2 anim-fade">
           {series.subs && sub == null && <SubStrip subs={series.subs} onPick={onScope} />}
           {c.latestAch && <div className={`ssheet-sec ${series.subs && sub == null ? 'next' : ''}`} style={{ '--c': '#e5b143' }}>Latest unlock</div>}
-          {c.latestAch && (
-            <a {...tapProps('ra', c.latestAch.gameId, id => { const x = c.games.find(y => String(y.id) === String(id)); if (x?.g) onOpenGame(x.g); else openGameById(id); })} className="grow compact" style={{ borderLeftColor: '#e5b143' }} title="Latest unlock in this series">
+          {c.latestAch && (pvGame
+            ? <SheetUnlock icon={`${MEDIA_URL}/Badge/${c.latestAch.badgeName}.png`} px name={c.latestAch.title} game={parseTitle(c.latestAch.gameTitle).baseTitle || c.latestAch.gameTitle} at={toMs(c.latestAch.date)} on={tapProps('ra', c.latestAch.gameId, openLatest)} />
+            : <a {...tapProps('ra', c.latestAch.gameId, openLatest)} className="grow compact" style={{ borderLeftColor: '#e5b143' }} title="Latest unlock in this series">
               <img src={`${MEDIA_URL}/Badge/${c.latestAch.badgeName}.png`} alt="" className="grow-icon px" />
               <div className="grow-main">
                 <span className="grow-title" style={{ color: '#e5b143' }}><Trophy size={11} className="inline -mt-0.5 mr-1" />{c.latestAch.title}</span>
@@ -1151,7 +1157,10 @@ const SeriesSheet = ({ card: series, awards, onOpenGame, onClose, onScope }) => 
           {groups.map(gr => (
             <React.Fragment key={gr.key}>
               <div className="ssheet-group">{gr.label}<span className="n">{gr.games.length}</span></div>
-              {gr.games.map(x => x.g && x.isMastered
+              {gr.games.map(x => pvGame
+                ? <SheetGame key={x.id} g={pvGame(x)} facts={[x.console, x.minutes >= 1 ? fmtMin(x.minutes) : null, x.inWatchlist && !x.awarded ? 'Want to play' : null]} won={x.isMastered && awards.get(x.id) ? { at: awards.get(x.id).awardedAt, ach: awards.get(x.id).rarest?.name, pct: awards.get(x.id).rarest?.pct } : null}
+                    on={x.g && x.hasAch ? { onClick: () => onOpenGame(x.g) } : tapProps('ra', x.id, id => openSharedGame({ p: 'ra', id, title: x.title, icon: x.icon }))} />
+                : x.g && x.isMastered
                 ? <MasteredRow key={x.id} x={x} award={awards.get(x.id)} onOpenGame={onOpenGame} />
                 : x.g && x.hasAch
                 ? <GameListRow key={x.id} game={x.g} onViewDetails={onOpenGame} compact />
@@ -2096,7 +2105,7 @@ export default function App() {
         onBack={seriesBack ? () => { setSelectedGame(null); setSelectedSeries(seriesBack); setSeriesBack(null); } : null}
         backLabel={seriesBack?.series.name} />;
       })()}
-      {selectedSeries && <SeriesSheet card={selectedSeries} awards={masteryAwards} onClose={() => setSelectedSeries(null)} onScope={i => setSelectedSeries(s => s && { ...s, __sub: i })}
+      {selectedSeries && <SeriesSheet card={selectedSeries} pvGame={con && con.seriesGame} awards={masteryAwards} onClose={() => setSelectedSeries(null)} onScope={i => setSelectedSeries(s => s && { ...s, __sub: i })}
         onOpenGame={g => { setSeriesBack(selectedSeries); setSelectedSeries(null); openGame(g); }} />}
     </div>
   );

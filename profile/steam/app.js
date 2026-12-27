@@ -11,11 +11,12 @@ import { CompletionsPanel } from '../../assets/completions.js';
 import { TabBar, useSwipeTabs, scrollToTabs } from '../../assets/tabs.js';
 import { computeStreak, useSummaryOpen, ActivitySummary, yearOf, DayHead, RunCard, RunCount, UnlockRow, ActivitySkeleton } from '../../assets/activity-ui.js';
 import { openGame as openSharedGame, tapProps } from '../../assets/game-sheet.js';
-import { useSheetExtras, moreStats, SeriesRow, SheetList, Mark, TierPct, tierText, pctLabel as pctText } from '../../assets/sheet-extras.js';
+import { useSheetExtras, moreStats, SeriesRow, SheetList, Mark, TierPct, tierText, pctLabel as pctText, fmtMin } from '../../assets/sheet-extras.js';
 import { Roll } from '../../assets/roll.js';
 import { YearVsYear } from '../../assets/year-vs-year.js';
 import { useBatch, batchCls, BatchMeter } from '../../assets/batch.js';
 import { ConsolePreview, PreviewSkeleton, useProfPreview, pvTab, pvTabs, pvPeeks } from '../../assets/console-preview.js';
+import { SheetGame, SheetUnlock } from '../../assets/preview-kit.js';
 import { backlogPlaying } from '../../assets/playing.js';
 const fmtHrs = n => `${Math.round(n).toLocaleString()}h`;
 // Set by App: opens a game's sheet by id (used by components outside App, e.g. the Activity tab)
@@ -144,7 +145,8 @@ const ModalListSkeleton = () => (
 // Opens straight away; while `loading` (the game's file is being fetched) the header uses the
 // card's summary and the list is a skeleton, then the panel grows to the real list.
 // Achievements in sheet-extras' shape (assets/sheet-extras.js)
-const normAch = a => ({ key: a.apiName, name: a.displayName, unlocked: !!a.unlocked, at: toMs(a.unlockedAt), pct: a.globalPct ?? null });
+const normAch = appId => a => ({ key: a.apiName, name: a.displayName, unlocked: !!a.unlocked, at: toMs(a.unlockedAt), pct: a.globalPct ?? null,
+    icon: achIconUrl(appId, (!a.unlocked && a.iconGrayUrl) || a.iconUrl), desc: a.description });
 
 const AchievementModal = ({ game, achievementData, onClose, beatenInfo, loading = false, onBack = null, backLabel = '' }) => {
     const [lockFilter, setLockFilter] = useState('all');
@@ -158,7 +160,7 @@ const AchievementModal = ({ game, achievementData, onClose, beatenInfo, loading 
     const isPerfect = pct !== null && pct >= 100;
     const lastAgo = shortAgo(game.lastPlayedTs ? Date.parse(game.lastPlayedTs) : 0);
     // Sessions, How it went, rarity, what's left, the marks (assets/sheet-extras.js)
-    const x = useSheetExtras({ p: 'steam', id: game.appId, achs: achievementData?.achievements, norm: normAch, done: isPerfect,
+    const x = useSheetExtras({ p: 'steam', id: game.appId, achs: achievementData?.achievements, norm: normAch(game.appId), done: isPerfect,
         beaten: beatenInfo ? { at: toMs(beatenInfo.beatenAt) || null, name: beatenInfo.winConditionName ?? null } : null });
 
     const achCounts = useMemo(() => {
@@ -971,7 +973,8 @@ const PerfectRow = ({ x, onOpenGame }) => {
 
 // card.__sub: the sub-series picked (index into card.subs) or null for All; kept on the page's card, so a game
 // opened from a sub-series comes back to it
-const SeriesSheet = ({ card: series, onOpenGame, onClose, onScope }) => {
+// pvGame(x): the preview build's game, given only while the switch is on
+const SeriesSheet = ({ card: series, onOpenGame, onClose, onScope, pvGame }) => {
     const sub = series.subs && series.__sub != null ? series.__sub : null;
     const c = sub != null ? series.subs[sub] : series;
     const panelRef = useRef(null), rootRef = useRef(null), dragRef = useRef(null);
@@ -1011,8 +1014,9 @@ const SeriesSheet = ({ card: series, onOpenGame, onClose, onScope }) => {
                 <div key={sub ?? 'all'} className="sheet-scroll overflow-y-auto overscroll-contain flex-1 min-h-0 px-4 pt-3 flex flex-col gap-2 anim-fade">
                     {series.subs && sub == null && <SubStrip subs={series.subs} onPick={onScope} />}
                     {L && <div className={`ssheet-sec ${series.subs && sub == null ? 'next' : ''}`} style={{ '--c': '#e5b143' }}>Latest unlock</div>}
-                    {L && (
-                        <div className="grow compact" style={{ borderLeftColor: '#e5b143' }} title="Latest unlock in this series">
+                    {L && (pvGame
+                        ? <SheetUnlock icon={L.icon ? achIconUrl(L.appId, L.icon) : null} name={L.name} game={L.gameName} at={toMs(L.at)} />
+                        : <div className="grow compact" style={{ borderLeftColor: '#e5b143' }} title="Latest unlock in this series">
                             {L.icon ? <img src={achIconUrl(L.appId, L.icon)} alt="" className="grow-icon" onError={e => { e.target.style.visibility = 'hidden'; }} /> : <img src={headerUrl(L.appId)} alt="" className="grow-banner" onError={bannerError(L.appId)} />}
                             <div className="grow-main">
                                 <span className="grow-title" style={{ color: '#e5b143' }}><Trophy size={11} className="inline -mt-0.5 mr-1" />{L.name}</span>
@@ -1024,7 +1028,10 @@ const SeriesSheet = ({ card: series, onOpenGame, onClose, onScope }) => {
                     {groups.map(gr => (
                         <React.Fragment key={gr.key}>
                             <div className="ssheet-group">{gr.label}<span className="n">{gr.games.length}</span></div>
-                            {gr.games.map(x => x.isPerfect
+                            {gr.games.map(x => pvGame
+                                ? <SheetGame key={x.id} g={pvGame(x)} facts={[x.data.playtimeForever ? fmtMin(x.data.playtimeForever) : null]} won={x.isPerfect && x.perfectInfo?.completedAt ? { at: x.perfectInfo.completedAt, ach: x.perfectInfo.lastAchName, pct: x.perfectInfo.lastAchGlobalPct } : null}
+                                    on={{ onClick: () => onOpenGame({ game: x.game, achievementData: x.data, beatenInfo: x.beaten }) }} />
+                                : x.isPerfect
                                 ? <PerfectRow key={x.id} x={x} onOpenGame={onOpenGame} />
                                 : <GameListRow key={x.id} game={x.game} achievementData={x.data} onViewDetails={onOpenGame} beatenInfo={x.beaten} />)}
                         </React.Fragment>
@@ -1756,7 +1763,7 @@ const App = () => {
 
             {/* Series sheet: a game opened from it gets a way back */}
             {selectedSeries && (
-                <SeriesSheet card={selectedSeries} onClose={() => setSelectedSeries(null)} onScope={i => setSelectedSeries(s => s && { ...s, __sub: i })}
+                <SeriesSheet card={selectedSeries} pvGame={con && con.seriesGame} onClose={() => setSelectedSeries(null)} onScope={i => setSelectedSeries(s => s && { ...s, __sub: i })}
                     onOpenGame={arg => { setSeriesBack(selectedSeries); setSelectedSeries(null); handleViewDetails(arg); }} />
             )}
 

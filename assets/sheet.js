@@ -244,7 +244,7 @@ export const statusPills = ({ done = 0, doneLabel = 'completed', beaten = 0, sta
 // The preview build's header (sheet-preview.js), downloaded only while the Preview switch (gh:profPreview) is on. Returns it, null for
 // the current header, or undefined while it loads (the outer element is there already: a drag listens on it)
 let pvHead = null;
-const previewOn = () => { try { return localStorage.getItem('gh:profPreview') === '1'; } catch { return false; } };
+export const previewOn = () => { try { return localStorage.getItem('gh:profPreview') === '1'; } catch { return false; } };
 const loadHead = () => import('./sheet-preview.js').then(m => { pvHead = m.SheetStage; });
 if (previewOn()) loadHead().catch(() => {});
 const usePreviewHead = pv => {

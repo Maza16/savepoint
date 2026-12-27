@@ -16,6 +16,7 @@ import { Roll } from '../../assets/roll.js';
 import { YearVsYear } from '../../assets/year-vs-year.js';
 import { useBatch, batchCls, BatchMeter } from '../../assets/batch.js';
 import { ConsolePreview, PreviewSkeleton, useProfPreview, pvTab, pvTabs, pvPeeks } from '../../assets/console-preview.js';
+import { SheetGame, SheetUnlock } from '../../assets/preview-kit.js';
 // Set by App: opens a game's sheet by id (used by components outside App, e.g. the Activity tab)
 let openGameOut = () => {};
 
@@ -157,7 +158,8 @@ const ModalListSkeleton = () => (
 // Opens straight away; while `loading` (the game's file is being fetched) the header uses the
 // card's summary and the list is a skeleton, then the panel grows to the real list.
 // Achievements in sheet-extras' shape (assets/sheet-extras.js); 360 placeholders have no date or rarity
-const normAch = a => ({ key: a.apiName, name: a.displayName, unlocked: !!a.unlocked, at: toMs(a.unlockedAt), pct: a.globalPct ?? null });
+const normAch = a => ({ key: a.apiName, name: a.displayName, unlocked: !!a.unlocked, at: toMs(a.unlockedAt), pct: a.globalPct ?? null,
+    icon: a.iconUrl ? xboxImg(a.iconUrl, 128) : null, desc: a.description, pts: a.gamerscore > 0 ? `${a.gamerscore} G` : null });
 
 const AchievementModal = ({ game, achievementData, onClose, beatenInfo, loading = false, onBack = null, backLabel = '' }) => {
     const [lockFilter, setLockFilter] = useState('all');
@@ -955,7 +957,8 @@ const CompletedRow = ({ x, onOpenGame }) => {
 
 // card.__sub: the sub-series picked (index into card.subs) or null for All; kept on the page's card, so a game
 // opened from a sub-series comes back to it
-const SeriesSheet = ({ card: series, onOpenGame, onClose, onScope }) => {
+// pvGame(x): the preview build's game, given only while the switch is on
+const SeriesSheet = ({ card: series, onOpenGame, onClose, onScope, pvGame }) => {
     const sub = series.subs && series.__sub != null ? series.__sub : null;
     const c = sub != null ? series.subs[sub] : series;
     const panelRef = useRef(null), rootRef = useRef(null), dragRef = useRef(null);
@@ -995,8 +998,9 @@ const SeriesSheet = ({ card: series, onOpenGame, onClose, onScope }) => {
                 <div key={sub ?? 'all'} className="sheet-scroll overflow-y-auto overscroll-contain flex-1 min-h-0 px-4 pt-3 flex flex-col gap-2 anim-fade">
                     {series.subs && sub == null && <SubStrip subs={series.subs} onPick={onScope} />}
                     {L && <div className={`ssheet-sec ${series.subs && sub == null ? 'next' : ''}`} style={{ '--c': '#e5b143' }}>Latest unlock</div>}
-                    {L && (
-                        <div className="grow compact" style={{ borderLeftColor: '#e5b143' }} title="Latest unlock in this series">
+                    {L && (pvGame
+                        ? <SheetUnlock icon={L.icon ? xboxImg(L.icon, 128) : null} name={L.name} game={L.gameName} at={toMs(L.at)} />
+                        : <div className="grow compact" style={{ borderLeftColor: '#e5b143' }} title="Latest unlock in this series">
                             {L.icon ? <img src={xboxImg(L.icon, 128)} alt="" className="grow-icon" onError={e => { e.target.style.visibility = 'hidden'; }} /> : <span className="grow-icon" />}
                             <div className="grow-main">
                                 <span className="grow-title" style={{ color: '#e5b143' }}><Trophy size={11} className="inline -mt-0.5 mr-1" />{L.name}</span>
@@ -1008,7 +1012,10 @@ const SeriesSheet = ({ card: series, onOpenGame, onClose, onScope }) => {
                     {groups.map(gr => (
                         <React.Fragment key={gr.key}>
                             <div className="ssheet-group">{gr.label}<span className="n">{gr.games.length}</span></div>
-                            {gr.games.map(x => x.isPerfect
+                            {gr.games.map(x => pvGame
+                                ? <SheetGame key={x.id} g={pvGame(x)} facts={[x.hasAch && x.data.totalGamerscore ? `${(x.data.gamerscore ?? 0).toLocaleString()} / ${x.data.totalGamerscore.toLocaleString()} G` : null]} won={x.isPerfect && x.perfectInfo?.completedAt ? { at: x.perfectInfo.completedAt, ach: x.perfectInfo.lastAchName, pct: x.perfectInfo.lastAchGlobalPct } : null}
+                                    on={{ onClick: () => onOpenGame({ game: x.game, achievementData: x.data, beatenInfo: x.beaten }) }} />
+                                : x.isPerfect
                                 ? <CompletedRow key={x.id} x={x} onOpenGame={onOpenGame} />
                                 : <GameListRow key={x.id} game={x.game} achievementData={x.data} onViewDetails={onOpenGame} beatenInfo={x.beaten} />)}
                         </React.Fragment>
@@ -1561,7 +1568,7 @@ const App = () => {
 
             {/* Series sheet: a game opened from it gets a way back */}
             {selectedSeries && (
-                <SeriesSheet card={selectedSeries} onClose={() => setSelectedSeries(null)} onScope={i => setSelectedSeries(s => s && { ...s, __sub: i })}
+                <SeriesSheet card={selectedSeries} pvGame={con && con.seriesGame} onClose={() => setSelectedSeries(null)} onScope={i => setSelectedSeries(s => s && { ...s, __sub: i })}
                     onOpenGame={arg => { setSeriesBack(selectedSeries); setSelectedSeries(null); handleViewDetails(arg); }} />
             )}
 

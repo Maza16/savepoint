@@ -39,7 +39,7 @@ export const SubRow = ({ s, onClick }) => h('button', { className: 'subrow', onC
     h('span', { className: 'subrow-s' },
       h('span', null, `${s.total} game${s.total === 1 ? '' : 's'}`),
       ...statusPills({ done: s.done, doneLabel: s.doneLabel, beaten: s.beaten, started: s.started }))),
-  h('span', { className: 'subrow-e' },
+  h('span', { className: `subrow-e${s.pct >= 100 ? ' full' : ''}` },
     h('b', { style: { color: s.pct > 0 ? '#e5b143' : '#546270' } }, pctLabel(s.pct)),
     h('span', { className: 'gbar' }, h('i', { style: { width: `${s.pct}%`, background: '#e5b143' } }))));
 
