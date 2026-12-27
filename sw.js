@@ -67,6 +67,11 @@ self.addEventListener('activate', event => {
   );
 });
 
+// The preview's refresh (assets/pull-refresh.js) is about to reload the page: for the next half minute data skips the browser's own
+// 10-minute cache too, or the reloaded page could still show the numbers from before
+let freshUntil = 0;
+self.addEventListener('message', event => { if (event.data === 'sp:fresh') freshUntil = Date.now() + 30000; });
+
 // Fetch — network-first for JSON data and Memory Card pages, stale-while-revalidate for everything else
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
@@ -86,7 +91,7 @@ self.addEventListener('fetch', event => {
     // Network-first: always try fresh data, fall back to cache if offline. Memory Card revalidates past
     // GitHub Pages' 10-minute HTTP cache too, or a deploy would still show up late
     event.respondWith(
-      fetch(event.request, mc ? { cache: 'no-cache' } : undefined)
+      fetch(event.request, mc || Date.now() < freshUntil ? { cache: 'no-cache' } : undefined)
         .then(res => {
           const clone = res.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));

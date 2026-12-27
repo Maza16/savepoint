@@ -2,7 +2,7 @@
 
 ## v26.12.27
 
-One Preview button for the whole app, new navigation bars, clearer game and series sheets and smoother loading in the preview
+One Preview button for the whole app, new navigation bars, a pull to refresh of our own, clearer sheets and smoother loading in the preview
 
 ### RetroAchievements
 
@@ -29,6 +29,8 @@ One Preview button for the whole app, new navigation bars, clearer game and seri
 - fix: **The hub** no longer jumps while it loads, in the preview
   The old bar at the top showed for a moment and pushed the page down. Sections still loading also keep the room they'll need.
 
+- improved: **Refresh** at the bottom says what came in, in the preview
+
 ### Completions
 
 - fix: **Filters** no longer run into the game's date on a small desktop window, in the preview
@@ -45,9 +47,15 @@ One Preview button for the whole app, new navigation bars, clearer game and seri
 - new: **Top bar** on desktop and tablets with every page in it, in the preview
   Home, Activity, Completions, Analytics, Series and your consoles are one click away from anywhere. Before, every page only led back to the hub. It lies over the game's art and turns solid once you scroll.
 - new: **Console menu** on the phone shows what you played last on each, in the preview
-  Tap Profile: a row per console with its last game, how long ago, and the game's art. The one you're on is marked in blue.
+  Tap Consoles: a row per console with its last game, how long ago, and the game's art. The one you're on is marked in blue.
 - improved: **Bottom bar** has bigger, brighter labels and the pages' real names, in the preview
-  Done and Stats are now Completions and Analytics, like the pages they open.
+  Done and Stats are now Completions and Analytics, like the pages they open, and Profile is Consoles.
+- improved: **Bottom bar** has icons of its own, in the preview
+  The save crystal is Home and a gamepad is Consoles. The page you're on has a solid icon on a soft blue ground.
+- new: **Pull down to refresh** with the save crystal, in the preview
+  The game's art stretches as you pull and the crystal's three pieces come together. It then tells you what came in, like "+2 unlocks", or when the last change was.
+- new: **Coming back** to the app checks for new saves by itself, in the preview
+  After five minutes away. A small note shows up only when there is something new, on the phone and on desktop.
 - improved: **Filters, search and dropdowns** are taller and the same shade everywhere, in the preview
   Easier to hit with a thumb, with counts you can read. Anything that folds open is taller too, and its arrow points down and turns over.
 - fix: **Series sheets** no longer open with an empty header, in the preview

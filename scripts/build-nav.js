@@ -45,7 +45,27 @@ function xbox() {
     return g ? { id: g.id, title: g.name, at: g.at, art: [g.heroUrl, g.iconUrl].filter(Boolean).map(u => u + (u.includes('?') ? '&' : '?') + 'w=800') } : null;
 }
 
-const out = { series: (read('data/hub/series-games.json', {}).series ?? []).length, last: { ra: ra(), steam: steam(), xbox: xbox() } };
+// What the refresh (assets/pull-refresh.js) compares: when the data last changed, how many unlocks and minutes played there are,
+// and the game of the newest of each, so it can say what came in ("+2 unlocks · Tetris")
+function now() {
+    const clean = t => (t ?? '').replace(/~[^~]+~\s*/g, '').replace(/\s*\[Subset - .+?\]\s*$/, '').trim();
+    const nameOf = (p, id) => { const d = read(`data/${p}/games/index.json`, {}), g = (d.games ?? d.achievementProgress ?? {})[id] ?? {}; return clean(g.title ?? g.name ?? g.gameName); };
+    let at = 0, un = 0, min = 0, u = null, s = null;
+    for (const p of ['ra', 'steam', 'xbox']) {
+        at = Math.max(at, Date.parse(read(`data/${p}/profile.json`, {}).metadata?.extractionTimestamp) || 0);
+        for (const y of Object.keys(read(`data/${p}/history/index.json`, {}).years ?? {})) for (const x of read(`data/${p}/history/${y}.json`, {}).unlocks ?? []) {
+            if (hidden.has(`${p}:${x.g}`)) continue;
+            un++; if (!u || x.t > u.t) u = { t: x.t, p, id: x.g };
+        }
+        if (p !== 'xbox') for (let y = 2026; y <= new Date().getFullYear() + 1; y++) { const f = read(`data/${p}/playtime/${y}.json`, {}); for (const x of f.sessions ?? []) {
+            if (hidden.has(`${p}:${x.gameId}`)) continue;
+            min += x.minutes; if (!s || x.end > s.t) s = { t: x.end, title: clean(f.games?.[x.gameId]?.name) };
+        } }
+    }
+    return { at, un, min: Math.round(min), ug: u ? nameOf(u.p, u.id) : '', pg: s?.title ?? '' };
+}
+
+const out = { now: now(), series: (read('data/hub/series-games.json', {}).series ?? []).length, last: { ra: ra(), steam: steam(), xbox: xbox() } };
 fs.mkdirSync(path.join(ROOT, 'data/hub'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'data/hub/nav.json'), JSON.stringify(out) + '\n');
 console.log(`nav: ${out.series} series, last played ${Object.entries(out.last).filter(([, g]) => g).map(([p, g]) => `${p} ${g.id}`).join(', ') || 'nothing'} → data/hub/nav.json`);

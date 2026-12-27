@@ -17,6 +17,10 @@
   const upd = document.createElement('script');
   upd.src = BASE + '/assets/update-notice.js';
   document.head.appendChild(upd);
+  // The preview build's refresh (pull down on a phone, the Refresh button and the logo on desktop); inert without the switch
+  const pull = document.createElement('script');
+  pull.src = BASE + '/assets/pull-refresh.js';
+  document.head.appendChild(pull);
 
   // The owner's name in the breadcrumbs ([data-site-user]): drawn by CSS from --site-user, so it
   // shows whenever React renders the bar; remembered so the next page has it before the config loads
@@ -78,6 +82,21 @@
 
   const profileActiveColor = currentPlatform ? currentPlatform.color : '#66c0f4';
 
+  // The preview's icons: [outline, solid]. The tab you're on shows the solid one. Home is the app icon's save crystal
+  const line = (d, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const SHARDS = [['c1', '50,12 62.4,30 37.6,30'], ['c2', '34.2,35 65.8,35 72,44 65.3,55 34.7,55 28,44'], ['c3', '37.8,60 62.2,60 50,80']];
+  const crystal = (paint) => `<svg viewBox="20 9 60 74" aria-hidden="true">${SHARDS.map(([c, p], i) => `<polygon class="${c}" points="${p}" ${paint(i)}/>`).join('')}</svg>`;
+  const cup = (fill) => line(`<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path fill="${fill}" d="M18 2H6v7a6 6 0 0 0 12 0V2z"/>`);
+  const PAD = 'M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z';
+  const PV_ICONS = {
+    home: [crystal(() => 'fill="none" stroke="currentColor" stroke-width="5.5" stroke-linejoin="round"'), crystal(i => `fill="${['#e5b143', '#66c0f4', '#52b043'][i]}"`)],
+    // On a console's page the tab shows that console's mark instead (platformMark)
+    profile: [line(`<path d="${PAD}"/><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/>`)],
+    activity: [line('<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>'), line('<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>', 3.2)],
+    completions: [cup('none'), cup('currentColor')],
+    analytics: [line('<path d="M5 21v-7M12 21V4M19 21V10M3 21h18"/>'), line('<path d="M5 17v-3M12 17V5M19 17v-7" stroke-width="4.6"/><path d="M3 21.5h18"/>')],
+  };
+
   // ── Nav tab definitions ───────────────────────────────────────────────────
   const tabs = [
     {
@@ -94,6 +113,7 @@
     {
       id: 'profile',
       label: 'Profile',
+      pvLabel: 'Consoles',
       href: null, // opens popup instead
       active: isProfilePage,
       color: profileActiveColor,
@@ -376,14 +396,18 @@
     @media (prefers-reduced-motion: reduce) { .mnav-popup-sk i { animation: none; } }
 
     /* ── The preview build's look (Preview switch, html.pv) ── */
+    .mnav-std, .mnav-pi { display: contents; } .mnav-pi, .pv .mnav-std { display: none; } .pv .mnav-pi { display: contents; }
     .mnav-pv, .mnav-popup-last, .mnav-popup-art, .mnav-popup-ic, .tnav { display: none; }
     .pv .mnav { background: #12171f; border-top-color: #26323f; }
     .pv .mnav-item { gap: 5px; padding: 8px 0; color: #8f98a0; }
     .pv .mnav-label { font-size: 11px; text-transform: none; letter-spacing: 0; }
     .pv .mnav-label:has(.mnav-pv) > span:first-child { display: none; } .pv .mnav-pv { display: inline; }
     .pv .mnav-item.mnav-active, .pv .mnav-item.mnav-open { color: #fff; }
-    .pv .mnav-item.mnav-active .mnav-icon svg, .pv .mnav-item.mnav-open .mnav-icon svg { stroke: #fff; }
+    .pv .mnav-icon, .pv .mnav-icon svg { width: 22px; height: 22px; } .pv .mnav-item .mnav-icon svg { stroke: none; } .pv .mnav-item .mnav-pi svg[stroke] { stroke: currentColor; }
+    .pv .mnav-active .mnav-icon, .pv .mnav-open .mnav-icon { color: #66c0f4; } .pv .mnav .mnav-icon, .pv .mnav-label, .pv .mnav-lbl { position: relative; }
     .pv .mnav-ind { top: -1px; left: 0; right: 0; height: 3px; border-radius: 0; background: #66c0f4; }
+    /* The marker is the line and the soft ground under the whole tab, one piece, so both glide to the next tab together */
+    .pv .mnav .mnav-ind { bottom: 0; height: auto; border-top: 3px solid #66c0f4; background: linear-gradient(180deg, rgba(102,192,244,.2), rgba(102,192,244,.03)); }
 
     /* The consoles: a row each, sliding up from behind the bar; the one you're on tinted, the art of the others dimmed */
     .pv .mnav-popup {
@@ -423,7 +447,7 @@
       .tnav.solid::before { opacity: 1; }
       .tnav a { position: relative; display: flex; align-items: center; height: 54px; color: #c6d4df; text-decoration: none; text-shadow: 0 1px 3px #000; transition: color 150ms, opacity 150ms; }
       .tnav a:focus-visible { outline: 2px solid #66c0f4; outline-offset: -4px; }
-      .tnav a.sp-brand { gap: 9px; margin-right: 34px; font-size: 17px; color: #fff; } .tnav .sp-brand img { width: 20px; height: 20px; }
+      .tnav a.sp-brand { gap: 9px; margin-right: 34px; font-size: 17px; color: #fff; } .tnav .sp-brand svg { width: 22px; height: 26px; overflow: visible; }
       .tnav-l { margin-right: 28px; } .tnav a.on { color: #fff; } .tnav .mnav-ind { top: auto; bottom: 0; } .tnav-l[hidden] { display: none !important; }
       .tnav-c { display: flex; gap: 6px; margin: 0 -9px 0 auto; } .tnav-c a { justify-content: center; width: 40px; } .tnav-c img { width: 22px; height: 22px; object-fit: contain; }
       .tnav-c.some a:not(.on) { opacity: .5; }
@@ -450,9 +474,9 @@
           ${t.active ? 'aria-current="page"' : ''}
           aria-label="${drawnIn && t.pvLabel || t.label}"
         >
-          ${t.active ? '<i class="mnav-ind" aria-hidden="true"></i>' : ''}<span class="mnav-icon">${t.icon}</span>
+          ${t.active ? '<i class="mnav-ind" aria-hidden="true"></i>' : ''}<span class="mnav-icon"><span class="mnav-std">${t.icon}</span><span class="mnav-pi">${t.id === 'profile' && currentPlatform ? t.icon : PV_ICONS[t.id][t.active ? 1 : 0] ?? PV_ICONS[t.id][0]}</span></span>
           ${t.href === null
-            ? `<span class="mnav-lbl"><span class="mnav-label">${t.label}</span><svg class="mnav-caret" viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 5.5 4 3l2.5 2.5"/></svg></span>`
+            ? `<span class="mnav-lbl"><span class="mnav-label"><span>${t.label}</span><span class="mnav-pv">${t.pvLabel}</span></span><svg class="mnav-caret" viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 5.5 4 3l2.5 2.5"/></svg></span>`
             : `<span class="mnav-label">${t.pvLabel ? `<span>${t.label}</span><span class="mnav-pv">${t.pvLabel}</span>` : t.label}</span>`}
         </${tag}>`;
     })
@@ -468,7 +492,7 @@
   const tnav = document.createElement('nav');
   tnav.className = 'tnav';
   tnav.setAttribute('aria-label', 'Main navigation');
-  tnav.innerHTML = `<a class="sp-brand" href="${BASE}/"><img src="${BASE}/assets/favicon.svg" alt="">Savepoint</a>`
+  tnav.innerHTML = `<a class="sp-brand" href="${BASE}/">${PV_ICONS.home[1]}Savepoint</a>`
     + link('tnav-l', BASE + '/', isHome, 'Home')
     + tabs.slice(2).map(t => link('tnav-l', t.href, t.active, t.pvLabel ?? t.label)).join('')
     + link('tnav-l', BASE + '/series/', isSeries, 'Series', ' data-id="series"')
@@ -494,6 +518,7 @@
   let navFile = null;
   const loadNav = () => navFile ??= fetch(BASE + '/data/hub/nav.json').then(r => r.ok ? r.json() : Promise.reject())
     .then(d => { keep('sp:series', d.series); drawSeries(d.series); return d; }).catch(() => null);
+  window.spNav = loadNav;   // assets/pull-refresh.js: what the page was drawn with
   const pvOn = () => document.documentElement.classList.contains('pv');
   if (preview() && window.matchMedia('(min-width: 768px)').matches) loadNav();
   document.getElementById('preview-btn')?.addEventListener('click', loadNav);   // the hub's switch turns it on without a reload
