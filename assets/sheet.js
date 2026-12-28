@@ -68,15 +68,18 @@ export function useSheet({ panelRef, dragRef, rootRef, onClose }) {
   }, []);
 
   // Drag the header down to close (phone only). Links and buttons in the header keep
-  // working: a drag never starts on them.
+  // working: a drag never starts on them. In the preview build the header shrinks as the sheet scrolls: on its way a
+  // finger on it scrolls; shrunk to its slim bar (data-mini) it drags again, and a tap on it goes back up
   useEffect(() => {
     const area = dragRef.current, el = panelRef.current;
     if (!area || !el) return;
-    let startY = null, lastY = 0, lastT = 0, speed = 0, dy = 0, pointer = null;
+    let startY = null, lastY = 0, lastT = 0, speed = 0, dy = 0, pointer = null, onMini = false;
     const down = e => {
       if (!isPhone() || closing.current || e.target.closest('a, button')) return;
+      onMini = 'mini' in el.dataset && !!e.target.closest('.sv-top');
+      if (!onMini && (!area.contains(e.target) || area.parentElement.scrollTop > 0)) return;
       startY = lastY = e.clientY; lastT = e.timeStamp; speed = dy = 0; pointer = e.pointerId;
-      try { area.setPointerCapture(pointer); } catch { /* pointer already gone */ }
+      try { el.setPointerCapture(pointer); } catch { /* pointer already gone */ }
       el.style.animation = 'none';
       el.style.transition = 'none';
       el.classList.add('settled');
@@ -91,22 +94,24 @@ export function useSheet({ panelRef, dragRef, rootRef, onClose }) {
     };
     const up = e => {
       if (startY === null || e.pointerId !== pointer) return;
+      const tap = Math.abs(lastY - startY) < 6 && e.type === 'pointerup' && onMini;
       startY = null;
+      if (tap) area.parentElement.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
       if (dy > CLOSE_DRAG || (dy > 20 && speed > CLOSE_FLING)) { closeWith(Math.max(speed, 0.01)); return; }
       // Back up on a spring that starts at the finger's upward speed
       const sp = spring({ k: 700, v0: -speed, distance: dy, clamp: true, maxMs: 400 });
       el.style.transition = `transform ${sp.ms}ms ${sp.easing}`;
       el.style.transform = '';
     };
-    area.addEventListener('pointerdown', down);
-    area.addEventListener('pointermove', move);
-    area.addEventListener('pointerup', up);
-    area.addEventListener('pointercancel', up);
+    el.addEventListener('pointerdown', down);
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
     return () => {
-      area.removeEventListener('pointerdown', down);
-      area.removeEventListener('pointermove', move);
-      area.removeEventListener('pointerup', up);
-      area.removeEventListener('pointercancel', up);
+      el.removeEventListener('pointerdown', down);
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerup', up);
+      el.removeEventListener('pointercancel', up);
     };
   }, []);
 

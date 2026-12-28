@@ -343,6 +343,7 @@ const RAchievementModal = ({ game, award = null, onClose, onBack = null, backLab
         {onBack && <button onClick={onBack} className="sheet-back" aria-label={`Back to ${backLabel}`}><ChevronDown size={14} className="rotate-90" />{backLabel}</button>}
 
         {/* Header (shared SheetHead): blurred screenshot or wide art behind it; drag it down to close on phone */}
+        <div className="sheet-body">
         <SheetHead dragRef={dragRef} back={!!onBack} pv={{ p: 'ra', id: game.id, name: game.title, icon: game.icon }}
           art={art.src && (
             <div className="art-bg art-sheet">
@@ -469,6 +470,7 @@ const RAchievementModal = ({ game, award = null, onClose, onBack = null, backLab
             }} />
         </div>
         </>}
+        </div>
       </div>
 
       {/* Fixed-position tooltip — escapes scroll container, always above hovered element */}
@@ -1126,6 +1128,7 @@ const SeriesSheet = ({ card: series, awards, onOpenGame, onClose, onScope, pvGam
       <div ref={panelRef} className="sheet-panel" onClick={e => e.stopPropagation()}>
         <button onClick={close} className="sheet-close" aria-label="Close"><X size={15} /></button>
         {c.started + c.beatenCount + c.mastered > 0 && <ShareButton spec={seriesShare(series, c, sub, 'ra', x => ({ id: x.id, title: x.title, console: x.console, icon: x.rawIcon, unlocked: x.awarded, total: x.numAchs, minutes: x.minutes, beaten: !!x.beaten, lastMs: x.lastMs }))} />}
+        <div className="sheet-body">
         <SheetHead dragRef={dragRef} pv={{ games: [...c.games].sort((a, b) => !!b.awarded - !!a.awarded || (b.lastMs ?? 0) - (a.lastMs ?? 0)).map(x => ({ p: 'ra', id: x.id, name: x.title, icon: x.rawIcon })) }}
           art={art.src && <div className="art-bg art-sheet"><img src={art.src} alt="" ref={art.ref} onLoad={art.onLoad} onError={art.onError} className={`${artIsWide ? '' : `px ${c.coverArtIsIcon ? 'art-icon' : ''}`} ${art.loaded ? 'loaded' : ''}`} /></div>}
           cover={c.coverIcon && <img src={c.coverIcon} alt="" className="relative shrink-0 w-16 h-16 rounded-[3px] border-2 border-white/20 bg-[#101214] shadow-[0_6px_18px_rgba(0,0,0,0.55)] object-cover px" />}
@@ -1179,6 +1182,7 @@ const SeriesSheet = ({ card: series, awards, onOpenGame, onClose, onScope, pvGam
                 ))}
             </React.Fragment>
           ))}
+        </div>
         </div>
       </div>
     </div>

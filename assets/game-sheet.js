@@ -183,7 +183,7 @@ export function GameSheet({ g: hint, backLabel, onBack, onClose, profileLink = t
             h('button', { onClick: close, className: 'sheet-close', 'aria-label': 'Close' }, h(X, { size: 15 })),
             !g.want && !g.missing && info && h(ShareButton, { p: g.p, id: g.id }),
             onBack && h('button', { onClick: onBack, className: 'sheet-back', 'aria-label': `Back to ${backLabel}` }, h(ChevronLeft, { size: 14 }), backLabel),
-            h(SheetHead, {
+            h('div', { className: 'sheet-body' }, h(SheetHead, {
                 dragRef, back: !!onBack, pv: { p: hint.p, id: hint.id, name: g.title, icon: g.icon },
                 art: art.src && h('div', { className: 'art-bg art-sheet' }, h('img', { src: art.src, alt: '', ref: art.ref, onLoad: art.onLoad, onError: art.onError,
                     className: `${g.p === 'ra' && !g.wide ? 'px' : ''} ${art.src === g.icon && art.src !== g.artFallback ? 'art-icon' : ''} ${art.loaded ? 'loaded' : ''}` })),
@@ -237,7 +237,7 @@ export function GameSheet({ g: hint, backLabel, onBack, onClose, profileLink = t
                             left && h(TierPct, { pct: a.pct })) }),
                     filter !== 'unlocked' && info.hidden > 0 && h('div', { key: 'hid', className: 'text-center py-3 text-[#546270] text-[11px]' }, `${info.hidden} locked achievements aren't listed for Xbox 360 games`),
                     list.length === 0 && h(Note, { key: 'none' }, 'No achievements here.'),
-                ])));
+                ]))));
 }
 
 // Open a game's sheet on top of any page: openGame({ p: 'ra' | 'steam' | 'xbox', id, title?, icon?, … })

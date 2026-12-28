@@ -228,7 +228,7 @@
 
 /* The header of a game's or a series' sheet (assets/sheet-preview.js): key art, logo and numbers; the sheet on the page's ground.
    The art is there only once the panel has settled, as in ui.css */
-.sheet-panel:has(> .sv) { background: #171a21; box-shadow: 0 -12px 30px rgba(0, 0, 0, .5), 0 40px 0 0 #171a21; }
+.sheet-panel:has(> .sheet-body > .sv) { background: #171a21; box-shadow: 0 -12px 30px rgba(0, 0, 0, .5), 0 40px 0 0 #171a21; }
 .sv { --num: Oxanium, 'Segoe UI', Arial, sans-serif; --ah: clamp(190px, 29vh, 270px); min-height: var(--ah); border-bottom-color: #2a3a48; background: #171a21; } .sv i, .sv em { font-style: normal; }
 .sv-top { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: var(--ah); padding: 54px 16px 0; overflow: hidden; } .sv .sheet-grab { position: absolute; z-index: 2; left: 50%; top: 0; margin-left: -20px; }
 .sv-a, .sv-b { position: absolute; max-width: none; object-fit: cover; opacity: 0; } .sv-a[data-ok], .sv-b[data-ok] { opacity: 1; } .sheet-panel.settled .sv-a, .sheet-panel.settled .sv-b { transition: opacity 260ms ease-out; }
@@ -241,12 +241,44 @@
 .sv-m { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 0; margin-top: 9px; font-size: 12px; line-height: 16px; color: #c6d4df; text-shadow: 0 1px 3px #000; } .sv-m > :not(.shd-m) { margin-right: 6px; text-shadow: none; } .sv-m > :not(.shd-m) + .shd-m { margin-left: 2px; } .sv-m > .shd-m { margin-right: 12px; } .sv-m > .shd-m::before { content: none !important; } .sv-m a { color: #66c0f4; } .sv-p { display: inline-flex; align-items: center; gap: 5px; } .sv-p img { width: 13px; height: 13px; object-fit: contain; }
 .sv-n { padding: 13px 16px 13px; } .sv-f { display: flex; gap: 22px; } .sv-f > span { min-width: 0; } .sv-f b { display: block; font: 700 19px/22px var(--num); color: #fff; white-space: nowrap; } .sv-f b em { font-size: 13px; line-height: 1; color: #8f98a0; } .sv-f > span:first-child b em { font-size: 13px; color: inherit; } .sv-f small { display: block; font-size: 12px; line-height: 16px; color: #8f98a0; white-space: nowrap; }
 .sv-bar { display: block; height: 5px; margin-top: 11px; border-radius: 2px; background: #0c0f13; overflow: hidden; } .sv-bar i { display: block; height: 100%; } .sv .shd-steps { padding: 0; margin-top: 11px; border: 0; font-size: 12px; } .sv .shd-meter i { box-shadow: none !important; }
-.sheet-panel:has(> .sv) > .sx-ser { background: #171a21; border-bottom-color: #2a3a48; } .sv-x { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 10px; font-size: 12px; line-height: 16px; color: #8f98a0; white-space: nowrap; } .sv-x b { font-weight: 600; color: #c6d4df; }
-@media (min-width: 768px) { .sv-t { font-size: 27px; line-height: 31px; } .sv-f { gap: 30px; } .sv-f b { font-size: 21px; } .sv-logo { max-width: 270px !important; } }
+.sheet-panel:has(> .sheet-body > .sv) .sx-ser { background: #171a21; border-bottom-color: #2a3a48; } .sv-x { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 10px; font-size: 12px; line-height: 16px; color: #8f98a0; white-space: nowrap; } .sv-x b { font-weight: 600; color: #c6d4df; }
+@media (min-width: 768px) { .sheet-panel:has(> .sheet-body > .sv) { box-shadow: 0 25px 50px -12px rgba(0, 0, 0, .6); } .sv-t { font-size: 27px; line-height: 31px; } .sv-f { gap: 30px; } .sv-f b { font-size: 21px; } .sv-logo { max-width: 270px !important; } }
+
+/* The whole sheet scrolls, and its header shrinks with the finger to a slim bar (icon, name, progress), the filters pinned under it.
+   .sv-top is sticky with its last --mb px in view (--th: its height, sheet-preview.js); the art follows more slowly and dims, the name
+   shrinks away, the bar's own words come in. Tied to the scroll position, transform and opacity only, so the browser runs it without
+   the page. No layout changes while scrolling: a header that really changed its height would move the list under the finger */
+.sheet-body:has(> .sv) { --mb: 58px; display: block; position: relative; z-index: 0; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #2a475e transparent; scroll-timeline: --sheet block; }
+.sheet-panel:has(> .sheet-body > .sv) .sheet-scroll { overflow: visible; }
+.sheet-body > .sv:not(:empty) { display: contents; } .sheet-body .sv-top { position: sticky; top: calc(var(--mb) - var(--th, 270px)); z-index: 3; overflow: clip; } .sheet-body .sv-n { border-bottom: 1px solid #2a3a48; }
+.sheet-body .sv-top, .sheet-body .sv-n { touch-action: none; touch-action: pan-down; } .sheet-body[data-y] :is(.sv-top, .sv-n) { touch-action: pan-y; } .sheet-panel[data-mini] .sv-top { touch-action: none; }
+.sheet-body:has(> .sv) > div:has(> .frow), .sheet-body:has(> .sv) > .sub-chips { position: sticky; top: var(--mb); z-index: 2; background: #171a21; } .sheet-body:has(> .sv) > .sub-chips { padding-bottom: 10px; border-bottom: 1px solid #101214; }
+.sv-d { position: absolute; inset: 0; background: #171a21; opacity: 0; }
+.sv-mb { position: absolute; inset: auto 0 0; height: var(--mb); display: flex; align-items: center; gap: 11px; padding: 0 92px 0 16px; pointer-events: none; }
+.sv-mb > .i { width: 40px; height: 40px; flex-shrink: 0; border-radius: 2px; object-fit: cover; object-position: 50% 20%; background: #101214; } .sv-mb .m { flex: 1; min-width: 0; }
+.sv-mb .m > b { display: block; font-size: 15px; line-height: 20px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sv-mb .m > small { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 17px; color: #c6d4df; white-space: nowrap; overflow: hidden; } .sv-mb small > b { font: 700 14px/17px var(--num); } .sv-mb small em { font-style: normal; color: #e5b143; overflow: hidden; text-overflow: ellipsis; }
+.sv-mb > .l { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #0c0f13; } .sv-mb > .l i { display: block; height: 100%; }
+/* Browsers without scroll timelines, reduced motion, and until the panel has settled: a plain change at the end */
+.sv-mb > * { opacity: 0; } .sv-d, .sv-s, .sv-id, .sv-mb > * { transition: opacity 180ms ease-out; }
+.sheet-panel[data-mini] :is(.sv-mb > *, .sv-d) { opacity: 1; } .sheet-panel[data-mini] .sv-id { opacity: 0; } .sheet-panel[data-mini]:not(.settled) .sv-d { opacity: .84; }
+@supports (animation-timeline: --sheet) { @media (prefers-reduced-motion: no-preference) {
+  .sheet-panel.settled :is(.sv-a, .sv-b, .sv-s, .sv-d, .sv-id, .sv-mb > *) { animation: sv-art linear both; animation-timeline: --sheet; animation-range: 0px calc(var(--th, 270px) - var(--mb)); }
+  .sheet-panel.settled .sv-s { animation-name: sv-out; } .sheet-panel.settled .sv-d { animation-name: sv-dim; }
+  .sheet-panel.settled .sv-id { animation-name: sv-name; transform-origin: 0 100%; } .sheet-panel.settled .sv-mb > .m { animation-name: sv-words; } .sheet-panel.settled .sv-mb > .i { animation-name: sv-icon; } .sheet-panel.settled .sv-mb > .l { animation-name: sv-line; transform-origin: 0 100%; }
+} }
+@keyframes sv-art { to { transform: translateY(calc((var(--th, 270px) - var(--mb)) * .62)); } }
+@keyframes sv-out { 55% { opacity: 1; } to { opacity: 0; } } @keyframes sv-dim { 30% { opacity: 0; } to { opacity: .84; } }
+@keyframes sv-name { 30% { opacity: 1; } 60%, to { opacity: 0; transform: translate(40px, -6px) scale(.66); } }
+@keyframes sv-words { from, 58% { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes sv-icon { from, 58% { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: none; } }
+@keyframes sv-line { from, 70% { opacity: 0; transform: scaleX(.3); } to { opacity: 1; transform: none; } }
+/* a game opened from its series: the back pill closes to its arrow */
+.sheet-panel:has(> .sheet-body > .sv) > .sheet-back { max-width: 240px; overflow: hidden; white-space: nowrap; transition: max-width 240ms cubic-bezier(.2,.7,.3,1), background-color 150ms; } .sheet-panel:has(> .sheet-body > .sv) > .sheet-back svg { flex-shrink: 0; } .sheet-panel[data-mini] > .sheet-back { max-width: 30px !important; padding-left: 7px; gap: 14px; } .sheet-panel:has(> .sheet-back) .sv-mb { padding-left: 52px; }
 
 /* ── In the sheets everything you only read sits flat on the ground; what opens something keeps its box ── */
-.sheet-panel:has(> .sv) { --num: Oxanium, 'Segoe UI', Arial, sans-serif; }
-.sheet-panel:has(> .sv) .sheet-scroll { gap: 0; } .sheet-panel:has(> .sv) .sheet-scroll > * { margin-top: 0 !important; }
+.sheet-panel:has(> .sheet-body > .sv) { --num: Oxanium, 'Segoe UI', Arial, sans-serif; }
+.sheet-panel:has(> .sheet-body > .sv) .sheet-scroll { gap: 0; } .sheet-panel:has(> .sheet-body > .sv) .sheet-scroll > * { margin-top: 0 !important; }
 /* An achievement (PvRow in sheet-extras.js): badge, words, how rare over the day or the tier. .lt: a series' latest unlock */
 .pa { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 11px 0; text-align: left; } .pa + .pa, .pa-r > .pa:first-child { border-top: 1px solid #2a3a48; }
 .pa > img, .pa > .ph { width: 44px; height: 44px; flex-shrink: 0; border-radius: 2px; object-fit: cover; background: #101214; } .pa > .ph { display: grid; place-items: center; color: #546270; } .pa:not(.on) > img { filter: grayscale(1) brightness(.62); } .pa .px { image-rendering: pixelated; }
@@ -254,19 +286,19 @@
 .pa .m > p { margin-top: 1px; font-size: 12px; line-height: 16px; color: #8f98a0; overflow-wrap: anywhere; } .pa .m > small { display: flex; flex-wrap: wrap; gap: 0 9px; margin-top: 3px; font-size: 11.5px; line-height: 15px; color: #c6d4df; } .pa .m .d { color: #8f98a0; }
 .pa .r { flex-shrink: 0; min-width: 58px; text-align: right; } .pa .r b { display: block; font: 700 15px/18px var(--num); } .pa .r small { display: block; font-size: 11.5px; line-height: 16px; color: #8f98a0; white-space: nowrap; }
 .pa.lt { padding: 4px 0; align-items: center; }
-.pa-h, .sheet-panel:has(> .sv) :is(.sx-h .t, .ssheet-sec) { font-size: 13px; line-height: 16px; font-weight: 500; letter-spacing: .025em; text-transform: uppercase; color: #fff; }
+.pa-h, .sheet-panel:has(> .sheet-body > .sv) :is(.sx-h .t, .ssheet-sec) { font-size: 13px; line-height: 16px; font-weight: 500; letter-spacing: .025em; text-transform: uppercase; color: #fff; }
 .pa-h { display: flex; align-items: center; gap: 8px; margin: 20px 0 1px; } .pa-h::before { content: ''; width: 3px; height: 14px; border-radius: 1px; background: #66c0f4; } .pa-h i { margin-left: -2px; font-style: normal; font-weight: 600; letter-spacing: 0; color: #8f98a0; }
 .pa-h span { margin-left: auto; padding: 1px 8px; border: 1px solid #2f4556; border-radius: 99px; font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #8f98a0; } .pa-h ~ .cmp-more { margin-top: 6px; }
 /* How it went, Rarity, Sessions */
-.sheet-panel:has(> .sv) .sx-h { margin-bottom: 10px; } .sheet-panel:has(> .sv) .sx-h .ln { display: none; } .sheet-panel:has(> .sv) .sx-h .bar { height: 14px; } .sheet-panel:has(> .sv) .sx-sec { padding: 6px 0 14px; } .sheet-panel:has(> .sv) .sx-rkey { font-size: 11.5px; gap: 5px 12px; }
-.sheet-panel:has(> .sv) .sx-card, .sheet-panel:has(> .sv) .sx-band { background: none; border: 0; } .sheet-panel:has(> .sv) .sx-band > div { align-items: flex-start; padding: 0 8px 0 12px; border-color: #2a475e; } .sheet-panel:has(> .sv) .sx-band > div:first-child { padding-left: 0; } .sheet-panel:has(> .sv) .sx-band b { font: 700 19px/23px var(--num); } .sheet-panel:has(> .sv) .sx-band b small { font: 600 12px/1 var(--num); } .sheet-panel:has(> .sv) .sx-band span { font-size: 11.5px; line-height: 15px; }
-.sheet-panel:has(> .sv) .sx-span { padding: 13px 0 0; } .sheet-panel:has(> .sv) .sx-ends { font-size: 12px; } .sheet-panel:has(> .sv) .sx-tl .end, .sheet-panel:has(> .sv) .sx-line .dot, .sheet-panel:has(> .sv) .sx-line .win { box-shadow: 0 0 0 2px #171a21; }
-.sheet-panel:has(> .sv) .sx-foldh { height: 44px; padding: 0 13px; background: #1b2838; border-radius: 3px; font-size: 13px; } .sheet-panel:has(> .sv) .sx-foldb { border: 0; background: none; padding: 24px 0 0; } .sheet-panel:has(> .sv) .sx-weeks i { background: #4a87ad; } .sheet-panel:has(> .sv) .sx-weeks i.z { background: #0f151c; }
-.sheet-panel:has(> .sv) .sx-srow { background: none; border: 0; border-top: 1px solid #2a3a48; border-radius: 0; margin: 0; padding: 9px 0 8px; }
-.sheet-panel:has(> .sv) .sx-all { height: 44px; background: #131a22; color: #c6d4df; border: 1px solid #2a475e; border-radius: 3px; font-size: 12px; }
-.sheet-panel:has(> .sv) .ssheet-sec { margin: 20px 0 9px !important; padding: 0; border: 0; } .sheet-panel:has(> .sv) .sheet-scroll > .ssheet-sec:first-child { margin-top: 4px !important; } .sheet-panel:has(> .sv) .ssheet-group { margin: 12px 0 2px !important; color: #aab4bd; } .sheet-panel:has(> .sv) .substrip { min-height: 44px; margin-top: 2px !important; border: 1px solid #2a475e; }
+.sheet-panel:has(> .sheet-body > .sv) .sx-h { margin-bottom: 10px; } .sheet-panel:has(> .sheet-body > .sv) .sx-h .ln { display: none; } .sheet-panel:has(> .sheet-body > .sv) .sx-h .bar { height: 14px; } .sheet-panel:has(> .sheet-body > .sv) .sx-sec { padding: 6px 0 14px; } .sheet-panel:has(> .sheet-body > .sv) .sx-rkey { font-size: 11.5px; gap: 5px 12px; }
+.sheet-panel:has(> .sheet-body > .sv) .sx-card, .sheet-panel:has(> .sheet-body > .sv) .sx-band { background: none; border: 0; } .sheet-panel:has(> .sheet-body > .sv) .sx-band > div { align-items: flex-start; padding: 0 8px 0 12px; border-color: #2a475e; } .sheet-panel:has(> .sheet-body > .sv) .sx-band > div:first-child { padding-left: 0; } .sheet-panel:has(> .sheet-body > .sv) .sx-band b { font: 700 19px/23px var(--num); } .sheet-panel:has(> .sheet-body > .sv) .sx-band b small { font: 600 12px/1 var(--num); } .sheet-panel:has(> .sheet-body > .sv) .sx-band span { font-size: 11.5px; line-height: 15px; }
+.sheet-panel:has(> .sheet-body > .sv) .sx-span { padding: 13px 0 0; } .sheet-panel:has(> .sheet-body > .sv) .sx-ends { font-size: 12px; } .sheet-panel:has(> .sheet-body > .sv) .sx-tl .end, .sheet-panel:has(> .sheet-body > .sv) .sx-line .dot, .sheet-panel:has(> .sheet-body > .sv) .sx-line .win { box-shadow: 0 0 0 2px #171a21; }
+.sheet-panel:has(> .sheet-body > .sv) .sx-foldh { height: 44px; padding: 0 13px; background: #1b2838; border-radius: 3px; font-size: 13px; } .sheet-panel:has(> .sheet-body > .sv) .sx-foldb { border: 0; background: none; padding: 24px 0 0; } .sheet-panel:has(> .sheet-body > .sv) .sx-weeks i { background: #4a87ad; } .sheet-panel:has(> .sheet-body > .sv) .sx-weeks i.z { background: #0f151c; }
+.sheet-panel:has(> .sheet-body > .sv) .sx-srow { background: none; border: 0; border-top: 1px solid #2a3a48; border-radius: 0; margin: 0; padding: 9px 0 8px; }
+.sheet-panel:has(> .sheet-body > .sv) .sx-all { height: 44px; background: #131a22; color: #c6d4df; border: 1px solid #2a475e; border-radius: 3px; font-size: 12px; }
+.sheet-panel:has(> .sheet-body > .sv) .ssheet-sec { margin: 20px 0 9px !important; padding: 0; border: 0; } .sheet-panel:has(> .sheet-body > .sv) .sheet-scroll > .ssheet-sec:first-child { margin-top: 4px !important; } .sheet-panel:has(> .sheet-body > .sv) .ssheet-group { margin: 12px 0 2px !important; color: #aab4bd; } .sheet-panel:has(> .sheet-body > .sv) .substrip { min-height: 44px; margin-top: 2px !important; border: 1px solid #2a475e; }
 /* the list's skeleton while the game's file loads */
-.sheet-panel:has(> .sv) .sheet-scroll > div:has(> .shimmer) { background: none !important; border: 0 !important; border-top: 1px solid #2a3a48 !important; padding-left: 0; padding-right: 0; }
+.sheet-panel:has(> .sheet-body > .sv) .sheet-scroll > div:has(> .shimmer) { background: none !important; border: 0 !important; border-top: 1px solid #2a3a48 !important; padding-left: 0; padding-right: 0; }
 /* A game in a series sheet (SheetGame in preview-kit.js) */
 .pg { --pw: 100px; display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 0; text-align: left; } .pg + .pg { border-top: 1px solid #2a3a48; } .pg .al-pic { flex-shrink: 0; } .pg .m { flex: 1; min-width: 0; } .pg .m > b { display: block; font-size: 14px; line-height: 18px; font-weight: 600; color: #fff; overflow-wrap: anywhere; } .pg .m > em { display: block; font-style: normal; font-size: 12px; line-height: 15px; color: #e5b143; }
 .pg .m > small { display: flex; align-items: center; gap: 5px; font-size: 12px; line-height: 16px; color: #8f98a0; } .pg .m small img { width: 12px; height: 12px; object-fit: contain; } .pg .m > .w { flex-wrap: wrap; gap: 0 7px; } .pg .w .v { color: #c6d4df; } .pg .cp-bar { position: static; display: block; margin-top: 6px; }

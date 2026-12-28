@@ -187,6 +187,7 @@ const AchievementModal = ({ game, achievementData, onClose, beatenInfo, loading 
                 {onBack && <button onClick={onBack} className="sheet-back" aria-label={`Back to ${backLabel}`}><ChevronDown size={14} className="rotate-90" />{backLabel}</button>}
 
                 {/* Header (shared SheetHead): blurred hero art behind it; drag it down to close on phone */}
+                <div className="sheet-body">
                 <SheetHead dragRef={dragRef} back={!!onBack} pv={{ p: 'steam', id: game.appId, name: game.name }}
                     art={art.src && <div className="art-bg art-sheet"><img src={art.src} alt="" ref={art.ref} onLoad={art.onLoad} onError={art.onError} className={art.loaded ? 'loaded' : ''} /></div>}
                     cover={
@@ -285,6 +286,7 @@ const AchievementModal = ({ game, achievementData, onClose, beatenInfo, loading 
                     )} />
                 </div>
                 </>)}
+                </div>
             </div>
         </div>
     );
@@ -998,6 +1000,7 @@ const SeriesSheet = ({ card: series, onOpenGame, onClose, onScope, pvGame }) => 
             <div ref={panelRef} className="sheet-panel" onClick={e => e.stopPropagation()}>
                 <button onClick={close} className="sheet-close" aria-label="Close"><X size={15} /></button>
                 {share && <ShareButton spec={share} />}
+                <div className="sheet-body">
                 <SheetHead dragRef={dragRef} pv={{ games: [...c.games].sort((a, b) => !!b.awarded - !!a.awarded || (b.lastMs ?? 0) - (a.lastMs ?? 0)).map(x => ({ p: 'steam', id: x.id, name: x.title })) }}
                     art={art.src && <div className="art-bg art-sheet"><img src={art.src} alt="" ref={art.ref} onLoad={art.onLoad} onError={art.onError} className={art.loaded ? 'loaded' : ''} /></div>}
                     cover={<img src={headerUrl(c.coverId)} alt="" className="relative shrink-0 w-32 h-16 rounded-[2px] border border-[#101214] bg-[#2a475e] shadow-[0_6px_18px_rgba(0,0,0,0.55)] object-cover" onError={bannerError(c.coverId)} />}
@@ -1037,6 +1040,7 @@ const SeriesSheet = ({ card: series, onOpenGame, onClose, onScope, pvGame }) => 
                                 : <GameListRow key={x.id} game={x.game} achievementData={x.data} onViewDetails={onOpenGame} beatenInfo={x.beaten} />)}
                         </React.Fragment>
                     ))}
+                </div>
                 </div>
             </div>
         </div>

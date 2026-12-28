@@ -16,6 +16,8 @@
   box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.5), 0 40px 0 0 #1b2838;
   animation: sheet-up var(--sheet-up-ms) var(--sheet-up) backwards;
 }
+/* Everything under the round buttons: only a box in the preview build, where all of it scrolls (preview.css) */
+.sheet-body { display: contents; }
 .sheet-scroll { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
 @keyframes sheet-up { from { transform: translateY(100%); } }
 
