@@ -251,6 +251,8 @@
 .sheet-body:has(> .sv) { --mb: 58px; display: block; position: relative; z-index: 0; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #2a475e transparent; scroll-timeline: --sheet block; }
 .sheet-panel:has(> .sheet-body > .sv) .sheet-scroll { overflow: visible; }
 .sheet-body > .sv:not(:empty) { display: contents; } .sheet-body .sv-top { position: sticky; top: calc(var(--mb) - var(--th, 270px)); z-index: 3; overflow: clip; } .sheet-body .sv-n { border-bottom: 1px solid #2a3a48; }
+/* never played, want to play: no numbers under the art, so the art closes the header itself */
+.sheet-body .sv-top:last-child { padding-bottom: 14px; border-bottom: 1px solid #2a3a48; }
 .sheet-body .sv-top, .sheet-body .sv-n { touch-action: none; touch-action: pan-down; } .sheet-body[data-y] :is(.sv-top, .sv-n) { touch-action: pan-y; } .sheet-panel[data-mini] .sv-top { touch-action: none; }
 .sheet-body:has(> .sv) > div:has(> .frow), .sheet-body:has(> .sv) > .sub-chips { position: sticky; top: var(--mb); z-index: 2; background: #171a21; } .sheet-body:has(> .sv) > .sub-chips { padding-bottom: 10px; border-bottom: 1px solid #101214; }
 .sv-d { position: absolute; inset: 0; background: #171a21; opacity: 0; }

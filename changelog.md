@@ -19,6 +19,7 @@ Proper art for old Steam games that never had any, and logos for RetroAchievemen
 - improved: **Game sheets** shrink their header as you scroll, in the preview
   The art folds down with your finger to a slim bar with the icon, name and progress, and the filters stay right under it. A tap on the bar goes back up, a pull down closes the sheet. Series sheets do the same.
 - fix: **Game sheets** no longer show a stray strip under them on desktop, in the preview
+- fix: **Never played** games have room between their tags and the line under the header, in the preview
 
 ### Admin
 
