@@ -321,7 +321,7 @@ const PLATFORM_META = {
 const HUB_SECTIONS = [
     { id: 'playing',     label: 'Playing',         hint: 'Games in rotation, first on the hub',      where: 'all' },
     { id: 'nextup',      label: 'Next up',         hint: 'Sets 60%+ done, the year\'s record chase',  where: 'all' },
-    { id: 'backlog',     label: 'Backlog',         hint: 'The Steam Backlog\'s next three games',   where: 'all' },
+    { id: 'backlog',     label: 'Backlog',         hint: 'The games to play next',   where: 'all' },
     { id: 'series',      label: 'Series',          hint: 'Shared series cards',                      where: 'all' },
     { id: 'activity',    label: 'Recent activity', hint: 'The feed of play and unlocks per day',     where: 'all' },
     { id: 'onthisday',   label: 'On this day',     hint: 'Unlocks from earlier years on today\'s date', where: 'all' },
@@ -968,41 +968,58 @@ function SeriesModule({ cfg }) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// MODULE: Steam Backlog
-// The games to play next, in order: the Steam profile's Backlog tab and the hub's Backlog section read
-// data/steam/backlog.json: { games: [{ appId, name, note?, hours? }] }. Picked from the owned games never
+// MODULE: Backlog (Steam, RA)
+// The games to play next, in order: the profile's Backlog tab and the hub's Backlog section read
+// data/steam/backlog.json: { games: [{ appId, name, note?, hours? }] }, picked from the owned games never
 // played (data/steam/unplayed.json, written by the Steam pipeline) and played games not finished yet
-// (the games index). A finished game leaves the tab and the hub by itself; it stays here until removed.
+// (the games index), and data/ra/backlog.json: { games: [{ id, name, console?, icon?, note?, hours? }] },
+// picked from the want-to-play list and the games started (name, console and icon are kept, so the hub
+// needn't load the want-to-play list). A finished game leaves the tab and the hub by itself; it stays here until removed.
 // ═══════════════════════════════════════════════════════════════════════════════
 
 const STEAM_ICON = (appId, hash) => hash ? `https://shared.akamai.steamstatic.com/community_assets/images/apps/${appId}/${hash}.jpg` : null;
 
-function SteamBacklogModule() {
-    const { data, load, update, dirty, saving, saved, save } = useSaver('data/steam/backlog.json');
+const steamPool = () => Promise.all([
+    apiData('data/steam/unplayed.json').catch(() => null),
+    apiData('data/steam/games/index.json').catch(() => null),
+]).then(([u, idx]) => [
+    ...(u?.games ?? []).map(g => ({ id: g.appId, title: g.name, icon: STEAM_ICON(g.appId, g.icon), kind: 'new', consoleName: g.stats ? 'Never played · achievements' : 'Never played' })),
+    ...Object.values(idx?.achievementProgress ?? {})
+        .filter(g => !(g.hasAchievements && g.total > 0 && g.unlocked >= g.total))
+        .map(g => ({ id: g.appId, title: g.gameName ?? `App ${g.appId}`, icon: g.iconUrl, kind: 'played',
+            consoleName: `${Math.round((g.playtimeForever ?? 0) / 60)}h played${g.hasAchievements ? ` · ${g.unlocked} / ${g.total}` : ''}` })),
+]);
+const raPool = () => Promise.all([apiGet(`${API}/games/ra`), apiData('data/ra/art.json').catch(() => null)]).then(([games, art]) => games.map(g => ({
+    id: g.id, title: g.title, icon: g.imageIcon ? `${RA_MEDIA}${g.imageIcon}` : null, img: g.imageIcon, con: g.consoleName, banner: art?.games?.[g.id]?.grid?.thumb,
+    kind: g.played ? 'played' : 'new', consoleName: `${g.consoleName ?? ''}${g.played ? ' · started' : ''}` })));
+
+const BACKLOGS = {
+    steam: { file: 'data/steam/backlog.json', key: 'appId', pool: steamPool, where: 'Steam', kinds: ['Never played', 'never played'],
+        entry: g => ({ appId: Number(g.id), name: g.title }), pic: g => `https://cdn.akamai.steamstatic.com/steam/apps/${g.appId}/header.jpg` },
+    ra: { file: 'data/ra/backlog.json', key: 'id', pool: raPool, where: 'RetroAchievements', kinds: ['Want to play', 'want to play'],
+        entry: g => ({ id: Number(g.id), name: g.title, ...(g.con ? { console: g.con } : {}), ...(g.img ? { icon: g.img } : {}) }), pic: (g, info) => info?.banner ?? (g.icon ? `${RA_MEDIA}${g.icon}` : '') },
+};
+const SteamBacklogModule = () => <BacklogModule key="steam" cfg={BACKLOGS.steam} />;
+const RABacklogModule = () => <BacklogModule key="ra" cfg={BACKLOGS.ra} />;
+
+function BacklogModule({ cfg }) {
+    const K = cfg.key;
+    const { data, load, update, dirty, saving, saved, save } = useSaver(cfg.file);
     const [pool, setPool] = useState(null);
     const [search, setSearch] = useState('');
     const [kind, setKind] = useState('all');
     const [drag, setDrag] = useState(null);
 
     useEffect(() => {
-        apiData('data/steam/backlog.json').catch(() => null).then(d => load({ games: d?.games ?? [] }));
-        Promise.all([
-            apiData('data/steam/unplayed.json').catch(() => null),
-            apiData('data/steam/games/index.json').catch(() => null),
-        ]).then(([u, idx]) => setPool([
-            ...(u?.games ?? []).map(g => ({ id: g.appId, title: g.name, icon: STEAM_ICON(g.appId, g.icon), kind: 'new', consoleName: g.stats ? 'Never played · achievements' : 'Never played' })),
-            ...Object.values(idx?.achievementProgress ?? {})
-                .filter(g => !(g.hasAchievements && g.total > 0 && g.unlocked >= g.total))
-                .map(g => ({ id: g.appId, title: g.gameName ?? `App ${g.appId}`, icon: g.iconUrl, kind: 'played',
-                    consoleName: `${Math.round((g.playtimeForever ?? 0) / 60)}h played${g.hasAchievements ? ` · ${g.unlocked} / ${g.total}` : ''}` })),
-        ].sort((a, b) => a.title.localeCompare(b.title))));
+        apiData(cfg.file).catch(() => null).then(d => load({ games: d?.games ?? [] }));
+        cfg.pool().then(l => setPool(l.sort((a, b) => a.title.localeCompare(b.title))));
     }, []);
 
     if (!data || !pool) return <SkPage />;
     const byId = Object.fromEntries(pool.map(g => [String(g.id), g]));
-    const inList = new Set(data.games.map(g => String(g.appId)));
+    const inList = new Set(data.games.map(g => String(g[K])));
     const set = games => update({ ...data, games });
-    const toggle = g => set(inList.has(String(g.id)) ? data.games.filter(x => String(x.appId) !== String(g.id)) : [...data.games, { appId: Number(g.id), name: g.title }]);
+    const toggle = g => set(inList.has(String(g.id)) ? data.games.filter(x => String(x[K]) !== String(g.id)) : [...data.games, cfg.entry(g)]);
     const edit = (i, k, v) => set(data.games.map((g, j) => {
         if (j !== i) return g;
         const n = { ...g, [k]: v };
@@ -1022,17 +1039,17 @@ function SteamBacklogModule() {
             <SaveBar dirty={dirty} saving={saving} saved={saved} onSave={save} />
             <div className="p-6 grid gap-4 max-w-[1200px] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start">
                 <Card icon={ListOrdered} title="Backlog" note={<span className="chip">{data.games.length}</span>}>
-                    <p className="text-[12px] text-[#8f98a0] -mt-1">Top to bottom: the <b className="text-[#c6d4df] font-medium">first</b> is the big card on the Steam profile and the one the hub names. Drag or use the arrows. A game you finish leaves the site's list by itself.</p>
+                    <p className="text-[12px] text-[#8f98a0] -mt-1">Top to bottom: the <b className="text-[#c6d4df] font-medium">first</b> is the big one on the {cfg.where} profile and the one the hub shows. Drag or use the arrows. A game you finish leaves the site's list by itself.</p>
                     <div className="flex flex-col -mx-4 -mb-4 border-t border-[#1f2f3d]">
                         {data.games.length === 0 && <Empty icon={ListOrdered} title="Nothing picked" hint="Add games from the right" />}
                         {data.games.map((g, i) => {
-                            const info = byId[String(g.appId)];
+                            const info = byId[String(g[K])];
                             return (
-                                <div key={g.appId} draggable onDragStart={() => setDrag(i)} onDragEnd={() => setDrag(null)}
+                                <div key={g[K]} draggable onDragStart={() => setDrag(i)} onDragEnd={() => setDrag(null)}
                                     onDragOver={e => e.preventDefault()} onDrop={() => { if (drag != null) move(drag, i); setDrag(null); }}
                                     className={`flex items-start gap-2.5 px-3 py-2.5 border-b border-[#1f2f3d] ${drag === i ? 'opacity-40' : ''} ${i === 0 ? 'bg-[rgba(102,192,244,0.06)]' : ''}`}>
                                     <span className="w-5 pt-1.5 text-center text-[13px] font-bold text-[#546270] cursor-grab select-none">{i + 1}</span>
-                                    <img src={`https://cdn.akamai.steamstatic.com/steam/apps/${g.appId}/header.jpg`} alt="" className="w-[92px] h-[43px] object-cover rounded-[2px] border border-[#101214] bg-[#101214] shrink-0" onError={e => { e.currentTarget.style.visibility = 'hidden'; }} />
+                                    <img src={cfg.pic(g, info)} alt="" className="w-[92px] h-[43px] object-cover rounded-[2px] border border-[#101214] bg-[#101214] shrink-0" onError={e => { e.currentTarget.style.visibility = 'hidden'; }} />
                                     <div className="flex-1 min-w-0 flex flex-col gap-1.5">
                                         <div className="flex items-baseline gap-2 min-w-0">
                                             <span className="text-[13px] text-white truncate">{g.name}</span>
@@ -1053,10 +1070,10 @@ function SteamBacklogModule() {
                         })}
                     </div>
                 </Card>
-                <Card icon={Search} title="Add a game" note={<span className="hint">{counts.new} never played · {counts.played} started</span>}>
-                    <SearchInput value={search} onChange={setSearch} placeholder="Search your Steam games" />
+                <Card icon={Search} title="Add a game" note={<span className="hint">{counts.new.toLocaleString()} {cfg.kinds[1]} · {counts.played.toLocaleString()} started</span>}>
+                    <SearchInput value={search} onChange={setSearch} placeholder={`Search your ${cfg.where} games`} />
                     <div className="seg mt-2.5">
-                        {[['all', 'All'], ['new', 'Never played'], ['played', 'Started']].map(([v, l]) => (
+                        {[['all', 'All'], ['new', cfg.kinds[0]], ['played', 'Started']].map(([v, l]) => (
                             <button key={v} className={kind === v ? 'on' : ''} onClick={() => setKind(v)}>{l} <span className="text-[#546270]">{counts[v]}</span></button>
                         ))}
                     </div>
@@ -2977,6 +2994,8 @@ const MODULES = [
       desc: 'Achievement farms: detected on Steam, marked or overruled here', file: 'data/hub/farm-games.json' },
     { id: 'ra-series',            label: 'Series',         icon: Layers,    group: 'RetroAchievements', component: RASeriesModule,
       desc: 'Series on the RA profile', file: 'data/ra/series.json' },
+    { id: 'ra-backlog',           label: 'Backlog',        icon: ListOrdered, group: 'RetroAchievements', component: RABacklogModule,
+      desc: 'Games to play next, in order: the RA profile\'s Backlog tab and the hub\'s Backlog section, in the preview', file: 'data/ra/backlog.json' },
     { id: 'ra-art',               label: 'Art',            icon: ImageIcon, group: 'RetroAchievements', component: RAArtModule,
       desc: 'Banners, wide art, logos and missing icons from SteamGridDB for RA games', file: 'data/ra/art.json' },
     { id: 'steam-win-conditions', label: 'Win Conditions', icon: Trophy,    group: 'Steam', component: SteamWinConditionsModule,

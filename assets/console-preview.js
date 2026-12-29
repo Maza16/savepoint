@@ -149,25 +149,52 @@ function Library({ c, sys, setSys, swipe }) {
         h(BatchMeter, { shown: shown.length, total: flat.length, onMore: more }))));
 }
 
-// ── Backlog (Steam) ─────────────────────────────────────────────────────────
+// ── Backlog (Steam, RA) ─────────────────────────────────────────────────────
+// The owner's queue (`c.backlog`): its first game on the stage, the rest lined up under it, then what the queue is picked from:
+// the games never played on Steam, the want-to-play list on RA. RA's games come from many systems, so each row names its own
+const hrs = x => x ? `~${num(x)}h` : '';
+const SYS_TAG = { 'PlayStation': 'PS1', 'PlayStation 2': 'PS2', 'Nintendo DS': 'DS', 'Nintendo DSi': 'DSi', 'Nintendo 3DS': '3DS', 'Nintendo 64': 'N64', 'Game Boy Advance': 'GBA', 'Game Boy Color': 'GBC' };
+function Lined({ Q, FOLD }) {
+  const [open, setOpen] = useState(false), rest = Q.slice(1), shown = open ? rest : rest.slice(0, FOLD - 1);
+  return rest.length > 0 && h('section', null, h(Head, { t: 'Lined up' }), h('div', { key: open, className: 'cp-line' }, shown.map((x, i) => h('button', { key: x.id, className: `cp-bl press wide${i >= FOLD - 1 ? ' anim-fade' : ''}`, onClick: x.open }, h('i', null, i + 2),
+    h(Pic, { src: x.banner ?? x.icon, className: x.banner ? '' : 'ic', loading: 'lazy', onError: gone }), h('span', { className: 'm' }, h('b', null, x.name), h('small', null, x.min > 0 && h('em', null, `${hours(x.min)} played`), x.min > 0 && x.note && ' · ', x.note || (x.min > 0 ? null : 'Not started'))),
+    h('span', { className: 'v' }, hrs(x.hours), x.con && h('small', { className: 'sy' }, sysIcon(x.con) && h('img', { src: sysIcon(x.con), alt: '', onError: gone }), SYS_TAG[x.con] ?? sysName(x.con)))))),
+    rest.length > FOLD - 1 && h(More, { open, total: Q.length, on: () => setOpen(!open) }));
+}
 function Backlog({ c, swipe, wide }) {
-  const B = c.backlog, FOLD = wide ? 11 : 8, SIZE = 30;
-  const [open, setOpen] = useState(false), [q, setQ] = useState(''), [ach, setAch] = useState(false);
-  const [limit, more] = useBatch(`${q}-${ach}`, SIZE);
-  if (!B) return h(Fragment, null, h(NoStage), h('div', { className: 'cp-body' }, h(Head, { t: 'Lined up' }), Array.from({ length: 5 }, (_, i) => h('div', { key: i, className: 'shimmer', style: { height: 60, marginBottom: 8 } }))));
-  const top = B.queue[0], total = B.queue.reduce((n, x) => n + (x.hours ?? 0), 0), hrs = x => x ? `~${num(x)}h` : '';
-  const pool = B.unplayed.filter(g => (!ach || g.stats) && (!q || fold(g.name).includes(fold(q.trim())))), rest = B.queue.slice(1), shown = open ? rest : rest.slice(0, FOLD - 1);
+  const B = c.backlog, W = c.watch, ra = c.p === 'ra';
+  // RA with nothing queued: today's pick, an unstarted game with a set, the same all day; games with picked key art first, they fill the stage
+  const pick = useMemo(() => { const l = (W ?? []).filter(g => g.n > 0 && !g.e), art = l.filter(g => g.hero), from = art.length > 6 ? art : l; if (!from.length) return null;
+    let x = 7; for (const ch of todayKey()) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return [...from].sort((a, b) => a.id - b.id)[x % from.length]; }, [W]);
+  if (!B || (ra && !W)) return h(Fragment, null, h(NoStage), h('div', { className: 'cp-body' }, h(Head, { t: 'Lined up' }), Array.from({ length: 5 }, (_, i) => h('div', { key: i, className: 'shimmer', style: { height: 60, marginBottom: 8 } }))));
+  const Q = B.queue, top = Q[0], total = Q.reduce((n, x) => n + (x.hours ?? 0), 0), on = top?.min > 0;
   return h(Fragment, null, top ? h(Stage, { g: top, swipe, kicker: 'Play next', pct: top.e ? pctOf(top) : null, extra: top.note && h('span', { className: 'cp-note' }, top.note),
-    facts: [top.hours && [hrs(top.hours), 'To finish'], top.min > 0 ? [hours(top.min), 'Played'] : ['Not started', 'Progress'], [num(B.queue.length), 'In the backlog'], total > 0 && [hrs(total), 'In total']] })
-    : h(NoStage, { text: B.playing ? 'You’re playing everything on the list' : 'Nothing lined up yet' }),
-  h('div', { className: `cp-body${swipe ? '' : ' anim-in'}` },
-    rest.length > 0 && h('section', null, h(Head, { t: 'Lined up' }), h('div', { key: open, className: 'cp-line' }, shown.map((x, i) => h('button', { key: x.id, className: `cp-bl press wide${i >= FOLD - 1 ? ' anim-fade' : ''}`, onClick: x.open }, h('i', null, i + 2),
-      h(Pic, { src: x.banner, loading: 'lazy', onError: gone }), h('span', { className: 'm' }, h('b', null, x.name), h('small', null, x.min > 0 ? h('span', { style: { color: BLUE } }, `${hours(x.min)} played`) : x.note || 'Not started')), h('span', { className: 'v' }, hrs(x.hours))))),
-    rest.length > FOLD - 1 && h(More, { open, total: B.queue.length, on: () => setOpen(!open) })),
-    B.unplayed.length > 0 && h('section', null, h(Head, { t: 'Never played', pill: `${num(B.unplayed.length)}${B.owned ? ` of ${num(B.owned)}` : ''}` }),
-      h(Find, { q, set: setQ, ph: `Search ${num(B.unplayed.length)} games` }, h('button', { className: `fchip${ach ? ' on' : ''}`, 'aria-pressed': ach, onClick: () => setAch(!ach), title: 'Only games with achievements' }, h(Icon, { n: ach ? 'check' : 'plus', s: 12 }), 'Achievements')),
-      h('div', { key: String(ach), className: 'cp-never anim-fade' }, !pool.length && h(Empty, null, 'No game matches'), pool.slice(0, limit).map((g, i) => h('button', { key: g.id, className: `cp-tile press ${batchCls(i, SIZE)}`, onClick: g.open }, h('span', { className: 'cp-pic wd' }, h(Pic, { src: g.banner, loading: 'lazy', onError: g.onBad ?? gone })), h('b', null, g.name))),
-        h(BatchMeter, { shown: Math.min(limit, pool.length), total: pool.length, onMore: more })))));
+    facts: [top.hours && [hrs(top.hours), 'To finish'], top.con && [sysName(top.con), 'System'], on ? [hours(top.min), 'Played'] : !top.con && ['Not started', 'Progress'], [num(Q.length), 'In the backlog'], total > 0 && !(on && top.con) && [hrs(total), 'In total']] })
+    : B.playing ? h(NoStage, { text: 'You’re playing everything on the list' })
+    : pick ? h(Stage, { g: pick, swipe, kicker: 'Today’s pick', facts: [[sysName(pick.con), 'System'], [num(pick.n), 'Achievements'], pick.tp > 0 && [num(pick.tp), 'Points', GOLD]] })
+    : h(NoStage, { text: 'Nothing lined up yet' }),
+  h('div', { className: `cp-body${swipe ? '' : ' anim-in'}` }, h(Lined, { Q, FOLD: wide ? 11 : ra ? 5 : 8 }), ra ? h(WantToPlay, { W }) : h(Unplayed, { B })));
+}
+function Unplayed({ B }) {
+  const SIZE = 30, [q, setQ] = useState(''), [ach, setAch] = useState(false), [limit, more] = useBatch(`${q}-${ach}`, SIZE);
+  const pool = B.unplayed.filter(g => (!ach || g.stats) && (!q || fold(g.name).includes(fold(q.trim()))));
+  return B.unplayed.length > 0 && h('section', null, h(Head, { t: 'Never played', pill: `${num(B.unplayed.length)}${B.owned ? ` of ${num(B.owned)}` : ''}` }),
+    h(Find, { q, set: setQ, ph: `Search ${num(B.unplayed.length)} games` }, h('button', { className: `fchip${ach ? ' on' : ''}`, 'aria-pressed': ach, onClick: () => setAch(!ach), title: 'Only games with achievements' }, h(Icon, { n: ach ? 'check' : 'plus', s: 12 }), 'Achievements')),
+    h('div', { key: String(ach), className: 'cp-never anim-fade' }, !pool.length && h(Empty, null, 'No game matches'), pool.slice(0, limit).map((g, i) => h('button', { key: g.id, className: `cp-tile press ${batchCls(i, SIZE)}`, onClick: g.open }, h('span', { className: 'cp-pic wd' }, h(Pic, { src: g.banner, loading: 'lazy', onError: g.onBad ?? gone })), h('b', null, g.name))),
+      h(BatchMeter, { shown: Math.min(limit, pool.length), total: pool.length, onMore: more })));
+}
+function WantToPlay({ W }) {
+  const SIZE = 48, [con, setCon] = useState('all'), [q, setQ] = useState(''), [sort, setSort] = useState('name'), [limit, more] = useBatch(`${con}-${q}-${sort}`, SIZE);
+  if (!W.length) return null;
+  const cons = {}; for (const g of W) cons[g.con] = (cons[g.con] ?? 0) + 1;
+  const cmp = { name: byName, few: (a, b) => (a.n || 1e9) - (b.n || 1e9) || byName(a, b), pts: (a, b) => (b.tp ?? 0) - (a.tp ?? 0) || byName(a, b), started: (a, b) => (b.e > 0) - (a.e > 0) || pctOf(b) - pctOf(a) || byName(a, b) }[sort];
+  const list = W.filter(g => (con === 'all' || g.con === con) && (!q || fold(`${g.name} ${g.sub ?? ''}`).includes(fold(q)))).sort(cmp);
+  return h('section', { className: 'cp-want' }, h(Head, { t: 'Want to play' }),
+    h(Chips, { label: 'System', on: con, pick: setCon, items: [['all', 'All', W.length], ...Object.entries(cons).sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, sysName(k), n, sysIcon(k)])] }),
+    h(Find, { q, set: setQ, ph: `Search ${num(W.length)} games`, sort, setSort, sorts: [['name', 'Name'], ['started', 'Started first'], ['few', 'Fewest to earn'], ['pts', 'Most points']] }),
+    h('div', { key: `${con}-${sort}`, className: 'cp-grid sq anim-fade' }, !list.length && h(Empty, null, 'No game matches'),
+      list.slice(0, limit).map((g, i) => h(Tile, { key: g.id, g, cls: `${batchCls(i, SIZE)}${g.n ? '' : ' none'}`, line: g.e ? `${g.e} / ${g.n}` : g.n ? `${num(g.n)} to earn` : 'No set' })),
+      h(BatchMeter, { shown: Math.min(limit, list.length), total: list.length, onMore: more })));
 }
 
 // ── Series ──────────────────────────────────────────────────────────────────
@@ -227,31 +254,9 @@ function Activity({ c, swipe, wide }) {
         h('div', { key: day, className: arrive ? '' : 'anim-fade' }, h(ActivityLog, { arrive, days, mode: 'all', game, wide, day, id: c.p, badges: l => withBadges(c, l) })))));
 }
 
-// ── Watchlist (RA) ──────────────────────────────────────────────────────────
-function Watchlist({ c, swipe }) {
-  const W = c.watch, SIZE = 48;
-  const [con, setCon] = useState('all'), [q, setQ] = useState(''), [sort, setSort] = useState('name');
-  const [limit, more] = useBatch(`${con}-${q}-${sort}`, SIZE);
-  // Today's pick: an unstarted game with a set, the same all day; games with picked key art first, they fill the stage
-  const pick = useMemo(() => { const l = (W ?? []).filter(g => g.n > 0 && !g.e), art = l.filter(g => g.hero), from = art.length > 6 ? art : l; if (!from.length) return null;
-    let x = 7; for (const ch of todayKey()) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return [...from].sort((a, b) => a.id - b.id)[x % from.length]; }, [W]);
-  if (!W) return h(Fragment, null, h(NoStage), h('div', { className: 'cp-body lib' }, h(SkGrid, { c, n: 12 })));
-  if (!W.length) return h(NoStage, { text: 'Nothing on the want-to-play list' });
-  const cons = {}; for (const g of W) cons[g.con] = (cons[g.con] ?? 0) + 1;
-  const cmp = { name: byName, few: (a, b) => (a.n || 1e9) - (b.n || 1e9) || byName(a, b), pts: (a, b) => (b.tp ?? 0) - (a.tp ?? 0) || byName(a, b), started: (a, b) => (b.e > 0) - (a.e > 0) || pctOf(b) - pctOf(a) || byName(a, b) }[sort];
-  const list = W.filter(g => (con === 'all' || g.con === con) && (!q || fold(`${g.name} ${g.sub ?? ''}`).includes(fold(q)))).sort(cmp);
-  return h(Fragment, null, pick ? h(Stage, { g: pick, swipe, kicker: 'Today’s pick', facts: [[sysName(pick.con), 'System'], [num(pick.n), 'Achievements'], pick.tp > 0 && [num(pick.tp), 'Points', GOLD]] }) : h(NoStage, { text: 'Want to play' }),
-    h('div', { className: `cp-body lib${swipe ? '' : ' anim-in'}` },
-      h(Chips, { label: 'System', on: con, pick: setCon, items: [['all', 'All', W.length], ...Object.entries(cons).sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, sysName(k), n, sysIcon(k)])] }),
-      h(Find, { q, set: setQ, ph: `Search ${num(W.length)} games`, sort, setSort, sorts: [['name', 'Name'], ['started', 'Started first'], ['few', 'Fewest to earn'], ['pts', 'Most points']] }),
-      h('div', { key: `${con}-${sort}`, className: 'cp-grid sq anim-fade' }, !list.length && h(Empty, null, 'No game matches'),
-        list.slice(0, limit).map((g, i) => h(Tile, { key: g.id, g, cls: `${batchCls(i, SIZE)}${g.n ? '' : ' none'}`, line: g.e ? `${g.e} / ${g.n}` : g.n ? `${num(g.n)} to earn` : 'No set' })),
-        h(BatchMeter, { shown: Math.min(limit, list.length), total: list.length, onMore: more }))));
-}
-
 // ── The page ────────────────────────────────────────────────────────────────
 const TABS = { overview: ['Home', Home], library: ['Library', Library], backlog: ['Backlog', Backlog], series: ['Series', Series], activity: ['Activity', Activity] };
-// The tabs of a console, in order (the page's swipe follows it); RA's `backlog` is its Watchlist
+// The tabs of a console, in order (the page's swipe follows it)
 // Whether there are series is known only once the games are in: until then the tab shows if the last visit had it (or was none),
 // so the bar doesn't change under a finger. `known`: hasSeries is the answer
 const seen = {};
@@ -261,27 +266,27 @@ const seriesTab = (p, has, known) => {
   return has;
 };
 export const pvTabs = (p, has, known) => { const hasSeries = seriesTab(p, has, known); return tabsOf(p, hasSeries); };
-const tabsOf = (p, hasSeries) => p === 'steam' ? ['overview', 'library', 'backlog', ...(hasSeries ? ['series'] : []), 'activity'] : ['overview', 'library', ...(hasSeries ? ['series'] : []), 'activity', ...(p === 'ra' ? ['backlog'] : [])];
+const tabsOf = (p, hasSeries) => ['overview', 'library', ...(p === 'xbox' ? [] : ['backlog']), ...(hasSeries ? ['series'] : []), 'activity'];
 export const pvPeeks = { overview: ['stage', 'tiles'], library: ['stage', 'chips', 'fbar', 'tiles'], backlog: ['stage', 'list'], series: ['stage', 'chips', 'fbar', 'list'], activity: ['stage', 'log'] };
 
 // c: { p, name, url, avatar, logo, status, dot?: { color, label }, nums: [{ id, v, l, c, fmt?, text? }],
 //      games: [game] newest played first (null while loading), game(id), open(id), row(game) (the page's own list row),
 //      series: the page's series cards (null while loading), seriesGame(x), openSeries(card),
 //      done: the Completions panel's items, doneReady, doneTitle, doneWord, img?(url, width),
-//      backlog?: { queue, unplayed, owned, playing }, watch?: [game],
+//      backlog?: { queue: [game + note, hours], playing, unplayed?, owned? } (Steam, RA), watch?: [game] (RA's want-to-play list),
 //      tab, tabs, onTab, swipe (the tab arrived by a swipe), barRef, bodyRef }
 // game: { p, id, name, full?, sub?, tags?, con?, icon, cover?, ext?, banner?, hero?, strip?, focus?, shot?, logos?, e, n, min, last (ms), done, beaten, pts?, tp?, gs?, tg?, open }
 export function ConsolePreview({ c }) {
   const wide = useWide(), headRef = useRef(null), stuck = useStuck(headRef), [sys, setSys] = useState(null);
   const go = (tab, o) => { if (o) setSys(o.sys); c.onTab(tab); };
-  const View = c.tab === 'backlog' && c.p === 'ra' ? Watchlist : (TABS[c.tab] ?? TABS.overview)[1];
+  const View = (TABS[c.tab] ?? TABS.overview)[1];
   return h('div', { className: 'cp', style: { '--pc': COLOR[c.p] } },
     h('header', { ref: headRef, className: 'cp-head' },
       h('a', { className: 'cp-av', href: c.url, target: '_blank', rel: 'noreferrer', 'aria-label': `${c.name}’s profile` }, h('img', { src: c.avatar, alt: '' }), c.dot && h('i', { title: c.dot.label, style: { background: c.dot.color } })),
       h('div', { className: 'cp-id' }, h('h1', null, h('span', null, c.name), h('img', { src: c.logo, alt: '' })), h('p', null, c.status)),
       wide && h(Nums, { c })),
     h('div', { className: 'ptabs-anchor' }),
-    h('div', { className: `cp-tabs${stuck ? ' stuck' : ''}` }, h(TabBar, { barRef: c.barRef, active: c.tab, onChange: c.onTab, tabs: c.tabs.map(id => ({ id, label: id === 'backlog' && c.p === 'ra' ? 'Watchlist' : TABS[id][0], color: COLOR[c.p] })) })),
+    h('div', { className: `cp-tabs${stuck ? ' stuck' : ''}` }, h(TabBar, { barRef: c.barRef, active: c.tab, onChange: c.onTab, tabs: c.tabs.map(id => ({ id, label: TABS[id][0], color: COLOR[c.p] })) })),
     h('div', { className: 'cp-clip' }, h('div', { ref: c.bodyRef, className: 'cp-content' }, h('div', { key: c.tab }, h(View, { c, go, wide, swipe: c.swipe, sys, setSys })))));
 }
 

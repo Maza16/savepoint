@@ -448,11 +448,19 @@
       .tnav a { position: relative; display: flex; align-items: center; height: 54px; color: #c6d4df; text-decoration: none; text-shadow: 0 1px 3px #000; transition: color 150ms, opacity 150ms; }
       .tnav a:focus-visible { outline: 2px solid #66c0f4; outline-offset: -4px; }
       .tnav a.sp-brand { gap: 9px; margin-right: 34px; font-size: 17px; color: #fff; } .tnav .sp-brand svg { width: 22px; height: 26px; overflow: visible; }
+      /* A new version (update-notice.js): the crystal's pieces part, the notice rolls in where the name was. It hangs over the gap beside the name, so no link moves */
+      .tnav .bw { position: relative; display: flex; align-items: center; height: 54px; clip-path: inset(0 -32px 0 0); } .tnav .bw span { white-space: nowrap; transition: transform 420ms cubic-bezier(.2,.8,.25,1), opacity 260ms; }
+      .tnav .nt { position: absolute; left: 0; top: 10px; font: 600 13px/17px 'Segoe UI', Arial, sans-serif; letter-spacing: 0; transform: translateY(26px); opacity: 0; } .tnav .nt i { display: block; font-style: normal; font-weight: 400; font-size: 12px; color: #66c0f4; }
+      .tnav .nw .wd { transform: translateY(-26px); opacity: 0; } .tnav .nw .nt { transform: none; opacity: 1; }
+      .tnav .sp-brand polygon { transition: transform 480ms cubic-bezier(.3,1.35,.5,1); } .tnav .apart .c1 { transform: translate(-7px,-7px); } .tnav .apart .c2 { transform: translate(8px,0); } .tnav .apart .c3 { transform: translate(-6px,8px); }
+      .tnav .met svg { animation: tnav-met 420ms cubic-bezier(.3,.6,.4,1); } @keyframes tnav-met { 40% { transform: scale(1.28); } 72% { transform: scale(.95); } }
       .tnav-l { margin-right: 28px; } .tnav a.on { color: #fff; } .tnav .mnav-ind { top: auto; bottom: 0; } .tnav-l[hidden] { display: none !important; }
       .tnav-c { display: flex; gap: 6px; margin: 0 -9px 0 auto; } .tnav-c a { justify-content: center; width: 40px; } .tnav-c img { width: 22px; height: 22px; object-fit: contain; }
       .tnav-c.some a:not(.on) { opacity: .5; }
     }
-    @media (min-width: 768px) and (hover: hover) { .tnav a:hover { color: #fff; } .tnav-c.some a:not(.on):hover { opacity: 1; } }
+    @media (min-width: 768px) and (hover: hover) { .tnav a:hover { color: #fff; } .tnav-c.some a:not(.on):hover { opacity: 1; }
+      .tnav .nw:hover .nt i { color: #fff; } .tnav .apart:hover .c1 { transform: translate(-3px,-3px); } .tnav .apart:hover .c2 { transform: translate(3px,0); } .tnav .apart:hover .c3 { transform: translate(-3px,3px); } }
+    @media (prefers-reduced-motion: reduce) { .tnav .bw span { transition: opacity 150ms; transform: none !important; } .tnav .sp-brand polygon { transition: none; } .tnav .met svg { animation: none; } }
     @media (prefers-reduced-motion: reduce) { .pv .mnav-popup, .pv .mnav-popup.open { transform: none; transition: opacity 150ms, visibility 150ms; opacity: 0; } .pv .mnav-popup.open { opacity: 1; } .pv .mnav-popup-last.wait::before { animation: none; } }
   `;
   document.head.appendChild(style);
@@ -492,7 +500,7 @@
   const tnav = document.createElement('nav');
   tnav.className = 'tnav';
   tnav.setAttribute('aria-label', 'Main navigation');
-  tnav.innerHTML = `<a class="sp-brand" href="${BASE}/">${PV_ICONS.home[1]}Savepoint</a>`
+  tnav.innerHTML = `<a class="sp-brand" href="${BASE}/">${PV_ICONS.home[1]}<span class="bw"><span class="wd">Savepoint</span><span class="nt" aria-live="polite"></span></span></a>`
     + link('tnav-l', BASE + '/', isHome, 'Home')
     + tabs.slice(2).map(t => link('tnav-l', t.href, t.active, t.pvLabel ?? t.label)).join('')
     + link('tnav-l', BASE + '/series/', isSeries, 'Series', ' data-id="series"')

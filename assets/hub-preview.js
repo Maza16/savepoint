@@ -52,14 +52,21 @@ const loadLast = async () => {
 };
 const loadNext = async () => { const d = await getJson('data/hub/next-up.json'), now = Date.now();
   return Promise.all((d?.games ?? []).filter(g => g.n > 0 && g.e < g.n && now - Date.parse(g.last) <= 183 * 864e5).slice(0, 3).map(async x => Object.assign(await game(x.p, x.id, { name: x.title, icon: x.icon }), { e: x.e, n: x.n, last: Date.parse(x.last) }))); };
-// The Steam Backlog without the games finished since and the ones being played now (the same rule as the current hub's)
-const loadBacklog = async () => {
-  const [bl, pf, bt, un] = await Promise.all([...['backlog', 'profile', 'beaten', 'unplayed'].map(f => getJson(`data/steam/${f}.json`)), steamArtReady]);
-  const done = new Set([...(pf?.perfectGames ?? []), ...(bt?.games ?? [])].map(g => String(g.appId))), open = (bl?.games ?? []).filter(g => !done.has(String(g.appId)));
-  const now = open.length ? await backlogPlaying(fetchJson, './', open.map(g => g.appId)).catch(() => new Set()) : new Set(), left = open.filter(g => !now.has(String(g.appId)));
-  keep('sp:backlog', left.length ? '1' : '0');
-  const never = new Set((un?.games ?? []).map(g => String(g.appId)));
-  return { total: left.length, games: await Promise.all(left.slice(0, 4).map(async x => { const id = String(x.appId), g = never.has(id) ? tap(gameOf('steam', id, { name: x.name })) : await game('steam', id, { name: x.name }); return Object.assign(g, { name: x.name, note: x.note, hrs: x.hours }); })) };
+// A console's Backlog without the games finished since and the ones being played now (the same rule as its profile's Backlog tab).
+// A game never played has no file of its own, so it isn't asked for: Steam lists those, RA's index has the played ones
+const loadQueue = async (p, n) => {
+  const ra = p === 'ra', [bl, pf, x, y, art] = await Promise.all([...(ra ? ['backlog', 'profile', 'games/index'] : ['backlog', 'profile', 'beaten', 'unplayed']).map(f => getJson(`data/${p}/${f}.json`)), ...(ra ? [null, getJson('data/ra/art.json')] : [])]);
+  const list = (bl?.games ?? []).map(g => ({ ...g, id: String(g.id ?? g.appId) })), never = new Set((y?.games ?? []).map(g => String(g.appId)));
+  const done = new Set(ra ? (pf?.pageAwards?.visibleUserAwards ?? []).filter(a => a.awardType === 'Mastery/Completion' || a.awardType === 'Game Beaten').map(a => String(a.awardData)) : [...(pf?.perfectGames ?? []), ...(x?.games ?? [])].map(g => String(g.appId)));
+  const open = list.filter(g => !done.has(g.id)), now = await backlogPlaying(fetchJson, './', open.map(g => g.id), p), left = open.filter(g => !now.has(g.id));
+  return { p, total: left.length, games: await Promise.all(left.slice(0, n).map(async g => { const fresh = ra ? !x?.games?.[g.id] : never.has(g.id);
+    const it = fresh ? tap(gameOf(p, g.id, ra ? { title: g.name, imageIcon: g.icon, consoleName: g.console } : { name: g.name }, art?.games)) : await game(p, g.id, { name: g.name }); return Object.assign(it, ra ? {} : { name: g.name }, { note: g.note, hrs: g.hours }); })) };
+};
+// The consoles with something queued, Steam first
+const loadBacklog = async ps => {
+  await steamArtReady;
+  const l = (await Promise.all(ps.map(p => loadQueue(p, 4).catch(e => { console.warn(`Hub: backlog ${p}`, e); return null; })))).filter(q => q?.total > 0);
+  keep('sp:backlogs', l.length); return l;
 };
 // The newest days, cut to `rows` rows: achievement chunk 1 (91 days), the older ones only when that isn't enough
 const loadRecent = async rows => {
@@ -119,7 +126,7 @@ function Hub({ off }) {
   const cfg = useAsync('cfg', async () => (await getJson('data/hub/config.json')) ?? {}), wide = useWide(), mid = useWide('(min-width: 768px)');
   const [sel, setSel] = useState(0), [spin, setSpin] = useState(false), C = cfg ?? {}, on = k => C[k]?.visible !== false, see = p => C.platforms?.[CFG[p]]?.visible !== false, vis = PS.filter(see);
   const T = useAsync('totals', loadTotals), R = useAsync('rot', loadRotation), playing = on('playing') ? R?.games ?? [] : [];
-  const last = useAsync(R && cfg && !playing.length ? 'last' : null, loadLast), next = useData('next', on('nextup'), loadNext), bl = useData('backlog', on('backlog') && see('steam'), loadBacklog);
+  const last = useAsync(R && cfg && !playing.length ? 'last' : null, loadLast), next = useData('next', on('nextup'), loadNext), blPs = ['steam', 'ra'].filter(see), bl = useData(`backlog-${blPs}`, cfg && on('backlog') && blPs.length > 0, () => loadBacklog(blPs));
   const rec = useData(`recent-${wide ? 7 : 4}`, on('activity'), () => loadRecent(wide ? 7 : 4)), otd = useData('otd', on('onthisday'), loadThisDay), ser = useData('series', on('series'), loadSeries), mc = useAsync('mc', async () => (await getJson('memory-card/years.json')) ?? null);
   const d30 = useData('30', mid && on('analytics'), load30), fin = useData(T && 'fin', mid && on('completions'), async () => Promise.all(T.finished.slice(0, 5).map(async x => ({ ...x, g: await game(x.p, x.id, { name: x.name }) }))));
   useMemo(() => { if (!cfg) return; document.title = `${cfg.username ?? ''} · Savepoint`; for (const [id, t] of [['topbar-username', cfg.username], ['footer-site-url', cfg.siteUrl]]) { const e = document.getElementById(id); if (e) e.textContent = t ?? ''; } }, [cfg]);
@@ -140,10 +147,15 @@ function Hub({ off }) {
   const nextWas = Math.min(3, +recall('sp:nextRows') || 1); if (next?.length) keep('sp:nextRows', next.length);
   const Next = on('nextup') && (next === undefined || next?.length > 0) && h('section', null, h(Head, { t: 'Next up', pill: 'Sets 60%+ done' }), next ? h('div', { className: 'hp-list stagger' }, next.map(x => h('button', { key: `${x.p}:${x.id}`, className: 'cp-sr press wide', onClick: x.open }, h(StripArt, { g: x }), h('span', { className: 'cp-shade' }),
     h('span', { className: 'tx' }, h('b', null, x.name), x.sub && h('small', { style: { color: GOLD } }, x.sub), h('small', null, h(Plat, { p: x.p }), ` ${x.e} / ${x.n} · ${ago(x.last)}`)), h('b', { className: 'pc hp-left' }, num(x.n - x.e), h('small', null, 'left')), h('span', { className: 'cp-bar' }, h('i', { className: 'pv-x', style: { width: `${x.e / x.n * 100}%`, background: BLUE } }))))) : h(Sk, { h: 88, n: nextWas }));
-  const blGone = recall('sp:backlog') === '0';
-  const Back = on('backlog') && see('steam') && (bl === undefined ? !blGone : bl?.total > 0) && h('section', null, h(Head, { t: 'Backlog', to: bl && (bl.total > 1 ? `All ${bl.total}` : 'Backlog'), href: './profile/steam/?tab=backlog' }), bl ? h('div', { className: `hp-bl anim-fade${bl.games.length < 2 ? ' one' : ''}` },
-    h(ArtCard, { g: bl.games[0], H: 190 }, h('span', { className: 'tx' }, h('span', null, h('i', { className: 'k' }, 'Play next'), h('b', null, bl.games[0].name), bl.games[0].note && h('small', null, bl.games[0].note)), h('span', { className: 'r' }, bl.games[0].hrs > 0 && h('b', null, `~${num(bl.games[0].hrs)}h`), h('small', null, played(bl.games[0].min))))),
-    bl.games.length > 1 && h('div', null, bl.games.slice(1, wide ? 4 : 3).map((x, i) => h('button', { key: x.id, className: 'cp-bl', onClick: x.open }, h('i', null, i + 2), h(WidePic, { g: x }), h('span', { className: 'm' }, h('b', null, x.name), h('small', null, x.min >= 1 && h('em', null, played(x.min)), x.min >= 1 && x.note && ' · ', x.note)), x.hrs > 0 && h('span', { className: 'v' }, `~${num(x.hrs)}h`))))) : h('div', { className: 'hp-bl' }, h('div', { className: 'shimmer', style: { height: 190, borderRadius: 3 } }), h('div', null, h(Sk, { h: 60, n: wide ? 3 : 2 }))));
+  // Backlog: one console's queue shows its first game and the next few; with two, each shows its next game and names the one after it
+  const blWas = +(recall('sp:backlogs') ?? 1), one = bl?.length === 1 ? bl[0] : null, blUrl = p => `./profile/${p}/?tab=backlog`;
+  const nextCard = (g, H, k) => h(ArtCard, { g, H }, h('span', { className: 'tx' }, h('span', null, h('i', { className: 'k' }, k), h('b', null, g.name, h(Tags, { tags: g.tags })), g.sub && h('small', { style: { color: GOLD } }, g.sub), g.note && h('small', null, g.note)), h('span', { className: 'r' }, g.hrs > 0 && h('b', null, `~${num(g.hrs)}h`), h('small', null, played(g.min)))));
+  const Back = on('backlog') && blPs.length > 0 && (bl === undefined ? blWas > 0 : bl?.length > 0) && h('section', null, h(Head, { t: 'Backlog', ...(one && { to: one.total > 1 ? `All ${one.total}` : 'Backlog', href: blUrl(one.p) }) }),
+    !bl ? h('div', { className: `hp-bl${blWas > 1 ? ' duo' : ''}` }, blWas > 1 ? PS.slice(0, 2).map(p => h('div', { key: p }, h('div', { className: 'shimmer', style: { height: wide ? 176 : 140, borderRadius: 3 } }), h('div', { className: 'hp-more' }))) : h(Fragment, null, h('div', { className: 'shimmer', style: { height: 190, borderRadius: 3 } }), h('div', null, h(Sk, { h: 60, n: wide ? 3 : 2 }))))
+    : one ? h('div', { key: 'one', className: `hp-bl anim-fade${one.games.length < 2 ? ' one' : ''}` }, nextCard(one.games[0], 190, 'Play next'),
+        one.games.length > 1 && h('div', null, one.games.slice(1, wide ? 4 : 3).map((x, i) => h('button', { key: x.id, className: 'cp-bl', onClick: x.open }, h('i', null, i + 2), h(WidePic, { g: x }), h('span', { className: 'm' }, h('b', null, x.name), h('small', null, x.min >= 1 && h('em', null, played(x.min)), x.min >= 1 && x.note && ' · ', x.note)), x.hrs > 0 && h('span', { className: 'v' }, `~${num(x.hrs)}h`)))))
+    : h('div', { key: 'duo', className: 'hp-bl duo anim-fade' }, bl.map(q => h('div', { key: q.p }, nextCard(q.games[0], wide ? 176 : 140, h(Fragment, null, h(Plat, { p: q.p }), `Next on ${q.p === 'ra' ? 'RA' : 'Steam'}`)),
+        h('a', { className: 'hp-more', href: blUrl(q.p) }, h('span', null, q.games[1] ? h(Fragment, null, 'Then ', h('b', null, q.games[1].name)) : 'Nothing after it yet'), h('em', null, q.total > 1 ? `All ${q.total}` : 'Backlog', h(Icon, { n: 'chev', s: 13 })))))));
   const Rec = on('activity') && (rec === undefined || rec?.days.length > 0) && h('section', null, h(Head, { t: 'Recent activity', to: 'All activity', href: './activity/' }), rec ? h('div', { className: 'hp-log' }, h(ActivityLog, { arrive: true, days: rec.days, mode: 'hub', mixed: vis.length > 1, wide, game: (p, id) => rec.G[`${p}:${id}`] })) : h(LogSkeleton, { n: 4 }));
   const Otd = on('onthisday') && (otd === undefined || otd?.length > 0) && h('section', null, h(Head, { t: 'On this day', pill: new Date().toLocaleDateString('en-GB', dm) }), otd ? h('div', { className: 'anim-fade' },
     h(ArtCard, { g: otd[0].g, H: 176 }, h('span', { className: 'yr' }, otd[0].r.y), h('span', { className: 'tx' }, h('span', null, h('b', null, otd[0].g.name, h(Tags, { tags: otd[0].g.tags })), otd[0].g.sub && h('small', { style: { color: GOLD } }, otd[0].g.sub), h('small', null, h('i', null, s(otd[0].r.n, 'unlock')), otd[0].r.g > 0 && ` · +${s(otd[0].r.g, 'more game')}`, otd[0].r.l && ` · ${otd[0].r.l}`)))),

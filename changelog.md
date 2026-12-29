@@ -1,5 +1,33 @@
 # Changelog
 
+## v26.12.29
+
+A Backlog for RetroAchievements, and new versions that load themselves in the preview
+
+### RetroAchievements
+
+- new: **Backlog** in place of the Watchlist, in the preview
+  The games to play next in the order you pick in the admin, with their console, a note and a rough length. The whole want-to-play list is still under it, with the same search and filters.
+
+### Hub
+
+- improved: **Backlog** shows the next game on Steam and on RetroAchievements, in the preview
+  One card for each, with the game after it and a link to the full list.
+
+### Structure
+
+- improved: **New versions** load with the next page you open, in the preview
+  The app fetches them quietly in the background, so there is nothing you have to press.
+- improved: **Pull down** to load a new version on a phone, in the preview
+  A line at the top of the page says one is ready. Pull it down like a refresh, or tap it. It takes the place of the blue box above the bottom bar.
+- improved: **The logo** says when there is a new version on desktop, in the preview
+  Its crystal comes apart and it shows the version. Click it to load right away; afterwards it links to what's new for a few seconds.
+
+### Admin
+
+- new: **Backlog** page for RetroAchievements
+  Pick games from the want-to-play list, drag them into order and add a note and hours, like the Steam one.
+
 ## v26.12.28
 
 Proper art for old Steam games that never had any, and logos for RetroAchievements games

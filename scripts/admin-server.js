@@ -32,6 +32,7 @@ const ALLOWED = [
     'data/xbox/win-conditions.json',
     'data/steam/win-conditions.json',
     'data/steam/backlog.json',
+    'data/ra/backlog.json',
     'data/steam/art.json',
     'data/steam/unplayed.json',
 ];

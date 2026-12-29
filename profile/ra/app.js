@@ -21,6 +21,7 @@ import { YearVsYear } from '../../assets/year-vs-year.js';
 import { useBatch, batchCls, BatchMeter } from '../../assets/batch.js';
 import { ConsolePreview, PreviewSkeleton, useProfPreview, pvTab, pvTabs, pvPeeks } from '../../assets/console-preview.js';
 import { SheetGame, SheetUnlock, logoPick } from '../../assets/preview-kit.js';
+import { backlogPlaying } from '../../assets/playing.js';
 
 // --- JSX Helpers ---
 const renderTildeTags = (tags) => {
@@ -1292,6 +1293,17 @@ export default function App() {
       .finally(() => setSeriesLoaded(true));
   }, []);
 
+  // ── Preview build: the Backlog's queue (data/ra/backlog.json, made in the admin) once its tab opens ──
+  const [backlogData, setBacklogData] = useState(null);
+  useEffect(() => {
+    if (!pv || activeTab !== 'backlog' || backlogData) return;
+    const get = url => fetch(url).then(r => r.ok ? r.json() : null).catch(() => null);
+    get('../../data/ra/backlog.json').then(async b => {
+      const games = b?.games ?? [];
+      setBacklogData({ games, playing: await backlogPlaying(get, '../../', games.map(g => g.id), 'ra') });
+    });
+  }, [activeTab, pv]);
+
   // ── Overview, wide screens only: the latest unlocks for the list under the newest one ──
   const [ovUnlocks, setOvUnlocks] = useState(null);
   useEffect(() => {
@@ -1456,6 +1468,13 @@ export default function App() {
     done: g.achievementsTotal > 0 && g.numAwarded >= g.achievementsTotal, beaten: g.isBeaten, tp: g.pointsTotal,
   })) : null, [pv, BACKLOG, watchlistData, pvGames, artData]);
   const pvById = useMemo(() => new Map([...(pvWatch ?? []), ...(pvGames ?? [])].map(g => [String(g.id), g])), [pvGames, pvWatch]);
+  // The queue without the games finished since and the ones being played now, like Steam's
+  const pvBacklog = useMemo(() => {
+    if (!pvWatch || !backlogData) return null;
+    const queue = backlogData.games.filter(b => { const g = pvById.get(String(b.id)); return !backlogData.playing.has(String(b.id)) && !g?.done && !g?.beaten; })
+      .map(b => ({ e: 0, n: 0, min: 0, ...pvArt(b.id, artData), ...pvName({ title: b.name, ...parseTitle(b.name ?? `Game ${b.id}`) }), con: b.console, icon: raIcon(b.icon ? getMediaUrl(b.icon) : null, b.id, artData), ...pvById.get(String(b.id)), note: b.note, hours: b.hours }));
+    return { queue, playing: backlogData.playing.size > 0 };
+  }, [pvWatch, pvById, backlogData, artData]);
   const pvSeries = useMemo(() => pvWatch && seriesLoaded ? buildSeries(seriesData, gamesData, watchlistData, ALL_GAMES, beatenIds, artData) : null, [pvWatch, seriesLoaded, seriesData, gamesData, watchlistData, ALL_GAMES, beatenIds, artData]);
 
   if (loadingProfile) return pv ? <PreviewSkeleton p="ra" /> : <ProfileLoadingSkeleton />;
@@ -1505,7 +1524,7 @@ export default function App() {
     dot: ['Online', 'Playing', 'Offline'].includes(PROFILE_DATA.status) ? { label: PROFILE_DATA.status, color: PROFILE_DATA.status === 'Online' ? '#57cbde' : PROFILE_DATA.status === 'Playing' ? '#6bcf7f' : '#546270' } : null,
     status: PROFILE_DATA.topPercentage !== '--%' ? <>Top <b>{PROFILE_DATA.topPercentage}</b> of {profileData.userSummary?.totalRanked?.toLocaleString('en-US')}</> : `Last active ${PROFILE_DATA.lastActivity}`,
     nums: [{ id: 'ra:points', v: PROFILE_DATA.totalPoints, l: 'Points', c: '#e5b143' }, { id: 'ra:unlocked', v: PROFILE_DATA.totalUnlocked, l: 'Achievements', c: '#66c0f4' }, { l: 'Rank', text: `#${PROFILE_DATA.rank.toLocaleString('en-US')}`, c: '#c6d4df' }, { id: 'ra:mastered', v: ALL_GAMES.filter(g => g.isMastered).length, l: 'Mastered', c: '#e5b143' }],
-    doneTitle: 'Game awards', doneWord: 'Mastered', watch: pvWatch,
+    doneTitle: 'Game awards', doneWord: 'Mastered', watch: pvWatch, backlog: pvBacklog,
     row: g => { const x = ALL_GAMES.find(y => y.id === g.id); return x && <GameListRow game={x} onViewDetails={openGame} />; },
     games: pvGames, game: id => pvById.get(String(id)), open: openGameById, series: pvSeries, openSeries: setSelectedSeries,
     seriesGame: x => pvById.get(String(x.id)) ?? { ...pvArt(x.id, artData), name: x.title, con: x.console, icon: x.icon, e: x.awarded, n: x.numAchs, min: x.minutes ?? 0, last: x.lastMs, done: x.isMastered, beaten: x.beaten },

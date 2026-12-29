@@ -7,6 +7,8 @@
  * open sheet, something that scrolls by itself, a sideways swipe between tabs) are left alone.
  * Everywhere: coming back to the page after a while checks quietly and says so only when something came in (on desktop the
  * shards of the top bar's logo part meanwhile).
+ * A new version (update-notice.js, spWaiting) leaves the page resting a little lower, with a line above it: pulled down from
+ * there, or on a tap, the shards join and it loads.
  *   window.spCheck()  the Refresh button: the same check with a note on both
  *
  * What it checks: version.json (a new app: spRefreshApp, update-notice.js) and `now` in data/hub/nav.json (build-nav.js: last
@@ -23,10 +25,12 @@
 
   const PULL = 84;         // px the page is down when the crystal is whole and a release checks
   const HOLD = 104;        // px it rests at while checking
+  const AJAR = 48;         // px the page rests down while a new version waits
   const MIN = 800;         // the check shows at least this long, so the light crosses the crystal once
   const READ = 1300;       // how long the answer stays
   const AWAY = 5 * 60000;  // coming back to the page less than this after the last check doesn't ask again
   const WAIT = 8000;       // no answer by then is no connection
+  const UP = 300;          // how far the stage's shade goes on above the page
   const SHOWN = 10000;     // how long the note about new activity stays
 
   // The save crystal: a box per shard, cut to shape, so each is a layer the graphics chip moves by itself (as one SVG every
@@ -51,10 +55,14 @@
     .spr-met .spr-cr, .spr-ok .spr-cr { animation: spr-met 360ms cubic-bezier(.3,.6,.4,1); } @keyframes spr-met { 30% { transform: scale(1.2); } 66% { transform: scale(.96); } }
     .spr-met .spr-cr i::after, .spr-ok .spr-cr i::after { animation: spr-lit 460ms cubic-bezier(.4,0,.3,1); } @keyframes spr-lit { to { transform: translateX(240%); } }
     /* The room above the page while it's pulled down. The stage's art grows into it, its shade goes on above it (shadeUp) */
-    .cp-stage[data-pull] { overflow: clip visible !important; box-shadow: 0 -300px 0 var(--pull-bg); }
+    .cp-stage[data-pull] { overflow: clip visible !important; clip-path: inset(-${UP}px 0 0 0); box-shadow: 0 -300px 0 var(--pull-bg); }
     .spr { position: absolute; left: 0; right: 0; top: 0; z-index: 1; height: ${HOLD}px; pointer-events: none; padding-top: env(safe-area-inset-top, 0px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; box-sizing: content-box; }
     .spr-mv, .spr-mv i { will-change: transform; }
     .spr p { margin: 0; max-width: calc(100% - 32px); height: 17px; font: 13px/17px 'Segoe UI', Arial, sans-serif; color: #c6d4df; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* A new version waits: the crystal still in pieces and the line, one button */
+    .spr-line { position: absolute; left: 0; right: 0; top: env(safe-area-inset-top, 0px); width: 100%; height: ${AJAR}px; padding: 0 0 0 34px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; background: none; font: 14px/18px 'Segoe UI', Arial, sans-serif; color: #c6d4df; white-space: nowrap; pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .spr .spr-line b { color: #fff; } .spr-line em { font-style: normal; font-weight: 600; color: #66c0f4; } .spr-line svg { color: #66c0f4; flex-shrink: 0; } .spr-line:active > * { opacity: .6; } .spr-line:focus-visible { outline: 2px solid #66c0f4; outline-offset: -4px; }
+    @media (max-width: 379px) { .spr-line { font-size: 13px; gap: 6px; } }
     .spr b, .spn b { font-weight: 600; color: #66c0f4; }
     /* The Refresh button's note, and what came in while a desktop tab was away */
     .spn { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 204; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; box-sizing: border-box; max-width: calc(100% - 32px); min-height: 46px; padding: 8px 16px 8px 14px; background: #12171f; border: 1px solid #2a475e; border-radius: 3px; box-shadow: 0 10px 28px rgba(0,0,0,.6); font: 14px/18px 'Segoe UI', Arial, sans-serif; color: #c6d4df; animation: spn-in .24s cubic-bezier(.2,.7,.3,1) backwards; }
@@ -154,6 +162,7 @@
   // ── The pull ───────────────────────────────────────────────────────────────
   const page = () => document.getElementById(document.getElementById('hub-preview') ? 'hub-preview' : 'root');
   let box = null, el = null, art = null, g = null, at = 0, moving = null;
+  let fresh = null, ajar = false;   // the new version that waits (see its part below), the page resting at AJAR for it
   const words = html => {
     const p = document.createElement('p'); p.innerHTML = html; box.querySelector('p').replaceWith(p);
     p.animate([{ opacity: 0, transform: STILL.matches ? 'none' : 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: STILL.matches ? 150 : 240, easing: 'cubic-bezier(.2,.7,.3,1)' });
@@ -172,7 +181,6 @@
   };
   // The stage's shade drawn UP px taller, as one piece: two pieces meeting at the page's edge show a line there on every step
   // that isn't a whole pixel. Its first gradient (dark at the top) goes on upwards and lightens, the others keep their place
-  const UP = 300;
   const shadeUp = (e, h) => {
     const [first, ...others] = getComputedStyle(e).backgroundImage.split(/,\s*(?=linear-gradient)/), m = first.match(/^linear-gradient\((?:180deg,\s*)?(rgba?\([^)]*\)),\s*(.+)\)$/);
     if (!m) return;
@@ -188,46 +196,55 @@
     document.body.style.position ||= 'relative';
     el.style.position ||= 'relative';
     el.style.willChange = 'transform';   // a layer of its own: without it every step repaints the page
-    // The stage at the top of the page (preview-kit.js) and its picture, which grows upwards from its own foot. Without
-    // one, or with reduced motion, the room above stays plain
-    const st = STILL.matches ? null : el.querySelector('.cp-stage'), top = st?.getBoundingClientRect().top;
-    if (st && top < 8) {
-      const all = [...st.children].filter(e => e.tagName === 'IMG' && e.offsetHeight), sharp = all.filter(e => !e.classList.contains('cp-blur'));
-      const pics = sharp.length ? sharp : all.map(still);   // behind a sharp one the blurred one can't be seen
-      if (pics.length) {
-        const shade = st.querySelector(':scope > .cp-shade');
-        art = { st, top, all, shade, pics: pics.map(e => [e, e.offsetHeight]) };
-        if (shade) shadeUp(shade, st.offsetHeight);
-        st.style.setProperty('--pull-bg', getComputedStyle(st).backgroundColor);
-        st.dataset.pull = '';
-        pics.forEach(e => Object.assign(e.style, { transformOrigin: '50% 100%', willChange: 'transform' }));
-      }
-    }
+    if (fresh) line();
+    dress();
+  };
+  // The stage at the top of the page (preview-kit.js) and its picture, which grows upwards from its own foot. Without one, or
+  // with reduced motion (unless the page rests down for a new version), the room above stays plain
+  const stage = () => STILL.matches && !fresh ? null : el.querySelector('.cp-stage'), shown = st => [...st.children].filter(e => e.tagName === 'IMG' && e.offsetHeight);
+  const dress = () => {
+    const st = stage(), top = st && st.getBoundingClientRect().top - el.getBoundingClientRect().top;
+    if (!st || top >= 8) return;
+    const all = shown(st), sharp = all.filter(e => !e.classList.contains('cp-blur'));
+    const pics = sharp.length ? sharp : all.map(still);   // behind a sharp one the blurred one can't be seen
+    if (!pics.length) return;
+    const shade = st.querySelector(':scope > .cp-shade');
+    art = { st, top, all, shade, pics: pics.map(e => [e, e.offsetHeight]) };
+    if (shade) shadeUp(shade, st.offsetHeight);
+    st.style.setProperty('--pull-bg', getComputedStyle(st).backgroundColor);
+    st.dataset.pull = '';
+    pics.forEach(e => Object.assign(e.style, { transformOrigin: '50% 100%', willChange: 'transform' }));
+  };
+  const undress = () => {
+    if (!art) return;
+    if (art.shade) art.shade.style.top = art.shade.style.background = '';
+    delete art.st.dataset.pull; art.st.style.removeProperty('--pull-bg');
+    art.pics.forEach(([e]) => { if (e.tagName === 'CANVAS') e.remove(); else e.style.transform = e.style.transformOrigin = e.style.willChange = ''; });
+    art.all.forEach(e => { e.style.visibility = ''; });
+    art = null;
   };
   const rest = () => {
-    if (art) {
-      if (art.shade) art.shade.style.top = art.shade.style.background = '';
-      delete art.st.dataset.pull; art.st.style.removeProperty('--pull-bg');
-      art.pics.forEach(([e]) => { if (e.tagName === 'CANVAS') e.remove(); else e.style.transform = e.style.transformOrigin = e.style.willChange = ''; });
-      art.all.forEach(e => { e.style.visibility = ''; });
-    }
+    undress();
     el.style.transform = el.style.willChange = '';
-    box.remove(); box = el = art = null; at = 0; busy = false;
+    box.remove(); box = el = null; at = 0; busy = false;
   };
   // Where everything is with the page `y` px down: [element, transform, opacity]. The shards arrive one after another, gold
   // first and the blue one last, whole at PULL
   const FROM = [[-30, -8], [34, 0], [-24, 12]], WHEN = [[0, .7], [.22, 1], [.1, .86]];
   const pose = y => {
-    const k = Math.min(1, y / PULL), left = WHEN.map(([a, b]) => (1 - Math.min(1, Math.max(0, (k - a) / (b - a)))) ** 1.5);
+    const k = Math.min(1, y / PULL), left = WHEN.map(([a, b]) => (1 - Math.min(1, Math.max(0, (k - a) / (b - a)))) ** 1.5 * (fresh ? .42 : 1));
+    // With a new version waiting the crystal stands left of the line at AJAR and goes to its place in the middle from there
+    const q = fresh ? Math.min(1, Math.max(0, (y - AJAR) / (PULL - AJAR))) : 1, ln = fresh && box.querySelector('.spr-line');
     // The crystal's centre: the middle of the room, 39 (its place in the box, the words under it) from there to HOLD.
     // Its size: whatever fits, 56px tall when whole, 15 more with the shards apart
-    const mid = Math.min(39, y / 2) + Math.max(0, y - HOLD) * .4, size = Math.min(1, mid * 1.88 / (56 + 15 * Math.max(...left)));
+    const mid = Math.min(39, y / 2) + Math.max(0, y - HOLD) * .4, size = Math.min(1, mid * (1.5 + .38 * q) / (56 + 15 * Math.max(...left)));
     const out = [[el, `translate3d(0, ${y}px, 0)`]];
     if (art) for (const [e, h] of art.pics) out.push([e, `scale(${((h + y + art.top) / h).toFixed(5)})`]);
     const mv = box.firstChild;
-    if (STILL.matches) out.push([mv, 'none', k]);
+    if (ln) out.push([ln, 'none', Math.min(1, y / AJAR) * Math.max(0, 1 - q * 2)]);
+    if (STILL.matches) out.push([mv, fresh ? `translate(${(-fresh.dx * (1 - q)).toFixed(2)}px, ${(mid - 39).toFixed(2)}px) scale(${size.toFixed(4)})` : 'none', fresh ? 1 : k]);
     else {
-      out.push([mv, `translateY(${(mid - 39).toFixed(2)}px) scale(${size.toFixed(4)})`, .25 + .75 * k]);
+      out.push([mv, `translate(${fresh ? (-fresh.dx * (1 - q)).toFixed(2) : 0}px, ${(mid - 39).toFixed(2)}px) scale(${size.toFixed(4)})`, fresh ? 1 : .25 + .75 * k]);
       mv.querySelectorAll('i').forEach((s, i) => out.push([s, `translate(${(FROM[i][0] * left[i]).toFixed(2)}px, ${(FROM[i][1] * left[i]).toFixed(2)}px)`]));
     }
     return out;
@@ -252,12 +269,65 @@
   };
   // Back up; the page can be caught again on the way
   let closing = false;
-  const close = async v => {
+  const close = async (v, shut) => {
     closing = true;
+    if (fresh && !shut) { if (!await glide(AJAR, v, true)) return false; closing = false; settle(); return true; }
     box.querySelector('p').animate([{ opacity: 0 }], { duration: 110, fill: 'forwards' });
     if (await glide(0, v)) { closing = false; rest(); return true; }
     return false;
   };
+
+  // ── A new version waits ────────────────────────────────────────────────────
+  // At rest the room is the page's own padding, not a transform: under one, everything fixed (a game's sheet) would hang on the
+  // page instead of the screen. A pull lifts it back
+  const settle = () => { ajar = true; busy = false; at = AJAR; document.body.style.paddingTop = `${AJAR}px`; el.style.transform = el.style.willChange = ''; seen.observe(el, { childList: true, subtree: true }); };
+  const lift = () => { ajar = false; seen.disconnect(); document.body.style.paddingTop = ''; el.style.willChange = 'transform'; set(AJAR); };
+  // Another game's picture on the stage, or another tab's stage: it reaches into the room as well
+  let soon = 0;
+  const seen = new MutationObserver(() => { soon ||= requestAnimationFrame(() => {
+    soon = 0; if (!ajar) return;
+    const st = stage(), now = st ? shown(st) : [];
+    if (st === (art?.st ?? null) && now.length === (art?.all.length ?? 0) && now.every((e, i) => e === art.all[i])) return;
+    undress(); dress();
+    if (art) for (const [e, h] of art.pics) e.style.transform = `scale(${((h + AJAR + art.top) / h).toFixed(5)})`;
+  }); });
+  const line = () => {
+    const l = document.createElement('button'); l.type = 'button'; l.className = 'spr-line'; l.style.opacity = 0;
+    l.innerHTML = `<b>New version</b>${fresh.name ? `<em>${fresh.name}</em>` : ''}<span>Pull down to load</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 6 6 6-6M6 13l6 6 6-6"/></svg>`;
+    l.onclick = () => { if (ajar && !busy) { busy = true; lift(); check(0); } };   // the same without a pull
+    box.appendChild(l);
+    const c = l.children; fresh.dx = (c[c.length - 1].getBoundingClientRect().right - c[0].getBoundingClientRect().left) / 2 + 7;
+  };
+  // Opens the room once nobody is in the middle of something: no finger down, nothing open, not scrolling. Further down the page
+  // it opens out of sight and what's on screen stays where it is
+  let finger = false, scrolled = 0, again = 0;
+  addEventListener('scroll', () => { scrolled = Date.now(); }, { passive: true });
+  for (const t of ['touchstart', 'touchend', 'touchcancel']) document.addEventListener(t, e => { finger = e.touches.length > 0; }, { passive: true, capture: true });
+  const makeRoom = () => {
+    clearTimeout(again);
+    if (!fresh || ajar || !PHONE.matches || !pv() || !page()) return;
+    if (busy || finger || document.hidden || Date.now() - scrolled < 400 || blocked(document.body)) { again = setTimeout(makeRoom, 500); return; }
+    busy = true; open();
+    if (scrollY > 0 || STILL.matches) {
+      const y = el.getBoundingClientRect().top;
+      set(AJAR); settle();
+      if (scrollY > 0) scrollBy({ top: el.getBoundingClientRect().top - y, behavior: 'instant' });
+      else box.animate([{ opacity: 0 }, { opacity: 1 }], 150);
+      return;
+    }
+    set(0); closing = true;
+    glide(AJAR, .3, true).then(ok => { if (ok) { closing = false; settle(); } });
+  };
+  // { v, version, name } from update-notice.js, null when there's none any more
+  window.spWaiting = v => {
+    if (!v) { if (ajar) { document.body.style.paddingTop = ''; ajar = false; seen.disconnect(); rest(); } fresh = null; return; }
+    const old = fresh; fresh = { ...v, dx: old?.dx ?? 0 };
+    if (old && box?.querySelector('.spr-line em')) box.querySelector('.spr-line em').textContent = v.name;
+    makeRoom();
+  };
+  PHONE.addEventListener('change', () => { if (PHONE.matches) makeRoom(); else if (ajar) { const f = fresh; window.spWaiting(null); fresh = f; } });
+  setTimeout(() => { const v = window.spWaitingNow?.(); if (v && !fresh) window.spWaiting(v); }, 0);   // the notice was there first
+
   // How far the page follows a finger that went `x`: iOS's own curve, about half at first and less and less
   const far = x => { const d = innerHeight; return .55 * x * d / (d + .55 * x); }, back = y => { const d = innerHeight; return y * d / (.55 * (d - y)); };
 
@@ -290,7 +360,8 @@
       if (dy < 0 || scrollY > 0 || !e.cancelable) { g = null; return; }
       if (Math.abs(dx) < 8 && dy < 8) return;
       if (Math.abs(dx) > dy * 1.2) { g = null; return; }   // the tab swipe's own rule (tabs.js), so one of the two takes it
-      g.on = busy = true; g.y0 = dy; open();
+      g.on = busy = true; g.y0 = dy;
+      if (ajar) { g.y0 -= back(AJAR); lift(); } else open();
     }
     e.preventDefault();
     g.want = far(Math.max(0, dy - g.y0));
@@ -309,15 +380,20 @@
     // The finger's speed over its last moves, px/ms downwards; none if it rested before letting go
     const [t0, y0] = was.seen[0] ?? [0, 0], [t1, y1] = was.seen.at(-1) ?? [0, 0], v = t1 > t0 && (e?.timeStamp ?? t1) - t1 < 60 ? (y1 - y0) / (t1 - t0) : 0;
     if (!was.met) return close(-v);
-    box.classList.remove('spr-met'); box.classList.add('spr-on'); words('Checking for new saves');
-    const [r] = await Promise.all([look(), glide(HOLD, at > HOLD ? -v : v, true), sleep(MIN)]);
+    check(v);
+  }
+  // Down at HOLD while it checks, the answer, back up, and what's new loads. A new version that waits needs no question
+  async function check(v) {
+    const app = fresh;
+    box.classList.remove('spr-met'); box.classList.add('spr-on'); words(app ? 'Loading the new version' : 'Checking for new saves');
+    const [r] = await Promise.all([app ? { kind: 'app', v: app } : look(), glide(HOLD, at > HOLD ? -v : v, true), sleep(MIN)]);
     // The beat ends where it is instead of jumping back
     const shards = [...box.querySelectorAll('i')], now = shards.map(s => getComputedStyle(s).transform), neu = r.kind === 'data' || r.kind === 'app';
     box.classList.remove('spr-on'); if (neu) box.classList.add('spr-ok');
     if (!STILL.matches) shards.forEach((s, i) => now[i] !== 'none' && s.animate([{ transform: now[i] }, { transform: 'none' }], { duration: 200, easing: 'ease-out' }));
-    words(r.html);
-    await sleep(neu ? 1000 : READ);
-    if (await close() && neu) load(r);   // back in place first, so the new page fades in over the same picture
+    if (!app) words(r.html);
+    await sleep(app ? 420 : neu ? 1000 : READ);
+    if (await close(0, neu) && neu) load(r);   // back in place first, so the new page fades in over the same picture
   }
   document.addEventListener('touchend', end, { passive: true });
   document.addEventListener('touchcancel', () => { if (g?.on) g.met = false; end(); }, { passive: true });

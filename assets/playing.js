@@ -51,20 +51,20 @@ const daysAgo = (ms, today) => Math.round((keyToDate(today) - keyToDate(dayKey(m
 // `minutes`, `sessions` and `weeks` cover the 13 weeks; `weeks` holds minutes per week, oldest
 // first. `totalMinutes` is lifetime playtime (null for an RA game the pipeline hasn't written it
 // for). `cover` is the Steam header, or for RA the banner picked in the admin (data/ra/art.json), else null
-// `steamIds` (a Set of app ids) looks at those Steam games only and loads nothing of RA's (see backlogPlaying)
-export async function loadPlaying(fetchJson, base = './', now = Date.now(), steamIds = null) {
+// `only` ({ p, ids: Set }) looks at those games of one platform and loads nothing of the other's (see backlogPlaying)
+export async function loadPlaying(fetchJson, base = './', now = Date.now(), only = null) {
     const today   = dayKey(now);
     const startMs = keyToDate(addDays(today, -(PLAYING_WINDOW_DAYS - 1))).getTime();
     const years   = [...new Set([new Date(startMs).getUTCFullYear(), new Date(now).getUTCFullYear()])];
 
-    const platforms = steamIds ? ['steam'] : ['ra', 'steam'];
+    const platforms = only ? [only.p] : ['ra', 'steam'], hasRa = platforms.includes('ra');
     const [playFiles, chunks, raProfile, steamBeaten] = await Promise.all([
         Promise.all(platforms.flatMap(p => years.map(y =>
             fetchJson(`${base}data/${p}/playtime/${y}.json`).then(f => ({ p, f }))))),
         Promise.all(platforms.map(p =>
             fetchJson(`${base}data/${p}/achievements/1.json`).then(c => ({ p, list: c?.recentAchievements ?? [] })))),
-        steamIds ? null : fetchJson(`${base}data/ra/profile.json`),
-        fetchJson(`${base}data/steam/beaten.json`),   // win conditions met (scripts/build-beaten.js)
+        hasRa ? fetchJson(`${base}data/ra/profile.json`) : null,
+        platforms.includes('steam') ? fetchJson(`${base}data/steam/beaten.json`) : null,   // win conditions met (scripts/build-beaten.js)
     ]);
     const steamBeatenAt = Object.fromEntries((steamBeaten?.games ?? []).map(b => [String(b.appId), b.beatenAt]));
 
@@ -122,7 +122,7 @@ export async function loadPlaying(fetchJson, base = './', now = Date.now(), stea
         }
     }
     // RA wide art picked in the admin (data/ra/art.json): the banner becomes the tile cover, like Steam's header
-    const raArt = (steamIds ? null : await fetchJson(`${base}data/ra/art.json`))?.games ?? {};
+    const raArt = (hasRa ? await fetchJson(`${base}data/ra/art.json`) : null)?.games ?? {};
     // RA progress (unlocked / total) for every game with an unlock, from the same profile file
     const raProgress = Object.fromEntries((raProfile?.gameAwardsAndProgress?.results ?? []).map(r => [String(r.gameId), r]));
     const farmMarks = (await fetchJson(`${base}data/hub/farm-games.json`)) ?? {};
@@ -133,7 +133,7 @@ export async function loadPlaying(fetchJson, base = './', now = Date.now(), stea
     const idle = new Set((await fetchJson(`${base}data/hub/idle-games.json`))?.games ?? []);
 
     const out = (await Promise.all(Object.values(games).map(async g => {
-        if (steamIds && !steamIds.has(g.gameId)) return null;
+        if (only && !only.ids.has(g.gameId)) return null;
         if (markedFarm.has(g.key) || hidden.has(g.key) || idle.has(g.key)) return null;
         let beatenMs = 0, progress = null, cover = null, totalMinutes = null;
         if (g.platform === 'ra') {
@@ -183,13 +183,13 @@ export async function loadPlaying(fetchJson, base = './', now = Date.now(), stea
     return { games: out, groups };
 }
 
-// The queued Backlog games (data/steam/backlog.json) that are in the Playing group right now, as a Set of app ids:
+// The queued Backlog games of a platform (data/{steam,ra}/backlog.json) that are in the Playing group right now, as a Set of ids:
 // the Backlog leaves them out while you play them, and has them back once they drop to On hold. Empty on a failure,
 // so the Backlog still shows
-export async function backlogPlaying(fetchJson, base, appIds) {
-    if (!appIds.length) return new Set();
+export async function backlogPlaying(fetchJson, base, queued, p = 'steam') {
+    if (!queued.length) return new Set();
     try {
-        const { groups } = await loadPlaying(fetchJson, base, Date.now(), new Set(appIds.map(String)));
+        const { groups } = await loadPlaying(fetchJson, base, Date.now(), { p, ids: new Set(queued.map(String)) });
         return new Set(groups.playing.map(g => g.gameId));
     } catch { return new Set(); }
 }
