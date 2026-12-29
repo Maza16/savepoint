@@ -248,6 +248,12 @@ export function WidePic({ g, cls = '', children }) {
 export const Rail = ({ games, on, pick, label }) => h('div', { className: 'cp-rail', role: 'group', 'aria-label': label }, games.map((g, i) =>
   h('button', { key: `${g.p}:${g.id}`, className: `press${on === i ? ' on' : ''}${g.off ? ' off' : ''}`, 'aria-pressed': on == null ? undefined : on === i, title: g.full ?? g.name, 'aria-label': g.full ?? g.name, onClick: e => { e.currentTarget.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest', inline: 'nearest' }); pick(g, i); }, style: { '--p': COLOR[g.p] } }, h(WidePic, { g }))));
 
+// A game's wide art filling a strip or a piece: key art, else the banner, else its icon blurred
+export function StripArt({ g }) {
+  const [i, set] = useState(0), l = [(g.strip ?? g.hero) && [g.strip ?? g.hero, g.focus], g.banner && [g.banner]].filter(Boolean)[i];
+  return l ? h(Pic, { key: l[0], className: 'cp-hero', src: l[0], loading: 'lazy', style: l[1] ? { objectPosition: `${l[1]} 30%` } : undefined, onError: () => set(i + 1) }) : h(Pic, { className: `cp-blur${g.p === 'ra' ? ' px' : ''}`, src: g.shot || g.icon, loading: 'lazy', onError: gone });
+}
+
 // A series as a strip of art: its newest started game with key art (`faces`, best first; one whose picture is missing gives way to
 // the next, the last resort is the icon, blurred). `line`: how much of it is started
 export function SeriesStrip({ name, faces, back, line, done, beat, pct, on, href }) {

@@ -9,7 +9,7 @@ import { loadPlaying, backlogPlaying } from './playing.js';
 import { fmtMin } from './sheet-extras.js';
 import { steamArtReady } from './steam-art.js';
 import { toMs, dayKey, todayKey, addDays, keyToDate, splitByDay } from './time.js';
-import { ROOT, COLOR, BLUE, GOLD, SILVER, LOG_FIRST_YEAR, Icon, num, hours, ago, useWide, pctText, gone, getJson, useAsync, artOf, Pic, Tags, Head, Stage, NoStage, PreviewButton, Rail, WidePic, SeriesStrip, seriesGame, gameOf, pvGame, openOut, xboxImg, chunk, newest, loadDone } from './preview-kit.js';
+import { ROOT, COLOR, BLUE, GOLD, SILVER, LOG_FIRST_YEAR, Icon, num, hours, ago, useWide, pctText, gone, getJson, useAsync, artOf, Pic, Tags, Head, Stage, NoStage, PreviewButton, Rail, WidePic, SeriesStrip, StripArt, seriesGame, gameOf, pvGame, openOut, xboxImg, chunk, newest, loadDone } from './preview-kit.js';
 import { buildDays, ActivityLog, LogSkeleton } from './activity-log.js';
 
 const SIZE = [586, 500], PART = .76, PS = ['ra', 'steam', 'xbox'], CFG = { ra: 'retroachievements', steam: 'steam', xbox: 'xbox' };
@@ -172,11 +172,6 @@ function Hub({ off }) {
   const body = !cfg ? h(Sk, { h: 88, n: 3 }) : wide ? h(Fragment, null, h('div', { className: 'hp-cols' }, h('div', null, Back, Rec), h('div', null, Next, mile, Fin, Otd, Card)), (An || Pl) && h('div', { className: 'cp-two' }, An, Pl), Ser, foot)
     : h(Fragment, null, h(Nums, { T, cls: 'hp-t' }), mile, Next, Back, Rec, Otd, Card, Fin, mid && h('div', { className: 'hp-mid' }, An, Pl), Ser, foot);
   return h('div', { className: 'cp notabs hp' }, head, h('div', { className: 'cp-content' }, stage, h('div', { className: 'cp-body' }, body)));
-}
-// The art of a strip or a small cell: key art, else the banner, else the icon blurred
-function StripArt({ g }) {
-  const [i, set] = useState(0), l = [(g.strip ?? g.hero) && [g.strip ?? g.hero, g.focus], g.banner && [g.banner]].filter(Boolean)[i];
-  return l ? h(Pic, { key: l[0], className: 'cp-hero', src: l[0], loading: 'lazy', style: l[1] ? { objectPosition: `${l[1]} 30%` } : undefined, onError: () => set(i + 1) }) : h(Pic, { className: `cp-blur${g.p === 'ra' ? ' px' : ''}`, src: g.shot || g.icon, loading: 'lazy', onError: gone });
 }
 // Every finished game at the same tall shape: its cover, or (RA, no cover) its icon or banner on a blurred copy
 function Portrait({ g }) {

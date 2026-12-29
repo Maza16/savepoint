@@ -8,6 +8,12 @@ A Backlog for RetroAchievements, and new versions that load themselves in the pr
 
 - new: **Backlog** in place of the Watchlist, in the preview
   The games to play next in the order you pick in the admin, with their console, a note and a rough length. The whole want-to-play list is still under it, with the same search and filters.
+- improved: **Backlog** shows each game on its own art, bigger the longer it takes, in the preview
+
+### Steam
+
+- improved: **Backlog** shows each game on its own art, in the preview
+  The longer a game takes, the bigger its piece, so you can see at a glance what is a weekend and what is a month. It goes by the hours you type in the admin. RetroAchievements has the same.
 
 ### Hub
 

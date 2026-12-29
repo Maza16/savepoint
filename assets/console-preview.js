@@ -14,7 +14,7 @@ import { tierText, tierOf, pctLabel } from './sheet-extras.js';
 import { toMs, dayKey, todayKey, addDays } from './time.js';
 import { ActivityLog, PastYear, Month30, DayChip, LogSkeleton, buildDays, heatOf } from './activity-log.js';
 import { COLOR, BLUE, GOLD, NEARLY, STALE_MS, Icon, num, fold, hours, ago, pctOf, pctText, byName, gone, useWide, Bar, Head, More, Chips, Find, Empty, Cover, Tile, shelfLine,
-  useAsync, useFresh, Pic, Stage, NoStage, SeriesStrip, SkGrid, chunk, history, newest, withBadges, rarest, loadLog, useStuck } from './preview-kit.js';
+  useAsync, useFresh, useLogo, Pic, Stage, NoStage, SeriesStrip, StripArt, SkGrid, chunk, history, newest, withBadges, rarest, loadLog, useStuck } from './preview-kit.js';
 export { useProfPreview } from './preview-kit.js';
 // The preview folds Recent and Progress into Library: the tab to show after a switch, or for an old ?tab= link
 export const pvTab = (tab, on) => on ? (tab === 'recent' || tab === 'progress' ? 'library' : tab) : tab === 'library' ? 'progress' : tab;
@@ -154,26 +154,48 @@ function Library({ c, sys, setSys, swipe }) {
 // the games never played on Steam, the want-to-play list on RA. RA's games come from many systems, so each row names its own
 const hrs = x => x ? `~${num(x)}h` : '';
 const SYS_TAG = { 'PlayStation': 'PS1', 'PlayStation 2': 'PS2', 'Nintendo DS': 'DS', 'Nintendo DSi': 'DSi', 'Nintendo 3DS': '3DS', 'Nintendo 64': 'N64', 'Game Boy Advance': 'GBA', 'Game Boy Color': 'GBC' };
-function Lined({ Q, FOLD }) {
-  const [open, setOpen] = useState(false), rest = Q.slice(1), shown = open ? rest : rest.slice(0, FOLD - 1);
-  return rest.length > 0 && h('section', null, h(Head, { t: 'Lined up' }), h('div', { key: open, className: 'cp-line' }, shown.map((x, i) => h('button', { key: x.id, className: `cp-bl press wide${i >= FOLD - 1 ? ' anim-fade' : ''}`, onClick: x.open }, h('i', null, i + 2),
-    h(Pic, { src: x.banner ?? x.icon, className: x.banner ? '' : 'ic', loading: 'lazy', onError: gone }), h('span', { className: 'm' }, h('b', null, x.name), h('small', null, x.min > 0 && h('em', null, `${hours(x.min)} played`), x.min > 0 && x.note && ' · ', x.note || (x.min > 0 ? null : 'Not started'))),
-    h('span', { className: 'v' }, hrs(x.hours), x.con && h('small', { className: 'sy' }, sysIcon(x.con) && h('img', { src: sysIcon(x.con), alt: '', onError: gone }), SYS_TAG[x.con] ?? sysName(x.con)))))),
-    rest.length > FOLD - 1 && h(More, { open, total: Q.length, on: () => setOpen(!open) }));
+// How big a game's piece is: a floor so a short one can still be read, then by its hours (none typed in: as if 10)
+const weight = x => 100 + Math.min(x.hours ?? 10, 120) * 3.4;
+// Desktop: the queue cut into rows as even as its order allows (least squares), each stretched to the full width → [[from, to, weight]]
+function evenRows(W, full = 1136) {
+  const sum = (a, b) => W.slice(a, b).reduce((x, y) => x + y, 0), n = Math.min(W.length, Math.ceil(sum(0) / full)), avg = sum(0) / n, memo = {};
+  const best = (s, r) => memo[`${s}-${r}`] ??= (() => { if (r === 1) return [(sum(s) - avg) ** 2, [W.length]]; let b = [Infinity];
+    for (let e = s + 1; e <= W.length - r + 1; e++) { const [cost, ends] = best(e, r - 1), t = (sum(s, e) - avg) ** 2 + cost; if (t < b[0]) b = [t, [e, ...ends]]; } return b; })();
+  return best(0, n)[1].map((e, r, all) => { const s = all[r - 1] ?? 0; return [s, e, sum(s, e) / avg]; });
+}
+// One game of the queue on its art. A long one (20h+) has room for its logo; the name waits until that's settled
+function Piece({ x, n, style, late }) {
+  const long = x.hours >= 20, ra = !!x.con, logo = useLogo(`${x.p}:${x.id}`, long && !!(x.logo || x.logos?.length), true, x), on = x.min > 0;
+  return h('button', { className: `cp-q press wide${long ? ' lg' : ''}${late ? ' anim-fade' : ''}`, style, onClick: x.open, title: x.name }, h(StripArt, { g: x }), h('span', { className: 'sh' }), h('i', null, n),
+    h('span', { className: 'm' }, logo === undefined ? null : logo ? h('img', { className: 'lg anim-fade', src: logo.src, alt: x.name }) : h('b', null, x.name),
+      h('small', null, ra && on && h('em', null, `${hours(x.min)} in`), ra && on && x.note && ' · ', x.note || (on ? null : 'Not started'))),
+    h('span', { className: 'v' }, x.hours > 0 && h('b', null, num(x.hours), h('u', null, 'h')),
+      ra ? h('small', null, sysIcon(x.con) && h('img', { src: sysIcon(x.con), alt: '', onError: gone }), SYS_TAG[x.con] ?? sysName(x.con)) : on && h('small', { className: 'on' }, `${hours(x.min)} in`)));
+}
+// The rest of the queue, a longer game on a bigger piece: taller on a phone, more of the row on desktop. There a row that had to
+// stretch more is lower by as much, so the pieces compare by area and the block still ends straight on both sides
+function Lined({ Q, wide }) {
+  const FOLD = 6, ROWS = 2, [open, setOpen] = useState(false), box = useRef(null), rest = Q.slice(1), W = rest.map(weight), rows = useMemo(() => wide && W.length ? evenRows(W) : [], [Q, wide]);
+  const total = rest.reduce((n, x) => n + (x.hours ?? 0), 0), piece = (x, i, style, late) => h(Piece, { key: x.id, x, n: i + 2, style, late });
+  const flip = () => { setOpen(!open); if (open && box.current.getBoundingClientRect().top < 0) box.current.scrollIntoView({ block: 'start' }); };
+  return rest.length > 0 && h('section', { ref: box, className: 'cp-lined' }, h(Head, { t: 'Lined up', pill: total > 0 && `~${num(total)}h ahead` }),
+    wide ? h('div', { className: 'cp-qs' }, (open ? rows : rows.slice(0, ROWS)).map(([s, e, r], k) => h('div', { key: s, className: `cp-qr${k >= ROWS ? ' anim-fade' : ''}`, style: { height: Math.round(178 * r) } }, rest.slice(s, e).map((x, i) => piece(x, s + i, { flex: `${W[s + i]} 1 0` })))))
+      : h('div', { className: 'cp-qs' }, (open ? rest : rest.slice(0, FOLD)).map((x, i) => piece(x, i, { height: Math.round(50 + Math.min(x.hours ?? 10, 60) * 1.75) }, i >= FOLD))),
+    (wide ? rows.length > ROWS : rest.length > FOLD) && h(More, { open, total: Q.length, on: flip }));
 }
 function Backlog({ c, swipe, wide }) {
   const B = c.backlog, W = c.watch, ra = c.p === 'ra';
   // RA with nothing queued: today's pick, an unstarted game with a set, the same all day; games with picked key art first, they fill the stage
   const pick = useMemo(() => { const l = (W ?? []).filter(g => g.n > 0 && !g.e), art = l.filter(g => g.hero), from = art.length > 6 ? art : l; if (!from.length) return null;
     let x = 7; for (const ch of todayKey()) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return [...from].sort((a, b) => a.id - b.id)[x % from.length]; }, [W]);
-  if (!B || (ra && !W)) return h(Fragment, null, h(NoStage), h('div', { className: 'cp-body' }, h(Head, { t: 'Lined up' }), Array.from({ length: 5 }, (_, i) => h('div', { key: i, className: 'shimmer', style: { height: 60, marginBottom: 8 } }))));
+  if (!B || (ra && !W)) return h(Fragment, null, h(NoStage), h('div', { className: 'cp-body' }, h(Head, { t: 'Lined up' }), Array.from({ length: wide ? 2 : 6 }, (_, i) => h('div', { key: i, className: 'shimmer', style: { height: wide ? 178 : i % 2 ? 110 : 66, marginBottom: 6 } }))));
   const Q = B.queue, top = Q[0], total = Q.reduce((n, x) => n + (x.hours ?? 0), 0), on = top?.min > 0;
   return h(Fragment, null, top ? h(Stage, { g: top, swipe, kicker: 'Play next', pct: top.e ? pctOf(top) : null, extra: top.note && h('span', { className: 'cp-note' }, top.note),
-    facts: [top.hours && [hrs(top.hours), 'To finish'], top.con && [sysName(top.con), 'System'], on ? [hours(top.min), 'Played'] : !top.con && ['Not started', 'Progress'], [num(Q.length), 'In the backlog'], total > 0 && !(on && top.con) && [hrs(total), 'In total']] })
+    facts: [top.hours && [hrs(top.hours), 'To finish'], top.con && [sysName(top.con), 'System'], on ? [hours(top.min), 'Played'] : !top.con && ['Not started', 'Progress'], [num(Q.length), 'In the backlog'], total > 0 && !top.con && [hrs(total), 'In total']] })
     : B.playing ? h(NoStage, { text: 'You’re playing everything on the list' })
     : pick ? h(Stage, { g: pick, swipe, kicker: 'Today’s pick', facts: [[sysName(pick.con), 'System'], [num(pick.n), 'Achievements'], pick.tp > 0 && [num(pick.tp), 'Points', GOLD]] })
     : h(NoStage, { text: 'Nothing lined up yet' }),
-  h('div', { className: `cp-body${swipe ? '' : ' anim-in'}` }, h(Lined, { Q, FOLD: wide ? 11 : ra ? 5 : 8 }), ra ? h(WantToPlay, { W }) : h(Unplayed, { B })));
+  h('div', { className: `cp-body${swipe ? '' : ' anim-in'}` }, h(Lined, { Q, wide }), ra ? h(WantToPlay, { W }) : h(Unplayed, { B })));
 }
 function Unplayed({ B }) {
   const SIZE = 30, [q, setQ] = useState(''), [ach, setAch] = useState(false), [limit, more] = useBatch(`${q}-${ach}`, SIZE);
