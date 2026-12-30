@@ -13,11 +13,14 @@ const time = m => m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ''
 // Key art starts as its light copy and turns sharp once the original is here (sharp()); a film or a share picture takes originals only
 const FULL = Q.has('full'), BOXES = CSS.supports('object-view-box', 'inset(1%)'), okBig = new Set();
 if (!BOXES) for (const g of Object.values(G)) { if (g.b && g.x) g.b = [g.full[0], g.full[1], g.x[0] + g.b[2] * (g.x[2] - g.x[0]), g.b[3]]; }
-// A picture that isn't there (Steam art that moved and isn't measured yet): the game's banner, else nothing, never a broken-image mark
+// A picture that doesn't load is asked for twice more. One that isn't there (Steam art that moved and isn't measured yet) becomes the
+// game's banner, else nothing, never a broken-image mark. data-hole: a measured picture that should have been there (render-next.js)
 addEventListener('error', e => {
     const i = e.target; if (i?.tagName !== 'IMG') return;
-    const b = i.src.replace(/\/library_(hero|600x900)(_2x)?\.jpg.*$/, '/header.jpg'); i.style.objectViewBox = 'none';
-    if (b !== i.src && !i.dataset.alt) { i.dataset.alt = 1; i.src = b; } else i.style.visibility = 'hidden';
+    const t = +(i.dataset.tries ?? 0), was = i.dataset.src ??= i.src; if (!i.dataset.alt && t < 2) { i.dataset.tries = t + 1; setTimeout(() => { if (i.dataset.src === was) i.src = `${was}${was.includes('?') ? '&' : '?'}r=${t + 1}`; }, 300 + t * 500); return; }
+    if (!Object.values(G).some(g => g.q && Object.values(g.u).includes(was))) i.dataset.hole = 1;
+    const b = was.replace(/\/library_(hero|600x900)(_2x)?\.jpg.*$/, '/header.jpg'); i.style.objectViewBox = 'none';
+    if (b !== was && !i.dataset.alt) { i.dataset.alt = 1; i.src = b; } else i.style.visibility = 'hidden';
 }, true);
 const ins = x => `object-view-box:inset(${[x[1], 1 - x[2], 1 - x[3], x[0]].map(v => `${(v * 100).toFixed(2)}%`).join(' ')});`;
 const vb = (k, t) => { const g = G[k]; if (t === 'w' && g.w === 2) return 'filter:blur(9px) brightness(.8);scale:1.12;'; const x = t === 'b' ? g.x : t === 'g' ? g.gx : null; return x && BOXES ? ins(x) : ''; };

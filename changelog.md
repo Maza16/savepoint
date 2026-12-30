@@ -27,6 +27,8 @@ A new Memory Card in the preview: a real card in a slot, a recap made for sharin
   The play button sits in the middle of the picture. A tap pauses it.
 - fix: **Share cards** always have their art, in the preview
   A new site's first pictures came out empty, and long names were cut on the wide ones.
+- fix: **Recap** pictures that take turns are all the same size, in the preview
+- fix: **Recap** shows games that only have an icon or very small art, in the preview
 - fix: **Recap** stays under a minute for a year with many finished games, in the preview
 - fix: **Memory Card** months stand above their own days, and the colour key shows its colours again
 

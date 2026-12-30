@@ -27,7 +27,7 @@ class Offline extends Error {}  // no answer: the game is tried again next time 
 const load = async url => {
     for (let t = 0; t < 3; t++) try {
         const r = await fetch(url, { signal: AbortSignal.timeout(40000) });
-        if (r.ok) { const b = Buffer.from(await r.arrayBuffer()); return b.length >= SMALL ? b : null; }
+        if (r.ok) { const b = Buffer.from(await r.arrayBuffer()); return b.length >= SMALL || !url.includes('steamstatic.com') ? b : null; }
         if (r.status < 500 && r.status !== 429) return null;
     } catch { /* again */ }
     throw new Offline(url);
@@ -93,7 +93,8 @@ async function measure(k, g, sig) {
     const games = {}, todo = []; let failed = 0;
     for (const [k, g] of Object.entries(need)) {
         const sig = require('crypto').createHash('sha1').update(JSON.stringify(sources(k, g))).digest('hex').slice(0, 10);
-        if (!ALL && old[k]?.sig === sig) games[k] = old[k]; else todo.push([k, g, sig]);
+        const lost = old[k] && !old[k].b && !picks[k]?.skip && art[k.split(':')[0]]?.[k.split(':')[1]]?.hero;      // a picked picture that wasn't taken: look again
+        if (!ALL && old[k]?.sig === sig && !lost) games[k] = old[k]; else todo.push([k, g, sig]);
     }
     await pool(todo, 6, async ([k, g, sig]) => { try { games[k] = await measure(k, g, sig); } catch (e) { failed++; if (old[k]) games[k] = old[k]; console.log(`  ${k} ${g.name}: ${e instanceof Offline ? 'no answer' : e.message}`); } });
     const text = `{\n "about": "Memory Card: size, subject and light copy of each game's pictures, measured once by scripts/recap-art.js",\n "games": {\n${Object.keys(games).sort().map(k => `  ${JSON.stringify(k)}: ${JSON.stringify(games[k])}`).join(',\n')}\n }\n}\n`;
