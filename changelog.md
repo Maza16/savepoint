@@ -25,6 +25,8 @@ A new Memory Card in the preview: a real card in a slot, a recap made for sharin
   Big headings, a round switch for the saves and the year's colour on whatever you pick, instead of the look of the rest of the app.
 - new: **Recap** remade for sharing, in the preview
   Under a minute, upright, with sharp pictures, and different for every person and year.
+- improved: **Recap** keeps the last screen of every section up long enough to read, in the preview
+  About three seconds in the whole recap, five in the video of a single section. In a full year only some finished games come by one at a time, so they aren't rushed; the last screen still has them all.
 - new: **Share cards** for the year, in the preview
   Five cards as a story, a post or a wide picture, and the recap as a video, whole or in parts.
 - improved: **Recap video** plays right in the share sheet, in the preview

@@ -21,6 +21,7 @@ const ROOT = path.resolve(args.find(a => !/^\d{4}$/.test(a) && !a.startsWith('--
 const only = args.filter(a => /^\d{4}$/.test(a)).map(Number);
 const MC = path.join(ROOT, 'memory-card'), OUT = path.join(MC, 'share');
 const SIZE = { story: [450, 800], post: [450, 562.5], wide: [500, 262.5] }, SCALE = 2.4, FPS = 30;
+const STAY = 2;      // seconds a part's own video holds its last screen longer than the whole recap, which has to stay under a minute
 const LANES = Math.max(1, Math.min(4, Math.floor(os.cpus().length / 2)));      // stretches of the film rendered at the same time, each in its own Chrome
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hasFfmpeg = () => { try { execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' }); return true; } catch { return false; } };
@@ -122,7 +123,7 @@ const READY = "!!window.__mc && !document.body.classList.contains('boot')";
                 try {
                     const parts = await Promise.all(Array.from({ length: LANES }, (_, n) => lane(n))), whole = path.join(OUT, `${latest}-n-film.mp4`), out = { all: 0 };
                     fs.writeFileSync(path.join(tmp, 'list.txt'), parts.map(f => `file '${f}'`).join('\n')); ff(['-f', 'concat', '-safe', '0', '-i', path.join(tmp, 'list.txt'), '-c', 'copy', '-movflags', '+faststart', whole]);
-                    const t1 = Date.now(); let at = 0; await Promise.all(plan.map((p, i) => { const a = at / 1000 + (i ? .38 : 0); at += p.ms; if (p.key === 'end') return; const s = at / 1000 - a; out[p.key] = Math.round(s * 10) / 10; return ffAt(['-ss', a.toFixed(3), '-t', s.toFixed(3), '-i', whole, '-c:v', 'libx264', '-preset', 'fast', '-threads', '2', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(OUT, `${latest}-n-film-${p.key}.mp4`)]); }));
+                    const t1 = Date.now(); let at = 0; await Promise.all(plan.map((p, i) => { const a = at / 1000 + (i ? .38 : 0); at += p.ms; if (p.key === 'end') return; const s = at / 1000 - a; out[p.key] = Math.round((s + STAY) * 10) / 10; return ffAt(['-ss', a.toFixed(3), '-t', s.toFixed(3), '-i', whole, '-vf', `tpad=stop_mode=clone:stop_duration=${STAY}`, '-c:v', 'libx264', '-preset', 'fast', '-threads', '2', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(OUT, `${latest}-n-film-${p.key}.mp4`)]); }));
                     out.all = Math.round(at / 100) / 10; index.film = { year: latest, hash: holes ? `${hash}?` : hash, parts: out, rough: rough + holes || undefined };
                     console.log(`memory card film: ${latest}, ${out.all} s and ${plan.length - 1} parts in ${Math.round((Date.now() - t0) / 1000)} s (${Math.round((Date.now() - t1) / 1000)} s of it cutting), ${(names(out).reduce((n, f) => n + fs.statSync(path.join(OUT, f)).size, 0) / 1048576).toFixed(1)} MB`);
                 } catch (e) { console.log(`memory card film: failed (${e.message})`); if (l?.year === latest && await take(names(l.parts))) index.film = l; }
