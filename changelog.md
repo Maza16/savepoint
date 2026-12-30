@@ -35,6 +35,12 @@ A new Memory Card in the preview: a real card in a slot, a recap made for sharin
   The play button sits in the middle of the picture. A tap pauses it.
 - fix: **Share cards** always have their art, in the preview
   A new site's first pictures came out empty, and long names were cut on the wide ones.
+- new: **Memory Card** has its own logo and four start-ups, in the preview
+  Savepoint's crystal turns into a memory card with the save arrow going in. A hero runs to the save point, blocks fall into place, a small world is saved at nightfall, or swords, potions and keys jump into the card. One at random, never the same twice in a row.
+- new: **Start-up sounds** in the style of an old handheld, in the preview
+  Off until you tap Sound in the corner, which plays the start-up again with sound. Your choice is kept on that device.
+- improved: **Recap** starts right at the top of the screen and the phone's status bar takes its colour, in the preview
+- fix: **Recap** pictures no longer cover the bottom of a game's name in some years, in the preview
 - fix: **Recap** pictures that take turns are all the same size, in the preview
 - fix: **Recap** shows games that only have an icon or very small art, in the preview
 - improved: **Recap** takes its time in a full year too, in the preview

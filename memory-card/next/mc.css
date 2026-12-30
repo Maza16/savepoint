@@ -146,19 +146,6 @@ main .h { display: flex; align-items: baseline; gap: 10px; margin: 40px 0 14px; 
 @media (min-width: 1024px) { .found { grid-template-columns: repeat(12, 1fr); } }
 .pl.nw i.a, .sq.a { background: rgb(var(--a)); } .pl.nw i.b, .sq.b { background: rgba(var(--a), .35); } .sq { width: 11px; height: 11px; border-radius: 1px; }
 
-/* ── Switching on ── */
-.bios { position: fixed; inset: 0; z-index: 60; background: #05070a; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
-.bi { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
-.bc { position: relative; } .bc .cr { width: 98px; height: 121px; overflow: visible; display: block; } .bc g { animation: sh 420ms cubic-bezier(.3, 1.35, .5, 1) backwards; }
-.bc g:nth-child(1) { --y: -46px; animation-delay: 160ms; } .bc g:nth-child(2) { --x: -40px; animation-delay: 300ms; } .bc g:nth-child(3) { --y: 46px; animation-delay: 440ms; } @keyframes sh { from { transform: translate(var(--x, 0), var(--y, 0)); opacity: 0; } 40% { opacity: 1; } }
-.bc > i { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 38%, rgba(255, 255, 255, .85) 50%, transparent 62%) 160% 0 / 260% 100% no-repeat; mix-blend-mode: overlay; clip-path: polygon(50% 4%, 71% 28%, 86% 47%, 72% 69%, 50% 96%, 30% 69%, 14% 47%, 30% 28%); animation: shine 620ms ease-in-out 800ms both; } @keyframes shine { from { background-position: 160% 0; } to { background-position: -60% 0; } }
-.bw { text-align: center; animation: rise 420ms cubic-bezier(.2, .8, .3, 1) 860ms backwards; } .bw b { display: block; font: 700 34px/38px var(--num); color: #fff; letter-spacing: -.01em; } .bw .pixel { display: block; margin-top: 6px; font-size: 12px; color: #aeb8c2; }
-.bs { width: min(100% - 32px, 620px); height: 236px; display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; } .bs > div { display: flex; flex-direction: column; justify-content: flex-end; } .bs u { display: flex; flex-direction: column-reverse; gap: 3px; text-decoration: none; }
-.bs u i { height: 10px; border-radius: 1px; background: rgb(var(--c)); animation: blk 90ms steps(2) calc(960ms + var(--i) * 72ms + var(--b) * 26ms) backwards; } @keyframes blk { from { opacity: 0; transform: translateY(-10px); } } .bs em { margin-top: 8px; text-align: center; font: 400 10px/12px var(--px); color: #8f98a0; animation: rise 200ms calc(960ms + var(--i) * 72ms) backwards; }
-.bios > p { height: 14px; margin: 26px 0 calc(38px + env(safe-area-inset-bottom, 0px)); color: #aeb8c2; }
-.bios.go { background: transparent; transition: background-color 420ms; } .bios.go .bs > div { transform: translateY(300px); transition: transform 320ms cubic-bezier(.6, 0, .9, .5) calc(var(--i) * 14ms); } .bios.go .bw, .bios.go > p { opacity: 0; transition: opacity 140ms; } .bios.go .bc > i { display: none; }
-.boot.lit .bar { opacity: 1; transition: none; } .bios.go ~ * { }
-
 /* ── Selecting a card ── */
 .deck { position: relative; z-index: 3; background: var(--bg); min-height: 60vh; } .scr { display: none; }
 .pick .bay { height: calc(66px + var(--w) * 1.36 + 26px); } .pick .bay-art::after { background: linear-gradient(180deg, rgba(18, 21, 27, .8), rgba(18, 21, 27, .3) 35%, rgba(23, 26, 33, .5)); }

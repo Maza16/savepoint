@@ -1,0 +1,9 @@
+/* The start-up (start.js draws and moves it) */
+.bios { position: fixed; inset: 0; z-index: 60; overflow: hidden; color: #fff; } .bios .dk, .bios.dark { background: #05070a; } .bios .dk { position: absolute; inset: 0; will-change: opacity; }
+.bios .lg { position: absolute; width: 236px; height: 236px; will-change: transform; }
+.bios .bsc { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bios .snd { position: absolute; top: calc(6px + env(safe-area-inset-top)); right: 8px; display: flex; align-items: center; gap: 8px; min-width: 44px; height: 44px; padding: 0 12px; border: 0; background: none; color: #aeb8c2; font: 500 15px/1 var(--num); cursor: pointer; opacity: 0; transition: color 150ms, scale 120ms; -webkit-tap-highlight-color: transparent; } .bios .snd:active { scale: .95; } .bios .snd[aria-pressed=true] { color: #fff; } .bios .snd:focus-visible { outline: 2px solid #e5b143; outline-offset: -4px; }
+.snd svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; } .snd .s { fill: currentColor; stroke: none; } .snd[aria-pressed=true] .x, .snd[aria-pressed=false] .w { display: none; }
+.bw { position: absolute; left: 0; right: 0; text-align: center; will-change: opacity; } .bw :is(b i, span i, em) { display: inline-block; font-style: normal; will-change: transform; }
+.bw b { display: block; height: 40px; font: 700 34px/40px var(--num); letter-spacing: -.01em; } .bw u { display: inline-block; height: 44px; overflow: hidden; vertical-align: top; text-decoration: none; } .bw span { display: block; margin-top: 3px; font: 500 17px/20px var(--num); }
+.boot.lit .bar { opacity: 1; transition: none; }

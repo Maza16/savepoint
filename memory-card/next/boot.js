@@ -7,9 +7,9 @@ const css = f => new Promise(r => { const l = document.createElement('link'); l.
 const js = f => new Promise((r, no) => { const s = document.createElement('script'); s.src = `${dir}next/${f}.js`; s.async = false; s.onload = r; s.onerror = no; document.head.append(s); });
 // What the last deploy rendered: { years: { year: { files } }, film: { year, parts } }; none in a local checkout
 const files = json(`${dir}share/next.json`).catch(() => null);
-Promise.all([json(`${dir}next.json`), ...['mc', 'covers', 'story', 'share'].map(css)]).then(async ([data]) => {
+Promise.all([json(`${dir}next.json`), ...['mc', 'start', 'covers', 'story', 'share'].map(css)]).then(async ([data]) => {
     window.MC = { ...data, base, year: D.recap.year, files: null }; files.then(f => { window.MC.files = f; });
-    await Promise.all(['covers', 'story', 'share', 'mc'].map(js));
+    await Promise.all(['logo', 'start', 'covers', 'story', 'share', 'mc'].map(js));
 }).catch(() => { document.body.innerHTML = '<div style="min-height:100vh;display:grid;place-content:center;gap:12px;text-align:center;color:#c6d4df;font:15px/22px \'Segoe UI\',Arial,sans-serif">The memory card could not be read.<button onclick="location.reload()" style="height:44px;border:0;border-radius:3px;background:#66c0f4;color:#0c1a29;font:700 15px/1 inherit">Try again</button></div>'; });
 // Coming back to a kept page after the switch changed on the hub
 addEventListener('pageshow', e => { let on = true; try { on = localStorage.getItem('gh:profPreview') === '1'; } catch { /* private mode */ } if (e.persisted && !on) location.reload(); });

@@ -32,7 +32,9 @@ const ICON = k => G[k].i ? `<img class="pxl" src="${file(k, 'i')}" alt="">` : G[
 const STAR = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.200 6.800L12 17.800 5.800 21 7 14.200 2 9.300l6.900-1z"/></svg>';
 const MEDAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.200 15 2.700 7.100a2 2 0 0 1 .1-2.200L4.400 2.800A2 2 0 0 1 6 2h12a2 2 0 0 1 1.600.800l1.600 2.100a2 2 0 0 1 .1 2.200L16.800 15"/><circle cx="12" cy="17" r="5"/></svg>';
 const MARK = { completed: STAR, beaten: MEDAL }, X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg>';
-const CRYSTAL = '<svg class="cr" viewBox="20 9 60 74"><g><path d="M50 12v18H37.600z" fill="#f5d27a"/><path d="m50 12 12.400 18H50z" fill="#e5b143"/></g><g><path d="M34.200 35H50v20H34.700L28 44z" fill="#8fd0f7"/><path d="M50 35h15.800L72 44l-6.700 11H50z" fill="#66c0f4"/></g><g><path d="M37.800 60H50v20z" fill="#6cc85e"/><path d="M50 60h12.200L50 80z" fill="#52b043"/></g></svg>';
+const MCARD = window.MCLogo.svg;
+// The phone's status bar takes the colour of what stands right under it (any CSS colour); without one, the page's ground
+const statusBar = (() => { const m = document.querySelector('meta[name=theme-color]'), x = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true }); return (c = '#12151b') => { if (!m) return; x.fillStyle = c; x.fillRect(0, 0, 1, 1); m.content = `#${[...x.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join('')}`; }; })();
 const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>';
 // The colour of the year, also set on the pieces that get animated: Chrome keeps their old inherited value otherwise
 const tint = c => [document.documentElement, ...$$('.map, .cap, .under, .ins')].forEach(e => e.style.setProperty('--a', c));
@@ -47,7 +49,7 @@ const span = ds => ds.length === 1 ? day(ds[0]) : `${day(ds[0])} to ${day(ds.at(
 const cardHtml = (y, i) => { const g = G[y.top]; return `<div class="plast"></div><div class="grip"></div><div class="label">${g?.w ? `<img class="art" src="${file(y.top, 'w')}" style="${vb(y.top, 'w')}object-position:${g.f ?? '50%'}" alt="" loading="${Math.abs(i - cur) < 2 ? 'eager' : 'lazy'}">` : ''}<span class="no">Memory card ${String(i + 1).padStart(2, '0')}</span><div class="yr"><b>${y.year}</b><span>${esc(y.title.name)}</span></div></div><div class="foot"><i></i>${y.heat.length} blocks<i></i></div><div class="pins">${'<i></i>'.repeat(9)}</div>`; };
 
 document.body.innerHTML = `
-<header class="bar"><a class="home" href="${base}" aria-label="Back to the hub">${CRYSTAL}<b>Memory Card <span>on Savepoint</span></b></a><button class="sbtn go" data-do="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Play</button><button class="sbtn" data-do="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v13M7 8l5-5 5 5"/></svg>Share</button></header>
+<header class="bar"><a class="home" href="${base}" aria-label="Back to the hub">${MCARD}<b>Memory Card <span>on Savepoint</span></b></a><button class="sbtn go" data-do="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Play</button><button class="sbtn" data-do="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v13M7 8l5-5 5 5"/></svg>Share</button></header>
 <div class="bay"><div class="bay-art"></div><div class="rail">${Y.map((y, i) => `<button class="card" data-card="${i}" style="--c:${y.colour}" aria-label="${y.year}">${cardHtml(y, i)}</button>`).join('')}<div class="card ghost" data-card="${Y.length}"><b>${Y.at(-1).year + 1}</b><span>opens in<br>October ${Y.at(-1).year + 1}</span></div></div><div class="scr" tabindex="0" aria-label="Memory cards"><div>${'<i></i>'.repeat(Y.length + 1)}</div></div></div>
 <div class="deck"><div class="slot"></div>
 <main class="wrap"><div class="cols"><div class="R1"><div class="stat pixel"><i class="led"></i><span class="msg"></span><span class="rt"></span></div><div class="ins"><div><button data-step="-1" aria-label="Previous card">${CHEV}</button><button class="go" data-insert></button><button data-step="1" aria-label="Next card">${CHEV}</button></div></div><div class="map"></div><div class="cap"></div></div>
@@ -154,20 +156,10 @@ const drawFound = () => { $('.found').innerHTML = R.order.rank.concat(Array(12 -
 const ready = () => { $('.under').classList.remove('finding');  say(`${n(R.t.activeDays)} of ${last() + 1} blocks used`, `Slot 1`, 'ok'); light(null); document.body.classList.remove('boot'); };
 const insert = async quick => { place(cur, 0, quick ? 380 : 460, 'cubic-bezier(.5, 0, .7, 1)'); say('Reading card', '', 'busy'); await wait(skip ? 0 : quick ? 370 : 450); slot.classList.add('in'); slot.classList.add('thunk'); $('main').classList.add('thunk'); navigator.vibrate?.(12); await wait(skip ? 0 : 260); slot.classList.remove('thunk'); $('main').classList.remove('thunk'); };
 
-// ── Switching on: the crystal comes together, every card on file rises as a stack of blocks (its unlocks) ──
-async function bios() {
-    const mx = Math.max(...Y.map(y => y.t.unlocks)), el = document.createElement('div'); el.className = 'bios';
-    el.innerHTML = `<div class="bi"><div class="bc">${CRYSTAL}<i></i></div><div class="bw"><b>Memory Card</b><span class="pixel">on Savepoint</span></div></div>
-        <div class="bs">${Y.map((y, i) => `<div style="--c:${y.colour};--i:${i}"><u>${Array.from({ length: Math.max(1, Math.round(16 * y.t.unlocks / mx)) }, (_, b) => `<i style="--b:${b}"></i>`).join('')}</u><em>${String(y.year).slice(2)}</em></div>`).join('')}</div><p class="pixel">Looking for memory cards</p>`;
-    document.body.append(el); $('.bios.dark')?.remove(); const t0 = performance.now(), till = async ms => { while (performance.now() - t0 < ms && !skip) await wait(16); };
-    await till(960); const p = $('p', el); for (let i = 1; i <= Y.length && !skip; i++) { p.textContent = `${pl(i, 'memory card')} found`; await till(960 + i * 72); } p.textContent = `${pl(Y.length, 'memory card')} found`; await till(2700);
-    // the crystal goes to its place in the bar while the stacks drop away
-    const from = $('.bc .cr', el), a = from.getBoundingClientRect(), b = $('.bar .cr').getBoundingClientRect(); el.classList.add('go');
-    from.animate([{ transform: 'none' }, { transform: `translate(${b.left + b.width / 2 - a.left - a.width / 2}px, ${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${b.width / a.width})` }], { duration: skip ? 1 : 520, easing: 'cubic-bezier(.6, 0, .2, 1)', fill: 'forwards' });
-    setTimeout(() => { document.body.classList.add('lit'); el.remove(); }, skip ? 0 : 540); await wait(skip ? 0 : 260); }
-
+// ── Switching on (start.js), then the page's own part: the card goes in and is read ──
+const bios = () => { const go = window.MCStart({ bar: $('.bar .cr'), over: () => skip, gone: () => document.body.classList.add('lit') }); $('.bios.dark')?.remove(); go.then(() => statusBar()); return go; };
 async function boot() { busy = true; document.body.classList.add('boot'); let seen = false; try { seen = sessionStorage.mc && !Q.has('full'); sessionStorage.mc = 1; } catch {}
-    tint(R.colour); place(cur, 2); const fresh = !CALM && !seen; if (fresh) document.body.insertAdjacentHTML('beforeend', '<div class="bios dark"></div>'); await document.fonts.load('700 20px Oxanium').catch(() => {}); await document.fonts.load('10px Silkscreen').catch(() => {});
+    tint(R.colour); place(cur, 2); const fresh = !CALM && !seen; if (fresh) { statusBar('#05070a'); document.body.insertAdjacentHTML('beforeend', '<div class="bios dark"></div>'); } await Promise.race([Promise.allSettled(['700 20px Oxanium', '500 20px Oxanium', '10px Silkscreen'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]); // a slow line doesn't keep the screen black
     const on = fresh ? bios() : null; drawMap(false); drawRest(); nums([0, 0, 0, 0, 0]); cap.innerHTML = ''; setArt(); drawFound();
     if (CALM) { skip = true; place(cur, 0); drawMap(true); nums(final()); slot.classList.add('in'); ready(); skip = busy = false; if (Q.has('pick')) pick(); return; }
     say('Insert memory card', ''); $('.L').classList.remove('late'); await on; if (seen) document.body.classList.add('lit'); place(cur, 1, seen ? 0 : 560);
@@ -235,7 +227,7 @@ let sx = null; bay.addEventListener('pointerdown', e => sx = mode === 'in' ? e.c
 addEventListener('keydown', e => { if ($('.story')) return; if (mode === 'pick') { if (e.key === 'ArrowLeft') { e.preventDefault(); slide(near - 1); } if (e.key === 'ArrowRight') { e.preventDefault(); slide(near + 1); } if (e.key === 'Enter' && !e.target.closest('button')) leavePick(near); if (e.key === 'Escape') leavePick(cur); return; } if (e.key === 'ArrowLeft') pick(-1); if (e.key === 'ArrowRight') pick(1); if (e.key === 'Escape') clear(); });
 
 // ── The recap ───────────────────────────────────────────────────────────────────────────────────────────────
-const ctx = () => ({ R, Y, G, i: cur, who: WHO, site, base, file, vb, sharp, cardHtml, CRYSTAL, MARK, X, ICON, esc, n, pl, time, day, idx, iso, span, start, daysIn, last, lvl, monthTop, gap, MON, MONL, WD, PARTS, final, save });
+const ctx = () => ({ R, Y, G, i: cur, who: WHO, site, base, file, vb, sharp, cardHtml, MCARD, statusBar, MARK, X, ICON, esc, n, pl, time, day, idx, iso, span, start, daysIn, last, lvl, monthTop, gap, MON, MONL, WD, PARTS, final, save });
 // The address follows the card in the slot, so a copied link opens that year
 const address = () => { try { history.replaceState(null, '', `${base}memory-card/${R.year}/${location.search}`); } catch { /* a local file */ } };
 const share = o => { if (!busy) window.MCSheet({ ...ctx(), play }, o); };

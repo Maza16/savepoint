@@ -63,7 +63,7 @@ const READY = "!!window.__mc && !document.body.classList.contains('boot')";
 (async () => {
     if (!fs.existsSync(path.join(MC, 'next.json'))) { console.log('memory card pictures: no years yet'); return; }
     const data = JSON.parse(fs.readFileSync(path.join(MC, 'next.json'), 'utf8')), site = data.site, years = data.Y.map(y => y.year), latest = years[years.length - 1], pick = years.filter(y => !only.length || only.includes(y));
-    const code = ['mc', 'covers', 'story', 'share'].flatMap(f => [`${f}.js`, `${f}.css`]).map(f => fs.readFileSync(path.join(MC, 'next', f), 'utf8')).join('\n');
+    const code = ['mc.js', 'mc.css', 'logo.js', ...['covers', 'story', 'share'].flatMap(f => [`${f}.js`, `${f}.css`])].map(f => fs.readFileSync(path.join(MC, 'next', f), 'utf8')).join('\n');
     // A year's pictures change with its own data, its games' art, the owner, the number of its card and the page's files
     const hashOf = year => { const i = years.indexOf(year), y = data.Y[i], text = JSON.stringify(y); return crypto.createHash('sha1').update([code, text, i, data.user.name, site, JSON.stringify(Object.entries(data.G).filter(([k]) => text.includes(`"${k}"`)))].join('\n')).digest('hex').slice(0, 12); };
     fs.mkdirSync(OUT, { recursive: true });
