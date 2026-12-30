@@ -82,18 +82,18 @@ const READY = "!!window.__mc && !document.body.classList.contains('boot')";
             try {
                 await b.tab('Emulation.setDeviceMetricsOverride', { width: 500, height: 800, deviceScaleFactor: SCALE, mobile: false });
                 while (todo.length) {
-                    const [year, hash] = todo.shift(), files = [];
+                    const [year, hash] = todo.shift(), files = []; let holes = 0;
                     try {
                         await b.tab('Page.navigate', { url: `${origin}/memory-card/${year}/?next&still&full` }); await b.until(`location.pathname.includes('/${year}/') && ${READY}`);
                         const ids = JSON.parse(await b.run(`(() => { window.__C = __mc.cards(); document.body.insertAdjacentHTML('beforeend', '<div id="shot" style="position:fixed;inset:0;z-index:999;background:#000"></div>'); return JSON.stringify(__C.list.map(x => x.id)); })()`));
                         for (const f of Object.keys(SIZE)) for (const id of ids) {
-                            const bad = await b.run(`(async () => { const z = document.getElementById('shot'); z.innerHTML = __C.html('${id}', '${f}'); let bad = 0; await Promise.all([document.fonts.ready, ...[...z.querySelectorAll('img')].map(i => i.decode().catch(() => bad++))]); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); return bad; })()`);
-                            if (bad) { failed++; console.log(`  ${year} ${id} ${f}: ${bad} picture${bad > 1 ? 's' : ''} missing`); }
+                            const bad = await b.run(`(async () => { const z = document.getElementById('shot'); z.innerHTML = __C.html('${id}', '${f}'); let bad = 0; await Promise.all([document.fonts.ready, ...[...z.querySelectorAll('img')].map(async i => { for (let t = 0; t < 4; t++) { if (await i.decode().then(() => 1, () => 0) && i.style.visibility !== 'hidden') return; await new Promise(r => setTimeout(r, 300 * (t + 1))); } bad++; })]); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); return bad; })()`);
+                            if (bad) { failed++; holes++; console.log(`  ${year} ${id} ${f}: ${bad} picture${bad > 1 ? 's' : ''} missing`); }
                             const [width, height] = SIZE[f], shot = await b.tab('Page.captureScreenshot', { format: 'jpeg', quality: 88, clip: { x: 0, y: 0, width, height, scale: 1 } }), file = `${year}-n-${id}-${f}.jpg`;
                             fs.writeFileSync(path.join(OUT, file), Buffer.from(shot.data, 'base64')); files.push(file); made++;
                             if (tools) try { ff(['-i', path.join(OUT, file), '-vf', `scale=${f === 'wide' ? 320 : 216}:-2`, '-q:v', '4', path.join(OUT, file.replace('.jpg', '-t.jpg'))]); files.push(file.replace('.jpg', '-t.jpg')); } catch { /* the sheet needs them: see below */ }
                         }
-                        if (tools) index.years[year] = { hash, files };
+                        if (tools) index.years[year] = { hash: holes ? `${hash}?` : hash, files };      // with a hole: drawn again next time
                     } catch (e) { failed++; console.log(`  ${year}: ${e.message}`); }
                 }
             } finally { await b.close(); }
@@ -103,17 +103,17 @@ const READY = "!!window.__mc && !document.body.classList.contains('boot')";
 
         // ── The film: the recap stepped frame by frame, in stretches rendered side by side, then cut into its parts ──
         if (pick.includes(latest) && !args.includes('--no-video')) {
-            const hash = hashOf(latest), l = live?.film, names = p => Object.keys(p).map(k => `${latest}-n-film${k === 'all' ? '' : `-${k}`}.mp4`), t0 = Date.now(); index.film = undefined;
-            if (process.env.RECAP_VIDEO_CACHE !== '0' && l?.year === latest && (l.hash === hash || process.env.RECAP_VIDEO_RENDER === '0') && await take(names(l.parts))) { index.film = l; console.log(`memory card film: ${latest}, from the live site`); }
+            const hash = hashOf(latest), l = live?.film, rough = Object.entries(data.G).filter(([k, g]) => g.q && JSON.stringify(data.Y[data.Y.length - 1]).includes(`"${k}"`)).length, names = p => Object.keys(p).map(k => `${latest}-n-film${k === 'all' ? '' : `-${k}`}.mp4`), t0 = Date.now(); index.film = undefined;
+            if (process.env.RECAP_VIDEO_CACHE !== '0' && l?.year === latest && (l.hash === hash || process.env.RECAP_VIDEO_RENDER === '0' && !(l.rough > rough)) && await take(names(l.parts))) { index.film = l; console.log(`memory card film: ${latest}, from the live site`); }
             else if (!tools) console.log('memory card film: skipped, ffmpeg not found');
             else {
                 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'recap-film-')), rgb = ['-vf', 'scale=out_range=tv:out_color_matrix=bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709'];
-                let plan;
+                let plan, holes = 0;
                 const lane = async n => { const b = await browser(); try {
                     await b.tab('Emulation.setDeviceMetricsOverride', { width: 450, height: 800, deviceScaleFactor: SCALE, mobile: true });
                     await b.tab('Page.navigate', { url: `${origin}/memory-card/${latest}/?next&still&full&film` }); await b.until(READY); await b.run('__mc.play(); 0'); await b.run('Promise.all([__story.ready, document.fonts.ready]).then(() => 1)');
                     const total = Math.round(await b.run('__story.total()') / 1000 * FPS) + 30, from = Math.floor(total * n / LANES), to = Math.floor(total * (n + 1) / LANES), file = path.join(tmp, `${n}.mp4`);
-                    if (!n) plan = JSON.parse(await b.run('JSON.stringify(__story.plan())'));
+                    holes += await b.run('window.__miss ?? 0'); if (!n) plan = JSON.parse(await b.run('JSON.stringify(__story.plan())'));
                     await b.run(`for (let i = 0; i < ${from}; i++) __story.filmStep(${1000 / FPS}); 0`);
                     const enc = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', ...rgb, file], { stdio: ['pipe', 'ignore', 'inherit'] }), closed = new Promise(r => enc.on('close', r));
                     for (let i = from; i < to; i++) { await b.run(`__story.filmStep(${1000 / FPS}); 0`); const shot = await b.tab('Page.captureScreenshot', { format: 'jpeg', quality: 94 }); if (!enc.stdin.write(Buffer.from(shot.data, 'base64'))) await new Promise(r => enc.stdin.once('drain', r)); }
@@ -123,7 +123,7 @@ const READY = "!!window.__mc && !document.body.classList.contains('boot')";
                     const parts = await Promise.all(Array.from({ length: LANES }, (_, n) => lane(n))), whole = path.join(OUT, `${latest}-n-film.mp4`), out = { all: 0 };
                     fs.writeFileSync(path.join(tmp, 'list.txt'), parts.map(f => `file '${f}'`).join('\n')); ff(['-f', 'concat', '-safe', '0', '-i', path.join(tmp, 'list.txt'), '-c', 'copy', '-movflags', '+faststart', whole]);
                     const t1 = Date.now(); let at = 0; await Promise.all(plan.map((p, i) => { const a = at / 1000 + (i ? .38 : 0); at += p.ms; if (p.key === 'end') return; const s = at / 1000 - a; out[p.key] = Math.round(s * 10) / 10; return ffAt(['-ss', a.toFixed(3), '-t', s.toFixed(3), '-i', whole, '-c:v', 'libx264', '-preset', 'fast', '-threads', '2', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(OUT, `${latest}-n-film-${p.key}.mp4`)]); }));
-                    out.all = Math.round(at / 100) / 10; index.film = { year: latest, hash, parts: out };
+                    out.all = Math.round(at / 100) / 10; index.film = { year: latest, hash: holes ? `${hash}?` : hash, parts: out, rough: rough + holes || undefined };
                     console.log(`memory card film: ${latest}, ${out.all} s and ${plan.length - 1} parts in ${Math.round((Date.now() - t0) / 1000)} s (${Math.round((Date.now() - t1) / 1000)} s of it cutting), ${(names(out).reduce((n, f) => n + fs.statSync(path.join(OUT, f)).size, 0) / 1048576).toFixed(1)} MB`);
                 } catch (e) { console.log(`memory card film: failed (${e.message})`); if (l?.year === latest && await take(names(l.parts))) index.film = l; }
                 finally { fs.rmSync(tmp, { recursive: true, force: true }); }

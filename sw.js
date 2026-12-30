@@ -78,6 +78,8 @@ self.addEventListener('fetch', event => {
 
   // Only handle same-origin GET requests
   if (url.origin !== self.location.origin || event.request.method !== 'GET') return;
+  // A player asks for a video piece by piece; a kept whole file is the wrong answer to that (Safari refuses it)
+  if (event.request.headers.has('range')) return;
   // The deployed version, read by assets/update-notice.js: always from the network, never cached
   if (url.pathname === BASE + 'version.json') return;
 

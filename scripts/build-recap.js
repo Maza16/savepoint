@@ -566,16 +566,24 @@ if (process.argv.includes('--keys')) fs.writeFileSync(process.argv[process.argv.
     return [k, { name: g.name, subset: g.subset, cover: g.platform === 'xbox' ? undefined : g.cover ?? undefined, poster: g.platform === 'xbox' ? xboxIndex[g.id]?.posterUrl : undefined,
         hero: g.platform === 'xbox' ? g.hero ?? undefined : undefined, heroUrl: s.heroUrl, coverUrl: s.coverUrl, logoUrl: s.logoUrl }];
 }))));
-const recapArt = read('data/hub/recap-art.json', {}).games ?? {};
+const recapArt = read('data/hub/recap-art.json', {}).games ?? {}, artPicks = { ra: read('data/ra/art.json', {}).games ?? {}, steam: read('data/steam/art.json', {}).games ?? {} }, recapPicks = read('data/hub/recap-picks.json', {}).games ?? {};
+// A game that isn't measured yet (new since the last data run, or a site whose data run hasn't been): the picked art, whose size is
+// known, or its platform's usual address and size, so a share picture never has a hole where the game belongs
+const roughArt = (k, g) => {
+    const [p, id] = k.split(':'), pick = artPicks[p]?.[id] ?? {}, s = p === 'steam' ? steamIndex[id] ?? {} : {}, cdn = `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${id}`;
+    const key = pick.hero ? { u: pick.hero.url, w: pick.hero.width, h: pick.hero.height, at: parseFloat(pick.hero.focus) / 100, lite: pick.hero.thumb } : p === 'steam' ? { u: s.heroUrl ?? `${cdn}/library_hero.jpg`, w: 1920, h: 620 } : p === 'xbox' && g.hero ? { u: g.hero, w: 1920, h: 1080 } : null, out = { rough: 1 };
+    if (key && !recapPicks[k]?.skip) { const at = Number.isFinite(key.at) ? key.at : .5, w = Math.min(1, key.h * 1.4 / key.w), l = Math.max(0, Math.min(1 - w, at - w / 2)); out.b = { u: key.u, w: key.w, h: key.h, x: [l, 0, l + w, 1], f: Math.max(0, Math.min(1, (at - l) / w)), lite: key.lite }; }
+    if (pick.logo?.width && !g.subset) out.g = { u: pick.logo.url, w: pick.logo.width, h: pick.logo.height, x: [0, 0, 1, 1], lum: 130 };
+    return out;
+};
 const nextFile = () => {
     const G = Object.fromEntries(Object.entries(nextGames).map(([k, g]) => {
-        const a = recapArt[k] ?? {}, small = u => u && u.includes('store-images') ? `${u}${u.includes('?') ? '&' : '?'}w=720` : u;
-        // Not measured yet (a game new since the last data run): its plain addresses, no big picture
+        const a = recapArt[k] ?? roughArt(k, g), small = u => u && u.includes('store-images') ? `${u}${u.includes('?') ? '&' : '?'}w=720` : u;
         const t = a.t ?? ((u => u && { u, f: '50%' })(small(g.heroThumb ?? g.hero ?? g.cover))), dot = !t && g.shot;
         const b = a.b, g2 = a.g;
         return [k, { n: g.name, s: g.subset, t: g.tags, p: g.platform, c: g.console, w: t ? 1 : dot ? 2 : 0, f: t?.f, i: g.platform === 'ra' && g.icon ? 1 : undefined,
             b: b && [Math.round(b.w * (b.x[2] - b.x[0])), Math.round(b.h * (b.x[3] - b.x[1])), b.f, b.y], g: g2 && [g2.w, g2.h, g2.lum], hc: a.c ? 1 : undefined,
-            u: { w: t?.u ?? (dot || undefined), i: g.platform === 'ra' ? g.icon ?? undefined : undefined, b: b?.u, l: b?.lite, g: g2?.u, c: a.c?.u }, kb: b?.kb, x: b?.x, gx: g2?.x, full: b && [b.w, b.h] }];
+            u: { w: t?.u ?? (dot || undefined), i: g.platform === 'ra' ? g.icon ?? undefined : undefined, b: b?.u, l: b?.lite, g: g2?.u, c: a.c?.u }, kb: b?.kb, x: b?.x, gx: g2?.x, full: b && [b.w, b.h], q: a.rough }];
     }));
     const at = x => x && { d: x.day, g: x.game.key };
     const Y = recaps.map(r => ({ year: r.year, title: r.title, colour: r.colour, t: r.totals, asOf: r.asOf, since: r.trackedFrom, byTime: r.rankBy === 'time', heat: r.heat, played: r.played, hours: r.hours, weekdays: r.weekdays,

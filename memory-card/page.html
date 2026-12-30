@@ -169,7 +169,7 @@
         .cells i.best { outline: 2px solid #fff; outline-offset: 1px; }
         .key { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--dim); }
         .key span { display: inline-flex; align-items: center; gap: 6px; }
-        .key .cells { display: inline-grid; grid-template-columns: repeat(4, 11px); grid-auto-rows: 11px; }
+        .key .cells { display: inline-grid; align-items: stretch; gap: 2px; grid-template-columns: repeat(4, 11px); grid-auto-rows: 11px; }
         .key i.one { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
         .duo { display: grid; gap: 10px; margin-top: 10px; grid-template-columns: 1fr 1fr; }
         .mini { padding: 14px 16px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); min-width: 0; }
@@ -467,7 +467,8 @@
         .snum:first-child { border-color: rgba(var(--a), 0.45); background: rgba(var(--a), 0.12); } .snum:first-child .num { color: rgb(var(--a)); }
         .splat .split { margin: 0 0 8px; height: 8px; } .splat p { margin: 0; display: flex; gap: 14px; font-size: 12.5px; color: var(--dim); }
         .splat p span { display: inline-flex; align-items: center; gap: 5px; } .splat p img { width: 13px; height: 13px; } .splat p b { color: var(--text); }
-        .stage .strip { --g: 1.5px; --c: calc((100cqw - 40px - 53 * var(--g)) / 54); } .stage .mlab { margin-bottom: 6px; }
+        .stage .stripw { container-type: inline-size; } .stage .stripw > * { --g: 1.5px; --c: calc((100cqw - (var(--n) - 1) * var(--g)) / var(--n)); }      /* blocks and month names on the same columns, as wide as the slide */
+        .story.wide .stage .mlab { font-size: 8px; letter-spacing: 0; } .stage .mlab { margin-bottom: 6px; }
         .stage .feat { flex: 1 1 0; min-height: 230px; max-height: 360px; } .stage .feat h3 { font-size: 26px; margin: 8px 0; }
         .stage .feat .rank { font-size: 64px; top: 12px; } .stage .feat .in { padding: 14px 16px; }
         .stage .facts { gap: 6px 16px; } .stage .fact .num { font-size: 20px; }
@@ -603,7 +604,6 @@
         .story.wide .stage .year { font-size: 112px; }
         .story.wide .stage .title { padding-block: 10px; } .story.wide .stage .title h2 { font-size: 22px; }
         .story.wide .stage .snum { padding: 10px 12px; } .story.wide .stage .snum .num { font-size: 28px; }
-        .story.wide .stage .strip { --c: calc((365px - 53 * var(--g)) / 54); }
         .story.wide .stage .feat { max-height: none; min-height: 0; } .story.wide .stage .feat h3 { font-size: 22px; }
         .story.wide .stage .grow { min-height: 58px; padding-block: 8px; }
         .story.wide .stage .mini { padding: 9px 12px; } .story.wide .stage .mini .num { font-size: 22px; margin-top: 5px; }
@@ -861,7 +861,7 @@
 
         // The same days as one strip: weeks as columns, the months named above
         const wk0 = (new Date(JAN1).getUTCDay() + 6) % 7;
-        const strip = (labels = true) => `<div class="stripw">${labels ? `<div class="mlab px">${MONTHS.map((m, i) => `<span style="grid-column:${Math.floor((Math.round((Date.UTC(R.year, i, 1) - JAN1) / 864e5) + wk0) / 7) + 1}">${m}</span>`).join('')}</div>` : ''}<span class="strip cells">${yearCells()}</span></div>`;
+        const strip = (labels = true) => `<div class="stripw" style="--n:${Math.ceil((wk0 + R.heat.length) / 7)}">${labels ? `<div class="mlab px">${MONTHS.map((m, i) => `<span style="grid-column:${Math.floor((Math.round((Date.UTC(R.year, i, 1) - JAN1) / 864e5) + wk0) / 7) + 1}">${m}</span>`).join('')}</div>` : ''}<span class="strip cells">${yearCells()}</span></div>`;
 
         // Pieces the page, the story and the share pictures all draw
         const daysSoFar = R.asOf ? Math.round((Date.parse(R.asOf) - JAN1) / 864e5) + 1 : R.heat.length;

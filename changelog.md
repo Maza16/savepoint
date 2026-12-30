@@ -8,6 +8,12 @@ A new Memory Card in the preview: a real card in a slot, a recap made for sharin
 
 - improved: **Memory Card** strip shows the card in its slot, in the preview
   The year's art, its numbers and a block for every day. The panel opens the card, Play starts the recap.
+- improved: **On this day** spells out the unlocks of the smaller years, in the preview
+  The count stands beside the year and a long name gets a second line.
+
+### Analytics
+
+- fix: **Game lists** no longer have a bright line running through the names, in the preview
 
 ### Structure
 
@@ -17,6 +23,12 @@ A new Memory Card in the preview: a real card in a slot, a recap made for sharin
   Under a minute, upright, with sharp pictures, and different for every person and year.
 - new: **Share cards** for the year, in the preview
   Five cards as a story, a post or a wide picture, and the recap as a video, whole or in parts.
+- improved: **Recap video** plays right in the share sheet, in the preview
+  The play button sits in the middle of the picture. A tap pauses it.
+- fix: **Share cards** always have their art, in the preview
+  A new site's first pictures came out empty, and long names were cut on the wide ones.
+- fix: **Recap** stays under a minute for a year with many finished games, in the preview
+- fix: **Memory Card** months stand above their own days, and the colour key shows its colours again
 
 ## v26.12.29
 
