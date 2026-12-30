@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <!-- A shared link: ?preview=1 turns the Preview switch on for this device, ?preview=0 off, and leaves the address. Before anything reads the switch; the same line in every page -->
+    <script>try { const u = new URL(location.href), v = u.searchParams.get('preview'); if (v !== null) { localStorage.setItem('gh:profPreview', v === '0' ? '0' : '1'); u.searchParams.delete('preview'); history.replaceState(history.state, '', u); } } catch { /* private mode */ }</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <!-- Source of the Memory Card pages. scripts/build-recap.js writes index.html and {year}/index.html from it:
          the block below becomes that year's title and link preview tags, {{base}} the path to the site root,

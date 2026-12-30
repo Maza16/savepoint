@@ -17,6 +17,8 @@ A new Memory Card in the preview: a real card in a slot, a recap made for sharin
 
 ### Structure
 
+- new: **Preview link** opens the app in the new design for anyone
+  Add ?preview=1 to the address of any page and share it. The preview stays on for that person on that device until they switch it off on the hub, or open a link with ?preview=0.
 - new: **Memory Card** is now a memory card, in the preview
   It starts up, reads the card and fills in the year one day at a time, then shows the games as saves and the year's records as autosaves. Every year has its own card: take one out and slide to another.
 - improved: **Memory Card** has its own headings and buttons again, in the preview
