@@ -109,6 +109,8 @@ jobs:
           # The latest year's story videos need ffmpeg (not on every runner image)
           command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null) || echo "::warning::ffmpeg not installed: no story videos"
           RECAP_VIDEO_RENDER=${{ inputs.videos == 'false' && '0' || '1' }} node scripts/render-recap.js _site || echo "::warning::Memory Card share pictures were not rendered"
+          # The same for the preview's Memory Card: its share cards and the latest year's recap
+          RECAP_VIDEO_RENDER=${{ inputs.videos == 'false' && '0' || '1' }} node scripts/render-next.js _site || echo "::warning::The preview's Memory Card pictures were not rendered"
           # App version for the update notice (assets/update-notice.js): a hash of the app files only,
           # so the deploys that follow a data run keep the same version
           V=$(cd _site && find . -type f ! -path './data/*' ! -path './memory-card/*' -print0 | sort -z | xargs -0 sha1sum | sha1sum | cut -c1-12)

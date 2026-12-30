@@ -32,9 +32,11 @@ data/hub/next-up.json
 data/hub/nav.json
 data/hub/on-this-day.json
 data/hub/recap-colours.json
+data/hub/recap-art.json
 # Memory Card: built from memory-card/page.html by scripts/build-recap.js and render-recap.js
 /memory-card/index.html
 /memory-card/years.json
+/memory-card/next.json
 /memory-card/[0-9][0-9][0-9][0-9]/
 /memory-card/share/
 /.posters/

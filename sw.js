@@ -83,7 +83,7 @@ self.addEventListener('fetch', event => {
 
   // Memory Card's pages and year list count as data: every data deploy rebuilds them (the recap is in the HTML), and the page
   // has no update notice, so a cached copy would show last deploy's year. Its share pictures and videos stay cached
-  const mc = url.pathname.startsWith(BASE + 'memory-card/') && /(\/|\.html|years\.json)$/.test(url.pathname);
+  const mc = url.pathname.startsWith(BASE + 'memory-card/') && /(\/|\.html|years\.json|next\.json|next\/\w+\.(js|css))$/.test(url.pathname);
   const isData = mc || url.pathname.startsWith(BASE + 'data/') ||
                  url.pathname.startsWith(BASE + 'changelog.md');
 

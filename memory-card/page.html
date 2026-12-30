@@ -10,13 +10,19 @@
     <title>Memory Card · Savepoint</title>
     <!--/meta-->
     <meta name="theme-color" content="#090b12">
+    <!-- The app's Preview switch (gh:profPreview): the next Memory Card (memory-card/next) in place of this page. ?next forces it
+         for the pictures rendered at deploy; the ?card= modes always draw this one -->
+    <script>
+        window.NEXT = (q => { if (q.has('card')) return false; if (q.has('next')) return true; try { return localStorage.getItem('gh:profPreview') === '1'; } catch { return false; } })(new URLSearchParams(location.search));
+        if (window.NEXT) { document.documentElement.classList.add('next'); document.querySelector('meta[name=theme-color]').content = '#12151b'; document.write('<style>html.next, html.next body { background: #12151b; }</style>'); }
+    </script>
     <link rel="icon" href="{{base}}assets/favicon.ico" sizes="any">
     <link rel="icon" type="image/svg+xml" href="{{base}}assets/favicon.svg">
     <link rel="apple-touch-icon" href="{{base}}assets/icon-192.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Oxanium:wght@500;600;700;800&family=Silkscreen&display=swap">
-    <style>
+    <style id="now">
         /* Layout: one tall showcase column. The year is a memory card: its days are the card's blocks,
            its games the save files. Each year gets its own card colour (--a). */
         :root {
@@ -752,12 +758,15 @@
         .sc-story.v-blocks .mo .cells { gap: 4px; grid-auto-rows: calc((100cqw - 24px) / 7); } .sc-story.v-blocks .mo .cells i { border-radius: 4px; }
         .sc-story.v-blocks .cells i.best { outline-width: 3px; }
     </style>
+    <script>if (window.NEXT) document.getElementById('now').remove();</script>
 </head>
 <body>
     <div id="app"></div>
     <!--data-->
+    <script>if (window.NEXT) document.write('<script src="{{base}}memory-card/next/boot.js"><\/script>');</script>
     <script>
     (() => {
+        if (window.NEXT) return;
         const D = JSON.parse(document.getElementById('recap').textContent);
         const R = D.recap, YEARS = D.years, BASE = D.base, T = R.totals;
         const Q = new URLSearchParams(location.search), CARD = Q.get('card');

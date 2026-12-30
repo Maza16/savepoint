@@ -2,7 +2,7 @@
 // preview.css). index.html keeps the current hub in plain JS: with the Preview switch on it hides that one, loads this file and
 // calls mountHub(box, { off }), so a phone downloads only the design it shows. Every section reads its own files, shows a
 // skeleton until they're in and goes when it has nothing or is switched off in the admin (data/hub/config.json).
-import { createElement as h, Fragment, useState, useMemo } from 'react';
+import { createElement as h, Fragment, useState, useMemo, useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Roll } from './roll.js';
 import { loadPlaying, backlogPlaying } from './playing.js';
@@ -121,13 +121,29 @@ const played = m => m >= 1 ? `${hours(m)} played` : 'Not started';
 // A section's data: undefined while loading (its skeleton), null or empty when there's nothing (it goes)
 const useData = (key, on, run) => useAsync(on ? key : null, () => run().catch(e => { console.warn(`Hub: ${key}`, e); return null; }));
 
+// The latest Memory Card, half in its slot: the year's art, its numbers and a block per day. The card drops in and the blocks
+// are read the first time the strip is on screen. The panel opens the card, Play starts the recap
+const LEVELS = [[.12, '0'], [.4, '1'], [.66, '2'], [1, '3']];
+function MemoryCard({ m }) {
+  const ref = useRef(null), [seen, setSeen] = useState(false), c = m.card ?? {}, pad = (new Date(Date.UTC(m.year, 0, 1)).getUTCDay() + 6) % 7, wks = Math.ceil(((c.days?.length ?? 0) + pad) / 7);
+  useEffect(() => { const io = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { setSeen(true); io.disconnect(); } }, { threshold: .6 }); io.observe(ref.current); return () => io.disconnect(); }, []);
+  const at = ch => [...c.days].map((x, d) => x === ch ? `M${Math.floor((d + pad) / 7) * 10} ${(d + pad) % 7 * 10}h8v8h-8z` : '').join('');
+  const nums = [c.minutes >= 60 && [`${num(c.minutes / 60)}h`, 'played'], [num(c.unlocks ?? 0), 'unlocks'], [num(c.games ?? 0), 'games'], c.finished > 0 && [num(c.finished), 'finished'], !(c.minutes >= 60) && c.activeDays > 0 && [num(c.activeDays), 'days']].filter(Boolean).slice(0, 4);
+  return h('div', { ref, className: `hp-mc${seen ? ' in' : ''}`, style: { '--c': m.colour ?? '63, 224, 197' } },
+    h('a', { className: 'go', href: './memory-card/', 'aria-label': `Memory Card ${m.year}: ${m.title}` }),
+    h('span', { className: 'cd', 'aria-hidden': true }, h('i', { className: 'pl' }), h('i', { className: 'gr' }), h('span', { className: 'lb' }, c.art && h(Pic, { src: c.art, className: c.shot ? 'shot' : undefined, style: { objectPosition: c.focus ?? '50%' }, onError: gone }), h('small', null, `Card ${String(c.no ?? 1).padStart(2, '0')}`), h('b', null, m.year))),
+    h('div', { className: 'tx' }, h('div', { className: 't' }, h('span', null, h('b', null, m.title), c.why && h('small', null, c.why, m.partial && ' so far')), h('a', { className: 'ply', href: './memory-card/?play', 'aria-label': `Play the ${m.year} recap` }, h('svg', { width: 11, height: 11, viewBox: '0 0 24 24', fill: 'currentColor', 'aria-hidden': true }, h('path', { d: 'M5 3v18l16-9z' })), 'Play')),
+      h('div', { className: 'n' }, nums.map(([v, l]) => h('span', { key: l }, h('b', null, v), h('small', null, l)))),
+      c.days && h('svg', { className: 'bl', viewBox: `0 0 ${wks * 10 - 2} 68`, role: 'img', 'aria-label': `${m.year}, a block per day` }, LEVELS.map(([o, ch]) => h('path', { key: ch, d: at(ch), fillOpacity: o })))));
+}
+
 // ── The page ────────────────────────────────────────────────────────────────
 function Hub({ off }) {
   const cfg = useAsync('cfg', async () => (await getJson('data/hub/config.json')) ?? {}), wide = useWide(), mid = useWide('(min-width: 768px)');
   const [sel, setSel] = useState(0), [spin, setSpin] = useState(false), C = cfg ?? {}, on = k => C[k]?.visible !== false, see = p => C.platforms?.[CFG[p]]?.visible !== false, vis = PS.filter(see);
   const T = useAsync('totals', loadTotals), R = useAsync('rot', loadRotation), playing = on('playing') ? R?.games ?? [] : [];
   const last = useAsync(R && cfg && !playing.length ? 'last' : null, loadLast), next = useData('next', on('nextup'), loadNext), blPs = ['steam', 'ra'].filter(see), bl = useData(`backlog-${blPs}`, cfg && on('backlog') && blPs.length > 0, () => loadBacklog(blPs));
-  const rec = useData(`recent-${wide ? 7 : 4}`, on('activity'), () => loadRecent(wide ? 7 : 4)), otd = useData('otd', on('onthisday'), loadThisDay), ser = useData('series', on('series'), loadSeries), mc = useAsync('mc', async () => (await getJson('memory-card/years.json')) ?? null);
+  const rec = useData(`recent-${wide ? 9 : 4}`, on('activity'), () => loadRecent(wide ? 9 : 4)), otd = useData('otd', on('onthisday'), loadThisDay), ser = useData('series', on('series'), loadSeries), mc = useAsync('mc', async () => (await getJson('memory-card/years.json')) ?? null);
   const d30 = useData('30', mid && on('analytics'), load30), fin = useData(T && 'fin', mid && on('completions'), async () => Promise.all(T.finished.slice(0, 5).map(async x => ({ ...x, g: await game(x.p, x.id, { name: x.name }) }))));
   useMemo(() => { if (!cfg) return; document.title = `${cfg.username ?? ''} · Savepoint`; for (const [id, t] of [['topbar-username', cfg.username], ['footer-site-url', cfg.siteUrl]]) { const e = document.getElementById(id); if (e) e.textContent = t ?? ''; } }, [cfg]);
 
@@ -160,8 +176,7 @@ function Hub({ off }) {
   const Otd = on('onthisday') && (otd === undefined || otd?.length > 0) && h('section', null, h(Head, { t: 'On this day', pill: new Date().toLocaleDateString('en-GB', dm) }), otd ? h('div', { className: 'anim-fade' },
     h(ArtCard, { g: otd[0].g, H: 176 }, h('span', { className: 'yr' }, otd[0].r.y), h('span', { className: 'tx' }, h('span', null, h('b', null, otd[0].g.name, h(Tags, { tags: otd[0].g.tags })), otd[0].g.sub && h('small', { style: { color: GOLD } }, otd[0].g.sub), h('small', null, h('i', null, s(otd[0].r.n, 'unlock')), otd[0].r.g > 0 && ` · +${s(otd[0].r.g, 'more game')}`, otd[0].r.l && ` · ${otd[0].r.l}`)))),
     otd.length > 1 && h('div', { className: 'hp-yrs' }, otd.slice(1).map(({ r, g: x }) => h('button', { key: r.y, className: 'press', onClick: x.open, title: x.full ?? x.name }, h(StripArt, { g: x }), h('span', { className: 'sh' }), h('span', { className: 'tx' }, h('b', null, r.y), h('small', null, `${x.name} · ${r.n}`)))))) : h(Sk, { h: 176 }));
-  const my = mc?.latest, mi = mc?.list?.find(y => y.year === my?.year);
-  const Card = mc === undefined ? h('section', null, h(Head, { t: 'Memory Card' }), h(Sk, { h: 60 })) : my && h('section', { className: 'anim-fade' }, h(Head, { t: 'Memory Card' }), h('a', { className: 'hp-mc press wide', href: './memory-card/', style: { background: `rgb(${my.colour ?? '63, 224, 197'})` } }, h('b', { className: 'y' }, my.year), h('span', null, h('b', null, my.title), mi && h('small', null, [mi.games > 0 && s(mi.games, 'game'), mi.finished > 0 && `${mi.finished} finished`].filter(Boolean).join(' · '), my.partial && ' so far')), h('em', null, 'Play', h(Icon, { n: 'chev', s: 14 }))));
+  const Card = mc === undefined ? h('section', null, h(Head, { t: 'Memory Card' }), h(Sk, { h: 164 })) : mc?.latest && h('section', { className: 'anim-fade' }, h(Head, { t: 'Memory Card', pill: mc.years?.length > 1 && `${mc.years.length} cards` }), h(MemoryCard, { m: mc.latest }));
   const Fin = mid && on('completions') && (!T || T.finished.length > 0) && h('section', null, h(Head, { t: 'Finished', gold: true, to: T && `All ${num(T.count)}`, href: './completions/' }), fin ? h('div', { className: 'hp-fin stagger' }, fin.map(x => h('button', { key: `${x.p}:${x.id}`, className: `press${x.gold ? ' gold' : ''}`, onClick: x.g.open, title: `${x.g.full ?? x.g.name} · ${x.gold ? 'completed' : 'beaten'} ${dayAgo(x.t).toLowerCase()}` }, h(Portrait, { g: x.g })))) : h('div', { key: 'sk', className: 'hp-fin' }, Array.from({ length: 5 }, (_, i) => h('span', { key: i, className: 'shimmer' }))));
   const An = mid && on('analytics') && d30 !== null && h('section', null, h(Head, { t: 'Last 30 days', to: 'Analytics', href: './analytics/' }), d30 ? h('a', { className: 'cp-card hp-30 anim-fade', href: './analytics/' }, h('div', { className: 'cp-nums' }, [[fmtMin(d30.min >= 60 ? Math.round(d30.min / 60) * 60 : d30.min), 'Played', d30.min, d30.before], [num(d30.un), 'Unlocks', d30.un, d30.unBefore]].map(([v, l, a, b]) => h('div', { key: l }, h('b', { style: { color: BLUE } }, v), h('small', null, l, h(Change, { now: a, was: b }))))),
     h('div', { className: 'b' }, d30.days.map(([k, m], i) => h('i', { key: k, title: `${keyToDate(k).toLocaleDateString('en-GB', dm)} · ${fmtMin(m)}`, className: `pv-y${m >= 1 ? ' on' : ''}`, style: { '--i': i, height: m >= 1 ? 6 + m / Math.max(...d30.days.map(x => x[1])) * 46 : 3 } })))) : h(Sk, { h: 124 }));

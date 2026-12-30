@@ -1,5 +1,23 @@
 # Changelog
 
+## v26.12.30
+
+A new Memory Card in the preview: a real card in a slot, a recap made for sharing and a bigger strip on the hub
+
+### Hub
+
+- improved: **Memory Card** strip shows the card in its slot, in the preview
+  The year's art, its numbers and a block for every day. The panel opens the card, Play starts the recap.
+
+### Structure
+
+- new: **Memory Card** is now a memory card, in the preview
+  It starts up, reads the card and fills in the year one day at a time, then shows the games as saves and the year's records as autosaves. Every year has its own card: take one out and slide to another.
+- new: **Recap** remade for sharing, in the preview
+  Under a minute, upright, with sharp pictures, and different for every person and year.
+- new: **Share cards** for the year, in the preview
+  Five cards as a story, a post or a wide picture, and the recap as a video, whole or in parts.
+
 ## v26.12.29
 
 A Backlog for RetroAchievements, and new versions that load themselves in the preview

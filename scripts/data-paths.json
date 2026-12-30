@@ -18,7 +18,8 @@
         "data/xbox/games",
         "data/xbox/achievements",
         "data/xbox/history",
-        "data/hub/recap-colours.json"
+        "data/hub/recap-colours.json",
+        "data/hub/recap-art.json"
     ],
     "private": [
         "data/steam/games/sentinel.json",

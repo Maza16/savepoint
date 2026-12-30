@@ -225,6 +225,7 @@ const sharedSeries = (x => Array.isArray(x) ? x : x.series ?? [])(read('data/hub
 // ── One year ────────────────────────────────────────────────────────────────
 const now = process.env.RECAP_NOW ? Date.parse(process.env.RECAP_NOW) : Date.now(), thisYear = local(now).year;      // RECAP_NOW=2027-03-01: build as if on that day
 const OPENS_MONTH = 10;     // the running year gets its card (and its story videos) from October; before that the latest is last year
+const NEXT = {};            // year → the extra data of the preview's card
 function buildYear(year) {
     // Farms and hidden games are left out of everything; idle games only lose their play time
     const hidden = k => farms.has(k) || hiddenGames.has(k);
@@ -342,6 +343,44 @@ function buildYear(year) {
         retro: Math.round(100 * share(byPlatform.ra)),
         longest: ss.reduce((n, x) => Math.max(n, x.full), 0),
         bestDay: best ? days[best].unlocks : 0,
+    };
+
+    // What the preview's Memory Card needs besides the recap (memory-card/next): the saves with their days, which games were
+    // played on each day, and the moments. Kept apart from the recap, so the current pages stay byte for byte the same
+    const di = d => Math.round((Date.parse(d) - Date.parse(`${year}-01-01`)) / 864e5);      // day of the year, 0-based
+    const act = {};                                                                         // game → day → [minutes, unlocks]
+    const bump = (k, d, m, u) => { const a = (act[k] ??= new Map()), v = a.get(d) ?? [0, 0]; v[0] += m; v[1] += u; a.set(d, v); };
+    for (const s of ss) bump(s.key, di(s.day), s.minutes, 0);
+    for (const u of us) bump(u.key, di(u.day), 0, 1);
+    const rarOf = {}, longOf = {};
+    for (const u of us) if (u.r > 0 && (!rarOf[u.key] || u.r < rarOf[u.key].r)) rarOf[u.key] = u;
+    for (const s of ss) if (s.full > (longOf[s.key]?.full ?? 0)) longOf[s.key] = s;
+    const rank = ranked.slice(0, 12).map(g => g.key), rareKeys = Object.values(rarOf).sort((a, b) => a.r - b.r).slice(0, 12).map(u => u.key);
+    const saves = [...new Set([...rank, ...yearDone.map(c => c.key), ...rareKeys])].map(k => {
+        const g = per[k] ?? { unlocks: 0, minutes: 0, sessions: 0 }, c = yearDone.find(c => c.key === k), r = rarOf[k];
+        return { k, un: g.unlocks, min: Math.round(g.minutes), ses: g.sessions, share: round1(100 * (byTime ? g.minutes / minutes : g.unlocks / us.length)),
+            total: games[k]?.total, have: games[k]?.unlocked, tier: c?.tier, label: c?.label, fin: c ? di(c.day) : undefined,
+            days: [...(act[k]?.keys() ?? [])].sort((a, b) => a - b), long: longOf[k] ? Math.round(longOf[k].full) : undefined,
+            rar: r ? { pct: r.r, i: achievement(r).icon ?? undefined, d: di(r.day) } : undefined };
+    });
+    const names = [], nameAt = k => { const i = names.indexOf(k); return i < 0 ? names.push(k) - 1 : i; }, dayGames = {};
+    for (const [k, m] of Object.entries(act)) for (const [d, v] of m) (dayGames[d] ??= []).push([nameAt(k), Math.round(v[0]), v[1]]);
+    for (const d in dayGames) dayGames[d].sort((a, b) => b[1] - a[1] || b[2] - a[2]);
+    // The longest time away from a game that ended this year
+    let brk = null; const seenAt = {};
+    for (const u of unlocks) if (act[u.key]) (seenAt[u.key] ??= []).push(u.t);
+    for (const s of sessions) if (act[s.key]) (seenAt[s.key] ??= []).push(s.t);
+    for (const [k, ts] of Object.entries(seenAt)) {
+        ts.sort((a, b) => a - b);
+        ts.forEach((t, i) => { if (i && (!brk || t - ts[i - 1] > brk.gap) && local(t).year === year) brk = { g: k, gap: t - ts[i - 1], from: local(ts[i - 1]).day, day: local(t).day }; });
+    }
+    const sat = Object.values(longOf).sort((a, b) => b.full - a.full)[0], often = Object.entries(act).sort((a, b) => b[1].size - a[1].size)[0];
+    NEXT[year] = {
+        saves, order: { rank, done: [...yearDone].sort((a, b) => a.t - b.t).map(c => c.key), rare: rareKeys },
+        names: names.map(k => [games[k]?.name ?? '?', k]), dayGames,
+        hourDays: Array.from({ length: 24 }, (_, h) => [...new Set(us.filter(u => u.hour === h).map(u => di(u.day)))]),
+        brk: brk ? { g: brk.g, from: brk.from, day: brk.day, d: di(brk.day) } : undefined, sit: sat && { g: sat.key, min: Math.round(sat.full), d: di(sat.day) },
+        loaded: often && { g: often[0], n: often[1].size, days: [...often[1].keys()] },
     };
 
     return {
@@ -515,12 +554,49 @@ const cardColour = hue => {
         prev = hue;
     });
 }
+// ── The preview's Memory Card (memory-card/next): every year in one file, with each game once ──
+const nextGames = {};
+for (const r of recaps) {
+    const e = NEXT[r.year];
+    for (const k of [...e.saves.map(s => s.k), e.brk?.g, e.sit?.g, e.loaded?.g, r.bestDay?.game.key, r.first?.game.key, r.last?.game.key, r.top[0]?.key]) if (k) nextGames[k] ??= games[k] ?? { platform: k.split(':')[0], name: 'Unknown game' };
+}
+// `--keys <file>`: the games and their addresses, for scripts/recap-art.js
+if (process.argv.includes('--keys')) fs.writeFileSync(process.argv[process.argv.indexOf('--keys') + 1], JSON.stringify(Object.fromEntries(Object.entries(nextGames).map(([k, g]) => {
+    const s = g.platform === 'steam' ? steamIndex[g.id] ?? {} : {};
+    return [k, { name: g.name, subset: g.subset, cover: g.platform === 'xbox' ? undefined : g.cover ?? undefined, poster: g.platform === 'xbox' ? xboxIndex[g.id]?.posterUrl : undefined,
+        hero: g.platform === 'xbox' ? g.hero ?? undefined : undefined, heroUrl: s.heroUrl, coverUrl: s.coverUrl, logoUrl: s.logoUrl }];
+}))));
+const recapArt = read('data/hub/recap-art.json', {}).games ?? {};
+const nextFile = () => {
+    const G = Object.fromEntries(Object.entries(nextGames).map(([k, g]) => {
+        const a = recapArt[k] ?? {}, small = u => u && u.includes('store-images') ? `${u}${u.includes('?') ? '&' : '?'}w=720` : u;
+        // Not measured yet (a game new since the last data run): its plain addresses, no big picture
+        const t = a.t ?? ((u => u && { u, f: '50%' })(small(g.heroThumb ?? g.hero ?? g.cover))), dot = !t && g.shot;
+        const b = a.b, g2 = a.g;
+        return [k, { n: g.name, s: g.subset, t: g.tags, p: g.platform, c: g.console, w: t ? 1 : dot ? 2 : 0, f: t?.f, i: g.platform === 'ra' && g.icon ? 1 : undefined,
+            b: b && [Math.round(b.w * (b.x[2] - b.x[0])), Math.round(b.h * (b.x[3] - b.x[1])), b.f, b.y], g: g2 && [g2.w, g2.h, g2.lum], hc: a.c ? 1 : undefined,
+            u: { w: t?.u ?? (dot || undefined), i: g.platform === 'ra' ? g.icon ?? undefined : undefined, b: b?.u, l: b?.lite, g: g2?.u, c: a.c?.u }, kb: b?.kb, x: b?.x, gx: g2?.x, full: b && [b.w, b.h] }];
+    }));
+    const at = x => x && { d: x.day, g: x.game.key };
+    const Y = recaps.map(r => ({ year: r.year, title: r.title, colour: r.colour, t: r.totals, asOf: r.asOf, since: r.trackedFrom, byTime: r.rankBy === 'time', heat: r.heat, played: r.played, hours: r.hours, weekdays: r.weekdays,
+        months: r.months.map(m => [m.ra, m.steam, m.xbox, m.minutes]), dayPart: r.dayPart, streak: r.streak, best: r.bestDay && { d: r.bestDay.day, u: r.bestDay.unlocks, g: r.bestDay.game.key, gu: r.bestDay.gameUnlocks },
+        first: at(r.first), last: at(r.last), top: r.top[0]?.key, ...NEXT[r.year] }));
+    const u = recaps[recaps.length - 1].user;
+    return { user: { name: u.name, avatar: u.avatar }, site: SITE, Y, G };
+};
 if (process.argv.includes('--colours-only')) { console.log(`recap: card colours for ${recaps.length} years`); process.exit(0); }
 const index = recaps.map(r => ({ year: r.year, partial: r.partial, title: r.title.name, unlocks: r.totals.unlocks, games: r.totals.games,
     minutes: r.totals.minutes, colour: r.colour, top: r.top[0] && { name: r.top[0].name, icon: r.top[0].icon, cover: r.top[0].cover } }));
 
 // One static page per year from memory-card/page.html, so a shared link carries that year's title, text and
 // image, and the page needs no fetch: its recap is embedded. memory-card/index.html is the latest year.
+// What the hub's strip draws of the latest card: its art, its numbers and a character per day of the year
+// (0 nothing, 1 played or one unlock, 2 two or more, 3 four or more, . still to come)
+const hubCard = r => {
+    const g = nextFile().G[r.top[0]?.key], end = r.asOf ? Math.round((Date.parse(r.asOf) - Date.UTC(r.year, 0, 1)) / 864e5) : r.heat.length;
+    return { no: recaps.length, why: r.title.why, unlocks: r.totals.unlocks, games: r.totals.games, finished: r.totals.completed + r.totals.beaten, minutes: r.totals.minutes, activeDays: r.totals.activeDays,
+        days: r.heat.map((u, d) => d > end ? '.' : u >= 4 ? 3 : u >= 2 ? 2 : u || r.played?.[d] ? 1 : 0).join(''), ...(g?.w && { art: g.u.w, focus: g.f, shot: g.w === 2 || undefined }) };
+};
 const pageDir = path.join(ROOT, 'memory-card');
 const template = fs.existsSync(path.join(pageDir, 'page.html')) ? fs.readFileSync(path.join(pageDir, 'page.html'), 'utf8') : null;
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -566,7 +642,8 @@ if (template) {
         fs.writeFileSync(path.join(pageDir, String(r.year), 'index.html'), html);
     }
     if (recaps.length) fs.writeFileSync(path.join(pageDir, 'index.html'), page(recaps[recaps.length - 1], '../'));
-    fs.writeFileSync(path.join(pageDir, 'years.json'), JSON.stringify({ years: recaps.map(r => r.year), latest: recaps.length ? (r => ({ year: r.year, title: r.title.name, partial: !!r.partial, colour: r.colour }))(recaps[recaps.length - 1]) : null,
+    if (recaps.length) fs.writeFileSync(path.join(pageDir, 'next.json'), JSON.stringify(nextFile()));
+    fs.writeFileSync(path.join(pageDir, 'years.json'), JSON.stringify({ years: recaps.map(r => r.year), latest: recaps.length ? (r => ({ year: r.year, title: r.title.name, partial: !!r.partial, colour: r.colour, card: hubCard(r) }))(recaps[recaps.length - 1]) : null,
         // every year, for pages outside this one that show the years (the owner's home page)
         list: recaps.map(r => ({ year: r.year, title: r.title.name, partial: !!r.partial, colour: r.colour, unlocks: r.totals.unlocks, games: r.totals.games, minutes: r.totals.minutes, finished: r.totals.completed + r.totals.beaten })) }));
 }

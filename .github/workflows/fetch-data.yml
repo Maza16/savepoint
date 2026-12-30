@@ -161,11 +161,12 @@ jobs:
           esac
 
       # Memory Card's year colours: the hue of each year's top game art, read once and kept in
-      # data/hub/recap-colours.json, so deploys don't read the pictures again (no Chrome is started when nothing is new)
+      # data/hub/recap-colours.json, so deploys don't read the pictures again (no Chrome is started when nothing is new).
+      # Then the size, subject and logo of the art of every game the cards show → data/hub/recap-art.json, new games only
       - name: Memory Card colours
         if: ${{ !cancelled() && env.MODE != 'watchlist-only' }}
         continue-on-error: true
-        run: node scripts/build-recap.js . --colours-only
+        run: node scripts/build-recap.js . --colours-only --keys "$RUNNER_TEMP/recap-keys.json" && node scripts/recap-art.js "$RUNNER_TEMP/recap-keys.json"
 
       - name: Commit updated data
         id: commit
