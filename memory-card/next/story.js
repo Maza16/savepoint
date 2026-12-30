@@ -1,4 +1,4 @@
-// The recap, made to be shared: always 9:16 (450 x 800 here, 1080 x 1920 as a video), under a minute, and everything you read sits
+// The recap, made to be shared: always 9:16 (450 x 800 here, 1080 x 1920 as a video), every part short enough to be one Instagram story, and everything you read sits
 // between y 104 and 668, clear of the names and buttons Instagram, TikTok and WhatsApp draw. A picture is never shown larger than
 // 1.25 times its own pixels: the window it opens in is cut to what it can fill. One clock (T) runs it all, so a film can step it
 window.MCStory = c => {
@@ -28,7 +28,7 @@ const tpl = (tx, words, cls = '') => { const o = box(tx); return `<div class="wi
 const show = (st, g, tx, w, cap) => { const a = st.querySelector('.arts'); a.insertAdjacentHTML('beforeend', art(g, ...wh(tx), w == null ? '' : 'in w' + aw(w), cap)); [...a.children].slice(0, -3).forEach(e => e.remove()); };
 const used = R.heat.map((_, d) => d <= last() && lvl(d) ? d : -1).filter(d => d >= 0), pad = (new Date(Date.UTC(R.year, 0, 1)).getUTCDay() + 6) % 7, noise0 = Array.from({ length: 100 }, COV.mix('noise')), day0 = s => `${+s.slice(8, 10)} ${MON[+s.slice(5, 7) - 1]} ${s.slice(0, 4)}`;
 
-// ── How long everything takes: under a minute, cut from the longest parts first ──
+// ── How long everything takes: the same pace in every year, the parts are shared one by one ──
 const ms = MON.map((_, m) => m).filter(m => monthTop(m)), fin = [...R.order.done].sort((a, b) => save(a).fin - save(b).fin), rank = R.order.rank.slice(0, 5), rare = R.order.rare.slice(0, 3);
 const away = (a, b) => { const d = Math.round((Date.parse(b.slice(0, 10)) - Date.parse(a.slice(0, 10))) / 864e5); return d >= 730 ? pl(Math.floor(d / 365.25), 'year') : d >= 75 ? pl(Math.floor(d / 30.44), 'month') : pl(d, 'day'); };
 const M = []; if (R.brk) M.push({ g: R.brk.g, d: [R.brk.d], big: away(R.brk.from, R.brk.day), l: 'away, and then back', s: `${day0(R.brk.from)} to ${day0(R.brk.day)}`, viz: 'years' });
@@ -36,15 +36,14 @@ if (R.sit) M.push({ g: R.sit.g, d: [R.sit.d], big: time(R.sit.min), l: 'in one s
 if (R.streak.days > 2) { const a = idx(R.streak.from), ds = Array.from({ length: R.streak.days }, (_, i) => a + i), cc = {}; ds.forEach(x => (R.dayGames[x] ?? []).forEach(z => { const g = R.names[z[0]][1]; if (G[g]?.b) cc[g] = (cc[g] ?? 0) + 1; })); M.push({ g: Object.entries(cc).sort((a, b) => b[1] - a[1])[0]?.[0] ?? R.top, d: ds, big: pl(R.streak.days, 'day'), l: 'without a gap', s: `${day(ds[0])} to ${day(ds.at(-1))}`, viz: 'days', cnt: [R.streak.days, v => pl(Math.round(v), 'day')] }); }
 if (M.length < 3 && R.best) M.push({ g: R.best.g, d: [idx(R.best.d)], big: pl(R.best.u, 'unlock'), l: 'in one day', s: day0(R.best.d), viz: 'cells', n: R.best.u, cnt: [R.best.u, v => pl(Math.round(v), 'unlock')] });
 { const o = COV.shuffled(M, COV.mix('moments')); M.splice(0, M.length, ...o); }
-const t = { mon: ms.length > 8 ? 1000 : 1350, fin: fin.length > 9 ? 700 : fin.length > 5 ? 950 : 1350, mo: 2800, hold: 3000 }, CV = 1900;
+const t = { mon: 1350, fin: 1350, mo: 2800, hold: 3000 }, CV = 1900, PART = 55000; // an Instagram story is a minute at most, and a part's video runs two seconds longer
 // The last screen of a part stands still for t.hold once everything on it has landed; the numbers before it are how long that takes
 const LAND = { year: 800, top: 420, blocks: 1200, done: 900, rare: 400, when: 950 }, RARE = [1300, 2100, 2900, 400], fiveAt = 2900, fiveGap = 420, rareLast = () => rare.length > 1 ? RARE[2] + (rare.length - 2) * RARE[3] : RARE[1];
 const topLen = () => rank.length < 3 ? 1600 + t.hold : fiveAt + (rank.length - 1) * fiveGap + LAND.top + t.hold, blocksLen = () => (M.length - 1) * t.mo + LAND.blocks + t.hold, doneLen = () => fin.length > 1 ? 200 + run.length * t.fin + LAND.done + t.hold : 500 + t.hold;
 const lens = () => ({ year: 2300 + CV + ms.length * t.mon + LAND.year + t.hold, top: CV + topLen(), blocks: M.length ? CV + blocksLen() : 0, done: fin.length ? CV + doneLen() : 0, rare: rare.length ? CV + rareLast() + LAND.rare + t.hold : 0, when: 380 + 2500 + LAND.when + t.hold, end: 3000 }), sum = () => Object.values(lens()).reduce((a, b) => a + b, 0);
-// Which finished games come by one at a time: all of them, or in a full year without some of those the recap shows large anyway or that have only an icon (the last screen has them all)
+// Which finished games come by one at a time: all of them, unless the part would outgrow a story: then a little faster, then without some of those the recap shows large anyway or that have only an icon (the last screen has them all)
 const run = fin.map((_, i) => i), large = new Set([...ms.map(monthTop), ...rank, ...M.map(m => m.g)]), plain = i => large.has(fin[i]) + !G[fin[i]]?.b, skip = () => { const a = run.slice(0, -1), mx = Math.max(...a.map(plain)), o = a.filter(i => plain(i) === mx); run.splice(run.indexOf(o[Math.floor(o.length / 2)]), 1); };
-while (sum() > 58700) { if (M.length > 2) M.pop(); else if (t.mon > 780 || t.fin > 500) { t.mon = Math.max(780, t.mon - 40); t.fin = Math.max(500, t.fin - 40); } else if (run.length > 6) skip(); else if (t.hold > 2700) t.hold -= 50; else if (M.length > 1) M.pop(); else if (run.length > 4) skip(); else if (t.fin > 120) t.fin -= 20; else break; }
-if (run.length < fin.length) { while (run.length > 3 && run.slice(0, -1).some(plain)) skip(); while (t.fin < 900 && sum() + run.length * 20 <= 58700) t.fin += 20; } // the ones that stay get the time
+while (CV + doneLen() > PART) { if (t.fin > 700) t.fin -= 50; else if (run.length > 6) skip(); else break; }
 
 // ── Parts ──────────────────────────────────────────────────────────────────
 const cols = v => v <= 10 ? v : [12, 11, 13, 10, 14, 9, 15, 16, 8, 17].find(x => v % x === 0) ?? 12, S = [];
@@ -106,7 +105,7 @@ if (c.dry) { const l = lens(); return { total: sum(), parts: S.map(s => ({ key: 
 // ── The frame: a memory card's shell, its contacts along the foot (where the apps put their own buttons) ──
 const [cr0, cg0, cb0] = R.colour.split(',').map(Number), warm = cr0 > cb0 * 1.35 && cg0 > cb0 * .9; // orange and gold turn brown when darkened: less of them in the ground
 const el = document.createElement('div'); el.className = `story${c.film ? ' film' : ''}`;
-el.innerHTML = `<div class="fr ${side} ${frame} tone-${L.tone}${warm ? ' warm' : ''}" role="dialog" aria-modal="true" aria-label="${Yn} played back" style="--h:${H}px"><div class="base"><span class="pixel"><i></i>${R.heat.length} blocks<i></i></span><div>${'<i></i>'.repeat(9)}</div></div><div class="stg"></div><div class="intro"></div><div class="tp">${CRYSTAL}<b>Savepoint</b><span>Memory Card</span></div><div class="ft"><div class="fl pixel"><b>${Yn}</b><span></span></div><div class="stp">${Array.from({ length: R.heat.length }, (_, d) => `<i class="${lvl(d)}${d > last() ? ' f' : ''}" style="grid-area:${(d + pad) % 7 + 1}/${Math.floor((d + pad) / 7) + 1}"></i>`).join('')}</div></div><div class="cov"></div><canvas width="${W * 2.4}" height="${H * 2.4}"></canvas><div class="sg">${S.map(() => '<i><b></b></i>').join('')}</div></div>
+el.innerHTML = `<div class="fr ${side} ${frame} tone-${L.tone}${warm ? ' warm' : ''}" role="dialog" aria-modal="true" aria-label="${Yn} played back" style="--h:${H}px"><div class="base"><span class="pixel"><i></i>${R.heat.length} blocks<i></i></span><div>${'<i></i>'.repeat(9)}</div></div><div class="stg"></div><div class="intro"></div><div class="tp">${CRYSTAL}<b>Memory Card</b><span>on Savepoint</span></div><div class="ft"><div class="fl pixel"><b>${Yn}</b><span></span></div><div class="stp">${Array.from({ length: R.heat.length }, (_, d) => `<i class="${lvl(d)}${d > last() ? ' f' : ''}" style="grid-area:${(d + pad) % 7 + 1}/${Math.floor((d + pad) / 7) + 1}"></i>`).join('')}</div></div><div class="cov"></div><canvas width="${W * 2.4}" height="${H * 2.4}"></canvas><div class="sg">${S.map(() => '<i><b></b></i>').join('')}</div></div>
     <div class="ctl"><button data-s="part">Share part</button><button data-s="all">Share all</button><button data-s="pick">Other cards</button><button data-s="close" aria-label="Close">${X}</button></div>`;
 const q = s => el.querySelector(s), fr = q('.fr'), st0 = q('.stg'), cov = q('.cov'), intro = q('.intro'), ft = q('.ft'), lab = q('.fl span'), dots = [...el.querySelectorAll('.stp i')], cv = q('canvas').getContext('2d'), segs = [...el.querySelectorAll('.sg b')]; cv.scale(2.4, 2.4);
 const label = x => lab.textContent = x; let rAt = -1;

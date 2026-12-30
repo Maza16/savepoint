@@ -21,7 +21,7 @@ const ROOT = path.resolve(args.find(a => !/^\d{4}$/.test(a) && !a.startsWith('--
 const only = args.filter(a => /^\d{4}$/.test(a)).map(Number);
 const MC = path.join(ROOT, 'memory-card'), OUT = path.join(MC, 'share');
 const SIZE = { story: [450, 800], post: [450, 562.5], wide: [500, 262.5] }, SCALE = 2.4, FPS = 30;
-const STAY = 2;      // seconds a part's own video holds its last screen longer than the whole recap, which has to stay under a minute
+const STAY = 2;      // seconds a part's own video holds its last screen longer than the whole recap does
 const LANES = Math.max(1, Math.min(4, Math.floor(os.cpus().length / 2)));      // stretches of the film rendered at the same time, each in its own Chrome
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hasFfmpeg = () => { try { execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' }); return true; } catch { return false; } };

@@ -12,7 +12,7 @@ const logo = (g, bw, bh) => { const x = G[g]; if (x.g && x.g[2] > 95) { const [w
 const box = (l, t, w, h, cls, html) => `<div class="${cls}" style="left:${l}px;top:${t}px;width:${w}px;height:${h}px">${html}</div>`;
 const pad = (new Date(Date.UTC(R.year, 0, 1)).getUTCDay() + 6) % 7, strip = (on, cls = '') => `<div class="stp ${cls}">${Array.from({ length: R.heat.length }, (_, d) => `<i class="${lvl(d)}${d > last() ? ' f' : ''}${on?.has(d) ? ' hi' : ''}" style="grid-area:${(d + pad) % 7 + 1}/${Math.floor((d + pad) / 7) + 1}"></i>`).join('')}</div>`;
 const F = final(), four = [...(R.byTime ? [[`${n(F[0] / 60)}<small>h</small>`, 'played']] : []), [n(F[1]), 'unlocks'], [n(F[2]), 'games'], [n(F[3]), 'finished'], ...(R.byTime ? [] : [[n(F[4]), 'days played']])], nums = `<div class="n4">${four.map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>`;
-const brand = `<div class="br">${CRYSTAL}<b>Savepoint</b><span>Memory Card</span></div>`, ad = `<div class="ad"><b>${ME}</b><span>${ADR}</span></div>`, pins = `<div class="pins"><u></u>${'<i></i>'.repeat(9)}</div>`, so = R.asOf ? ' so far' : '';
+const brand = `<div class="br">${CRYSTAL}<b>Memory Card</b><span>on Savepoint</span></div>`, ad = `<div class="ad"><b>${ME}</b><span>${ADR}</span></div>`, pins = `<div class="pins"><u></u>${'<i></i>'.repeat(9)}</div>`, so = R.asOf ? ' so far' : '';
 const top = R.top, rank = R.order.rank.slice(0, 5), fin = [...R.order.done].sort((a, b) => save(a).fin - save(b).fin), rare = R.order.rare.slice(0, 3);
 
 // ── 1. The card itself: the picture is the memory card, in the year's colour ──
