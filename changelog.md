@@ -19,6 +19,8 @@ A new Memory Card in the preview: a real card in a slot, a recap made for sharin
 
 - new: **Memory Card** is now a memory card, in the preview
   It starts up, reads the card and fills in the year one day at a time, then shows the games as saves and the year's records as autosaves. Every year has its own card: take one out and slide to another.
+- improved: **Memory Card** has its own headings and buttons again, in the preview
+  Big headings, a round switch for the saves and the year's colour on whatever you pick, instead of the look of the rest of the app.
 - new: **Recap** remade for sharing, in the preview
   Under a minute, upright, with sharp pictures, and different for every person and year.
 - new: **Share cards** for the year, in the preview
