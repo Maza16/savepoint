@@ -23,10 +23,12 @@ A new Memory Card in the preview: a real card in a slot, a recap made for sharin
   It starts up, reads the card and fills in the year one day at a time, then shows the games as saves and the year's records as autosaves. Every year has its own card: take one out and slide to another.
 - improved: **Memory Card** has its own headings and buttons again, in the preview
   Big headings, a round switch for the saves and the year's colour on whatever you pick, instead of the look of the rest of the app.
+- improved: **Memory Card** carries its own name first, with on Savepoint beside it, in the preview
+  At the top of the page on every phone, on the start-up screen, in the recap and on the share cards.
 - new: **Recap** remade for sharing, in the preview
-  Under a minute, upright, with sharp pictures, and different for every person and year.
+  Short sections, each made to be one Instagram story, upright, with sharp pictures, and different for every person and year.
 - improved: **Recap** keeps the last screen of every section up long enough to read, in the preview
-  About three seconds in the whole recap, five in the video of a single section. In a full year only some finished games come by one at a time, so they aren't rushed; the last screen still has them all.
+  About three seconds in the whole recap, five in the video of a single section.
 - new: **Share cards** for the year, in the preview
   Five cards as a story, a post or a wide picture, and the recap as a video, whole or in parts.
 - improved: **Recap video** plays right in the share sheet, in the preview
@@ -35,7 +37,8 @@ A new Memory Card in the preview: a real card in a slot, a recap made for sharin
   A new site's first pictures came out empty, and long names were cut on the wide ones.
 - fix: **Recap** pictures that take turns are all the same size, in the preview
 - fix: **Recap** shows games that only have an icon or very small art, in the preview
-- fix: **Recap** stays under a minute for a year with many finished games, in the preview
+- improved: **Recap** takes its time in a full year too, in the preview
+  Every month and every finished game gets the same time in every year, instead of being rushed to fit a minute. The whole recap runs a minute to a minute and a half.
 - fix: **Memory Card** months stand above their own days, and the colour key shows its colours again
 
 ## v26.12.29
