@@ -342,6 +342,8 @@ export async function openShare(spec) {
         $('.shr-head .w').textContent = recap.label;
         link = recap.kind === 'shelf' ? `${ROOT}completions/` : recap.kind === 'week' ? `${ROOT}activity/` : `${ROOT}analytics/${recap.kind === '30d' ? '' : `?period=${recap.kind}`}`;
     }
+    // Shared from the preview, it opens in the preview
+    try { if (localStorage.getItem('gh:profPreview') === '1') { const u = new URL(link); u.searchParams.set('preview', '1'); link = u.href; } } catch { /* private mode */ }
     // Picks that survive re-renders
     const unlocks = g ? [...g.unl].reverse() : [];
     const st = { subject: 'game', format: 'story', design: null, unlock: unlocks[0]?.key ?? null, year: spec.year ?? null };
@@ -373,6 +375,7 @@ export async function openShare(spec) {
           <div class="shr-fmt" role="group" aria-label="Format">${FORMATS.filter(([f]) => counts[f]).map(([f, l]) => `<button data-f="${f}" aria-pressed="${f === st.format}">${l}<i>${counts[f]}</i></button>`).join('')}</div>
           <div class="shr-th" role="group" aria-label="Design"></div>
           <div class="shr-act"><button class="pri" data-a="share">${SHARE_SVG} Share</button><button data-a="save">Save</button><button data-a="link">Copy link</button></div>`;
+        body.querySelector('[data-a=link]').onclick = () => act('link');   // needs no picture, so it works before the cards are drawn
         body.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { st.subject = b.dataset.sub; st.design = null; render(); });
         body.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { st.unlock = b.dataset.u; render(); });
         body.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { st.format = b.dataset.f; st.design = null; render(); });

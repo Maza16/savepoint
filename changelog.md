@@ -18,7 +18,7 @@ A new Memory Card in the preview: a real card in a slot, a recap made for sharin
 ### Structure
 
 - new: **Preview link** opens the app in the new design for anyone
-  Add ?preview=1 to the address of any page and share it. The preview stays on for that person on that device until they switch it off on the hub, or open a link with ?preview=0.
+  Add ?preview=1 to the address of any page and share it. The preview stays on for that person on that device until they switch it off on the hub, or open a link with ?preview=0. Copy link in a share sheet adds it by itself while the preview is on.
 - new: **Memory Card** is now a memory card, in the preview
   It starts up, reads the card and fills in the year one day at a time, then shows the games as saves and the year's records as autosaves. Every year has its own card: take one out and slide to another.
 - improved: **Memory Card** has its own headings and buttons again, in the preview
@@ -33,6 +33,8 @@ A new Memory Card in the preview: a real card in a slot, a recap made for sharin
   Five cards as a story, a post or a wide picture, and the recap as a video, whole or in parts.
 - improved: **Recap video** plays right in the share sheet, in the preview
   The play button sits in the middle of the picture. A tap pauses it.
+- fix: **Copy link** works as soon as a share sheet opens
+  It did nothing until all the small pictures under the card were drawn.
 - fix: **Share cards** always have their art, in the preview
   A new site's first pictures came out empty, and long names were cut on the wide ones.
 - new: **Memory Card** has its own logo and four start-ups, in the preview
