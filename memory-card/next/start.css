@@ -1,6 +1,6 @@
 /* The start-up (start.js draws and moves it) */
 .bios { position: fixed; inset: 0; z-index: 60; overflow: hidden; color: #fff; } .bios .dk, .bios.dark { background: #05070a; } .bios .dk { position: absolute; inset: 0; will-change: opacity; }
-.bios .lg { position: absolute; width: 236px; height: 236px; will-change: transform; }
+.bios .zm { position: absolute; left: 0; top: 0; transform-origin: 0 0; } .bios .lg { position: absolute; width: 236px; height: 236px; will-change: transform; }
 .bios .bsc { position: absolute; inset: 0; width: 100%; height: 100%; }
 .bios .snd { position: absolute; top: calc(6px + env(safe-area-inset-top)); right: 8px; display: flex; align-items: center; gap: 8px; min-width: 44px; height: 44px; padding: 0 12px; border: 0; background: none; color: #aeb8c2; font: 500 15px/1 var(--num); cursor: pointer; opacity: 0; transition: color 150ms, scale 120ms; -webkit-tap-highlight-color: transparent; } .bios .snd:active { scale: .95; } .bios .snd[aria-pressed=true] { color: #fff; } .bios .snd:focus-visible { outline: 2px solid #e5b143; outline-offset: -4px; }
 .snd svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; } .snd .s { fill: currentColor; stroke: none; } .snd[aria-pressed=true] .x, .snd[aria-pressed=false] .w { display: none; }
