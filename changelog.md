@@ -1,5 +1,14 @@
 # Changelog
 
+## v26.12.31
+
+The memory card makes a sound when it goes in, is read and comes out
+
+### Structure
+
+- new: **Memory Card** has sounds for the card itself, in the preview
+  It clicks into the slot, ticks while the year is read and slides out again. With no card in, two soft beeps ask for one. The speaker button at the top turns all of it on and off, together with the start-up's sound.
+
 ## v26.12.30
 
 A new Memory Card in the preview: a real card in a slot, a recap made for sharing and a bigger strip on the hub

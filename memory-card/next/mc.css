@@ -19,9 +19,11 @@ i, em { font-style: normal; }
 .bar .home { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 9px; text-decoration: none; transition: scale 120ms; } .bar .home:active { scale: .97; }
 .bar svg.cr { width: 22px; height: 28px; }
 .bar b { flex: 1; font: 700 15px/20px var(--num); letter-spacing: .02em; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .bar b span { margin-left: 4px; font-weight: 500; color: #a3abbd; }
-@media (max-width: 445px) { .bar b { line-height: 17px; } .bar b span { display: block; margin: 0; font-size: 12px; line-height: 15px; } } /* the name on two lines where both don't fit beside the buttons */
+@media (max-width: 490px) { .bar b { line-height: 17px; } .bar b span { display: block; margin: 0; font-size: 12px; line-height: 15px; } } /* the name on two lines where both don't fit beside the buttons */
 .sbtn { height: 36px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, .12); border-radius: 99px; background: rgba(255, 255, 255, .09); font: 600 13px/1 var(--body); display: inline-flex; align-items: center; gap: 7px; color: #fff; } .sbtn.go { background: rgb(var(--a)); border-color: transparent; color: #071018; }
 .sbtn svg { width: 13px; height: 13px; }
+.sbtn.snd { position: relative; width: 36px; padding: 0; justify-content: center; flex: none; color: #a3abbd; } .sbtn.snd[aria-pressed=true] { color: #fff; } .sbtn.snd::after { content: ''; position: absolute; inset: -5px; } .sbtn.snd svg { width: 19px; height: 19px; }
+@media (max-width: 389px) { .sbtn[data-do=share] { width: 36px; padding: 0; justify-content: center; } .sbtn[data-do=share] span { display: none; } } /* the name needs the room */
 
 /* ── The bay: cards above, the slot below ── */
 .bay { position: relative; --w: 236px; height: calc(66px + var(--w) * 1.1); overflow: hidden; touch-action: pan-y; }

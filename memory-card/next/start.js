@@ -120,12 +120,6 @@ const scenes = ({ W, H, W2, mid, low, PX, x, c }) => {
 const NEEDS = { items: 0, hero: 560, blocks: 480, world: 600 }; // how high a screen has to be
 const pick = H => { const want = new URLSearchParams(location.search).get('start'); if (NEEDS[want] != null) return want; let last; try { last = localStorage['mc:start']; } catch { /* private mode */ } const can = Object.keys(NEEDS).filter(k => H >= NEEDS[k]), l = can.length > 1 ? can.filter(k => k !== last) : can, k = l[Math.floor(R() * l.length)]; try { localStorage['mc:start'] = k; } catch { /* the same */ } return k; };
 
-// ── Sound: off until somebody taps for it, then kept on this device. A browser may still say no before the first tap on the page ──
-const wants = v => { try { if (v != null) localStorage['mc:sound'] = v ? 1 : 0; return localStorage['mc:sound'] === '1'; } catch { return !!v; } };
-let sound; const load = () => sound ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = `${window.MC.base}memory-card/next/sound.js`; s.onload = ok; s.onerror = () => { sound = null; no(); }; document.head.append(s); });
-const context = () => { const A = window.AudioContext || window.webkitAudioContext; return A ? new A() : null; };
-const running = async (a, ms) => { if (a.state !== 'running') await Promise.race([a.resume().catch(() => {}), new Promise(r => setTimeout(r, ms))]); return a.state === 'running'; };
-
 // bar: the logo it lands on, over(): cut it short. Resolves shortly after take-off, when the page may start moving; gone() once it has landed
 const start = ({ bar, over, gone }) => new Promise(ok => {
     // on a big screen the whole of it is drawn larger: everything below counts in pixels of a screen Z times smaller
@@ -146,12 +140,12 @@ const start = ({ bar, over, gone }) => new Promise(ok => {
         const out = Math.max(0, t - FLY); if (out && !to) { const r = bar.getBoundingClientRect(), z = Math.min(r.width / 72, r.height / 92.5) / Z; to = { x: (r.left + r.width / 2) / Z - W2, y: (r.top + r.height / 2) / Z - .25 * z - top - S / 2, z: z / U }; }
         const z = io(out / 620), arc = Math.sin(Math.PI * z) * 26; set(lg, `translate3d(${(l.x ?? 0) + (to?.x ?? 0) * z + arc}px, ${(l.y ?? 0) + (to?.y ?? 0) * z + arc * .4}px, 0) scale(${(l.k ?? 1) * mix(1, to?.z ?? 1, z)})`);
         nm.style.opacity = clamp(1 - out / 200); dk.style.opacity = 1 - io(out / 520); snd.style.opacity = clamp((t - 200) / 300) * clamp(1 - out / 200); snd.disabled = out > 0; };
-    let t0, t = 0, warm = 2, a = null, hush = null, off = false; const quiet = () => { hush?.(); hush = null; }, show = v => snd.setAttribute('aria-pressed', v);
+    const A = window.MCAudio; let t0, t = 0, warm = 2, hush = null, off = false; const quiet = () => { hush?.(); hush = null; }, show = v => snd.setAttribute('aria-pressed', v);
     // kept on from last time: joins in as soon as the browser lets it. A tap on the button plays it all from the start, now with sound
-    const listen = async tapped => { try { a ??= context(); if (!a) return; const [yes] = await Promise.all([running(a, tapped ? 1200 : 700), load()]); if (off || !yes || !wants() && !tapped || t >= FLY) return; quiet(); if (tapped) { t0 = null; t = 0; } hush = window.MCSound.play(a, cues, t); show(true); } catch { show(false); } };
-    snd.onclick = e => { e.stopPropagation(); if (snd.getAttribute('aria-pressed') === 'true') { wants(false); show(false); quiet(); return; } wants(true); show(true); listen(true); };
-    const end = () => { off = true; gone(); if (a) setTimeout(() => a.close().catch(() => {}), 1500); };
-    at(0); if (wants()) listen(false);
+    const listen = async tapped => { const yes = tapped ? await A.set(true) : await A.open(); if (off || !A.wants() || t >= FLY) return; if (!yes) return show(false); quiet(); if (tapped) { t0 = null; t = 0; } hush = A.play(cues, t); show(true); };
+    snd.onclick = e => { e.stopPropagation(); if (snd.getAttribute('aria-pressed') === 'true') { A.set(false); show(false); quiet(); return; } show(true); listen(true); };
+    const end = () => { off = true; gone(); };
+    at(0); if (A.wants()) listen(false);
     // the page behind is being built in the first frames: the clock starts after them
     const f = now => { if (warm-- > 0 && !over()) return requestAnimationFrame(f); t0 ??= now - t; t = now - t0; if (over()) { quiet(); ok(); end(); el.animate({ opacity: [1, 0] }, { duration: 160, fill: 'forwards' }).onfinish = () => el.remove(); return; }
         at(Math.min(t, END)); if (t >= FLY + 260) ok(); if (t < END) return requestAnimationFrame(f); end(); el.remove(); }; requestAnimationFrame(f); });
