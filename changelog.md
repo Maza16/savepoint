@@ -1,5 +1,18 @@
 # Changelog
 
+## v27.01.01
+
+A game's play chart stays put while you're not playing it
+
+### RetroAchievements
+
+- fix: **Links to a game** open its sheet when you have no unlocks in it yet
+
+### Structure
+
+- improved: **Sessions** chart in a game's sheet ends on the day you last played
+  It used to end today, so the bars slid to the left every week a game sat idle. It still shows 13 weeks.
+
 ## v26.12.31
 
 The memory card makes a sound when it goes in, is read and comes out

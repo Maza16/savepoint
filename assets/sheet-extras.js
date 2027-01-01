@@ -274,7 +274,8 @@ export function RarityBar({ x }) {
 }
 
 // ── Sessions (a fold, closed by default) ──────────────────────────────────────────
-// 13 weeks of play as bars (ending this week, or at the last session when that's older), then one row per
+// 13 weeks of play as bars, the last one ending on the day of the last session (never today: an idle game's
+// bars would drift left), then one row per
 // session, newest first: date, clock, length, the unlocks in it as dots in their tier colour along its
 // length, the session that beat the game marked
 export function SessionsFold({ x }) {
@@ -293,9 +294,8 @@ export function SessionsFold({ x }) {
             return { ...v, un, beat: !!x.facts.beatAt && x.facts.beatAt >= v.start - SLACK && x.facts.beatAt <= v.end + SLACK,
                 dots: un.map(a => ({ key: a.key, x: Math.min(100, Math.max(0, ((a.at - v.start) / len) * 100)), tier: tierOf(a.pct), win: a.key === x.facts.beat?.key })) };
         }).reverse();
-        // weeks: 7-day blocks back from the end day; minutes split at local midnight
-        const today = dayKey(Date.now()), lastKey = dayKey(s[s.length - 1].end);
-        const endKey = dayGap(s[s.length - 1].end, Date.now()) < WEEKS * 7 ? today : lastKey;
+        // weeks: 7-day blocks back from the day last played; minutes split at local midnight
+        const lastEnd = s[s.length - 1].end, endKey = dayKey(lastEnd);
         const weeks = Array(WEEKS).fill(0);
         for (const v of s) {
             const parts = splitByDay(v.start, v.end), ms = parts.reduce((n, p) => n + p.ms, 0);
@@ -305,7 +305,7 @@ export function SessionsFold({ x }) {
             }
         }
         const startKey = addDays(endKey, -(WEEKS * 7 - 1));
-        return { total, rows, weeks, from: fmtDay(keyToDate(startKey).getTime(), false), to: endKey === today ? 'This week' : fmtDay(keyToDate(endKey).getTime()) };
+        return { total, rows, weeks, from: fmtDay(keyToDate(startKey).getTime(), false), to: fmtDay(lastEnd, !thisYear(lastEnd)) };
     }, [s, x.facts]);
     if (!data) return null;
     const mx = Math.max(...data.weeks), pk = data.weeks.indexOf(mx);

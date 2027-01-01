@@ -1399,11 +1399,15 @@ export default function App() {
   const deepGame = useRef(new URLSearchParams(location.search).get('game'));
   useEffect(() => {
     if (!deepGame.current || !ALL_GAMES.length) return;
-    const g = ALL_GAMES.find(x => String(x.id) === deepGame.current);
+    const id = deepGame.current, g = ALL_GAMES.find(x => String(x.id) === id);
+    // ALL_GAMES has the games with unlocks and the last 15 played; the other played ones are only in the
+    // games index (a hidden game isn't, so its link opens nothing) and get the shared sheet, like a tap does
+    if (!g && !gamesData && !gamesFailed) { loadGames(); return; }
     deepGame.current = null;
     const u = new URL(location.href); u.searchParams.delete('game'); history.replaceState({}, '', u);
     if (g) openGame(g);
-  }, [ALL_GAMES]);
+    else if (gamesData?.detailedGameProgress?.[id]) openSharedGame({ p: 'ra', id });
+  }, [ALL_GAMES, gamesData, gamesFailed]);
   // Game awards section (assets/completions.js): mastered and beaten games, tapping one opens its sheet
   const awardItems = useMemo(() => (PROFILE_DATA?.gameAwards ?? []).map(a => {
     const mastered = a.type === 'Mastery/Completion', hero = artData[a.gameId]?.hero?.url;

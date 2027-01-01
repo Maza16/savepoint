@@ -1027,6 +1027,8 @@ img.art-icon {
 .sx-weeks i.z { background: #2a475e; }
 .sx-weeks i.pk::after { content: attr(data-v); position: absolute; left: 50%; bottom: calc(100% + 2px); transform: translateX(-50%); font-size: 9.5px; color: #c6d4df; white-space: nowrap; font-variant-numeric: tabular-nums; }
 @keyframes sx-grow { from { transform: scaleY(0); } }
+.sx-weeks i:first-child::after { left: 0; transform: none; }
+.sx-weeks i:last-child::after { left: auto; right: 0; transform: none; }
 .sx-wax { display: flex; justify-content: space-between; margin: 3px 1px 9px; font-size: 9.5px; color: #546270; border-top: 1px solid #2a475e; padding-top: 3px; }
 .sx-srow { background: #202d39; border-left: 3px solid #66c0f4; border-radius: 2px; padding: 7px 10px 9px; margin-top: 5px; }
 .sx-srow.beat { border-left-color: #b8c4ce; }
