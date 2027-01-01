@@ -1,5 +1,14 @@
 # Changelog
 
+## v27.01.02
+
+Next up keeps a game you're still playing, even when it won't give you an achievement
+
+### Hub
+
+- improved: **Next up** counts play time too, not only unlocks
+  A nearly finished game stays if you unlocked something or played it for 30 minutes or more in the last 6 months. Just opening it doesn't count.
+
 ## v27.01.01
 
 The Memory Card recap has music of its own, and a game's play chart stays put while you're not playing it

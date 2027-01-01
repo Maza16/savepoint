@@ -4,9 +4,11 @@
 //   node scripts/build-next-up.js [siteRoot]     (default: the repo; deploy.yml passes _site)
 // Runs in deploy.yml after build-beaten.js (every data run and every push deploys, so the counts are as fresh as
 // the data) and in `npm run data:pull`.
-// Rule: 60%+ of the set unlocked but not all of it (Xbox: not all gamerscore either), with an unlock in the last
-// 183 days, any platform; farms (the Steam rule + data/hub/farm-games.json, as in Analytics) and hidden games left
-// out. Newest unlock first. The page applies the 183 days again against its own clock and shows the first 3.
+// Rule: 60%+ of the set unlocked but not all of it (Xbox: not all gamerscore either), and active in the last 183
+// days: an unlock, or 30+ minutes of play in all (RA and Steam; Xbox has no play time, idle games' play doesn't
+// count), so a game played for hours without an unlock stays and one only opened doesn't come back. Any platform;
+// farms (the Steam rule + data/hub/farm-games.json, as in Analytics) and hidden games left out. Newest unlock or
+// session first (`last`). The page applies the 183 days again against its own clock and shows the first 3.
 // Also `chase`: the games finished this year (owner's timezone), counted like Memory Card (completed + beaten, a
 // game both beaten and completed in the year once, farms and hidden games left out), for the record line under it;
 // Memory Card's years.json only lists the running year from October.
@@ -19,7 +21,7 @@ const read = (rel, fallback = null) => { try { return JSON.parse(fs.readFileSync
 
 const RA_MEDIA = 'https://media.retroachievements.org';
 const STEAM_ICONS = 'https://shared.akamai.steamstatic.com/community_assets/images/apps';
-const MIN_SHARE = 0.6, WINDOW_DAYS = 183;
+const MIN_SHARE = 0.6, WINDOW_DAYS = 183, MIN_PLAY_MINUTES = 30;
 const FARM_PER_HOUR = 15, FARM_MIN_UNLOCKS = 10;   // same rule as analytics/utils.js
 
 const config = read('data/hub/config.json', {});
@@ -46,10 +48,24 @@ const left = k => farms.has(k) || hidden.has(k);
 
 // ── Next up ──
 const now = Date.now(), since = now - WINDOW_DAYS * 86400000;
+const idle = new Set(read('data/hub/idle-games.json', {}).games ?? []);
+const play = new Map();   // "p:id" → { minutes, end } of the sessions in the window
+for (const p of ['ra', 'steam']) {
+    for (let y = new Date(since).getUTCFullYear(); y <= new Date(now).getUTCFullYear(); y++) {
+        for (const s of read(`data/${p}/playtime/${y}.json`, {}).sessions ?? []) {
+            const k = `${p}:${s.gameId}`, end = ms(s.end);
+            if (end < since || idle.has(k)) continue;
+            const g = play.get(k) ?? { minutes: 0, end: 0 };
+            play.set(k, { minutes: g.minutes + s.minutes, end: Math.max(g.end, end) });
+        }
+    }
+}
 const games = [];
-const add = (p, id, title, icon, e, n, last) => {
-    const t = ms(last);
-    if (!(n > 0) || e >= n || e / n < MIN_SHARE || t < since || left(`${p}:${id}`)) return;
+const add = (p, id, title, icon, e, n, lastUnlock) => {
+    const k = `${p}:${id}`, unlock = ms(lastUnlock), played = play.get(k);
+    if (!(n > 0) || e >= n || e / n < MIN_SHARE || left(k)) return;
+    if (unlock < since && !(played?.minutes >= MIN_PLAY_MINUTES)) return;
+    const t = Math.max(unlock, played?.end ?? 0);
     games.push({ p, id: String(id), title, icon, e, n, last: iso(t) });
 };
 for (const g of Object.values(raIndex)) {
@@ -90,4 +106,4 @@ const file = path.join(ROOT, 'data/hub/next-up.json');
 fs.mkdirSync(path.dirname(file), { recursive: true });
 const json = JSON.stringify({ metadata: { builtAt: iso(now), timezone: TZ }, games, chase: { year, finished } });
 fs.writeFileSync(file, json + '\n');
-console.log(`next up: ${games.length} sets ${MIN_SHARE * 100}%+ done with an unlock in ${WINDOW_DAYS} days, ${finished} finished in ${year} (${(json.length / 1024).toFixed(1)} KB) → data/hub/next-up.json`);
+console.log(`next up: ${games.length} sets ${MIN_SHARE * 100}%+ done and active in ${WINDOW_DAYS} days, ${finished} finished in ${year} (${(json.length / 1024).toFixed(1)} KB) → data/hub/next-up.json`);

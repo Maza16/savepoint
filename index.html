@@ -277,7 +277,7 @@
 
 
 
-    /* Next up (data/hub/next-up.json): sets 60%+ done, newest unlock first, rows like the feed's with what's left
+    /* Next up (data/hub/next-up.json): sets 60%+ done, last active first, rows like the feed's with what's left
        and a progress bar; under them the record chase (finished this year vs the best year, one cell a game) and
        the unlocks milestone (one segment per 1,000 up to the next thousand, the one in progress lit partly).
        Phone: a section between Playing and Recent activity. Desktop: a card in the rail (moved there by placeRailCards()) */
@@ -530,7 +530,7 @@
       class="flex items-center gap-2 mt-2 px-3 py-2 text-[10px] text-[#546270] bg-[#172333] border border-[#2a475e] rounded-[2px] hover:text-[#66c0f4] transition-colors"></a>
     </div><!-- /playing-section -->
 
-    <!-- Next up: sets 60%+ done with an unlock in the last 6 months (data/hub/next-up.json, scripts/build-next-up.js),
+    <!-- Next up: sets 60%+ done, unlocked in or played in the last 6 months (data/hub/next-up.json, scripts/build-next-up.js),
          the record chase and the unlocks milestone. Here on a phone; a card in the rail on desktop (placeRailCards) -->
     <div id="nextup-section" class="mb-8">
     <div class="nu-head flex items-center gap-2 border-b border-[#2a475e] pb-[7px] mb-4">
@@ -1707,8 +1707,8 @@
     };
     const gameIcon = (p, url) => (p === 'xbox' ? xboxImg(url, 128) : url) || '';
 
-    // Next up: sets 60%+ done with an unlock in the last 183 days (picked at deploy by scripts/build-next-up.js from the
-    // games indexes, which are too big for a phone), newest unlock first, 3 rows; hidden when none qualify. Under them
+    // Next up: sets 60%+ done and active in the last 183 days (an unlock or 30+ min of play; picked at deploy by scripts/build-next-up.js from the
+    // games indexes, which are too big for a phone), last active first, 3 rows; hidden when none qualify. Under them
     // the record chase (memory-card/years.json, already loaded for the header link) and the unlocks milestone (the
     // header's own Unlocks total). Drawn once all three are in, so the card fills in one go
     async function loadNextUp() {
