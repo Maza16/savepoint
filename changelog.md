@@ -2,7 +2,7 @@
 
 ## v27.01.01
 
-A game's play chart stays put while you're not playing it
+The Memory Card recap has music of its own, and a game's play chart stays put while you're not playing it
 
 ### RetroAchievements
 
@@ -10,6 +10,9 @@ A game's play chart stays put while you're not playing it
 
 ### Structure
 
+- new: **Memory Card** recap has music written for you, in the preview
+  Your name makes the tune and the year picks the style, so every year sounds different and nobody else has yours. Months and games change on the beat, and the videos you share have it too. Turn it on with the speaker button.
+- fix: **Memory Card** videos show every badge in Rarest, in the preview
 - improved: **Sessions** chart in a game's sheet ends on the day you last played
   It used to end today, so the bars slid to the left every week a game sat idle. It still shows 13 weeks.
 

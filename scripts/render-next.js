@@ -58,6 +58,15 @@ const server = http.createServer((req, res) => {
     if (!fs.existsSync(file)) return res.writeHead(404).end();
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res);
 });
+// The year's own song (memory-card/next/music.js) as a WAV: the whole recap's, or one part's with an ending of its own
+function wav(file, q) {
+    require(path.join(MC, 'next', 'music.js'));
+    const { L, R, rate } = globalThis.MCMusic.render(q), n = L.length, b = Buffer.alloc(44 + n * 4);
+    b.write('RIFF', 0); b.writeUInt32LE(36 + n * 4, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(2, 22); b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate * 4, 28); b.writeUInt16LE(4, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 4, 40);
+    for (let i = 0; i < n; i++) { b.writeInt16LE(Math.round(L[i] * 32767), 44 + i * 4); b.writeInt16LE(Math.round(R[i] * 32767), 46 + i * 4); }
+    fs.writeFileSync(file, b); return file;
+}
+const AAC = ['-c:a', 'aac', '-b:a', '160k'];
 const READY = "!!window.__mc && !document.body.classList.contains('boot')";
 
 (async () => {
@@ -104,17 +113,17 @@ const READY = "!!window.__mc && !document.body.classList.contains('boot')";
 
         // ── The film: the recap stepped frame by frame, in stretches rendered side by side, then cut into its parts ──
         if (pick.includes(latest) && !args.includes('--no-video')) {
-            const hash = hashOf(latest), l = live?.film, rough = Object.entries(data.G).filter(([k, g]) => g.q && JSON.stringify(data.Y[data.Y.length - 1]).includes(`"${k}"`)).length, names = p => Object.keys(p).map(k => `${latest}-n-film${k === 'all' ? '' : `-${k}`}.mp4`), t0 = Date.now(); index.film = undefined;
+            const hash = crypto.createHash('sha1').update(hashOf(latest) + fs.readFileSync(path.join(MC, 'next', 'music.js'), 'utf8')).digest('hex').slice(0, 12), l = live?.film, rough = Object.entries(data.G).filter(([k, g]) => g.q && JSON.stringify(data.Y[data.Y.length - 1]).includes(`"${k}"`)).length, names = p => Object.keys(p).map(k => `${latest}-n-film${k === 'all' ? '' : `-${k}`}.mp4`), t0 = Date.now(); index.film = undefined;
             if (process.env.RECAP_VIDEO_CACHE !== '0' && l?.year === latest && (l.hash === hash || process.env.RECAP_VIDEO_RENDER === '0' && !(l.rough > rough)) && await take(names(l.parts))) { index.film = l; console.log(`memory card film: ${latest}, from the live site`); }
             else if (!tools) console.log('memory card film: skipped, ffmpeg not found');
             else {
                 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'recap-film-')), rgb = ['-vf', 'scale=out_range=tv:out_color_matrix=bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709'];
-                let plan, holes = 0;
+                let plan, tune, holes = 0;
                 const lane = async n => { const b = await browser(); try {
                     await b.tab('Emulation.setDeviceMetricsOverride', { width: 450, height: 800, deviceScaleFactor: SCALE, mobile: true });
                     await b.tab('Page.navigate', { url: `${origin}/memory-card/${latest}/?next&still&full&film` }); await b.until(READY); await b.run('__mc.play(); 0'); await b.run('Promise.all([__story.ready, document.fonts.ready]).then(() => 1)');
                     const total = Math.round(await b.run('__story.total()') / 1000 * FPS) + 30, from = Math.floor(total * n / LANES), to = Math.floor(total * (n + 1) / LANES), file = path.join(tmp, `${n}.mp4`);
-                    holes += await b.run('window.__miss ?? 0'); if (!n) plan = JSON.parse(await b.run('JSON.stringify(__story.plan())'));
+                    holes += await b.run('window.__miss ?? 0'); if (!n) { plan = JSON.parse(await b.run('JSON.stringify(__story.plan())')); tune = await b.run('__story.tune'); }
                     await b.run(`for (let i = 0; i < ${from}; i++) __story.filmStep(${1000 / FPS}); 0`);
                     const enc = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', ...rgb, file], { stdio: ['pipe', 'ignore', 'inherit'] }), closed = new Promise(r => enc.on('close', r));
                     for (let i = from; i < to; i++) { await b.run(`__story.filmStep(${1000 / FPS}); 0`); const shot = await b.tab('Page.captureScreenshot', { format: 'jpeg', quality: 94 }); if (!enc.stdin.write(Buffer.from(shot.data, 'base64'))) await new Promise(r => enc.stdin.once('drain', r)); }
@@ -122,8 +131,9 @@ const READY = "!!window.__mc && !document.body.classList.contains('boot')";
                 } finally { await b.close(); } };
                 try {
                     const parts = await Promise.all(Array.from({ length: LANES }, (_, n) => lane(n))), whole = path.join(OUT, `${latest}-n-film.mp4`), out = { all: 0 };
-                    fs.writeFileSync(path.join(tmp, 'list.txt'), parts.map(f => `file '${f}'`).join('\n')); ff(['-f', 'concat', '-safe', '0', '-i', path.join(tmp, 'list.txt'), '-c', 'copy', '-movflags', '+faststart', whole]);
-                    const t1 = Date.now(); let at = 0; await Promise.all(plan.map((p, i) => { const a = at / 1000 + (i ? .38 : 0); at += p.ms; if (p.key === 'end') return; const s = at / 1000 - a; out[p.key] = Math.round((s + STAY) * 10) / 10; return ffAt(['-ss', a.toFixed(3), '-t', s.toFixed(3), '-i', whole, '-vf', `tpad=stop_mode=clone:stop_duration=${STAY}`, '-c:v', 'libx264', '-preset', 'fast', '-threads', '2', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(OUT, `${latest}-n-film-${p.key}.mp4`)]); }));
+                    fs.writeFileSync(path.join(tmp, 'list.txt'), parts.map(f => `file '${f}'`).join('\n')); ff(['-f', 'concat', '-safe', '0', '-i', path.join(tmp, 'list.txt'), '-c', 'copy', path.join(tmp, 'mute.mp4')]);
+                    const song = { who: data.user.name, year: latest, style: tune, plan, stay: STAY * 1000 }; ff(['-i', path.join(tmp, 'mute.mp4'), '-i', wav(path.join(tmp, 'all.wav'), song), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', ...AAC, '-shortest', '-movflags', '+faststart', whole]);
+                    const t1 = Date.now(); let at = 0; await Promise.all(plan.map((p, i) => { const a = at / 1000 + (i ? .38 : 0); at += p.ms; if (p.key === 'end') return; const s = at / 1000 - a; out[p.key] = Math.round((s + STAY) * 10) / 10; return ffAt(['-ss', a.toFixed(3), '-t', s.toFixed(3), '-i', path.join(tmp, 'mute.mp4'), ...(i ? ['-ss', '0.38'] : []), '-i', wav(path.join(tmp, `${p.key}.wav`), { ...song, only: p.key }), '-map', '0:v', '-map', '1:a', ...AAC, '-t', (s + STAY).toFixed(3), '-vf', `tpad=stop_mode=clone:stop_duration=${STAY}`, '-c:v', 'libx264', '-preset', 'fast', '-threads', '2', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(OUT, `${latest}-n-film-${p.key}.mp4`)]); }));
                     out.all = Math.round(at / 100) / 10; index.film = { year: latest, hash: holes ? `${hash}?` : hash, parts: out, rough: rough + holes || undefined };
                     console.log(`memory card film: ${latest}, ${out.all} s and ${plan.length - 1} parts in ${Math.round((Date.now() - t0) / 1000)} s (${Math.round((Date.now() - t1) / 1000)} s of it cutting), ${(names(out).reduce((n, f) => n + fs.statSync(path.join(OUT, f)).size, 0) / 1048576).toFixed(1)} MB`);
                 } catch (e) { console.log(`memory card film: failed (${e.message})`); if (l?.year === latest && await take(names(l.parts))) index.film = l; }
